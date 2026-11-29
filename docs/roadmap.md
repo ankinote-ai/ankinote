@@ -3,8 +3,7 @@
 Product directions, grouped by status. Nothing here is a commitment to a date,
 framework, or API. Last reorganized 2026-11-25.
 
-- **Next**: nothing scheduled; the [CLI agent-tool plan](plans/cli-agent-tool.md)
-  finished 2026-11-25.
+- **Next**: a [code review of the frontend](#next), as the backend had.
 - **Small follow-ups**: [unscheduled, independent of each other](#small-follow-ups).
 - **Waiting for demand**: [built only once users ask](#waiting-for-demand).
 - **Later ideas**: [CLI as an agent's tool](#the-cli-as-an-agents-tool),
@@ -47,7 +46,12 @@ types are the product (in-app editing of them was
 
 ## Next
 
-Nothing scheduled. Last: the [upgrade check](#upgrades-notice-a-new-version-upgrade-easily)
+- **Review the frontend** (`frontend/`, planned 2026-11-29). The backend
+  review of 2026-11-29 is done and its fixes are committed; the frontend
+  only got the two fixes that review touched (the "Auto" thinking label,
+  no "use as typed" loop). Review it the same way, then fix what holds up.
+
+Last finished: the [upgrade check](#upgrades-notice-a-new-version-upgrade-easily)
 and the fixes from its [compatibility review](plans/upgrade-compatibility.md),
 released in 1.3.0 (2026-11-25).
 
