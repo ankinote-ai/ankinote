@@ -56,7 +56,9 @@ Last finished: the follow-ups from the frontend review of 2026-11-29
   (`?v=`) and every one stayed for the life of the page.
 - The colours before JS runs come from the default palette in
   `palettes.json` (dark or light as the system is), put in `index.html` at
-  build time, instead of a Rosé Pine copy in `app.css`.
+  build time, instead of a Rosé Pine copy in `app.css`; a saved palette is
+  painted before the app loads too, so it doesn't flash the default first.
+  The design doc no longer copies the values; a test checks their contrast.
 - The copied helpers are shared: `failureOf` in `api.ts`, `tCode`/`known`
   in i18n, `gapText`/`syncText`/`setupErrorText` in `messages.ts`,
   `swatchStyle` in `theme.svelte.ts`. The UI language and the native-language

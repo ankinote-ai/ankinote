@@ -1,4 +1,5 @@
 import tokens from "$themes/palettes.json";
+import { THEME_STORAGE_KEY } from "./paletteFallback";
 
 export type Mode = "system" | "light" | "dark";
 export type PaletteId = keyof typeof tokens.palettes;
@@ -17,13 +18,12 @@ export function swatchStyle(values: Record<string, string>): string {
     .join("; ");
 }
 
-const STORAGE_KEY = "ankinote.theme";
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 function load(): { palette: PaletteId; mode: Mode } {
   const fallback = { palette: tokens.default as PaletteId, mode: "system" as Mode };
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
+    const saved = JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) ?? "null");
     if (saved && saved.palette in tokens.palettes && ["system", "light", "dark"].includes(saved.mode)) {
       return saved;
     }
@@ -61,7 +61,7 @@ class Theme {
     root.style.colorScheme = this.dark ? "dark" : "light";
     root.dataset.theme = this.dark ? "dark" : "light";
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ palette: this.palette, mode: this.mode }));
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ palette: this.palette, mode: this.mode }));
     } catch {
       // Not persisted; the choice still applies for this visit.
     }

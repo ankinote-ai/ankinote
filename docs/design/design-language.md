@@ -44,22 +44,18 @@ is Rosé Pine; default mode follows the system.
 | `--sel` | selected list row, active segment, chip fill |
 | `--on-accent` | text on `--accent` fills |
 
-| Palette | Mode | outer | tile | border | fg | muted | accent | accent2 | ok | warn | err | sel | on-accent |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kanagawa | dark | `#16161D` | `#1F1F28` | `#363646` | `#DCD7BA` | `#A3A08F` | `#7E9CD8` | `#E6C384` | `#98BB6C` | `#FFA066` | `#E46876` | `#2D4F67` | `#16161D` |
-| Kanagawa | light | `#E4DCB0` | `#F2ECBC` | `#CFC79A` | `#545464` | `#6A6960` | `#4D699B` | `#A35100` | `#5A7140` | `#A35100` | `#B23548` | `#D7DCC8` | `#F2ECBC` |
-| Tokyo Night | dark | `#16161E` | `#1A1B26` | `#2F334D` | `#C0CAF5` | `#9099C5` | `#7AA2F7` | `#E0AF68` | `#9ECE6A` | `#FF9E64` | `#F7768E` | `#283457` | `#16161E` |
-| Tokyo Night | light | `#CDD2E2` | `#E1E2E7` | `#BFC4D8` | `#3760BF` | `#4F5679` | `#2960B8` | `#8C5A16` | `#4F6A2E` | `#964D08` | `#B8264F` | `#C4CDEB` | `#FFFFFF` |
-| Gruvbox | dark | `#1D2021` | `#282828` | `#3C3836` | `#EBDBB2` | `#A89984` | `#FABD2F` | `#8EC07C` | `#B8BB26` | `#FE8019` | `#FD5F4A` | `#3C3836` | `#1D2021` |
-| Gruvbox | light | `#EBDBB2` | `#FBF1C7` | `#D5C4A1` | `#3C3836` | `#665C54` | `#AF3A03` | `#076678` | `#6A660C` | `#9A5A0E` | `#9D0006` | `#EBDBB2` | `#FBF1C7` |
-| Rosé Pine | dark | `#191724` | `#1F1D2E` | `#393552` | `#E0DEF4` | `#A6A3C2` | `#C4A7E7` | `#F6C177` | `#9CCFD8` | `#F6C177` | `#EB6F92` | `#2A273F` | `#191724` |
-| Rosé Pine | light | `#F2E9E1` | `#FFFAF3` | `#DFDAD9` | `#575279` | `#6E6A8A` | `#7A6397` | `#A5546B` | `#286983` | `#A1650F` | `#A5546B` | `#F2E9E1` | `#FFFAF3` |
+The values are in
+[`src/ankinote/themes/palettes.json`](../../src/ankinote/themes/palettes.json)
+and nowhere else: the app, the card CSS and the colours before the app loads
+(written into `index.html` at build time) all come from it.
 
 Several values are adjusted from the upstream palettes so every text role
 (`fg` through `err`) reaches WCAG AA (4.5:1) on `--tile`, and `--on-accent`
-reaches it on `--accent` (checked 2026-11-12; four values were darkened or
-lightened from the first mock: Tokyo Night light accent and warn, Gruvbox
-dark err, Gruvbox light ok). Re-check contrast whenever a value changes.
+reaches it on `--accent` (four values were darkened or lightened from the
+first mock on 2026-11-12: Tokyo Night light accent and warn, Gruvbox dark
+err, Gruvbox light ok). `frontend/src/lib/palettes.test.ts` checks both,
+and that each palette defines every role, so `make web-test` fails on a
+change that breaks them.
 
 ## Mark
 

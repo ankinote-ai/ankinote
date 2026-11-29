@@ -4,11 +4,11 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
 
 import tokens from "../src/ankinote/themes/palettes.json";
-import { paletteFallbackCss } from "./src/lib/paletteFallback";
+import { paletteFallbackCss, savedPaletteScript } from "./src/lib/paletteFallback";
 
 const pkg = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-/** The first paint's colours, from palettes.json rather than a copy in app.css. */
+/** The first paint's colours, from palettes.json: the default, then a saved choice. */
 const paletteFallback: Plugin = {
   name: "ankinote-palette-fallback",
   transformIndexHtml: () => [
@@ -18,6 +18,7 @@ const paletteFallback: Plugin = {
       children: paletteFallbackCss(tokens),
       injectTo: "head",
     },
+    { tag: "script", children: savedPaletteScript(tokens), injectTo: "head" },
   ],
 };
 
