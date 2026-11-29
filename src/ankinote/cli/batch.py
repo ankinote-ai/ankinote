@@ -7,7 +7,8 @@ errors. stdout carries only the result (the summary, or with ``--json`` one
 JSON document); progress and anything printed while generating go to stderr.
 
 ``word`` and ``phrase`` also take the sentence each item came from (its
-context): ``add --context`` and ``batch --format jsonl``. Language cards
+context), and whether to keep its spelling uncorrected: ``add --context``,
+``add --as-typed``, and both keys of ``batch --format jsonl``. Language cards
 report the problems the model saw in an item's input (``issues``) next to
 its saved notes; they don't change the exit code.
 """
@@ -18,7 +19,7 @@ import sys
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Sequence
 from contextlib import AbstractAsyncContextManager, redirect_stdout
 from dataclasses import dataclass
-from typing import Literal, Protocol, TextIO, cast
+from typing import Any, Literal, Protocol, TextIO, cast
 
 import click
 from asynciolimiter import StrictLimiter
@@ -143,7 +144,8 @@ def batch_options(*, rpm_default: int, rpm_note: str = "", context: bool = False
                 show_default=True,
                 help=(
                     "How --file is read. jsonl: one JSON object per line, "
-                    '{"text": "...", "context": "..."}, context optional.'
+                    '{"text": "...", "context": "...", "as_typed": true}; '
+                    "context and as_typed optional."
                 ),
             )(cmd)
         cmd = click.option(
@@ -174,7 +176,8 @@ def read_items(
 
     :param noun: the kind's plural, for the error message ("words").
     :param input_format: ``lines``, one item per line, or ``jsonl``, one
-        ``{"text", "context"}`` object per line. Arguments are always items.
+        ``{"text", "context", "as_typed"}`` object per line. Arguments are
+        always items.
     :raises click.UsageError: there are no items, or a jsonl line is invalid.
     """
     items = [Item(arg.strip()) for arg in args if arg.strip()]
@@ -312,24 +315,25 @@ def _saved(item: Item, saved: int | list[int] | SavedNotes) -> ItemResult:
 
 
 async def _make(collection: NoteMaker, item: Item) -> int | list[int] | SavedNotes:
-    if item.context is None and not item.as_typed:
+    # Only what was given, so a collection that takes neither is called as is.
+    options: dict[str, Any] = {}
+    if item.context is not None:
+        options["context"] = item.context
+    if item.as_typed:
+        options["as_typed"] = True
+    if not options:
         return await collection.generate_and_add_note(item.text)
     # Only the commands whose collections take these offer a way to give them.
     maker = cast(ContextNoteMaker, collection)
-    if item.context is None:
-        return await maker.generate_and_add_note(item.text, as_typed=True)
-    if not item.as_typed:
-        return await maker.generate_and_add_note(item.text, context=item.context)
-    return await maker.generate_and_add_note(
-        item.text, context=item.context, as_typed=True
-    )
+    return await maker.generate_and_add_note(item.text, **options)
 
 
 def _parse_jsonl(number: int, line: str) -> Item:
     """One ``--format jsonl`` line as an item.
 
     :raises click.UsageError: the line isn't an object with a non-empty
-        string ``text`` and an optional string ``context``.
+        string ``text``, an optional string ``context`` and an optional
+        boolean ``as_typed``.
     """
 
     def bad(problem: str) -> click.UsageError:
@@ -342,15 +346,18 @@ def _parse_jsonl(number: int, line: str) -> Item:
     if not isinstance(record, dict):
         raise bad('expected an object like {"text": "...", "context": "..."}')
     for key in record:
-        if key not in ("text", "context"):
-            raise bad(f'unknown key "{key}" (use "text" and "context")')
+        if key not in ("text", "context", "as_typed"):
+            raise bad(f'unknown key "{key}" (use "text", "context" and "as_typed")')
     text = record.get("text")
     if not isinstance(text, str) or not text.strip():
         raise bad('"text" must be a non-empty string')
     context = record.get("context")
     if context is not None and not isinstance(context, str):
         raise bad('"context" must be a string')
-    return Item(text.strip(), (context or "").strip() or None)
+    as_typed = record.get("as_typed", False)
+    if not isinstance(as_typed, bool):
+        raise bad('"as_typed" must be true or false')
+    return Item(text.strip(), (context or "").strip() or None, as_typed)
 
 
 def _print_json(kind: str, results: Sequence[ItemResult]) -> None:

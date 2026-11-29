@@ -107,13 +107,15 @@ one per part of speech), uses that sentence as its first example, and its
 picture shows that sense. Without context, a word card lists its most common
 senses. Use the sentence as written; don't fix or shorten it.
 
-`--format jsonl` reads one JSON object per line from `--file`; `context` is
-optional per line, and arguments stay plain items:
+`--format jsonl` reads one JSON object per line from `--file`; `context` and
+`as_typed` (like `--as-typed`) are optional per line, and arguments stay
+plain items:
 
 ```bash
 ankinote word batch --format jsonl --json --file - <<'EOF'
 {"text": "bank", "context": "We sat on the bank of the river."}
 {"text": "serendipity"}
+{"text": "colour", "as_typed": true}
 EOF
 ankinote phrase add "pick up" --context "I'll pick you up at six." --json
 ```
@@ -143,7 +145,7 @@ explains it in the user's native language. `kind`:
 
 - `corrected` (words, phrases): a misspelling; the card was made for
   `correction` instead. Mention it. If the user meant the spelling, rerun
-  that one with `add <item> --as-typed`.
+  it with `add <item> --as-typed` (several: `"as_typed": true` in jsonl).
 - `typo` (sentences): the card keeps the mistake; `correction` is the fixed
   sentence.
 - `wrong_language`: `correction`, if any, is the input in the target

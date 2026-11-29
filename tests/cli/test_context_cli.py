@@ -83,6 +83,29 @@ def test_batch_jsonl_reads_items_with_optional_context(kind, capture_options):
 
 
 @pytest.mark.parametrize("kind", CONTEXT_KINDS)
+def test_batch_jsonl_keeps_a_spelling_as_typed(kind, capture_options):
+    """An agent keeping 20 corrected spellings sends them in one batch."""
+    module, group = _group(kind)
+    captured = capture_options(module, note_ids=[1])
+    stdin = _jsonl(
+        {"text": "colour", "as_typed": True},
+        {"text": "bank", "context": BANK, "as_typed": True},
+        {"text": "pear", "as_typed": False},
+    )
+
+    result = CliRunner().invoke(
+        group, ["batch", "--format", "jsonl", "--file", "-"], input=stdin
+    )
+
+    assert result.exit_code == 0, result.stderr
+    assert captured["kwargs_by_item"] == {
+        "colour": {"as_typed": True},
+        "bank": {"context": BANK, "as_typed": True},
+        "pear": {},
+    }
+
+
+@pytest.mark.parametrize("kind", CONTEXT_KINDS)
 @pytest.mark.parametrize(
     ("line", "problem"),
     [
@@ -91,6 +114,7 @@ def test_batch_jsonl_reads_items_with_optional_context(kind, capture_options):
         ('{"context": "x"}', 'line 2: "text" must be a non-empty string'),
         ('{"text": "bank", "context": 3}', 'line 2: "context" must be a string'),
         ('{"text": "bank", "sentence": "x"}', 'line 2: unknown key "sentence"'),
+        ('{"text": "bank", "as_typed": "yes"}', 'line 2: "as_typed" must be'),
     ],
 )
 def test_batch_jsonl_bad_line_is_a_usage_error(kind, line, problem, capture_options):

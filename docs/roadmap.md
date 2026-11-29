@@ -338,8 +338,8 @@ never stored on the note, so the note types don't change):
   corrected row says "corrected", offers "Use … as typed" (generates again
   with `as_typed`), and isn't held back from "Save all".
 - CLI: `--json` results carry `issues` (an added key); the summary prints
-  them; the exit code doesn't change. `word|phrase add --as-typed` keeps a
-  spelling the model corrected. The agent skill says to tell the user and
+  them; the exit code doesn't change. `word|phrase add --as-typed` (or
+  `"as_typed": true` on a jsonl line) keeps a spelling the model corrected. The agent skill says to tell the user and
   ask before making the corrected or split items.
 - Not measured yet: how often real models over- or under-report. Watch for
   false alarms (valid variants or colloquial sentences flagged) and tighten

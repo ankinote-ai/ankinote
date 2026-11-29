@@ -53,8 +53,8 @@ needs them.
   `add` prints the same shape with one result.
 - **Exit codes**: 0 all saved, 1 any item failed, 2 usage error (click's).
 - **Context input format** (step 5): `add --context "…"`; for `batch`,
-  `--format jsonl` with lines `{"text": "…", "context": "…"}`, default
-  `lines`. JSONL is easy for an agent to write and needs no escaping rules;
+  `--format jsonl` with lines `{"text": "…", "context": "…"}` (and an
+  optional `"as_typed": true`, added 2026-11-29), default `lines`. JSONL is easy for an agent to write and needs no escaping rules;
   tabs are awkward to type in a shell. Confirmed 2026-11-25.
 - **What context does to a card** (step 5, confirmed 2026-11-25): `word` and
   `phrase` take it; `sentence` (already a sentence) and `stem` (has
