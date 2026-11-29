@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { dataUri } from "./frameAssets";
+import { AssetCache, dataUri } from "./frameAssets";
 
 class FakeReader {
   result: string | null = null;
@@ -53,5 +53,42 @@ describe("dataUri", () => {
 
     expect(await dataUri("/api/fonts/c.woff2")).toBe("/api/fonts/c.woff2");
     expect(await dataUri("/api/fonts/c.woff2")).toBe("data:font/woff2;base64,AAAA");
+  });
+});
+
+describe("AssetCache", () => {
+  const text = (n: number) => () => Promise.resolve("x".repeat(n));
+
+  it("drops the least recently used files once over its limit", async () => {
+    const cache = new AssetCache(10);
+    await cache.get("a", text(4));
+    await cache.get("b", text(4));
+    await cache.get("a", text(4)); // a is used again; b is now the oldest
+    await cache.get("c", text(4));
+
+    const make = vi.fn(text(4));
+    await cache.get("a", make);
+    expect(make).not.toHaveBeenCalled();
+    await cache.get("b", make);
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(cache.size).toBeLessThanOrEqual(10);
+  });
+
+  it("keeps a file larger than the limit until the next one", async () => {
+    const cache = new AssetCache(10);
+    expect(await cache.get("big", text(20))).toHaveLength(20);
+    const make = vi.fn(text(20));
+    await cache.get("big", make);
+    expect(make).not.toHaveBeenCalled();
+
+    await cache.get("small", text(2));
+    expect(cache.size).toBe(2);
+  });
+
+  it("shares a fetch still on its way", async () => {
+    const cache = new AssetCache(10);
+    const make = vi.fn(text(4));
+    await Promise.all([cache.get("a", make), cache.get("a", make)]);
+    expect(make).toHaveBeenCalledTimes(1);
   });
 });

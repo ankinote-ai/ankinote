@@ -1,12 +1,7 @@
 /** Words for the field editor: field and column names, and refused edits. */
 import type { FormField } from "./api";
 import type { Failure } from "./generate.svelte";
-import { t, type MessageKey } from "./i18n.svelte";
-import en from "./locales/en.json";
-
-function known(key: string): key is MessageKey {
-  return key in en;
-}
+import { known, t } from "./i18n.svelte";
 
 export function fieldLabel(key: string): string {
   const name = `edit.field.${key}`;

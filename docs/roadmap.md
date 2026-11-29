@@ -3,7 +3,7 @@
 Product directions, grouped by status. Nothing here is a commitment to a date,
 framework, or API. Last reorganized 2026-11-25.
 
-- **Next**: [the frontend review's follow-ups](#next).
+- **Next**: [nothing scheduled](#next).
 - **Small follow-ups**: [unscheduled, independent of each other](#small-follow-ups).
 - **Waiting for demand**: [built only once users ask](#waiting-for-demand).
 - **Later ideas**: [CLI as an agent's tool](#the-cli-as-an-agents-tool),
@@ -46,34 +46,28 @@ types are the product (in-app editing of them was
 
 ## Next
 
-The frontend review of 2026-11-29 (`frontend/src`, after the backend's)
-fixed its bugs right away; these three were left for next time:
+Nothing scheduled.
 
-- **Bound the preview's media cache.** `frameAssets.ts` keeps every fetched
-  font and image as a `data:` URI for the life of the page, and a draft's
-  media URL changes with each revision (`?v=`), so a long session with many
-  rewrites can hold hundreds of MB. Cap it (LRU), or drop the entries of
-  drafts that are gone.
-- **No palette values outside `palettes.json`.** `frontend/src/app.css`
-  hard-codes Rosé Pine dark (`--outer`, `--tile`, `--fg`) as the colours
-  before JS runs; generate that fallback from `palettes.json` at build time
-  so a palette change can't flash old colours on first paint.
-- **Merge the copied helpers.** `message`, `gapText` and `syncText` are the
-  same in `FirstCardStep.svelte` and `Generate.svelte`; the error-to-Failure
-  mapping exists three times (`describe` in `generate.svelte.ts` and
-  `firstCard.svelte.ts`, `failure` in `noteTypes.svelte.ts`); `swatchStyle`
-  is in `AppearanceStep` and `CardThemePicker`; `errorText` in `NoteTypes`
-  matches `failureText` in `CardThemePicker`. The browser-language mapping
-  is in two places with different rules and already disagrees: for a
-  `zh-Hans-HK` browser, i18n's `fromBrowser` picks the Simplified UI while
-  `languages.ts`'s `browserNative` picks Traditional as the native language.
-  Fix that case with a test, then share one mapping.
+Last finished: the follow-ups from the frontend review of 2026-11-29
+(`frontend/src`, after the backend's), whose bugs were fixed in 1.3.2:
 
-Last finished: the [upgrade check](#upgrades-notice-a-new-version-upgrade-easily)
+- The preview's media cache (`frameAssets.ts`) drops its least recently used
+  files past 64 MB; before, a draft's media URL changed with each revision
+  (`?v=`) and every one stayed for the life of the page.
+- The colours before JS runs come from the default palette in
+  `palettes.json` (dark or light as the system is), put in `index.html` at
+  build time, instead of a Rosé Pine copy in `app.css`.
+- The copied helpers are shared: `failureOf` in `api.ts`, `tCode`/`known`
+  in i18n, `gapText`/`syncText`/`setupErrorText` in `messages.ts`,
+  `swatchStyle` in `theme.svelte.ts`. The UI language and the native-language
+  guess share `chineseScript`, so a `zh-Hans-HK` browser now gets Simplified
+  for both (a script subtag decides; TW/HK/MO only without one).
+
+Before that: the [upgrade check](#upgrades-notice-a-new-version-upgrade-easily)
 and the fixes from its [compatibility review](plans/upgrade-compatibility.md),
 released in 1.3.0 (2026-11-25).
 
-Before that: [The CLI as an agent's tool](#the-cli-as-an-agents-tool),
+Earlier: [The CLI as an agent's tool](#the-cli-as-an-agents-tool),
 items 1–4, plus the CLI's inconsistencies, ran as a step-by-step
 [plan](plans/cli-agent-tool.md) that finished 2026-11-25, including context
 sentences in the CLI and on the Generate page. Grammar cards and scene cards

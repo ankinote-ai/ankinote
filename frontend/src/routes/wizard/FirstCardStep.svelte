@@ -2,11 +2,10 @@
   import { onMount } from "svelte";
   import CardPreview from "../../components/CardPreview.svelte";
   import StepNav from "../../components/StepNav.svelte";
-  import type { MediaGap, SavedNote } from "../../lib/api";
   import type { FirstCard } from "../../lib/firstCard.svelte";
-  import { t, type MessageKey } from "../../lib/i18n.svelte";
+  import { t, tCode } from "../../lib/i18n.svelte";
   import { LANG_TAG } from "../../lib/languages";
-  import en from "../../lib/locales/en.json";
+  import { gapText, syncText } from "../../lib/messages";
 
   let {
     card,
@@ -31,28 +30,11 @@
 
   const note = $derived(card.note);
 
-  function message(prefix: string, code: string, vars: Record<string, string> = {}): string {
-    const key = `${prefix}.${code}`;
-    return t((key in en ? key : `${prefix}.error`) as MessageKey, vars);
-  }
-
   const errorText = $derived.by(() => {
     const f = card.failure;
     if (!f) return "";
-    return message(f.during === "generate" ? "first.gen" : "first.save", f.code, { detail: f.detail });
+    return tCode(f.during === "generate" ? "first.gen" : "first.save", f.code, { detail: f.detail });
   });
-
-  function gapText(gap: MediaGap): string {
-    return t(`gap.${gap.kind}.${gap.reason}` as MessageKey, { detail: gap.detail });
-  }
-
-  function syncText(saved: SavedNote): string {
-    const sync = saved.sync;
-    if (!sync) return t("sync.desktop");
-    if (sync.error) return t("sync.error");
-    if (sync.state === "idle") return t("sync.done");
-    return t("sync.pending");
-  }
 
   function submit(event: SubmitEvent) {
     event.preventDefault();

@@ -10,6 +10,13 @@ export const palettes = Object.entries(tokens.palettes).map(([id, p]) => ({
   dark: p.dark as Record<string, string>,
 }));
 
+/** A palette's colours as `--s-<role>` properties, so a swatch previews itself. */
+export function swatchStyle(values: Record<string, string>): string {
+  return Object.entries(values)
+    .map(([role, value]) => `--s-${role}: ${value}`)
+    .join("; ");
+}
+
 const STORAGE_KEY = "ankinote.theme";
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 

@@ -3,13 +3,9 @@
  * defines them (always available), how each stands in Anki (needs Anki), a
  * sample note of each, and setting one or all of them up.
  */
-import { api, ApiError, type DraftNote, type NoteTypeInfo, type NoteTypeItem } from "./api";
+import { api, type ApiFailure, type DraftNote, failureOf, type NoteTypeInfo, type NoteTypeItem } from "./api";
 
-export type Failure = { code: string; detail: string };
-
-function failure(error: unknown): Failure {
-  return error instanceof ApiError ? { code: error.code, detail: error.detail } : { code: "server", detail: "" };
-}
+export type Failure = ApiFailure;
 
 class NoteTypes {
   types = $state<NoteTypeInfo[] | null>(null);
@@ -59,7 +55,7 @@ class NoteTypes {
       this.results = {};
     } catch (error) {
       this.status = null;
-      this.statusError = failure(error);
+      this.statusError = failureOf(error);
     } finally {
       this.checking = false;
     }
@@ -97,7 +93,7 @@ class NoteTypes {
     try {
       await work();
     } catch (error) {
-      this.setupError = { key, ...failure(error) };
+      this.setupError = { key, ...failureOf(error) };
     } finally {
       this.busy = "";
     }

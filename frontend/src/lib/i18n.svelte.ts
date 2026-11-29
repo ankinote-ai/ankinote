@@ -6,6 +6,7 @@ import ko from "./locales/ko.json";
 import fr from "./locales/fr.json";
 import es from "./locales/es.json";
 import de from "./locales/de.json";
+import { chineseScript } from "./languages";
 
 export type MessageKey = keyof typeof en;
 
@@ -36,11 +37,9 @@ function initial(): Locale {
 
 /** The interface language closest to a browser language tag, or English. */
 function fromBrowser(tag: string): Locale {
-  const lower = tag.toLowerCase();
-  if (lower.startsWith("zh")) {
-    return /^zh-(hant|tw|hk|mo)/.test(lower) ? "zh-Hant" : "zh-CN";
-  }
-  const base = lower.split("-")[0]!;
+  const script = chineseScript(tag);
+  if (script) return script === "Hant" ? "zh-Hant" : "zh-CN";
+  const base = tag.toLowerCase().split("-")[0]!;
   return base in catalogs ? (base as Locale) : "en";
 }
 
@@ -82,4 +81,24 @@ export function t(key: MessageKey, vars: Record<string, string | number> = {}): 
   const catalog: Partial<Record<MessageKey, string>> = catalogs[i18n.locale];
   const text: string = catalog[key] ?? en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}
+
+/** Whether `key` is a message (English has every key). */
+export function known(key: string): key is MessageKey {
+  return key in en;
+}
+
+/**
+ * The message for a server code: `<prefix>.<code>` from the first of
+ * `prefixes` that has one, else `fallback` (the last prefix's `.error`).
+ */
+export function tCode(
+  prefixes: string | string[],
+  code: string,
+  vars: Record<string, string | number> = {},
+  fallback?: MessageKey,
+): string {
+  const list = typeof prefixes === "string" ? [prefixes] : prefixes;
+  const key = list.map((prefix) => `${prefix}.${code}`).find(known);
+  return t(key ?? fallback ?? (`${list.at(-1)}.error` as MessageKey), vars);
 }

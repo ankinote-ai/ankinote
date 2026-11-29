@@ -13,10 +13,8 @@
   --sans: "Source Sans 3", var(--cjk), sans-serif;
   --mono: "IBM Plex Mono", var(--cjk), monospace;
   --gap: 10px;
-  /* Pre-JS fallback (Rosé Pine dark) so the first paint isn't white. */
-  --outer: #191724;
-  --tile: #1f1d2e;
-  --fg: #e0def4;
+  /* The palette roles before JS runs come from palettes.json, in a <style>
+     that vite.config.ts puts in index.html. */
 }
 
 /* Text marked as Japanese, Korean or Traditional Chinese gets that

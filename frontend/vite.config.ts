@@ -1,12 +1,28 @@
 import { fileURLToPath, URL } from "node:url";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+import tokens from "../src/ankinote/themes/palettes.json";
+import { paletteFallbackCss } from "./src/lib/paletteFallback";
 
 const pkg = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
+/** The first paint's colours, from palettes.json rather than a copy in app.css. */
+const paletteFallback: Plugin = {
+  name: "ankinote-palette-fallback",
+  transformIndexHtml: () => [
+    {
+      tag: "style",
+      attrs: { id: "palette-fallback" },
+      children: paletteFallbackCss(tokens),
+      injectTo: "head",
+    },
+  ],
+};
+
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [svelte(), paletteFallback],
   resolve: {
     alias: {
       // Design tokens live in the Python package so card CSS can use them too.

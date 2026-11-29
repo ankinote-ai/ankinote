@@ -58,14 +58,26 @@ export function sameLanguage(a: string, b: string): boolean {
   return a === b || (a.startsWith("Chinese") && b.startsWith("Chinese"));
 }
 
+/**
+ * Which script a Chinese browser language tag means, or null when it isn't
+ * Chinese. A script subtag decides (`zh-Hans-HK` is Simplified); without
+ * one, Taiwan, Hong Kong and Macau mean Traditional. Shared by the UI
+ * language and the native-language guess, so the two can't disagree.
+ */
+export function chineseScript(tag: string): "Hans" | "Hant" | null {
+  const [base, ...rest] = tag.toLowerCase().split("-");
+  if (base !== "zh") return null;
+  if (rest.includes("hans")) return "Hans";
+  if (rest.includes("hant")) return "Hant";
+  return rest.some((part) => ["tw", "hk", "mo"].includes(part)) ? "Hant" : "Hans";
+}
+
 /** The native language the browser suggests, if ankinote knows it. */
 export function browserNative(tags: readonly string[] = navigator.languages): string | null {
-  for (const raw of tags) {
-    const tag = raw.toLowerCase();
-    if (tag.startsWith("zh")) {
-      return /-(hant|tw|hk|mo)\b/.test(tag) ? "Chinese(Traditional)" : "Chinese(Simplified)";
-    }
-    const base = tag.split("-")[0];
+  for (const tag of tags) {
+    const script = chineseScript(tag);
+    if (script) return script === "Hant" ? "Chinese(Traditional)" : "Chinese(Simplified)";
+    const base = tag.toLowerCase().split("-")[0];
     const match = Object.entries(LANG_TAG).find(([, t]) => t === base);
     if (match) return match[0];
   }

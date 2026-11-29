@@ -3,7 +3,7 @@
   import { cardTheme } from "../../lib/cardTheme.svelte";
   import { t, type MessageKey } from "../../lib/i18n.svelte";
   import { link } from "../../lib/router.svelte";
-  import { palettes, theme, type Mode } from "../../lib/theme.svelte";
+  import { palettes, swatchStyle, theme, type Mode } from "../../lib/theme.svelte";
 
   /** `settings`: Settings → Appearance; choices apply as they're made, so no footer. */
   let {
@@ -38,13 +38,6 @@
     } finally {
       saving = false;
     }
-  }
-
-  /** The palette's own colours, so each swatch previews itself. */
-  function swatchStyle(values: Record<string, string>): string {
-    return Object.entries(values)
-      .map(([role, value]) => `--s-${role}: ${value}`)
-      .join("; ");
   }
 </script>
 

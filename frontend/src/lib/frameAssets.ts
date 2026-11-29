@@ -9,19 +9,59 @@
  * cookies, so the frame never has to make one.
  */
 
-const cache = new Map<string, Promise<string>>();
+/**
+ * Fetched files by key, least recently used dropped first once their text
+ * passes `limit` characters (a `data:` URI is ASCII: a byte each). A draft's
+ * media URL changes with each revision, so without a limit a long session
+ * keeps every picture it ever showed. The newest file stays even if it alone
+ * is over the limit; a failure isn't kept.
+ */
+export class AssetCache {
+  #files = new Map<string, { text: Promise<string>; size: number }>();
+  #size = 0;
 
-function once(key: string, make: () => Promise<string>): Promise<string> {
-  let hit = cache.get(key);
-  if (!hit) {
-    hit = make().catch((error) => {
-      cache.delete(key); // a failed fetch may work next time
-      throw error;
-    });
-    cache.set(key, hit);
+  constructor(readonly limit: number) {}
+
+  /** Characters held by the files that have arrived. */
+  get size(): number {
+    return this.#size;
   }
-  return hit;
+
+  get(key: string, make: () => Promise<string>): Promise<string> {
+    const hit = this.#files.get(key);
+    if (hit) {
+      this.#files.delete(key); // most recently used goes last
+      this.#files.set(key, hit);
+      return hit.text;
+    }
+    const entry = { text: make(), size: 0 };
+    this.#files.set(key, entry);
+    entry.text.then(
+      (text) => {
+        if (this.#files.get(key) !== entry) return;
+        entry.size = text.length;
+        this.#size += entry.size;
+        this.#trim(key);
+      },
+      () => {
+        if (this.#files.get(key) === entry) this.#files.delete(key); // may work next time
+      },
+    );
+    return entry.text;
+  }
+
+  #trim(keep: string) {
+    for (const [key, entry] of this.#files) {
+      if (this.#size <= this.limit) return;
+      if (key === keep) continue;
+      this.#files.delete(key);
+      this.#size -= entry.size;
+    }
+  }
 }
+
+/** Generous for a session's fonts and pictures, far below "hundreds of MB". */
+const cache = new AssetCache(64 * 1024 * 1024);
 
 function toDataUri(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -38,7 +78,7 @@ function toDataUri(blob: Blob): Promise<string> {
  */
 export async function dataUri(url: string): Promise<string> {
   try {
-    return await once(`data:${url}`, async () => {
+    return await cache.get(`data:${url}`, async () => {
       const response = await fetch(url, { credentials: "same-origin" });
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       return await toDataUri(await response.blob());
@@ -91,7 +131,7 @@ export function inlineImages(html: string): Promise<string> {
 
 /** The MathJax script's text, to put in the frame's own page. */
 export function mathjaxSource(url: string): Promise<string> {
-  return once(`script:${url}`, async () => {
+  return cache.get(`script:${url}`, async () => {
     const response = await fetch(url, { credentials: "same-origin" });
     if (!response.ok) throw new Error(`MathJax: HTTP ${response.status}`);
     // A script can't hold the end tag of the element that carries it.

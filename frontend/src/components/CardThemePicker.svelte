@@ -1,9 +1,9 @@
 <script lang="ts">
   import CardPreview from "./CardPreview.svelte";
   import { cardTheme, PREVIEW_TYPES, type PreviewType } from "../lib/cardTheme.svelte";
-  import { t, type MessageKey } from "../lib/i18n.svelte";
-  import en from "../lib/locales/en.json";
-  import { palettes, theme } from "../lib/theme.svelte";
+  import { t } from "../lib/i18n.svelte";
+  import { setupErrorText } from "../lib/messages";
+  import { palettes, swatchStyle, theme } from "../lib/theme.svelte";
 
   const modes = ["light", "dark"] as const;
   const sample = $derived(cardTheme.samples[cardTheme.sampleKey()]);
@@ -28,25 +28,12 @@
     return key === "stem_concept" ? t("generate.kind.stem") : t(`generate.kind.${key}`);
   }
 
-  /** The palette's own colours, so each tile previews itself. */
-  function swatchStyle(values: Record<string, string>): string {
-    return Object.entries(values)
-      .map(([role, value]) => `--s-${role}: ${value}`)
-      .join("; ");
-  }
-
   function matchApp() {
     cardTheme.pick("light", app.id);
     cardTheme.pick("dark", app.id);
     cardTheme.night = theme.dark;
   }
 
-  function failureText(code: string, detail: string): string {
-    const own = `notetypes.err.${code}`;
-    const anki = `anki.err.${code}`;
-    const key = own in en ? own : anki in en ? anki : "anki.err.error";
-    return t(key as MessageKey, { url: detail, path: "", detail });
-  }
 </script>
 
 <div class="picker">
@@ -99,7 +86,7 @@
         {:else if cardTheme.outcome?.anki}
           <p class="warn" role="status">
             {t("cardtheme.savedOnly", {
-              reason: failureText(cardTheme.outcome.anki.code, cardTheme.outcome.anki.detail),
+              reason: setupErrorText(cardTheme.outcome.anki),
             })}
           </p>
         {:else if cardTheme.outcome}

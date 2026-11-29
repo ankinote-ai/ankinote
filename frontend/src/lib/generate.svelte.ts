@@ -25,11 +25,12 @@ import type { Picture } from "./picture";
 import { randomId } from "./randomId";
 import {
   api,
-  ApiError,
+  type ApiFailure,
   type CardSide,
   type DraftNote,
   type FormField,
   type FormRow,
+  failureOf,
   type FormValues,
   type InputIssue,
   type Kind,
@@ -45,11 +46,7 @@ const CONCURRENCY = 2;
 const STORAGE_KEY = "ankinote.generate";
 
 export type RowState = "queued" | "generating" | "ready" | "saving" | "saved" | "failed";
-export type Failure = {
-  code: string;
-  detail: string;
-  during: "generate" | "save" | "edit" | "rewrite" | "undo";
-};
+export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
 
 /** Wait this long after the last keystroke before previewing an edit. */
 const LIVE_DELAY_MS = 300;
@@ -121,7 +118,7 @@ export class Editing {
       this.liveFailure = null;
     } catch (error) {
       // Keep showing the last edit that could be previewed.
-      if (asked === this.#asked) this.liveFailure = describe(error, "edit");
+      if (asked === this.#asked) this.liveFailure = failureOf(error, "edit");
     }
   }
 
@@ -430,7 +427,7 @@ class Session {
       if (row.editing === editing) row.editing = null;
       return true;
     } catch (error) {
-      editing.failure = describe(error, "edit");
+      editing.failure = failureOf(error, "edit");
       return false;
     } finally {
       editing.applying = false;
@@ -471,7 +468,7 @@ class Session {
       this.#replace(row, await call(note.id));
       return true;
     } catch (error) {
-      row.changeFailure = describe(error, "rewrite");
+      row.changeFailure = failureOf(error, "rewrite");
       return false;
     } finally {
       row.rewriting = 0;
@@ -489,7 +486,7 @@ class Session {
     try {
       this.#replace(row, await api.undoDraft(note.id));
     } catch (error) {
-      row.changeFailure = describe(error, "undo");
+      row.changeFailure = failureOf(error, "undo");
     } finally {
       row.undoing = false;
     }
@@ -514,7 +511,7 @@ class Session {
         // Only once saved: a failed save leaves the problems to decide on.
         row.issuesKept = true;
       } catch (error) {
-        row.failure = describe(error, "save");
+        row.failure = failureOf(error, "save");
         row.state = "ready";
       }
     });
@@ -562,7 +559,7 @@ class Session {
       row.pick = 0;
       row.state = "ready";
     } catch (error) {
-      row.failure = describe(error, "generate");
+      row.failure = failureOf(error, "generate");
       row.state = "failed";
     }
     this.#pump();
@@ -578,11 +575,6 @@ class Session {
       this.#timer = null;
     }
   }
-}
-
-function describe(error: unknown, during: Failure["during"]): Failure {
-  if (error instanceof ApiError) return { code: error.code, detail: error.detail, during };
-  return { code: "server", detail: "", during };
 }
 
 export const session = new Session();

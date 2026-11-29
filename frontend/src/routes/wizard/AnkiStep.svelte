@@ -3,8 +3,7 @@
   import StepNav from "../../components/StepNav.svelte";
   import type { AnkiBackend, Direction } from "../../lib/api";
   import { AnkiSetup, type Failure } from "../../lib/ankiSetup.svelte";
-  import { t, type MessageKey } from "../../lib/i18n.svelte";
-  import en from "../../lib/locales/en.json";
+  import { t, tCode, type MessageKey } from "../../lib/i18n.svelte";
 
   /** `settings`: Settings → Anki; every action here saves itself, so no footer. */
   let {
@@ -43,10 +42,8 @@
 
   function failureText(failure: Failure | null): string {
     if (!failure) return "";
-    const known = `anki.err.${failure.code}`;
     // An unknown server code falls back to the generic message.
-    const key = (known in en ? known : "anki.err.error") as MessageKey;
-    return t(key, {
+    return tCode("anki.err", failure.code, {
       url: status?.connect_url ?? "",
       path: status?.collection_path ?? "",
       detail: failure.detail,

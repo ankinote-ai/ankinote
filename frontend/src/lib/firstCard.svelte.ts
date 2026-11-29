@@ -3,7 +3,7 @@
  * Generating can take a minute (text, then audio and image), so it counts
  * the seconds; a failed save keeps the draft, so nothing is regenerated.
  */
-import { api, ApiError, type DraftNote, type SavedNote } from "./api";
+import { api, type ApiFailure, type DraftNote, failureOf, type SavedNote } from "./api";
 import { SAMPLE_WORD } from "./languages";
 
 export class FirstCard {
@@ -16,7 +16,7 @@ export class FirstCard {
   saving = $state(false);
   saved = $state<SavedNote | null>(null);
   /** Error code from the server ("server" when it didn't answer), and its detail. */
-  failure = $state<{ code: string; detail: string; during: "generate" | "save" } | null>(null);
+  failure = $state<(ApiFailure & { during: "generate" | "save" }) | null>(null);
 
   readonly note = $derived(this.notes[this.selected] ?? null);
 
@@ -42,7 +42,7 @@ export class FirstCard {
       this.notes = (await api.generate("word", word)).notes;
       this.selected = 0;
     } catch (error) {
-      this.failure = describe(error, "generate");
+      this.failure = failureOf(error, "generate");
     } finally {
       clearInterval(timer);
       this.generating = false;
@@ -62,14 +62,9 @@ export class FirstCard {
       }
       this.saved = last;
     } catch (error) {
-      this.failure = describe(error, "save");
+      this.failure = failureOf(error, "save");
     } finally {
       this.saving = false;
     }
   }
-}
-
-function describe(error: unknown, during: "generate" | "save") {
-  if (error instanceof ApiError) return { code: error.code, detail: error.detail, during };
-  return { code: "server", detail: "", during };
 }

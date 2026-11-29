@@ -266,6 +266,17 @@ export class ApiError extends Error {
   }
 }
 
+/** Why a request failed: the server's error code and detail, or "server" when it gave none. */
+export type ApiFailure = { code: string; detail: string };
+
+export function failureOf(error: unknown): ApiFailure;
+/** The same, marked with what was being done when it failed. */
+export function failureOf<D extends string>(error: unknown, during: D): ApiFailure & { during: D };
+export function failureOf(error: unknown, during?: string): ApiFailure & { during?: string } {
+  const failure = error instanceof ApiError ? { code: error.code, detail: error.detail } : { code: "server", detail: "" };
+  return during === undefined ? failure : { ...failure, during };
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,

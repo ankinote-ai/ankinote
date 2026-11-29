@@ -2,10 +2,9 @@
   import { untrack } from "svelte";
   import SaveBar from "../../components/SaveBar.svelte";
   import StepNav from "../../components/StepNav.svelte";
-  import { t, type MessageKey } from "../../lib/i18n.svelte";
+  import { t, tCode, type MessageKey } from "../../lib/i18n.svelte";
   import { LanguageSetup } from "../../lib/languageSetup.svelte";
   import { ENDONYM, LANG_TAG, SAMPLE_MEANING, SAMPLE_WORD, sameLanguage } from "../../lib/languages";
-  import en from "../../lib/locales/en.json";
 
   /** `settings`: Settings → Languages, where the footer saves instead of moving on. */
   let {
@@ -38,8 +37,7 @@
 
   const errorText = $derived.by(() => {
     if (!setup.failure) return "";
-    const known = `languages.err.${setup.failure}`;
-    return t((known in en ? known : "languages.err.server") as MessageKey);
+    return tCode("languages.err", setup.failure, {}, "languages.err.server");
   });
 
   async function next() {

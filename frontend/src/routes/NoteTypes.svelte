@@ -3,9 +3,9 @@
   import CardThemePicker from "../components/CardThemePicker.svelte";
   import Pane from "../components/Pane.svelte";
   import type { NoteTypeInfo, NoteTypeItem } from "../lib/api";
-  import { t, type MessageKey } from "../lib/i18n.svelte";
-  import en from "../lib/locales/en.json";
-  import { noteTypes, type Failure } from "../lib/noteTypes.svelte";
+  import { t } from "../lib/i18n.svelte";
+  import { setupErrorText } from "../lib/messages";
+  import { noteTypes } from "../lib/noteTypes.svelte";
   import { link, router } from "../lib/router.svelte";
   import { sectionFor } from "../lib/settings";
   import { cardTheme } from "../lib/cardTheme.svelte";
@@ -88,14 +88,6 @@
     return out;
   });
 
-
-  function errorText(failure: Failure): string {
-    const own = `notetypes.err.${failure.code}`;
-    const anki = `anki.err.${failure.code}`;
-    const key = own in en ? own : anki in en ? anki : "anki.err.error";
-    return t(key as MessageKey, { url: failure.detail, path: "", detail: failure.detail });
-  }
-
   function select(key: string) {
     router.go(`/notetypes/${key}`);
   }
@@ -172,7 +164,7 @@
       <div class="foot" aria-live="polite">
         {#if noteTypes.statusError}
           <p class="error" role="alert">
-            {errorText(noteTypes.statusError)}
+            {setupErrorText(noteTypes.statusError)}
             {@render goFix(noteTypes.statusError.code)}
           </p>
         {:else if noteTypes.status}
@@ -186,7 +178,7 @@
         {/if}
         {#if noteTypes.setupError?.key === "all"}
           <p class="error" role="alert">
-            {errorText(noteTypes.setupError)}
+            {setupErrorText(noteTypes.setupError)}
             {@render goFix(noteTypes.setupError.code)}
           </p>
         {/if}
@@ -254,7 +246,7 @@
           {/if}
           {#if noteTypes.setupError && noteTypes.setupError.key === info.key}
             <p class="error" role="alert">
-              {errorText(noteTypes.setupError)}
+              {setupErrorText(noteTypes.setupError)}
               {@render goFix(noteTypes.setupError.code)}
             </p>
           {/if}

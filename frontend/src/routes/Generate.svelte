@@ -10,18 +10,16 @@
     THINKING,
     type InputIssue,
     type MathError,
-    type MediaGap,
-    type SavedNote,
     type StemType,
   } from "../lib/api";
   import { takesContext, type BracketError } from "../lib/brackets";
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
   import { PictureError, pictureIn, readPicture, type Picture } from "../lib/picture";
-  import { t, type MessageKey } from "../lib/i18n.svelte";
+  import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
+  import { gapText, syncText } from "../lib/messages";
   import { link } from "../lib/router.svelte";
   import { sectionFor } from "../lib/settings";
-  import en from "../lib/locales/en.json";
 
   void session.load();
 
@@ -96,7 +94,7 @@
     if (f.during === "undo") return t("undo.err", { detail: f.detail || f.code });
     if (f.code === "blank") return t("rewrite.err.blank");
     if (f.code === "draft_gone") return t("generate.saveErr.draft_gone");
-    return message("generate.err", f.code, { detail: f.detail });
+    return tCode("generate.err", f.code, { detail: f.detail });
   }
 
   function rewriteSeconds(r: Row): number {
@@ -196,15 +194,10 @@
     event.currentTarget.value = "";
   }
 
-  function message(prefix: string, code: string, vars: Record<string, string> = {}): string {
-    const key = `${prefix}.${code}`;
-    return t((key in en ? key : `${prefix}.error`) as MessageKey, vars);
-  }
-
   function failureText(r: Row): string {
     const f = r.failure;
     if (!f) return "";
-    return message(f.during === "generate" ? "generate.err" : "generate.saveErr", f.code, {
+    return tCode(f.during === "generate" ? "generate.err" : "generate.saveErr", f.code, {
       detail: f.detail,
     });
   }
@@ -242,18 +235,6 @@
   function issueTitle(r: Row, issue: InputIssue): string {
     if (issue.kind === "several" && r.kind === "sentence") return t("generate.issue.severalSentences");
     return t(`generate.issue.${issue.kind}` as MessageKey);
-  }
-
-  function gapText(gap: MediaGap): string {
-    return t(`gap.${gap.kind}.${gap.reason}` as MessageKey, { detail: gap.detail });
-  }
-
-  function syncText(saved: SavedNote): string {
-    const sync = saved.sync;
-    if (!sync) return t("sync.desktop");
-    if (sync.error) return t("sync.error");
-    if (sync.state === "idle") return t("sync.done");
-    return t("sync.pending");
   }
 
   function onFieldKey(event: KeyboardEvent) {
