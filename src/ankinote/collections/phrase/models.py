@@ -2,9 +2,14 @@
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-from ankinote.collections.common import InputIssues
+from ankinote.collections.common import (
+    WORD_ISSUE_KINDS,
+    InputIssue,
+    InputIssues,
+    only_kinds,
+)
 from ankinote.collections.editing import Form, Lines, Rows, Text
 
 
@@ -43,6 +48,11 @@ class PhraseModel(BaseModel):
     associations: list[str] = Field(default_factory=list, max_length=5)
     # Problems with the input the model reported; never stored on the note.
     input_issues: InputIssues = Field(default_factory=list)
+
+    @field_validator("input_issues")
+    @classmethod
+    def _asked_kinds(cls, issues: list[InputIssue]) -> list[InputIssue]:
+        return only_kinds(issues, WORD_ISSUE_KINDS)
 
     @model_validator(mode="after")
     def validate_content(self) -> PhraseModel:

@@ -93,21 +93,14 @@ async def test_a_line_with_two_sentences_is_flagged_not_silently_kept():
 
 
 @pytest.mark.asyncio
-async def test_a_kept_typo_is_flagged_with_its_correction():
-    service = FakeTextService(RECIEVE_ANSWER)
-    collection = WordCollection(
-        None,
-        text_model="m",
-        text_service=service,
-        image_service=None,
-        tts_service=None,
-        **_languages(),
-    )
+async def test_word_prompt_asks_for_problems_too():
+    service = FakeTextService(RECEIVE_ANSWER)
+    collection = _word_collection(service)
 
     cards = await collection.generate_cards("recieve")
 
     [issue] = input_issues("recieve", cards)
-    assert (issue.kind, issue.correction) == ("typo", "receive")
+    assert (issue.kind, issue.correction) == ("corrected", "receive")
     assert "input_issues" in str(service.messages[0]["content"])
 
 
@@ -299,3 +292,71 @@ def test_a_correction_that_is_the_input_says_nothing():
         )()
 
     assert input_issues("receive", [Card()]) == []
+
+
+# -- What models actually send: nulls, odd case, one object, stray kinds -------
+
+
+@pytest.mark.asyncio
+async def test_a_correction_with_null_fields_still_reaches_the_user():
+    """Models write null for fields that don't apply; dropping the issue would
+    hide that the card was made for another spelling."""
+    answer = [
+        {
+            **RECEIVE_ANSWER[0],
+            "input_issues": [
+                {
+                    "kind": "Corrected",
+                    "note": None,
+                    "correction": "receive",
+                    "parts": None,
+                }
+            ],
+        }
+    ]
+    cards = await _word_collection(FakeTextService(answer)).generate_cards("recieve")
+
+    assert input_issues("recieve", cards) == [
+        InputIssue(kind="corrected", correction="receive")
+    ]
+
+
+@pytest.mark.asyncio
+async def test_a_single_problem_not_in_a_list_is_kept():
+    answer = {**TWO_SENTENCES_ANSWER, "input_issues": {"kind": "fragment"}}
+    collection = SentenceCollection(
+        None,
+        text_model="m",
+        text_service=FakeTextService(answer),
+        tts_service=None,
+        **_languages(),
+    )
+
+    cards = await collection.generate_cards(TWO_SENTENCES)
+
+    assert [i.kind for i in input_issues(TWO_SENTENCES, cards)] == ["fragment"]
+
+
+@pytest.mark.asyncio
+async def test_a_kind_the_card_type_never_asks_for_is_dropped():
+    """A word card corrects a misspelling (``corrected``); a ``typo`` there
+    would tell the agent the card kept the mistake."""
+    cards = await _word_collection(FakeTextService(RECIEVE_ANSWER)).generate_cards(
+        "recieve"
+    )
+
+    assert input_issues("recieve", cards) == []
+
+
+@pytest.mark.parametrize("package", ["word", "phrase"])
+def test_word_and_phrase_kinds_leave_room_for_the_context_rules(package):
+    from importlib.resources import files
+
+    rules = (
+        files(f"ankinote.collections.{package}.prompts")
+        .joinpath("input_issues.md")
+        .read_text(encoding="utf-8")
+    )
+
+    assert "Use only these kinds:" not in rules
+    assert "context rules" in rules

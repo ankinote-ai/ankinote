@@ -2,9 +2,14 @@
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from ankinote.collections.common import InputIssues
+from ankinote.collections.common import (
+    SENTENCE_ISSUE_KINDS,
+    InputIssue,
+    InputIssues,
+    only_kinds,
+)
 from ankinote.collections.editing import Form, Lines, Rows, Text
 
 
@@ -34,6 +39,11 @@ class SentenceModel(BaseModel):
     phrases: list[PhraseModel] = []
     # Problems with the input the model reported; never stored on the note.
     input_issues: InputIssues = Field(default_factory=list)
+
+    @field_validator("input_issues")
+    @classmethod
+    def _asked_kinds(cls, issues: list[InputIssue]) -> list[InputIssue]:
+        return only_kinds(issues, SENTENCE_ISSUE_KINDS)
 
 
 # What a user may change before saving, in the order the card shows it.

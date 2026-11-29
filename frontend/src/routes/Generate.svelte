@@ -630,9 +630,12 @@
                   {/if}
                   {#if issue.kind === "corrected"}
                     <span class="made">{t("generate.issue.madeAs", { text: issue.correction ?? "", typed: row.text })}</span>
-                    <button class="secondary small" onclick={() => session.replaceLine(row, [row.text], true)}>
-                      {t("generate.issue.useTyped", { text: row.text })}
-                    </button>
+                    {#if !row.asTyped}
+                      <!-- Already asked for as typed: asking again would loop. -->
+                      <button class="secondary small" onclick={() => session.replaceLine(row, [row.text], true)}>
+                        {t("generate.issue.useTyped", { text: row.text })}
+                      </button>
+                    {/if}
                   {:else if issue.correction}
                     <button class="secondary small" onclick={() => session.replaceLine(row, [issue.correction!])}>
                       {t("generate.issue.use", { text: issue.correction })}

@@ -2,9 +2,14 @@
 
 from dataclasses import dataclass
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from ankinote.collections.common import InputIssues
+from ankinote.collections.common import (
+    WORD_ISSUE_KINDS,
+    InputIssue,
+    InputIssues,
+    only_kinds,
+)
 from ankinote.collections.editing import Form, Lines, Rows, Text
 
 
@@ -40,6 +45,11 @@ class WordModel(BaseModel):
     etymology_or_memory: str | None = None
     # Problems with the input the model reported; never stored on the note.
     input_issues: InputIssues = Field(default_factory=list)
+
+    @field_validator("input_issues")
+    @classmethod
+    def _asked_kinds(cls, issues: list[InputIssue]) -> list[InputIssue]:
+        return only_kinds(issues, WORD_ISSUE_KINDS)
 
 
 # What a user may change before saving, in the order the card shows it.

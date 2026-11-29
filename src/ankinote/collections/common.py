@@ -1,6 +1,7 @@
 """Common utilities for collection modules."""
 
 import asyncio
+import functools
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -8,7 +9,14 @@ from importlib.resources import files
 from typing import Annotated, Any, Literal, TypeVar, cast
 
 from loguru import logger
-from pydantic import BaseModel, BeforeValidator, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    Field,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+)
 
 from ankinote import card_labels, card_theme
 from ankinote.card_theme import CardTheme
@@ -55,10 +63,37 @@ class InputIssue(BaseModel):
     correction: str | None = None
     parts: list[str] = Field(default_factory=list)
 
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _lower_kind(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("note", "parts", mode="before")
+    @classmethod
+    def _null_is_empty(cls, value: object, info: ValidationInfo) -> object:
+        # Models write null for a field that doesn't apply.
+        if value is None:
+            return [] if info.field_name == "parts" else ""
+        return value
+
+
+# The kinds each card type's ``input_issues.md`` (and ``context.md``) asks
+# for: words and phrases share one set, sentences have their own.
+WORD_ISSUE_KINDS: frozenset[IssueKind] = frozenset(
+    {"corrected", "wrong_language", "several", "context_mismatch"}
+)
+SENTENCE_ISSUE_KINDS: frozenset[IssueKind] = frozenset(
+    {"typo", "several", "fragment", "wrong_language"}
+)
+
 
 def _valid_issues(value: object) -> list[InputIssue]:
     """The issues that parse; a malformed one never fails the card."""
+    if isinstance(value, dict):
+        value = [value]
     if not isinstance(value, list):
+        if value is not None:
+            logger.warning(f"Ignoring input issues that aren't a list: {value!r}")
         return []
     issues: list[InputIssue] = []
     for item in cast(list[Any], value):
@@ -71,6 +106,25 @@ def _valid_issues(value: object) -> list[InputIssue]:
 
 InputIssues = Annotated[list[InputIssue], BeforeValidator(_valid_issues)]
 """A language model's ``input_issues``: lenient, never stored on the note."""
+
+
+def only_kinds(
+    issues: list[InputIssue], kinds: frozenset[IssueKind]
+) -> list[InputIssue]:
+    """The ``issues`` of the ``kinds`` a card type asks for.
+
+    Another kind means something else on this card type (a ``typo`` on a word
+    card would say the card kept the mistake), so it is dropped.
+
+    :param issues: what the model reported.
+    :param kinds: the kinds the card type's prompt asks for.
+    :returns: the issues of those kinds, in order.
+    """
+    kept = [issue for issue in issues if issue.kind in kinds]
+    for issue in issues:
+        if issue.kind not in kinds:
+            logger.warning(f"Ignoring an input issue this card can't have: {issue}")
+    return kept
 
 
 def input_issues(source: str, cards: Iterable[Any]) -> list[InputIssue]:
@@ -256,11 +310,18 @@ def create_prompt_loader[KT](
                 f"Available keys: {list(key_to_filename.keys())}"
             )
 
-        return (
-            files(f"{package}.prompts").joinpath(filename).read_text(encoding="utf-8")
-        )
+        return read_prompt(package, filename)
 
     return _load_prompt
+
+
+@functools.cache
+def read_prompt(package: str, filename: str) -> str:
+    """The text of ``<package>.prompts/<filename>``, read once per process.
+
+    :raises FileNotFoundError: there is no such prompt.
+    """
+    return files(f"{package}.prompts").joinpath(filename).read_text(encoding="utf-8")
 
 
 def with_input_issues(package: str, system_prompt: str) -> str:
@@ -269,12 +330,7 @@ def with_input_issues(package: str, system_prompt: str) -> str:
     The rules are ``<package>.prompts/input_issues.md``, appended to the
     system prompt (before any context rules).
     """
-    rules = (
-        files(f"{package}.prompts")
-        .joinpath("input_issues.md")
-        .read_text(encoding="utf-8")
-    )
-    return f"{system_prompt}\n\n{rules}"
+    return f"{system_prompt}\n\n{read_prompt(package, 'input_issues.md')}"
 
 
 def with_as_typed(user_message: str, as_typed: bool) -> str:
@@ -306,9 +362,7 @@ def with_context(
     context = (context or "").strip()
     if not context:
         return system_prompt, user_message
-    rules = (
-        files(f"{package}.prompts").joinpath("context.md").read_text(encoding="utf-8")
-    )
+    rules = read_prompt(package, "context.md")
     return f"{system_prompt}\n\n{rules}", f"{user_message}\nContext: {context}"
 
 
