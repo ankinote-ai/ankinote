@@ -5,6 +5,7 @@
   import SaveBar from "../../components/SaveBar.svelte";
   import StepNav from "../../components/StepNav.svelte";
   import { t, type MessageKey } from "../../lib/i18n.svelte";
+  import { displayModel } from "../../lib/modelName";
   import { ModelSetup, OFF } from "../../lib/modelSetup.svelte";
   import type { Provider } from "../../lib/api";
 
@@ -47,7 +48,7 @@
       const unsupported = !main?.models[route];
       return { text: unsupported ? t("model.plan.unsupported", { name: main?.label ?? "" }) : t("model.off"), model: "" };
     }
-    return { text: setup.label(r.provider), model: r.model.replace(/^[a-z_]+\//, "") };
+    return { text: setup.label(r.provider), model: displayModel(r.model) };
   }
 
   function refreshOptions() {
@@ -163,7 +164,7 @@
           <li>
             <span>{t(`model.route.${route}` as MessageKey)}</span>
             {#if setup.sameAsMain(route)}
-              <span class="model">{setup.routes[route].model.replace(/^[a-z]+\//, "")}</span>
+              <span class="model">{displayModel(setup.routes[route].model)}</span>
             {:else}
               {@const other = elsewhere(route)}
               <span class="other">

@@ -37,7 +37,9 @@
   let css = $state<string | null>(null);
   let mathText = $state<string | null>(null);
 
-  const card = $derived(cards[Math.min(index, cards.length - 1)]!);
+  /** The template shown: another note may have fewer than the one before. */
+  const shown = $derived(Math.max(0, Math.min(index, cards.length - 1)));
+  const card = $derived(cards[shown]!);
   const math = $derived(note.kind === "stem");
 
   // Anki's reviewer draws the replay button itself; this is its look, so the
@@ -109,7 +111,7 @@
   // Send the card once the frame is ready, and again on every change.
   $effect(() => {
     const mode = (night ?? theme.dark) ? " nightMode night_mode" : "";
-    const content = { html: back ? card.back : card.front, cls: `card card${index + 1}${mode}` };
+    const content = { html: back ? card.back : card.front, cls: `card card${shown + 1}${mode}` };
     if (!frameDoc || readyDoc !== frameDoc.id) return;
     let stale = false;
     void inlineImages(content.html).then((html) => {
@@ -142,7 +144,7 @@
     {#if note.cards.length > 1}
       <div class="segments" role="radiogroup" aria-label={t("preview.template")}>
         {#each note.cards as c, i (c.name)}
-          <button role="radio" aria-checked={index === i} class:on={index === i} onclick={() => (index = i)}>
+          <button role="radio" aria-checked={shown === i} class:on={shown === i} onclick={() => (index = i)}>
             {c.name}
           </button>
         {/each}

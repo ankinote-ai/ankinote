@@ -116,7 +116,7 @@
 
         {#if note.gaps.length}
           <ul class="gaps">
-            {#each note.gaps as gap (gap.kind)}
+            {#each note.gaps as gap, i (i)}
               <li>{gapText(gap)}</li>
             {/each}
           </ul>

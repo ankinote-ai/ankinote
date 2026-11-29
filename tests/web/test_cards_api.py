@@ -1083,6 +1083,47 @@ async def test_a_saved_stem_card_with_a_new_front_updates_the_same_note(
     assert sorted(stored.tags) == ["AI-generated", "Classical_Mechanics", "Physics"]
 
 
+async def test_a_saved_stem_card_made_again_updates_the_same_note(
+    api: httpx.AsyncClient, models: dict[str, Any], ankiweb: dict[str, Any]
+) -> None:
+    """Regenerate on a saved row: the new card replaces the saved note, even
+    with a new front, and keeps its type rather than being sorted again."""
+    await builtin(api)
+    await login(api)
+    await _gemini(api, image=False)
+    note = await _stem(api, models)
+    first = (await api.post(f"/api/cards/drafts/{note['id']}/save")).json()
+    models["prompts"].clear()
+
+    again = await _stem(
+        api,
+        models,
+        answer={**NEWTON, "front": "State Newton's second law."},
+        replaces=note["id"],
+    )
+    saved = (await api.post(f"/api/cards/drafts/{again['id']}/save")).json()
+
+    assert len(models["prompts"]) == 1  # the saved card's type, no classifying
+    assert saved["note_id"] == first["note_id"]
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    stored = await runtime.submit(lambda col: col.get_note(first["note_id"]))
+    assert stored["front"] == "State Newton's second law."
+
+
+async def test_only_a_stem_card_replaces_a_draft(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api, image=False)
+
+    response = await api.post(
+        "/api/cards/word", json={"text": "bank", "replaces": "abc"}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "replaces_not_supported"
+
+
 # -- STEM from a picture ----------------------------------------------------
 
 PICTURE = b"\x89PNG-a-photographed-problem"

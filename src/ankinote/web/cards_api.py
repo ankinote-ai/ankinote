@@ -316,6 +316,14 @@ class GenerateIn(BaseModel):
             "the card for a correction of it."
         ),
     )
+    replaces: str | None = Field(
+        default=None,
+        max_length=64,
+        description=(
+            "STEM only: the draft this makes again. Once that draft was saved, "
+            "saving this one updates its note, and the card keeps its type."
+        ),
+    )
 
 
 def _fail(status: int, code: str, detail: str = "") -> HTTPException:
@@ -354,6 +362,8 @@ def _request_input(kind: Kind, body: GenerateIn) -> tuple[str, bytes | None]:
         raise _fail(422, "image_not_supported")
     if body.thinking is not None and kind != "stem":
         raise _fail(422, "thinking_not_supported")
+    if body.replaces is not None and kind != "stem":
+        raise _fail(422, "replaces_not_supported")
     picture = (
         None if body.reference_image is None else _decode_picture(body.reference_image)
     )
@@ -451,6 +461,9 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     native = Language(settings.defaults.native_language)
     target = Language(settings.defaults.target_language)
     source, picture = _request_input(kind, body)
+    replaced = _saved_draft(body.replaces)
+    # Made again, a saved card keeps its type: another would be another note.
+    card_type = body.card_type or (_card_type(replaced) if replaced else None)
     text = active_profile(settings, "text")
     if text is None:
         raise _fail(409, "no_text_model")
@@ -479,7 +492,7 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
         tts=optional_speech_service(settings, target)
         if body.audio and kind != "stem"
         else None,
-        card_type=body.card_type if kind == "stem" else None,
+        card_type=card_type if kind == "stem" else None,
         reasoning_effort=stem_reasoning_effort(body.thinking, text)
         if kind == "stem"
         else None,
@@ -532,6 +545,8 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
             if body.reference_image
             else "image/png",
             thinking=body.thinking,
+            # Made again from a saved draft: saving updates the same note.
+            saved=replaced.saved if replaced else None,
         )
         _keep(draft)
         notes.append(_draft_out(draft, _for_draft(draft)))
@@ -589,6 +604,15 @@ async def sample_note(
 
 def _timeout(kind: Kind) -> int:
     return STEM_TIMEOUT_SECONDS if kind == "stem" else GENERATE_TIMEOUT_SECONDS
+
+
+def _saved_draft(draft_id: str | None) -> Draft | None:
+    """The saved STEM draft a new one makes again; ``None`` if it was never
+    saved, or is gone (only the last drafts are kept)."""
+    draft = _drafts.get(draft_id) if draft_id else None
+    if draft is None or draft.kind != "stem" or draft.saved is None:
+        return None
+    return draft
 
 
 def _card_type(draft: Draft) -> CardType | None:

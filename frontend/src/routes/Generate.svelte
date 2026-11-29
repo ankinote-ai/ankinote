@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from "svelte";
+
   import CardPreview from "../components/CardPreview.svelte";
   import FieldEditor from "../components/FieldEditor.svelte";
   import Pane from "../components/Pane.svelte";
@@ -40,6 +42,8 @@
   const stem = $derived(session.kind === "stem");
   /** One line to type in; STEM is a whole question, so it keeps the big box. */
   const compact = $derived(phone && !stem);
+  /** A single-line input would drop the line breaks of several lines. */
+  const oneLine = $derived(compact && !input.includes("\n"));
   const lines = $derived(
     stem ? (input.trim() || picture ? 1 : 0) : input.split("\n").filter((line) => line.trim()).length,
   );
@@ -156,11 +160,23 @@
 
   /** Ctrl+V with a picture on the clipboard attaches it; text pastes as usual. */
   function onPaste(event: ClipboardEvent) {
+    if (oneLine) return pasteLines(event);
     if (!stem) return;
     const file = pictureIn(event.clipboardData?.files);
     if (!file) return;
     event.preventDefault();
     void attach(file);
+  }
+
+  /** Several lines pasted on a phone: keep them, and show them in a box. */
+  function pasteLines(event: ClipboardEvent) {
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    if (!text.includes("\n") || !(field instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    const start = field.selectionStart ?? input.length;
+    const end = field.selectionEnd ?? input.length;
+    input = input.slice(0, start) + text.replace(/\r\n?/g, "\n") + input.slice(end);
+    void tick().then(() => field?.focus());
   }
 
   function onDrop(event: DragEvent) {
@@ -361,11 +377,12 @@
 
       <label class="prompt" class:stem ondragover={onDragOver} ondrop={onDrop}>
         <span class="mark" aria-hidden="true">&gt;</span>
-        {#if compact}
+        {#if oneLine}
           <input
             bind:this={field}
             bind:value={input}
             onkeydown={onFieldKey}
+            onpaste={onPaste}
             placeholder={session.kind === "stem" ? "" : t(`generate.placeholderPhone.${session.kind}`)}
             aria-label={t("generate.input")}
             autocomplete="off"
@@ -658,7 +675,7 @@
         {/if}
         {#if note.gaps.length}
           <ul class="gaps">
-            {#each note.gaps as gap (gap.kind)}
+            {#each note.gaps as gap, i (i)}
               <li>{gapText(gap)} {@render goFix(gap.reason)}</li>
             {/each}
           </ul>

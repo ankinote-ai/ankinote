@@ -32,17 +32,20 @@ function toDataUri(blob: Blob): Promise<string> {
   });
 }
 
-/** A same-origin file as a `data:` URI (its own URL when it can't be fetched). */
-export function dataUri(url: string): Promise<string> {
-  return once(`data:${url}`, async () => {
-    try {
+/**
+ * A same-origin file as a `data:` URI (its own URL when it can't be fetched).
+ * A failure isn't kept: the next card asks again.
+ */
+export async function dataUri(url: string): Promise<string> {
+  try {
+    return await once(`data:${url}`, async () => {
       const response = await fetch(url, { credentials: "same-origin" });
-      if (!response.ok) return url;
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       return await toDataUri(await response.blob());
-    } catch {
-      return url;
-    }
-  });
+    });
+  } catch {
+    return url;
+  }
 }
 
 /** The page's own paths only: `/api/...`, not other sites or protocols. */

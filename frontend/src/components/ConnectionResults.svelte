@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ROUTES, type Route, type RouteCheck } from "../lib/api";
   import { t, type MessageKey } from "../lib/i18n.svelte";
+  import { displayModel } from "../lib/modelName";
   import type { ModelSetup } from "../lib/modelSetup.svelte";
 
   /** `settings`: already on Settings → Models, so "change it later there" is left out. */
@@ -45,7 +46,7 @@
     <li class={check.status}>
       <span class="route">{t(`model.route.${route}` as MessageKey)}</span>
       <span class="status"><span aria-hidden="true">{GLYPH[check.status]}</span> {statusLabel(check)}</span>
-      <span class="model">{check.model.replace(/^[a-z]+\//, "")}</span>
+      <span class="model">{displayModel(check.model)}</span>
       {#if text}<p class="msg">{text}</p>{/if}
       {#if check.detail && !repeated(i)}<p class="detail">{check.detail}</p>{/if}
     </li>

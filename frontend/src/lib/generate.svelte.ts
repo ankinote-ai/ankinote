@@ -500,7 +500,6 @@ class Session {
     if (row.rewriting || row.undoing) return;
     if (row.editing && !(await this.applyEdit(row))) return;
     if (!row.saveable) return;
-    row.issuesKept = true;
     row.state = "saving";
     row.failure = null;
     const run = this.#saving.then(async () => {
@@ -512,6 +511,8 @@ class Session {
         }
         row.saved = last;
         row.state = "saved";
+        // Only once saved: a failed save leaves the problems to decide on.
+        row.issuesKept = true;
       } catch (error) {
         row.failure = describe(error, "save");
         row.state = "ready";
@@ -549,6 +550,8 @@ class Session {
       reference_image: row.picture && { data: row.picture.data, mime: row.picture.mime },
       context: row.context,
       as_typed: row.asTyped || undefined,
+      // Made again: a saved STEM card updates its note, even with a new front.
+      replaces: row.kind === "stem" ? row.notes[0]?.id : undefined,
     };
     row.asked = { image: options.image, audio: options.audio };
     try {

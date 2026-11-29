@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Route } from "../lib/api";
   import { t, type MessageKey } from "../lib/i18n.svelte";
+  import { displayModel } from "../lib/modelName";
   import { CUSTOM, OFF, type ModelSetup } from "../lib/modelSetup.svelte";
 
   let { setup, route }: { setup: ModelSetup; route: Route } = $props();
@@ -133,7 +134,7 @@
         {t("model.isRecommended")}
       {:else if recommended}
         <button class="link" onclick={() => (r.model = recommended)}>
-          {t("model.useRecommended", { model: recommended.replace(/^[a-z]+\//, "") })}
+          {t("model.useRecommended", { model: displayModel(recommended) })}
         </button>
       {/if}
       {#if same}<span class="same"> · {t("model.sameKey")}</span>{/if}

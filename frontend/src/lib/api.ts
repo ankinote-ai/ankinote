@@ -336,6 +336,8 @@ export const api = {
       as_typed?: boolean;
       /** STEM: omit for medium (a custom endpoint: its own default). */
       thinking?: Thinking;
+      /** STEM: the draft this makes again; once saved, saving updates its note. */
+      replaces?: string;
     } = {},
   ) =>
     request<{ notes: DraftNote[]; issues?: InputIssue[] }>("POST", `/api/cards/${kind}`, {
