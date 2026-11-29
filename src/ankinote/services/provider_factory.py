@@ -7,6 +7,7 @@ from ankinote.services.ai import (
     ImageGenerationService,
     LiteLLMImageService,
     LiteLLMTextService,
+    Thinking,
     resolve_thinking,
 )
 from ankinote.services.fal import FalImageService
@@ -27,12 +28,19 @@ def _completion_base(profile: ProviderProfile) -> str | None:
     return base or None
 
 
+def _is_custom(profile: ProviderProfile) -> bool:
+    """An OpenAI-compatible endpoint of the user's own: routed as OpenAI, and
+    sent no ``reasoning_effort`` it didn't ask for (a local server may reject
+    the parameter)."""
+    return profile.vendor == CUSTOM_VENDOR
+
+
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     """Assemble a text service from the active text provider profile."""
     return LiteLLMTextService(
         api_base=_completion_base(profile),
         api_key=profile.api_key or None,
-        force_openai_route=profile.vendor == CUSTOM_VENDOR,
+        force_openai_route=_is_custom(profile),
     )
 
 
@@ -42,13 +50,17 @@ def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
 STEM_THINKING = "medium"
 
 
-def stem_reasoning_effort(choice: str | None, profile: ProviderProfile) -> str | None:
+def stem_reasoning_effort(
+    choice: Thinking | None, profile: ProviderProfile
+) -> str | None:
     """The ``reasoning_effort`` for STEM cards from a thinking ``choice``.
 
-    No choice means :data:`STEM_THINKING`, except on a custom endpoint, which
-    keeps the model's default: a local server may reject the parameter.
+    :param choice: the level picked; ``None`` means :data:`STEM_THINKING`,
+        except on a custom endpoint, which keeps the model's default.
+    :param profile: the text provider the card is made with.
+    :returns: the ``reasoning_effort`` to send, or ``None`` to send none.
     """
-    unset = None if profile.vendor == CUSTOM_VENDOR else STEM_THINKING
+    unset = None if _is_custom(profile) else STEM_THINKING
     return resolve_thinking(choice, unset=unset)
 
 
@@ -69,7 +81,7 @@ def build_image_service(
         image_size=image_size,
         api_key=profile.api_key or None,
         api_base=profile.base_url or None,
-        force_openai_route=profile.vendor == CUSTOM_VENDOR,
+        force_openai_route=_is_custom(profile),
     )
 
 

@@ -101,7 +101,9 @@ class StemCollection:
             text_service: Shared text generation service
             image_service: Optional image generation service for diagrams
             reasoning_effort: Extended-thinking level forwarded to the provider;
-                ``None`` keeps the provider default (thinking on)
+                ``None`` sends none, so the provider's default applies. The CLI
+                and the web app pick it with ``stem_reasoning_effort``
+                (medium unless chosen otherwise).
         """
         self.card_type = card_type
         self.deck_name = deck_name

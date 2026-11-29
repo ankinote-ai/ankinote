@@ -265,7 +265,7 @@ class StemGenerator:
 
         The AI automatically determines the card type and decides
         whether a diagram is needed. ``reasoning_effort`` is forwarded to the
-        provider; ``None`` keeps the provider default (extended thinking on).
+        provider; ``None`` sends none, so the provider's default applies.
 
         ``reference_image``, when supplied, is source material for the AI to
         solve from (e.g. a photographed problem); it requires a

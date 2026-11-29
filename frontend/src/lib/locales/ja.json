@@ -416,7 +416,7 @@
   "generate.stemTypeHint": "「自動」ではモデルが合う種類を選びます。",
   "generate.diagram": "図",
   "generate.thinking": "思考の深さ",
-  "generate.thinking.auto": "自動（中）",
+  "generate.thinking.auto": "自動",
   "generate.thinking.off": "オフ",
   "generate.thinking.low": "低",
   "generate.thinking.medium": "中",

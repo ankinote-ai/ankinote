@@ -24,6 +24,7 @@ from ankinote.cli.factory import (
     model_options,
 )
 from ankinote.collections.stem import CardType, StemCollection
+from ankinote.services.ai import Thinking
 
 
 def collection_options(cmd):
@@ -47,7 +48,7 @@ def build_options(
     image_size: int | None,
     profile: str | None = None,
     image_profile: str | None = None,
-    thinking: str | None = None,
+    thinking: Thinking | None = None,
     card_type: str = "auto",
 ) -> StemCollectionOptions:
     """Convert CLI parameters to typed collection options."""

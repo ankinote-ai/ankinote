@@ -416,7 +416,7 @@
   "generate.stemTypeHint": "Auto deja que el modelo elija el tipo que encaje.",
   "generate.diagram": "Diagramas",
   "generate.thinking": "Profundidad de razonamiento",
-  "generate.thinking.auto": "Auto (medio)",
+  "generate.thinking.auto": "Auto",
   "generate.thinking.off": "Desactivado",
   "generate.thinking.low": "Bajo",
   "generate.thinking.medium": "Medio",

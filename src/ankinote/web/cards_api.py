@@ -173,7 +173,8 @@ def _build(
     """The collection for ``kind``; without services it can only save.
 
     A STEM collection for a draft has the draft's type; ``None`` (generating
-    only) lets the model choose it.
+    only) lets the model choose it. ``reasoning_effort`` is for STEM only:
+    language cards always run with thinking off here.
     """
     text_service = text_service or LiteLLMTextService()
     if kind == "stem":
@@ -295,8 +296,9 @@ class GenerateIn(BaseModel):
     thinking: Thinking | None = Field(
         default=None,
         description=(
-            "STEM only: how hard the model thinks, also for rewrites and fixes "
-            "of the card. Omit for medium (a custom endpoint: its own default)."
+            "STEM only (422 thinking_not_supported otherwise): how hard the "
+            "model thinks, also for rewrites and fixes of the card. Omit for "
+            "medium (a custom endpoint: its own default)."
         ),
     )
     context: str | None = Field(
@@ -350,6 +352,8 @@ def _request_input(kind: Kind, body: GenerateIn) -> tuple[str, bytes | None]:
         raise _fail(422, "context_too_long", str(_CONTEXT_LIMIT))
     if body.reference_image is not None and kind != "stem":
         raise _fail(422, "image_not_supported")
+    if body.thinking is not None and kind != "stem":
+        raise _fail(422, "thinking_not_supported")
     picture = (
         None if body.reference_image is None else _decode_picture(body.reference_image)
     )

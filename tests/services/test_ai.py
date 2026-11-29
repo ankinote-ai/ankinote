@@ -12,6 +12,7 @@ from ankinote.services.ai import (
     IMAGE_GENERATION_TIMEOUT_SECONDS,
     TEXT_GENERATION_TIMEOUT_SECONDS,
     THINKING_CHOICES,
+    THINKING_TEXT_TIMEOUT_SECONDS,
     GenerationTimeoutError,
     LiteLLMImageService,
     LiteLLMTextService,
@@ -57,7 +58,7 @@ async def test_litellm_text_service_forwards_completion_args(
         stream=False,
         temperature=0.2,
         drop_params=True,
-        timeout=TEXT_GENERATION_TIMEOUT_SECONDS,
+        timeout=THINKING_TEXT_TIMEOUT_SECONDS,
         num_retries=0,
     )
 
@@ -209,7 +210,7 @@ async def test_litellm_text_service_routes_custom_endpoint_through_openai(
         stream=False,
         temperature=0.2,
         drop_params=True,
-        timeout=TEXT_GENERATION_TIMEOUT_SECONDS,
+        timeout=THINKING_TEXT_TIMEOUT_SECONDS,
         num_retries=0,
         api_base="http://localhost:8000/v1",
         api_key="test-key",
@@ -432,6 +433,7 @@ async def test_litellm_text_service_reports_card_content_timeout(
             model="test",
             messages=[{"role": "user", "content": "hello"}],
             temperature=0.2,
+            reasoning_effort=DISABLE_REASONING,
         )
 
 
@@ -450,3 +452,31 @@ async def test_litellm_image_service_reports_its_180_second_timeout(
         match="Image generation timed out after 180 seconds",
     ):
         await service.generate_image(prompt="draw a cat")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("effort", "seconds"),
+    [
+        (DISABLE_REASONING, TEXT_GENERATION_TIMEOUT_SECONDS),
+        ("high", THINKING_TEXT_TIMEOUT_SECONDS),
+        (None, THINKING_TEXT_TIMEOUT_SECONDS),
+    ],
+)
+async def test_a_call_that_thinks_gets_longer_than_one_that_does_not(
+    mocker: MockerFixture, effort: str | None, seconds: int
+) -> None:
+    """High thinking on a hard STEM problem can take well over a minute."""
+    completion = mocker.patch(
+        "ankinote.services.ai.acompletion",
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))]
+        ),
+    )
+
+    await LiteLLMTextService().generate_text(
+        model="gpt-5", messages=[], reasoning_effort=effort
+    )
+
+    assert completion.await_args.kwargs["timeout"] == seconds
+    assert THINKING_TEXT_TIMEOUT_SECONDS > TEXT_GENERATION_TIMEOUT_SECONDS

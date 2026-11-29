@@ -416,7 +416,7 @@
   "generate.stemTypeHint": "选“自动”时由模型判断合适的类型。",
   "generate.diagram": "示意图",
   "generate.thinking": "思考深度",
-  "generate.thinking.auto": "自动（中）",
+  "generate.thinking.auto": "自动",
   "generate.thinking.off": "关",
   "generate.thinking.low": "低",
   "generate.thinking.medium": "中",

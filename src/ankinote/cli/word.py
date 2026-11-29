@@ -25,7 +25,7 @@ from ankinote.cli.factory import (
     resolve_languages,
     resolve_thinking,
 )
-from ankinote.services.ai import DISABLE_REASONING
+from ankinote.services.ai import DISABLE_REASONING, Thinking
 
 
 def collection_options(cmd):
@@ -41,7 +41,7 @@ def build_options(
     image_size: int | None,
     profile: str | None = None,
     image_profile: str | None = None,
-    thinking: str | None = None,
+    thinking: Thinking | None = None,
 ) -> WordCollectionOptions:
     """Convert CLI parameters to typed collection options."""
     native_language, target_language = resolve_languages(native, target)

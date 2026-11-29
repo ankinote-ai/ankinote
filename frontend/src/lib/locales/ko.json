@@ -416,7 +416,7 @@
   "generate.stemTypeHint": "‘자동’은 모델이 알맞은 유형을 고릅니다.",
   "generate.diagram": "도표",
   "generate.thinking": "사고 깊이",
-  "generate.thinking.auto": "자동(중간)",
+  "generate.thinking.auto": "자동",
   "generate.thinking.off": "끔",
   "generate.thinking.low": "낮음",
   "generate.thinking.medium": "중간",

@@ -15,6 +15,9 @@ from ankinote.utils.img import resize_to_max_edge
 TextMessageContent = str | list[dict[str, object]]
 TextMessage = dict[str, TextMessageContent]
 TEXT_GENERATION_TIMEOUT_SECONDS = 60
+# A call that may think first (any ``reasoning_effort`` but "none"): high
+# thinking on a multi-step STEM problem can take well over a minute.
+THINKING_TEXT_TIMEOUT_SECONDS = 180
 IMAGE_GENERATION_TIMEOUT_SECONDS = 180
 
 
@@ -50,12 +53,14 @@ Thinking = Literal["off", "low", "medium", "high", "default"]
 THINKING_CHOICES: tuple[str, ...] = get_args(Thinking)
 
 
-def resolve_thinking(choice: str | None, *, unset: str | None) -> str | None:
+def resolve_thinking(choice: Thinking | None, *, unset: str | None) -> str | None:
     """Map a "thinking" choice to a ``reasoning_effort`` value.
 
-    ``choice is None`` means no choice was made; the caller's built-in default
-    (*unset*) applies. ``"off"`` disables extended thinking, ``"default"``
-    requests the provider default, and any other value passes straight through.
+    :param choice: ``"off"`` disables extended thinking, ``"default"`` asks
+        for the provider default, and a level passes straight through;
+        ``None`` (no choice made) gives *unset*.
+    :param unset: the caller's built-in default.
+    :returns: the ``reasoning_effort`` to send, or ``None`` to send none.
     """
     if choice is None:
         return unset
@@ -172,12 +177,17 @@ class LiteLLMTextService:
         reasoning_effort: str | None = None,
     ) -> str:
         """Generate text content using LiteLLM chat completion."""
+        timeout = (
+            TEXT_GENERATION_TIMEOUT_SECONDS
+            if reasoning_effort == DISABLE_REASONING
+            else THINKING_TEXT_TIMEOUT_SECONDS
+        )
         completion_kwargs: dict[str, object] = {
             "model": self._resolve_model(model),
             "messages": list(messages),
             "stream": False,
             "drop_params": True,
-            "timeout": TEXT_GENERATION_TIMEOUT_SECONDS,
+            "timeout": timeout,
             "num_retries": 0,
         }
         if temperature is not None and not _GEMINI_DEFAULT_TEMPERATURE.search(
@@ -204,16 +214,14 @@ class LiteLLMTextService:
             completion_kwargs["api_key"] = self._api_key
 
         try:
-            async with asyncio.timeout(TEXT_GENERATION_TIMEOUT_SECONDS):
+            async with asyncio.timeout(timeout):
                 # ``stream=False``: a full response, never a stream wrapper.
                 response = cast(
                     ModelResponse,
                     await acompletion(**completion_kwargs),  # type: ignore[arg-type]
                 )
         except TimeoutError as exc:
-            raise GenerationTimeoutError(
-                "Card content generation", TEXT_GENERATION_TIMEOUT_SECONDS
-            ) from exc
+            raise GenerationTimeoutError("Card content generation", timeout) from exc
         content = response.choices[0].message.content  # pyright: ignore[reportAttributeAccessIssue]
         if not isinstance(content, str):
             raise RuntimeError("AI returned non-string content")  # noqa: TRY004
@@ -313,6 +321,7 @@ __all__ = [
     "IMAGE_GENERATION_TIMEOUT_SECONDS",
     "TEXT_GENERATION_TIMEOUT_SECONDS",
     "THINKING_CHOICES",
+    "THINKING_TEXT_TIMEOUT_SECONDS",
     "AIServiceConfig",
     "AIServiceConfigOverrides",
     "GenerationTimeoutError",

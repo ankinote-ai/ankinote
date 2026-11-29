@@ -396,6 +396,21 @@ async def test_as_typed_keeps_a_word_the_model_would_correct(
     assert second.startswith(first + "\nSpelling: as typed")
 
 
+async def test_thinking_is_only_for_stem(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    """A word card always runs with thinking off here; accepting the level
+    would tell the caller it took effect."""
+    await _gemini(api, image=False)
+
+    response = await api.post(
+        "/api/cards/word", json={"text": "bank", "thinking": "high"}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "thinking_not_supported"
+
+
 async def test_as_typed_is_only_for_words_and_phrases(
     api: httpx.AsyncClient, models: dict[str, Any]
 ) -> None:
@@ -745,7 +760,7 @@ async def test_stem_thinks_at_medium_unless_another_level_is_chosen(
 ) -> None:
     await _gemini(api)
 
-    medium = await _stem(api, models, card_type="formula")
+    await _stem(api, models, card_type="formula")
     high = await _stem(api, models, card_type="formula", thinking="high")
     off = await _stem(api, models, card_type="formula", thinking="off")
 
@@ -756,7 +771,13 @@ async def test_stem_thinks_at_medium_unless_another_level_is_chosen(
     )
     assert rewritten.status_code == 200, rewritten.text
     assert models["efforts"][-1] == "high"
-    assert medium["id"] != off["id"]
+    # So does a LaTeX fix, and a card made with thinking off stays off.
+    fixed = await api.post(
+        f"/api/cards/drafts/{off['id']}/fix-latex",
+        json={"errors": [{"tex": r"\[F = ma", "message": ""}]},
+    )
+    assert fixed.status_code == 200, fixed.text
+    assert models["efforts"][-1] == "none"
 
 
 async def test_stem_on_a_custom_endpoint_keeps_the_model_default(

@@ -16,6 +16,7 @@ from ankinote.services.ai import (
     DEFAULT_AI_SERVICE_CONFIG,
     DISABLE_REASONING,
     THINKING_CHOICES,
+    Thinking,
     resolve_thinking,
 )
 from ankinote.services.anki import AnkiCollectionClient
@@ -184,7 +185,7 @@ class StemCollectionOptions:
     image_model: str | None = None
     image_size: int | None = None
     # The --thinking choice; None picks the STEM default for the provider.
-    thinking: str | None = None
+    thinking: Thinking | None = None
     card_type: CardType | None = None
     profile: str | None = None
     image_profile: str | None = None
