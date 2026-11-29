@@ -8,8 +8,7 @@ framework, or API. Last reorganized 2026-11-25.
 - **Small follow-ups**: [unscheduled, independent of each other](#small-follow-ups).
 - **Waiting for demand**: [built only once users ask](#waiting-for-demand).
 - **Later ideas**: [CLI as an agent's tool](#the-cli-as-an-agents-tool),
-  [2.0 custom card types](#20-candidate-custom-card-types-with-ai-assisted-authoring),
-  [deployable web service](#future-major-version-deployable-web-service).
+  [2.0 custom card types](#20-candidate-custom-card-types-with-ai-assisted-authoring).
 - **Dropped or out of scope**: [what isn't planned](#dropped-or-out-of-scope).
 - **Shipped**: [history and settled decisions](#shipped).
 
@@ -132,8 +131,7 @@ Designed or discussed; built only once users ask.
     reuses the flow with harder detection.
 
 - **A built-in password** for the web app. Until then, a reverse proxy that
-  asks for a login (see the principles above). Accounts belong to the
-  [deployable web service](#future-major-version-deployable-web-service).
+  asks for a login (see the principles above).
 - **Fix with AI inside the live editor** (deferred 2026-11-26): the button
   under the preview's formula errors, also in the STEM live editor's error
   list, writing the fixed formulas back into the unapplied form. Deferred
@@ -277,28 +275,6 @@ AnkiWeb shared decks, which doubles as a promotion channel.
 - First 2.0 step is not UI: express the built-in types as specs to validate
   the format.
 
-## Future major version: deployable web service
-
-Explore evolving ankinote from a local CLI/web application into a web
-service that can be deployed to the public internet. A maybe-later if the
-single-user product gains traction (set aside, then back on the table
-2026-09-15); no architecture work started, and no commitment to a framework
-or authentication provider.
-
-The web version must include user identity and access management as a
-foundational concern, rather than an afterthought. Initial planning should
-cover:
-
-- user registration, sign-in, sign-out, and secure session management;
-- account recovery and verification flows;
-- authorization and strict per-user data isolation;
-- secure storage and handling of user-provided AI-provider credentials, if
-  supported;
-- deployment, HTTPS, secrets management, observability, and abuse/rate-limit
-  controls;
-- how web users create and synchronize cards with Anki, without assuming a
-  publicly reachable AnkiConnect instance.
-
 ## Dropped or out of scope
 
 - **Comparison card type** (`AINote STEM Comparison`, contrast pairs such as
@@ -333,8 +309,8 @@ cover:
 - **"Explain" (tutoring)**: makes the app a learning companion rather than a
   card maker.
 - **HyperTTS-level provider coverage**, an **Anki add-on rewrite**, and a
-  **hosted multi-user service** run by the project (a self-deployable one is
-  the [later idea](#future-major-version-deployable-web-service) above).
+  **multi-user service**, whether run by the project or self-deployed (the
+  latter dropped 2026-11-29).
 - **Open-ended editors**: no layout variants for themes, no in-app CSS or
   template editor.
 
