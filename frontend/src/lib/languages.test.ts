@@ -61,17 +61,21 @@ describe("monolingual pairs", () => {
     expect(isMonolingual("French", "French", ["English", "French"])).toBe(true);
   });
 
+});
+
+// Only the pairs GET /api/languages offers can be chosen (2026-12-01).
+describe("pairAllowed", () => {
+  const pairs = { English: ["English"], "Chinese(Simplified)": ["English"], Japanese: ["English"] };
+
   it.each([
     ["Chinese(Simplified)", "English", true],
     ["English", "English", true],
+    ["Japanese", "English", true],
     ["Japanese", "Japanese", false],
-    ["Chinese(Simplified)", "Chinese(Traditional)", false],
-    ["Chinese(Traditional)", "Chinese(Traditional)", false],
+    ["Chinese(Simplified)", "Japanese", false],
+    // Taken out: a saved German native is no choice.
+    ["German", "English", false],
   ])("%s → %s allowed: %s", (native, target, allowed) => {
-    expect(pairAllowed(native, target, monolingual)).toBe(allowed);
-  });
-
-  it("refuses English for English when no target is monolingual", () => {
-    expect(pairAllowed("English", "English", [])).toBe(false);
+    expect(pairAllowed(native, target, pairs)).toBe(allowed);
   });
 });

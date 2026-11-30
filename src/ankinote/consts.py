@@ -26,9 +26,9 @@ RUBY_ANNOTATION_LANGUAGES = {
     Language.CHINESE_T,
 }
 
-# Languages selectable as the "target" (language being learned): every
-# collection's prompt templates must cover each of these. Keep in sync with
-# the `_LANGUAGE_TO_FILENAME` maps in collections/{word,sentence,phrase}/generator.py
+# Every target language the prompts cover, offered or not (`LANGUAGE_PAIRS`
+# says which pairs a user can choose). Keep in sync with the
+# `_LANGUAGE_TO_FILENAME` maps in collections/{word,sentence,phrase}/generator.py
 # and give each a variety in `VARIETIES` (tests check both).
 TARGET_LANGUAGES = (
     Language.ENGLISH,
@@ -86,13 +86,25 @@ def target_language_line(target: Language) -> str:
     return f"Target language: {variety_label(target) or target.value}"
 
 
-# Languages selectable as "native" (the one cards explain in).
-NATIVE_LANGUAGES = tuple(lang for lang in Language if lang is not Language.OTHER)
+# The pairs a user can choose: native language (the one cards explain in) →
+# the targets it can learn. A pair is listed only once its word, phrase and
+# sentence cards have passed the card text check (docs/roadmap.md); anything
+# else is refused, including a pair saved before it was taken out (German,
+# French and Korean, 2026-12-01). Learning a language other than English
+# takes Chinese or English as the native language. A pair of a language with
+# itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
+# (``consts.LANGUAGE_PAIRS``), so tests can swap it.
+LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
+    Language.ENGLISH: (Language.ENGLISH,),
+    Language.CHINESE_S: (Language.ENGLISH,),
+    Language.CHINESE_T: (Language.ENGLISH,),
+    Language.JAPANESE: (Language.ENGLISH,),
+    Language.SPANISH: (Language.ENGLISH,),
+}
 
 # Targets shown as beta until a competent reader has reviewed sample output
-# (docs/plans/v1.md, Phase 2). Only members of TARGET_LANGUAGES
-# are offered.
-BETA_TARGET_LANGUAGES = frozenset({Language.KOREAN})
+# (docs/plans/v1.md, Phase 2). None while only checked pairs are offered.
+BETA_TARGET_LANGUAGES: frozenset[Language] = frozenset()
 
 # Targets a learner can also learn in that same language (English → English
 # cards): definitions in simple target-language text instead of a
@@ -112,19 +124,29 @@ def is_monolingual(native: Language, target: Language) -> bool:
     return native == target and target in MONOLINGUAL_TARGETS
 
 
+def native_languages() -> tuple[Language, ...]:
+    """The native languages a user can choose, in `LANGUAGE_PAIRS` order."""
+    return tuple(LANGUAGE_PAIRS)
+
+
+def offered_targets() -> tuple[Language, ...]:
+    """Every target some native language can learn, in `TARGET_LANGUAGES` order."""
+    offered = {t for targets in LANGUAGE_PAIRS.values() for t in targets}
+    return tuple(t for t in TARGET_LANGUAGES if t in offered)
+
+
 def language_pair_error(native: Language, target: Language) -> PairError | None:
     """Why ``native`` can't learn ``target``, or None if it can.
 
-    Simplified and Traditional Chinese are distinct natives, but one language
-    to learn: a reader of either doesn't learn the other here. A monolingual
-    pair (``is_monolingual``) is allowed.
+    Only the pairs in `LANGUAGE_PAIRS` can be chosen. Simplified and
+    Traditional Chinese are distinct natives, but one language to learn: a
+    reader of either doesn't learn the other here.
     """
-    if native not in NATIVE_LANGUAGES:
+    targets = LANGUAGE_PAIRS.get(native)
+    if targets is None:
         return "not_native"
-    if is_monolingual(native, target):
+    if target in targets:
         return None
     if native == target or {native, target} <= _CHINESE:
         return "same_language"
-    if target not in TARGET_LANGUAGES:
-        return "not_target"
-    return None
+    return "not_target"

@@ -91,14 +91,18 @@ class FakeImages:
 
 
 @pytest.fixture
-def english_labels(english_cards: None) -> None:
+def english_labels(english_cards: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """English card labels on a bilingual pair.
 
     English is the card language and the default target, and English →
     English makes monolingual cards; these tests' answers are bilingual.
+    English → French isn't offered, so the test offers it.
     """
+    from ankinote import consts
     from ankinote.settings import load_settings, save_settings
 
+    english, french = consts.Language.ENGLISH, consts.Language.FRENCH
+    monkeypatch.setitem(consts.LANGUAGE_PAIRS, english, (english, french))
     settings = load_settings()
     settings.defaults.target_language = "French"
     save_settings(settings)

@@ -173,6 +173,8 @@ export type Languages = {
   natives: string[];
   /** `monolingual`: also offered as the card language (cards explain it in itself). */
   targets: { id: string; beta: boolean; monolingual: boolean }[];
+  /** Each native language → the targets it can learn; the only pairs offered. */
+  pairs: Record<string, string[]>;
 };
 /** What a line of input becomes. */
 export type Kind = "word" | "phrase" | "sentence" | "stem";

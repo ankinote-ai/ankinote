@@ -143,6 +143,7 @@ async def test_languages_follow_the_server_list(
     monkeypatch.setattr(
         consts, "MONOLINGUAL_TARGETS", frozenset({Language.ENGLISH, Language.FRENCH})
     )
+    monkeypatch.setitem(consts.LANGUAGE_PAIRS, Language.FRENCH, (Language.FRENCH,))
 
     body = (await api.get("/api/languages")).json()
 
@@ -298,4 +299,27 @@ async def test_sentence_cards_refuse_a_monolingual_pair(
 
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "monolingual_sentence"
+    assert models["calls"] == []
+
+
+# ---- pairs no longer offered --------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", ["word", "phrase", "sentence"])
+async def test_a_saved_pair_no_longer_offered_makes_no_cards(
+    api: httpx.AsyncClient, models: dict[str, Any], kind: str
+) -> None:
+    """German, French and Korean were taken out (2026-12-01): a pair saved
+    before then is refused until the user chooses again in Settings."""
+    from ankinote.settings import load_settings, save_settings
+
+    await _setup(api)
+    settings = load_settings()
+    settings.defaults.native_language = "German"
+    save_settings(settings)
+
+    response = await api.post(f"/api/cards/{kind}", json={"text": "moon"})
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "language_pair"
     assert models["calls"] == []

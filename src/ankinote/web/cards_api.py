@@ -53,7 +53,7 @@ from ankinote.collections.stem.models import CardType
 from ankinote.collections.word import models as word_models
 from ankinote.collections.word import templates as word_templates
 from ankinote.collections.word.collection import WordCollection
-from ankinote.consts import Language, is_monolingual
+from ankinote.consts import Language, is_monolingual, language_pair_error
 from ankinote.model_routes import vision_support
 from ankinote.services import model_check
 from ankinote.services.ai import (
@@ -615,10 +615,15 @@ async def sample_note(
 def _languages(kind: Kind, settings: Settings) -> tuple[Language, Language]:
     """The saved native and target languages, if ``kind`` can use them.
 
-    :raises HTTPException: 409 ``monolingual_sentence``.
+    STEM cards use neither, so they work with any saved pair.
+
+    :raises HTTPException: 409 ``language_pair`` for a pair that is no longer
+        offered (saved before it was taken out); 409 ``monolingual_sentence``.
     """
     native = Language(settings.defaults.native_language)
     target = Language(settings.defaults.target_language)
+    if kind != "stem" and language_pair_error(native, target):
+        raise _fail(409, "language_pair")
     if kind == "sentence" and is_monolingual(native, target):
         raise _fail(409, "monolingual_sentence")
     return native, target

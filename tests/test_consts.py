@@ -3,28 +3,89 @@
 import pytest
 
 from ankinote.consts import (
+    LANGUAGE_PAIRS,
     MONOLINGUAL_TARGETS,
-    NATIVE_LANGUAGES,
     TARGET_LANGUAGES,
     VARIETIES,
     Language,
     is_monolingual,
     language_pair_error,
+    native_languages,
+    offered_targets,
     target_language_line,
 )
 
-
-def test_every_real_language_can_be_native() -> None:
-    assert Language.OTHER not in NATIVE_LANGUAGES
-    assert set(NATIVE_LANGUAGES) == set(Language) - {Language.OTHER}
+EN = Language.ENGLISH
 
 
-@pytest.mark.parametrize("target", TARGET_LANGUAGES)
-def test_any_other_native_pairs_with_a_target(target: Language) -> None:
-    chinese = {Language.CHINESE_S, Language.CHINESE_T}
-    for native in NATIVE_LANGUAGES:
-        if native != target and {native, target} != chinese:
+def test_only_checked_pairs_are_offered() -> None:
+    """English is learned by the natives its cards were checked with
+    (2026-12-01); German, French and Korean are taken out until checked."""
+    assert LANGUAGE_PAIRS == {
+        EN: (EN,),
+        Language.CHINESE_S: (EN,),
+        Language.CHINESE_T: (EN,),
+        Language.JAPANESE: (EN,),
+        Language.SPANISH: (EN,),
+    }
+    assert offered_targets() == (EN,)
+    assert native_languages() == tuple(LANGUAGE_PAIRS)
+
+
+def test_every_offered_pair_is_allowed() -> None:
+    for native, targets in LANGUAGE_PAIRS.items():
+        for target in targets:
             assert language_pair_error(native, target) is None
+
+
+def test_offered_targets_have_prompts_and_self_pairs_are_monolingual() -> None:
+    for native, targets in LANGUAGE_PAIRS.items():
+        assert native is not Language.OTHER
+        assert set(targets) <= set(TARGET_LANGUAGES)
+        if native in targets:
+            assert native in MONOLINGUAL_TARGETS
+
+
+@pytest.mark.parametrize(
+    ("native", "target"),
+    [
+        # A pair saved before these were taken out is refused, not kept.
+        (Language.GERMAN, EN),
+        (Language.FRENCH, EN),
+        (Language.KOREAN, EN),
+    ],
+)
+def test_languages_taken_out_are_no_native(native: Language, target: Language) -> None:
+    assert language_pair_error(native, target) == "not_native"
+
+
+@pytest.mark.parametrize(
+    ("native", "target"),
+    [
+        (Language.CHINESE_S, Language.KOREAN),
+        (Language.CHINESE_S, Language.GERMAN),
+        (Language.CHINESE_S, Language.JAPANESE),
+        (EN, Language.SPANISH),
+        (Language.JAPANESE, Language.CHINESE_S),
+    ],
+)
+def test_targets_not_offered_for_the_native_are_refused(
+    native: Language, target: Language
+) -> None:
+    assert language_pair_error(native, target) == "not_target"
+
+
+def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Adding a pair back is one entry."""
+    from ankinote import consts
+
+    monkeypatch.setitem(
+        consts.LANGUAGE_PAIRS, Language.CHINESE_S, (EN, Language.JAPANESE)
+    )
+
+    assert language_pair_error(Language.CHINESE_S, Language.JAPANESE) is None
+    assert language_pair_error(Language.SPANISH, Language.JAPANESE) == "not_target"
+    assert offered_targets() == (EN, Language.JAPANESE)
 
 
 @pytest.mark.parametrize(
@@ -32,6 +93,7 @@ def test_any_other_native_pairs_with_a_target(target: Language) -> None:
     [
         # Only targets with monolingual cards can be learned in themselves.
         (Language.JAPANESE, Language.JAPANESE, "same_language"),
+        (Language.SPANISH, Language.SPANISH, "same_language"),
         (Language.CHINESE_S, Language.CHINESE_S, "same_language"),
         # Simplified and Traditional are distinct natives but one language.
         (Language.CHINESE_T, Language.CHINESE_S, "same_language"),
@@ -78,11 +140,6 @@ def test_monolingual_follows_the_list_not_english(
 
     assert consts.is_monolingual(Language.FRENCH, Language.FRENCH)
     assert not consts.is_monolingual(Language.ENGLISH, Language.ENGLISH)
-    assert consts.language_pair_error(Language.FRENCH, Language.FRENCH) is None
-    assert (
-        consts.language_pair_error(Language.ENGLISH, Language.ENGLISH)
-        == "same_language"
-    )
 
 
 def test_every_target_language_has_one_variety() -> None:

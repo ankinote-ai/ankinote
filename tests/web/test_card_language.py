@@ -51,7 +51,7 @@ async def test_new_native_language_renames_templates_and_keeps_cards(
 
     response = await api.patch(
         "/api/settings",
-        json={"native_language": "English", "target_language": "French"},
+        json={"native_language": "English", "target_language": "English"},
     )
     assert response.status_code == 200, response.text
 

@@ -6,7 +6,7 @@ from importlib.resources import files
 import pytest
 
 from ankinote import card_labels
-from ankinote.consts import NATIVE_LANGUAGES, Language
+from ankinote.consts import Language
 
 _TEMPLATES = [
     path
@@ -16,16 +16,20 @@ _TEMPLATES = [
     .glob("**/*.html")
 ]
 
+# Every language, offered as a native or not: labels stay for languages taken
+# out of the choices, whose note types keep their template names.
+LABELLED = tuple(lang for lang in Language if lang is not Language.OTHER)
+
 
 def test_every_native_language_has_every_label() -> None:
     english = set(card_labels.catalogs()[Language.ENGLISH])
-    for language in NATIVE_LANGUAGES:
+    for language in LABELLED:
         texts = card_labels.catalogs()[language]
         assert set(texts) == english, language
         assert all(text.strip() for text in texts.values()), language
 
 
-@pytest.mark.parametrize("language", NATIVE_LANGUAGES)
+@pytest.mark.parametrize("language", LABELLED)
 def test_templates_have_no_label_left_unfilled(language: Language) -> None:
     assert _TEMPLATES
     for path in _TEMPLATES:
@@ -40,7 +44,7 @@ def test_each_template_name_belongs_to_one_slot() -> None:
     slots = ["recognition", "recall", "spelling", "production", "card"]
     seen: dict[str, str] = {}
     for slot in slots:
-        for language in NATIVE_LANGUAGES:
+        for language in LABELLED:
             name = card_labels.template_name(slot, language)
             assert seen.setdefault(name, slot) == slot, name
             assert card_labels.known_names(name) == card_labels.known_names(

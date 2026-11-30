@@ -11,7 +11,6 @@
     SAMPLE_MEANING,
     SAMPLE_WORD,
     isMonolingual,
-    pairAllowed,
   } from "../../lib/languages";
 
   /** `settings`: Settings → Languages, where the footer saves instead of moving on. */
@@ -61,6 +60,14 @@
 </script>
 
 <p class="intro">{t(settings ? "languages.introSettings" : "languages.intro")}</p>
+{#if setup.retired && setup.saved}
+  <p class="note retired" role="status">
+    {t("languages.retired", {
+      native: t(`lang.${setup.saved.native}` as MessageKey),
+      target: t(`lang.${setup.saved.target}` as MessageKey),
+    })}
+  </p>
+{/if}
 
 {#if setup.loadError}
   <p class="error" role="alert">{t("languages.err.load")}</p>
@@ -88,35 +95,34 @@
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend>{t("languages.target")}</legend>
-          <p class="note">{t("languages.targetNote")}</p>
-          <div class="grid">
-            {#each options.targets as option (option.id)}
-              {@const own =
-                setup.native !== null && !pairAllowed(setup.native, option.id, setup.monolingualTargets)}
-              {@const inItself = setup.native !== null && isMonolingual(setup.native, option.id, setup.monolingualTargets)}
-              <label class="opt">
-                <input
-                  type="radio"
-                  name="target"
-                  value={option.id}
-                  checked={setup.target === option.id}
-                  disabled={own}
-                  onchange={() => setup.pickTarget(option.id)}
-                />
-                <span class="name" lang={LANG_TAG[option.id]}>{ENDONYM[option.id] ?? option.id}</span>
-                <span class="sub">{own || inItself ? t("languages.yours") : localName(option.id)}</span>
-                {#if option.beta || inItself}<span class="tag">{t("languages.beta")}</span>{/if}
-              </label>
-            {/each}
-          </div>
-          {#if setup.monolingual}
-            <p class="note beta-note">{t("languages.monolingualNote", { lang: t(`lang.${setup.target}` as MessageKey) })}</p>
-          {:else if beta}
-            <p class="note beta-note">{t("languages.betaNote", { lang: ENDONYM[setup.target!] ?? "" })}</p>
-          {/if}
-        </fieldset>
+        {#if setup.native !== null}
+          <fieldset>
+            <legend>{t("languages.target")}</legend>
+            <p class="note">{t("languages.targetNote")}</p>
+            <div class="grid">
+              {#each setup.targets as option (option.id)}
+                {@const inItself = isMonolingual(setup.native, option.id, setup.monolingualTargets)}
+                <label class="opt">
+                  <input
+                    type="radio"
+                    name="target"
+                    value={option.id}
+                    checked={setup.target === option.id}
+                    onchange={() => setup.pickTarget(option.id)}
+                  />
+                  <span class="name" lang={LANG_TAG[option.id]}>{ENDONYM[option.id] ?? option.id}</span>
+                  <span class="sub">{inItself ? t("languages.yours") : localName(option.id)}</span>
+                  {#if option.beta || inItself}<span class="tag">{t("languages.beta")}</span>{/if}
+                </label>
+              {/each}
+            </div>
+            {#if setup.monolingual}
+              <p class="note beta-note">{t("languages.monolingualNote", { lang: t(`lang.${setup.target}` as MessageKey) })}</p>
+            {:else if beta}
+              <p class="note beta-note">{t("languages.betaNote", { lang: ENDONYM[setup.target!] ?? "" })}</p>
+            {/if}
+          </fieldset>
+        {/if}
       </div>
 
       <figure class="preview" aria-live="polite">
@@ -274,6 +280,11 @@
 
   .beta-note {
     margin-top: 8px;
+  }
+
+  .retired {
+    max-width: 62ch;
+    margin: 0 0 20px;
   }
 
   .preview {

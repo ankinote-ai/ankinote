@@ -96,7 +96,7 @@ def test_sentences_still_work_with_another_card_language(capture_options):
 
     result = CliRunner().invoke(
         sentence.sentence,
-        ["add", "I ran out of milk.", "--native", "German", "--target", "English"],
+        ["add", "I ran out of milk.", "--native", "Japanese", "--target", "English"],
     )
 
     assert result.exit_code == 0, result.output
@@ -114,5 +114,6 @@ def test_japanese_for_japanese_is_still_refused(capture_options, name):
     )
 
     assert result.exit_code == 2, result.output
-    assert "choose another --target" in result.output
+    # Japanese isn't offered as a target at all yet.
+    assert "Invalid value for '--target'" in result.output
     assert captured["items"] == []

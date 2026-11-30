@@ -14,6 +14,7 @@ from ankinote import settings as settings_module
 from ankinote.model_presets import PRESETS
 from ankinote.services import model_check
 from ankinote.settings import (
+    DefaultsConfig,
     ProviderProfile,
     Settings,
     load_settings,
@@ -115,12 +116,12 @@ def test_fresh_install_needs_setup(client: TestClient) -> None:
 def test_patch_settings_saves_languages(client: TestClient) -> None:
     response = client.patch(
         "/api/settings",
-        json={"native_language": "English", "target_language": "Japanese"},
+        json={"native_language": "Japanese", "target_language": "English"},
     )
 
     assert response.status_code == 200
     saved = load_settings().defaults
-    assert (saved.native_language, saved.target_language) == ("English", "Japanese")
+    assert (saved.native_language, saved.target_language) == ("Japanese", "English")
 
 
 def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
@@ -130,11 +131,29 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
     assert response.json()["detail"]["code"] == "not_target"
 
 
-def test_patch_settings_accepts_korean_as_target(client: TestClient) -> None:
-    response = client.patch("/api/settings", json={"target_language": "Korean"})
+@pytest.mark.parametrize(
+    ("patch", "code"),
+    [
+        # Taken out on 2026-12-01 until their cards are checked.
+        ({"target_language": "Korean"}, "not_target"),
+        ({"target_language": "German"}, "not_target"),
+        ({"native_language": "French"}, "not_native"),
+        # Only English is learned so far.
+        ({"target_language": "Japanese"}, "not_target"),
+    ],
+)
+def test_patch_settings_rejects_pairs_not_offered(
+    client: TestClient, patch: dict[str, str], code: str
+) -> None:
+    response = client.patch("/api/settings", json=patch)
 
-    assert response.status_code == 200
-    assert load_settings().defaults.target_language == "Korean"
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == code
+    saved = load_settings().defaults
+    assert (saved.native_language, saved.target_language) == (
+        "Chinese(Simplified)",
+        "English",
+    )
 
 
 def test_patch_settings_rejects_learning_your_own_language(client: TestClient) -> None:
@@ -171,19 +190,33 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
 
     assert body["native"] == "Chinese(Simplified)"
     assert body["target"] == "English"
-    assert "other" not in body["natives"]
-    assert {"English", "Chinese(Traditional)", "Korean"} <= set(body["natives"])
-    assert [t["id"] for t in body["targets"]] == [
+    assert body["natives"] == [
         "English",
-        "French",
-        "Spanish",
-        "German",
-        "Japanese",
         "Chinese(Simplified)",
         "Chinese(Traditional)",
-        "Korean",
+        "Japanese",
+        "Spanish",
     ]
-    assert [t["id"] for t in body["targets"] if t["beta"]] == ["Korean"]
+    assert [t["id"] for t in body["targets"]] == ["English"]
+    assert [t["id"] for t in body["targets"] if t["beta"]] == []
+    assert body["pairs"] == {native: ["English"] for native in body["natives"]}
+
+
+def test_languages_still_show_a_saved_pair_no_longer_offered(
+    client: TestClient,
+) -> None:
+    """The web app then asks for the languages again."""
+    save_settings(
+        Settings(
+            defaults=DefaultsConfig(native_language="German", target_language="Korean")
+        )
+    )
+
+    body = client.get("/api/languages").json()
+
+    assert (body["native"], body["target"]) == ("German", "Korean")
+    assert "German" not in body["natives"]
+    assert "Korean" not in body["pairs"]["English"]
 
 
 def test_providers_lists_presets_with_recommended_first(client: TestClient) -> None:

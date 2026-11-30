@@ -138,7 +138,11 @@ using `ankinote stem init` or the web app's Note types page.
 Language-learning commands accept `--native`, `--target`, and `--llm`.
 `--native` and `--target` default to the languages saved in settings (the
 web app's Languages step); without a settings file they default to
-`Chinese(Simplified)` and `English`.
+`Chinese(Simplified)` and `English`. Only checked pairs are offered: for now
+English, explained in `Chinese(Simplified)`, `Chinese(Traditional)`,
+`Japanese`, `Spanish` or `English` itself (`--help` lists the choices). A
+pair saved before German, French and Korean were taken out is a usage error
+until another is chosen.
 Batch commands also accept `--file` and `--rpm`. STEM commands accept
 `--llm`, and can additionally configure diagram generation with
 `--image-model` and `--image-size`.
@@ -181,7 +185,7 @@ provider works, including fal.ai. Examples:
 For example:
 
 ```bash
-ankinote word add serendipity --native English --target 'Chinese(Simplified)'
+ankinote word add serendipity --native Japanese --target English
 ankinote word batch --file words.txt --rpm 30
 ankinote stem add "State Bayes' theorem" --image-model gpt-image-1 --image-size 1024
 ```

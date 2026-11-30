@@ -39,7 +39,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own A
 - **Works with Your Existing Anki** — Sends cards straight into Anki Desktop via AnkiConnect with no duplicate collection, or runs built-in Anki with AnkiWeb sync on a home server/NAS for mobile card creation.
 - **One-Key Setup Wizard** — Paste a single Gemini API key to configure text, image, and speech in 5 steps, or mix and match your preferred providers.
 - **4 Card Modes: Word, Phrase, Sentence & STEM**
-  - **Language Learning**: Definitions, natural examples, memory hooks, AI illustrations, and TTS audio across **English, French, Spanish, German, Japanese, Chinese (Simplified & Traditional, with ruby/pinyin), and Korean (beta)** — learn any of them, explained in any other, or English in simple English (beta, word and phrase cards). English cards follow American English and Spanish cards Latin American Spanish, in text and in audio from Google Cloud TTS or OpenAI (Gemini speech picks its own accent).
+  - **Language Learning**: Definitions, natural examples, memory hooks, AI illustrations, and TTS audio for learning **English**, explained in Chinese (Simplified or Traditional), Japanese or Spanish, or in simple English (beta, word and phrase cards). Other languages come back one at a time once their cards have been checked. English cards follow American English, in text and in audio from Google Cloud TTS or OpenAI (Gemini speech picks its own accent).
   - **STEM & Problem Solving**: Type a question or **drop a photo of a problem** to generate a structured, step-by-step card with MathJax formulas and optional diagrams.
 - **Live Preview, Inline Editing & AI Rewrite** — Flip front/back and Light/Dark before saving; edit any field inline, ask AI to rewrite a STEM explanation, or fix broken LaTeX in one click (with undo).
 - **Curated Card Themes** — **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** in Light and Dark modes, responsive on desktop and mobile Anki.
@@ -163,7 +163,7 @@ I'll [pick] you [up] at six.
 
 - **One sense, no clutter** — Covers only the meaning used in that sentence ("bank" as a riverside, not every dictionary sense).
 - **Your sentence stays as the first example** — Review the word word-for-word in the context where you met it.
-- **Any form, any language** — Bracket what you saw (`ran`, `食べた`, or German `Ich [rufe] dich [an]`); the card gives the dictionary form.
+- **Any form** — Bracket what you saw (`walked`, `happier`); the card gives the dictionary form.
 
 ### Turn a missed STEM problem into a card
 

@@ -39,7 +39,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
 - **Funciona con el Anki que ya tienes** — Guarda tarjetas directamente en Anki de escritorio mediante AnkiConnect sin duplicar tu colección, o usa el Anki integrado con sincronización AnkiWeb en un servidor doméstico/NAS para crear tarjetas desde el móvil.
 - **Configuración con una sola clave** — Pega una clave de Gemini en el asistente de 5 pasos para configurar texto, imágenes y voz, o combina los proveedores que prefieras.
 - **4 modos de tarjeta: Palabra, Frase, Oración y STEM**
-  - **Aprendizaje de idiomas**: Definiciones, ejemplos reales, trucos de memoria, ilustraciones IA y audio TTS en **inglés, francés, español, alemán, japonés, chino (simplificado y tradicional, con ruby/pinyin) y coreano (beta)** — en cualquier par de idiomas, o inglés explicado en inglés sencillo (beta, tarjetas de palabras y expresiones). Las tarjetas de inglés siguen el inglés estadounidense y las de español el español latinoamericano, en texto, y en audio con Google Cloud TTS u OpenAI (la voz de Gemini elige su propio acento).
+  - **Aprendizaje de idiomas**: Definiciones, ejemplos reales, trucos de memoria, ilustraciones IA y audio TTS para aprender **inglés**, explicado en chino (simplificado o tradicional), japonés o español, o en inglés sencillo (beta, tarjetas de palabras y expresiones). Los demás idiomas vuelven uno a uno cuando sus tarjetas se hayan revisado. Las tarjetas de inglés siguen el inglés estadounidense, en texto, y en audio con Google Cloud TTS u OpenAI (la voz de Gemini elige su propio acento).
   - **STEM y resolución de problemas**: Escribe un enunciado o **arrastra la foto de un problema** para generar una tarjeta paso a paso con fórmulas MathJax y diagramas opcionales.
 - **Vista previa en vivo, edición directa y reescritura con IA** — Voltea anverso/reverso y alterna claro/oscuro antes de guardar; edita campos al vuelo, pide a la IA que reescriba una explicación STEM o corrige LaTeX roto en un clic (con deshacer).
 - **Temas visuales cuidados** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox** en modos claro y oscuro, adaptados a escritorio y móvil.
@@ -163,7 +163,7 @@ I'll [pick] you [up] at six.
 
 - **Un solo sentido, sin relleno** — Explica solo el significado usado en esa frase ("bank" como orilla, no todas las acepciones del diccionario).
 - **Tu frase queda como primer ejemplo** — Repasas la palabra palabra por palabra en el contexto donde la encontraste.
-- **Cualquier forma, cualquier idioma** — Marca la forma que viste (`ran`, `食べた`, o el alemán `Ich [rufe] dich [an]`); la tarjeta devuelve la forma de diccionario.
+- **Cualquier forma** — Marca la forma que viste (`walked`, `happier`); la tarjeta devuelve la forma de diccionario.
 
 ### Convierte un problema STEM que fallaste en una tarjeta
 

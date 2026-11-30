@@ -39,7 +39,7 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 - **Fonctionne avec votre Anki** — Envoie les cartes directement dans Anki Desktop via AnkiConnect sans collection en double, ou utilise l'Anki intégré avec synchro AnkiWeb sur serveur domestique/NAS pour créer des cartes depuis votre téléphone.
 - **Configuration en une seule clé** — Collez une clé Gemini dans l'assistant en 5 étapes pour configurer texte, images et voix, ou combinez vos fournisseurs préférés.
 - **4 modes de cartes : Mot, Expression, Phrase et STEM**
-  - **Apprentissage des langues** : Définitions, exemples authentiques, astuces mnémotechniques, illustrations IA et audio TTS en **anglais, français, espagnol, allemand, japonais, chinois (simplifié et traditionnel, avec ruby/pinyin) et coréen (bêta)** — dans n'importe quelle paire de langues, ou l'anglais expliqué en anglais simple (bêta, cartes de mots et d'expressions). Les cartes d'anglais suivent l'anglais américain et celles d'espagnol l'espagnol d'Amérique latine, à l'écrit, et à l'audio avec Google Cloud TTS ou OpenAI (la voix Gemini choisit son propre accent).
+  - **Apprentissage des langues** : Définitions, exemples authentiques, astuces mnémotechniques, illustrations IA et audio TTS pour apprendre l'**anglais**, expliqué en chinois (simplifié ou traditionnel), en japonais ou en espagnol, ou en anglais simple (bêta, cartes de mots et d'expressions). Les autres langues reviendront une à une, une fois leurs cartes vérifiées. Les cartes d'anglais suivent l'anglais américain, à l'écrit, et à l'audio avec Google Cloud TTS ou OpenAI (la voix Gemini choisit son propre accent).
   - **STEM & résolution de problèmes** : Saisissez un énoncé ou **déposez la photo d'un exercice** pour générer une carte pas à pas avec formules MathJax et schémas optionnels.
 - **Aperçu en direct, édition directe & réécriture IA** — Retournez recto/verso et basculez clair/sombre avant d'enregistrer ; modifiez chaque champ directement, faites réécrire une explication STEM par l'IA ou réparez le LaTeX cassé en un clic (avec annulation).
 - **Thèmes de cartes soignés** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** en modes clair et sombre, adaptés au bureau comme au mobile.
@@ -163,7 +163,7 @@ I'll [pick] you [up] at six.
 
 - **Un seul sens, sans superflu** — N'explique que le sens employé dans la phrase (« bank » comme rive, pas toutes les entrées du dictionnaire).
 - **Votre phrase reste le premier exemple** — Vous révisez le mot mot pour mot dans le contexte où vous l'avez rencontré.
-- **N'importe quelle forme, n'importe quelle langue** — Marquez la forme vue (`ran`, `食べた`, ou l'allemand `Ich [rufe] dich [an]`) ; la carte donne la forme du dictionnaire.
+- **N'importe quelle forme** — Marquez la forme vue (`walked`, `happier`) ; la carte donne la forme du dictionnaire.
 
 ### Faire une carte d'un exercice STEM raté
 

@@ -72,7 +72,10 @@ Decisions that matter:
 
 - **Languages:** `word`/`phrase`/`sentence` use the native and target
   languages saved in the web app's settings. Pass `--native`/`--target` only
-  when the user wants cards for a different pair this time. English →
+  when the user wants cards for a different pair this time; `--help` lists
+  the languages offered, and a pair that isn't offered (including one saved
+  earlier) is a usage error: ask the user to choose again in the web app's
+  Settings → Languages. English →
   English (`--native English --target English`, beta) makes `word` and
   `phrase` cards explained in simple English, with no translation;
   `sentence` refuses that pair (usage error) because sentence cards

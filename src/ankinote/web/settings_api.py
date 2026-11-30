@@ -13,13 +13,7 @@ from loguru import logger
 from pydantic import BaseModel, Field
 
 from ankinote import consts
-from ankinote.consts import (
-    BETA_TARGET_LANGUAGES,
-    NATIVE_LANGUAGES,
-    TARGET_LANGUAGES,
-    Language,
-    language_pair_error,
-)
+from ankinote.consts import Language, language_pair_error
 from ankinote.model_presets import PRESETS, ROUTES, Route
 from ankinote.model_routes import (
     InvalidDraftError,
@@ -113,21 +107,30 @@ async def get_settings() -> dict:
 
 @router.get("/languages")
 async def languages() -> dict:
-    """The native and target choices, and the saved pair."""
+    """The native and target choices, and the saved pair.
+
+    ``pairs`` maps each native to the targets it can learn; ``targets`` lists
+    them all. The saved pair may be one no longer offered: the web app then
+    asks for it again.
+    """
     defaults = load_settings().defaults
     return {
         "native": defaults.native_language,
         "target": defaults.target_language,
-        "natives": [lang.value for lang in NATIVE_LANGUAGES],
+        "natives": [lang.value for lang in consts.native_languages()],
         "targets": [
             {
                 "id": lang.value,
-                "beta": lang in BETA_TARGET_LANGUAGES,
+                "beta": lang in consts.BETA_TARGET_LANGUAGES,
                 # Can also be the card language: cards explain it in itself.
                 "monolingual": lang in consts.MONOLINGUAL_TARGETS,
             }
-            for lang in TARGET_LANGUAGES
+            for lang in consts.offered_targets()
         ],
+        "pairs": {
+            native.value: [target.value for target in targets]
+            for native, targets in consts.LANGUAGE_PAIRS.items()
+        },
     }
 
 
