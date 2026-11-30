@@ -14,10 +14,11 @@ by reading the prompt.
 Each card kind and language pair being checked (a target language with one
 native language, or a monolingual target) has a JSON file in
 [`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "verb"?,
-"expect_lemma"?, "false_friend"?, "group"}]}`; `verb: true` marks a
-phrase used as a verb, whose definitions should start with "to";
+"expect_lemma"?, "false_friend"?, "sentinel"?, "group"}]}`; `verb: true`
+marks a phrase used as a verb, whose definitions should start with "to";
 `expect_lemma` is the lemma the first card should have; `false_friend` is a
-look-alike the confusions should explain and the translation must not use).
+look-alike the confusions should explain and the translation must not use;
+`sentinel: true` marks the set's 5 typical items, see Sentinels).
 
 A set has 30 items, as different from each other as possible: spread over
 difficulty (A1 to C1) and parts of speech (nouns, verbs, adjectives, adverbs,
@@ -27,9 +28,6 @@ function words), each testing something the others don't. Within the 30:
   hard cases), plus one or two with a `context` sentence.
 - `holdout`: about 8 items never quoted in any prompt. A change that helps
   `test` but not `holdout` is tuned to the test set.
-
-Older sets still carry `cross: true` marks (and the script a `--cross`
-filter) from an earlier rule; the other providers now run every item.
 
 Never put a test item, or an answer the model gave for one, into a prompt as
 an example.
@@ -44,9 +42,7 @@ Text only: pictures, audio and Anki stay off.
 3. Run [`scripts/compare_prompts.py`](scripts/compare_prompts.py) in the
    rounds below, on the main test provider only: the text profile the user
    named for tuning, saved on the web Settings page (`--profile <name>`);
-   ask the user if none was named. Each run also prints its token usage
-   (prompt, cached, cache written, completion, reasoning; a `reasoning`
-   above 0 means thinking was not switched off).
+   ask the user if none was named.
 4. Read the cards in `--out`, not just the metrics: they are rough screens
    (word-family leaks, style, verb "to", sense count, mixed IPA, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
@@ -83,6 +79,18 @@ through). For a subset, write an items file of the same format to scratch.
    `errors`: every item three times, compared with the first round. Then
    the other providers (Run, step 6). For 30 items that is 60 cards in the
    first round, 90 in the last, and 90 on the other providers.
+
+### Sentinels
+
+One target-language prompt serves every native language, and a check runs
+only one pair. Whenever a change touches what other pairs share (a shared
+prompt such as `word/prompts/english.md`, or a generator), also run the
+sentinels of every other checked set once (`--sentinels --runs 1`, about 5
+cards each) and compare them with that set's last saved cards. Say which
+sets you will run before running them. A note in `NATIVE_NOTES`
+(`consts.py`) reaches only its own native language: a change there needs no
+sentinels. Native-language details (false-friend sources, list marks) go in
+those notes, never in a shared prompt.
 
 The script covers word and phrase cards. Another card kind needs its own
 `senses_of`/`check` in the script and its own item set.

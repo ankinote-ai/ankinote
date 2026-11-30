@@ -5,12 +5,14 @@ import pytest
 from ankinote.consts import (
     LANGUAGE_PAIRS,
     MONOLINGUAL_TARGETS,
+    NATIVE_NOTES,
     TARGET_LANGUAGES,
     VARIETIES,
     Language,
     is_monolingual,
     language_pair_error,
     native_languages,
+    native_note_line,
     offered_targets,
     target_language_line,
 )
@@ -166,3 +168,32 @@ def test_target_language_line_names_a_variety_only_where_there_is_one(
     target: Language, line: str
 ) -> None:
     assert target_language_line(target) == line
+
+
+def test_every_bilingual_native_offered_has_a_note() -> None:
+    bilingual = {
+        native
+        for native, targets in LANGUAGE_PAIRS.items()
+        if any(target != native for target in targets)
+    }
+    assert bilingual <= set(NATIVE_NOTES)
+
+
+@pytest.mark.parametrize(
+    ("native", "mark"),
+    [
+        (Language.CHINESE_S, "'、'"),
+        (Language.CHINESE_T, "'、'"),
+        (Language.JAPANESE, "'、'"),
+        (Language.SPANISH, "', '"),
+    ],
+)
+def test_a_note_names_its_list_mark(native: Language, mark: str) -> None:
+    line = native_note_line(native)
+    assert line is not None
+    assert line.startswith(f"Native-language note ({native.value}): ")
+    assert line.endswith(f"List mark for close translations: {mark}.")
+
+
+def test_a_native_language_without_a_note_gets_no_line() -> None:
+    assert native_note_line(Language.GERMAN) is None

@@ -41,6 +41,13 @@ types are the product.
   skill short and near the end.
 - **Curated over configurable**: a few good themes and language pairs
   rather than open-ended editors.
+- **Only checked language pairs are offered** (2026-12-01): a pair is
+  listed (`LANGUAGE_PAIRS` in `consts.py`) once its word, phrase and
+  sentence cards have passed the card text check, one pair at a time.
+  Learning a language other than English takes Chinese or English as the
+  native language. The web app shows the targets after the native language
+  is chosen. Before, every native could learn every target, most of it never
+  checked; with few users it was still cheap to take back.
 - **Four text providers are tested** (2026-11-30): Gemini, OpenAI, DeepSeek
   and Claude (Haiku only). Real-model checks and token usage statistics cover
   only these; any OpenAI-compatible endpoint still works but is neither
@@ -52,12 +59,13 @@ types are the product.
 
 ## Next
 
-### 1. Card text and cache checks, every card type and tested provider
+### 1. Card text checks, every card type and tested provider
 
-One set of real-model runs answers both, so each is paid for once: the
-[`card-text-check`](../.agents/skills/card-text-check/SKILL.md) runs that
-judge the card prompts also record prompt, cached and completion tokens per
-card (the `Text usage` log, printed per variant).
+Real-model runs of the
+[`card-text-check`](../.agents/skills/card-text-check/SKILL.md) skill judge
+the card prompts. They no longer record tokens or cache hits (dropped
+2026-12-01, user: not needed any more); the numbers below were measured
+before that.
 
 - Card types: the bilingual word, phrase and sentence prompts, with one
   30-item set per language pair, and STEM. Sentence and STEM cards need
@@ -80,8 +88,7 @@ card (the `Text usage` log, printed per variant).
   from cache over 45 calls. Haiku's `thinking: disabled` holds (0 reasoning
   tokens, ~420 completion tokens per card). Gemini flash-lite cached
   nothing.
-- Problems found are fixed one prompt at a time; the token numbers feed
-  [token usage statistics](#token-usage-statistics).
+- Problems found are fixed one prompt at a time.
 
 Progress:
 
@@ -264,12 +271,123 @@ Progress:
      stockings" sense. Completion per card: OpenAI 315, Gemini 370,
      DeepSeek 415, Haiku 635. Accepted: nothing here was new on the main
      provider beyond noise.
-  4. Japanese → English: full check (`english-japanese-native.json`, 28
-     items, grown to 30).
-  5. Spanish → English (a Spanish speaker learning English): full check, a
-     new 30-item set.
+  4. [x] Japanese → English and 5. [x] Spanish speaker → English
+     (2026-12-01), run in parallel with half the input (user): 15 items
+     each (a subset of `english-japanese-native.json`; the new
+     `english-spanish-native.json`), DeepSeek 15 × 2 first, then only the
+     words with problems, 3 runs each. No errors anywhere. Fixed in
+     `english.md` (shared by every native language learning English):
+     katakana false friends had slipped since the Chinese → English round
+     put near-synonyms first (マンション, スマート, テンション, クレーム 3 of
+     8 cards); the confusions rule now opens with the false friend, kept
+     before any other item: 3/3 each, and the held-out コンセント (never
+     caught before) 2–3 of 3; Spanish carpeta (held out) 0/2 → 3/3,
+     embarazada and librería 3/3. `morphology` was written in the native
+     language (Japanese 5 of 44 cards, Spanish "went" 2/2): the user
+     message now names it with the target-language fields, as every word
+     prompt already asked (all target languages), and `english.md` lists
+     it as English. Variety differences only in everyday use and when sure
+     ("quite" was stronger in British English, 2/2, wrong); `morphology`
+     only standard forms ("went" as a colloquial American participle);
+     look-alikes only when learners really write one for the other
+     (color vs collar 2/2 → 0/3, "make is not marca" gone). The Chinese →
+     English set was not re-run on the new wording.
+- Left, accepted for now: "ヘジテートは日常ではほぼ使われない" (3/3, a filler
+  loanword item the stronger false-friend rule brought back; a line
+  forbidding it also cut the real false friends to 2/3, so it was
+  dropped); one 「ライ」 filler for lie; went vs want (3/3); quite's
+  American/British note still wrong about 1 in 3; rare second records
+  (smart as a verb 2/3); made-up hooks (library "shares a root with
+  libre", brother "born of the same mother"). The last round (15 × 3) and
+  the other providers were not run (user: only the words with problems).
   That finishes word cards for learning English. Other native languages
   are not checked; problems are handled when someone reports them.
+- [x] Only checked pairs offered (decided and built 2026-12-01, user: prompt
+  tuning was harder than expected; few users, so still cheap to take back).
+  `LANGUAGE_PAIRS` in `consts.py` lists them; the API (`pairs` in
+  `GET /api/languages`), the web app's Languages step, CLI `--native` and
+  `--target`, and settings all read it. Offered now: English, explained in
+  Chinese (Simplified, Traditional), Japanese, Spanish, or English itself.
+  English stays listed while its phrase and sentence checks are done; every
+  pair added later needs all three card types checked first (user).
+  German, French and Korean are no longer a native or target language;
+  their prompts, card labels and interface languages stay. A pair saved
+  before is refused, not kept (user): web generation answers 409
+  `language_pair` (STEM still works), the CLI a usage error, and the
+  Languages page asks to choose again. Release notes must say so, under
+  "Before you upgrade".
+- Order after that (user, 2026-12-01): native-language notes (below), then
+  the last round again for each native language learning English (Chinese,
+  Japanese, Spanish; English → English has no note), then phrase and
+  sentence cards, then target languages added back one at a time,
+  Japanese, Korean, Spanish and Chinese first, each for Chinese and English
+  speakers only (Chinese for English speakers). German and French later.
+- [x] Native-language notes and cross-language sentinels (decided and
+  built 2026-12-01), before phrase cards. Built: `NATIVE_NOTES` in
+  `consts.py` (Chinese Simplified and Traditional share one, Japanese,
+  Spanish; English as a native language and the untested ones have none),
+  sent as a `Native-language note (…):` line on bilingual word cards only;
+  phrase and sentence cards take it at their own checks. Each says where
+  the language's false friends come from and its list mark; '、' for
+  Chinese and Japanese left the shared word prompts (`english.md`, and the
+  list-mark line of `spanish.md` and `latin_alphabet.md`), and so did the
+  フロント example. Measured while writing them: notes carry no examples
+  (beside the queried word, Claude Haiku wrote the note's example into
+  nearly every card's confusions: "フロントチルドレン", asistir under went);
+  the Japanese note says most English words have none (without it every
+  model named a katakana loanword for almost every word, DeepSeek 9/9 on
+  light, brother, fine), the Spanish one doesn't (it cost carpeta 3/3 →
+  0/3, and Spanish had little filler). Sentinels: 5 items marked
+  `sentinel` per set, run with `--sentinels`; the rule is in the skill
+  (the old `cross` marks are gone).
+  Why: one target-language prompt serves
+  every native language (6 bilingual word prompts × about 7 native
+  languages), so tuning it for one native language moves the others'
+  cards, and a check runs only one. Seen already: the Chinese → English
+  round cut filler confusions and with them the Japanese false friends
+  (10–12 of 15 → 3 of 8), unnoticed until this check; the stronger
+  false-friend rule for Japanese then brought back loanword filler,
+  since Chinese has few English loanwords and Japanese many. Native
+  details also sit in shared prompts (the フロント example, '、' for Chinese
+  and Japanese).
+  - Notes: a short note per native language, kept in code like
+    `VARIETIES` and added to the user message by native language: where its
+    speakers' mistakes come from (Japanese: katakana loanwords whose meaning
+    shifted; Spanish: look-alike cognates; Chinese: one Chinese word for two
+    English ones), its list mark. Shared prompts keep only general rules
+    ("a false friend first when there is one, else none"). Tuning one
+    native language then changes only its own note. The user message is
+    no stored field or template, so the compatibility rules aren't touched.
+  - Sentinels: whenever a shared prompt or the generator changes, about 5
+    typical words per checked native language, once each (a few dozen
+    cards), to catch a fix for one language that breaks another; goes into
+    the `card-text-check` skill.
+  - Not for monolingual cards: English → English has its own prompt and no
+    native language (the learner's is unknown), so nothing is shared to
+    decouple; a learner's native language there waits for demand.
+  - Not split per language pair: dozens of prompts that drift apart, and a
+    general fix made in each.
+- [x] Last round again for each native language learning English, on the
+  notes (2026-12-01): DeepSeek Chinese 30 × 3, Japanese and Spanish 15 × 3,
+  then every item once on Gemini, OpenAI and Claude Haiku. DeepSeek: no
+  errors; all 12 Japanese test false friends (コンセント, held out, 1 of
+  3) and all 15 Spanish ones, carpeta 3/3; Chinese lemmas as before
+  (present keeps the gift sense, colour → color, went, mice, children);
+  stray list marks gone on every provider (Chinese "，" 4 → 0, Spanish
+  "、" 1 → 0, Gemini's ", " in Chinese). Katakana remarks on Japanese words
+  with no false friend: DeepSeek 13 of 30 (light, colour, fine, kettle;
+  before the notes about 5 of 12 on light, wear, brother, fine), OpenAI
+  none. Left, accepted for now: Gemini and Claude Haiku write such a
+  remark on 8–9 of 10 of those words, some wrong (lie "ライ (ライターな
+  ど)", ワイシャツ under wear; every note wording tried left Haiku at 6–9
+  of 10); Spanish filler 2 of 27 (borrow "borrar"); "awkwarder,
+  awkwardest" 3/3 (since `morphology` is written in English; Merriam-Webster
+  lists it); hooks null 45 of 108 Chinese cards (36 of 106 before); quite's
+  American/British note still wrong about 1 in 3. Three answers failed to
+  read, none from the notes: Claude Haiku added an empty second record
+  ("get"), Gemini gave `core_meaning` as a list ("present") and twice put a
+  stray `$` in the JSON of "fine" in context (Chinese and Japanese, the
+  same place), a repeat worth a narrow repair if it recurs.
 - Then phrase cards (every check so far is word cards only), starting with
   English phrases.
 - Later, to discuss: word cards with a context sentence (the sense met in a

@@ -19,7 +19,7 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language, target_language_line
+from ankinote.consts import Language, native_note_line, target_language_line
 from ankinote.services.ai import (
     DISABLE_REASONING,
     ImageGenerationService,
@@ -210,8 +210,11 @@ async def generate_word_data(
             "in, even when they are about target-language words: native_text, "
             "example translations, confusions, etymology_or_memory, "
             "input_issues notes.\n"
-            f"Write in {target}: target_text, example sentences, collocations."
+            f"Write in {target}: target_text, morphology, example sentences, "
+            "collocations."
         )
+        if note := native_note_line(native_language):
+            card_language += f"\n{note}"
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (

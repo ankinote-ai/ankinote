@@ -13,7 +13,7 @@ from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.phrase.generator import PhraseGenerator
 from ankinote.collections.word.collection import WordCollection
 from ankinote.collections.word.generator import WordGenerator
-from ankinote.consts import Language
+from ankinote.consts import Language, native_note_line
 from ankinote.services.ai import TextMessage
 
 WORD_JSON = """[{
@@ -117,7 +117,9 @@ async def test_word_prompt_without_context_is_unchanged(
         "explanations in, even when they are about target-language words: "
         "native_text, example translations, confusions, etymology_or_memory, "
         "input_issues notes.\n"
-        f"Write in {target.value}: target_text, example sentences, collocations.\n"
+        f"Write in {target.value}: target_text, morphology, example sentences, "
+        "collocations.\n"
+        f"{native_note_line(Language.CHINESE_S)}\n"
         "Goal: Create concise Anki cards optimized for recognition, recall, and spelling."
     )
 

@@ -3,8 +3,7 @@
 Text only: no pictures, no audio, no Anki. Each item is generated ``--runs``
 times with the prompts in the source tree ("new") and, with ``--baseline``,
 with the prompt files saved there ("baseline"). Every card is written to
-``<out>/<variant>-<run>.json``; per-variant metrics and token usage (prompt,
-cached, cache written, completion, reasoning) are printed.
+``<out>/<variant>-<run>.json``; per-variant metrics are printed.
 
 Run from the repo root with the key in the environment, e.g.:
 
@@ -512,7 +511,7 @@ def summarize_native(rows: list[dict], checks: list[dict]) -> None:
         )
 
 
-def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
+def summarize(name: str, results: list[dict]) -> None:
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
         checks = [c for r in rows for c in r.get("checks", [])]
@@ -557,15 +556,6 @@ def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
         print(
             f"{name:9} unlisted (in no CEFR list; check by eye): {dict(unlisted.most_common(20))}"
         )
-    if usage:
-        total = {k: sum(u[k] for u in usage) for k in usage[0]}
-        print(
-            f"{name:9} usage    calls={len(usage)} prompt={total['prompt']} "
-            f"cached={total['cached']} ({total['cached'] / max(1, total['prompt']):.0%}) "
-            f"calls_with_cache={sum(u['cached'] > 0 for u in usage)} "
-            f"cache_written={total['written']} completion={total['completion']} "
-            f"(avg {total['completion'] / len(usage):.0f}) reasoning={total['reasoning']}"
-        )
 
 
 real_acompletion = ai.acompletion
@@ -576,32 +566,12 @@ RAW_ANSWERS: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar(
 )
 
 
-def _count(obj: object, name: str) -> int:
-    return int(getattr(obj, name, None) or 0)
-
-
-def recording_acompletion(usage: list[dict]):
-    """The app's ``acompletion``, recording each call's token usage."""
-
-    async def call(**kwargs):
-        response = await real_acompletion(**kwargs)
-        if (raw := RAW_ANSWERS.get()) is not None:
-            raw.append(response.choices[0].message.content or "")
-        u = getattr(response, "usage", None)
-        prompt_details = getattr(u, "prompt_tokens_details", None)
-        completion_details = getattr(u, "completion_tokens_details", None)
-        usage.append(
-            {
-                "prompt": _count(u, "prompt_tokens"),
-                "cached": _count(prompt_details, "cached_tokens"),
-                "written": _count(u, "cache_creation_input_tokens"),
-                "completion": _count(u, "completion_tokens"),
-                "reasoning": _count(completion_details, "reasoning_tokens"),
-            }
-        )
-        return response
-
-    return call
+async def recording_acompletion(**kwargs):
+    """The app's ``acompletion``, keeping each answer for the item being made."""
+    response = await real_acompletion(**kwargs)
+    if (raw := RAW_ANSWERS.get()) is not None:
+        raw.append(response.choices[0].message.content or "")
+    return response
 
 
 async def main() -> None:
@@ -621,9 +591,9 @@ async def main() -> None:
     )
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument(
-        "--cross",
+        "--sentinels",
         action="store_true",
-        help="only the items marked cross: the fixed subset for other providers",
+        help="only the items marked sentinel: a set's few typical items",
     )
     args = parser.parse_args()
     args.text_service = LiteLLMTextService
@@ -637,35 +607,31 @@ async def main() -> None:
     args.model = args.model or "gemini/gemini-3.5-flash-lite"
 
     logger.remove()
-    usage: list[dict] = []
-    ai.acompletion = recording_acompletion(usage)
+    ai.acompletion = recording_acompletion
     native, target = (Language(part) for part in args.pair.split(":"))
     # English definitions are screened for any native language: simple
     # English helps a bilingual card too, though there it is only a hint.
     cefr = load_cefr() if target is Language.ENGLISH else None
     items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
-    if args.cross:
-        items = [item for item in items if item.get("cross")]
+    if args.sentinels:
+        items = [item for item in items if item.get("sentinel")]
     args.out.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(args.concurrency)
     variants = [("baseline", baseline_reader(args.baseline))] if args.baseline else []
     variants.append(("new", real_read_prompt))
     results: dict[str, list[dict]] = {}
-    usage_of: dict[str, list[dict]] = {}
     for name, reader in variants:
         common.read_prompt = reader
         results[name] = []
-        usage.clear()
         for run in range(args.runs):
             got = await run_once(args, native, target, items, sem, cefr)
             (args.out / f"{name}-{run}.json").write_text(
                 json.dumps(got, ensure_ascii=False, indent=1), encoding="utf-8"
             )
             results[name] += got
-        usage_of[name] = list(usage)
     common.read_prompt = real_read_prompt
     for name, got in results.items():
-        summarize(name, got, usage_of[name])
+        summarize(name, got)
 
 
 if __name__ == "__main__":

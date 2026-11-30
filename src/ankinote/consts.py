@@ -86,6 +86,44 @@ def target_language_line(target: Language) -> str:
     return f"Target language: {variety_label(target) or target.value}"
 
 
+_CHINESE_NOTE = (
+    "Chinese borrows few words by sound, so a false friend is rare. Its "
+    "speakers' mistakes come mostly from one Chinese word that covers two or "
+    "more target-language words. List mark for close translations: '、'."
+)
+
+# What a word card's user message says about each native language: where its
+# speakers' false friends and mistakes come from, and its list mark. Shared
+# target-language prompts keep only general rules, so tuning one native
+# language's cards changes only its note (docs/roadmap.md, Next 1). Written
+# while English is the only checked target; a language with no note gets the
+# general rules and ', '. Not for monolingual cards: their learner's native
+# language is unknown. Measured 2026-12-01: no examples (next to the queried
+# word, Claude Haiku wrote a note's example into most cards' confusions);
+# Japanese "most English words have none" (without it, models named a
+# loanword for nearly every word; in the Spanish note it cost real false
+# friends, and Spanish had little filler without it).
+NATIVE_NOTES: dict[Language, str] = {
+    Language.CHINESE_S: _CHINESE_NOTE,
+    Language.CHINESE_T: _CHINESE_NOTE,
+    Language.JAPANESE: (
+        "Its false friends are mostly katakana loanwords whose meaning "
+        "changed in Japanese; most English words have none. List mark for "
+        "close translations: '、'."
+    ),
+    Language.SPANISH: (
+        "Its false friends are mostly look-alike words from Latin whose "
+        "meaning differs. List mark for close translations: ', '."
+    ),
+}
+
+
+def native_note_line(native: Language) -> str | None:
+    """The user-message line about the native language, or None without a note."""
+    note = NATIVE_NOTES.get(native)
+    return f"Native-language note ({native.value}): {note}" if note else None
+
+
 # The pairs a user can choose: native language (the one cards explain in) →
 # the targets it can learn. A pair is listed only once its word, phrase and
 # sentence cards have passed the card text check (docs/roadmap.md); anything

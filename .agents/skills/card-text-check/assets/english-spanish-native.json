@@ -1,0 +1,20 @@
+{
+  "about": "English word cards for a Spanish speaker (word/prompts/english.md), American English. 15 items (halved from the usual 30, 2026-12-01) from A1 to C1. 'test': Spanish false friends (actually, embarrassed, library, realize, sensible; `false_friend` is the Spanish look-alike the confusions should explain and the translation must not use), one Spanish word for two English ones (make and do are both hacer; borrow and lend are both prestar), an uncountable noun that is countable in Spanish (advice), an irregular inflected form (went), a British spelling (colour), a context item (bank). 'holdout': never quoted in a prompt: a false friend (carpet), an irregular plural (children), a degree adverb (quite), a conjunction (although).",
+  "items": [
+    {"kind": "word", "text": "actually", "false_friend": "actualmente", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "embarrassed", "false_friend": "embarazada", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "library", "false_friend": "librería", "group": "test"},
+    {"kind": "word", "text": "realize", "false_friend": "realizar", "group": "test"},
+    {"kind": "word", "text": "sensible", "false_friend": "sensible", "group": "test"},
+    {"kind": "word", "text": "make", "group": "test"},
+    {"kind": "word", "text": "borrow", "group": "test"},
+    {"kind": "word", "text": "advice", "group": "test"},
+    {"kind": "word", "text": "went", "expect_lemma": "went", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "colour", "expect_lemma": "color", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "bank", "context": "We had a picnic on the river bank.", "group": "test"},
+    {"kind": "word", "text": "carpet", "false_friend": "carpeta", "group": "holdout", "sentinel": true},
+    {"kind": "word", "text": "children", "expect_lemma": "children", "group": "holdout"},
+    {"kind": "word", "text": "quite", "group": "holdout"},
+    {"kind": "word", "text": "although", "group": "holdout"}
+  ]
+}
