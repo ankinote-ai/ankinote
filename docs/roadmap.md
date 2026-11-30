@@ -3,7 +3,7 @@
 Product directions, grouped by status. Nothing here is a commitment to a date,
 framework, or API. Last reorganized 2026-11-25.
 
-- **Next**: [nothing scheduled](#next).
+- **Next**: [monolingual cards, English → English first](#next).
 - **Small follow-ups**: [unscheduled, independent of each other](#small-follow-ups).
 - **Waiting for demand**: [built only once users ask](#waiting-for-demand).
 - **Later ideas**: [CLI as an agent's tool](#the-cli-as-an-agents-tool),
@@ -46,7 +46,24 @@ types are the product (in-app editing of them was
 
 ## Next
 
-Nothing scheduled.
+**Monolingual cards** ([#4](https://github.com/ankinote-ai/ankinote/issues/4),
+asked for in [Discussion #3](https://github.com/ankinote-ai/ankinote/discussions/3)):
+cards that explain a language in that language itself, with no translation.
+The first version is English → English word and phrase cards (beta). Decided
+2026-11-30:
+
+- Not a separate card type: a separate prompt and data model generate the
+  card, then fill the existing Word/Phrase note fields. Note types,
+  templates and decks are unchanged.
+- Open to other languages later: the code isn't English-specific, the
+  monolingual targets are one server-side list, "simple" is set in each
+  language's prompt, and definitions render as target-language text (ruby
+  included). A language is added only when someone asks and a reader has
+  reviewed its sample cards.
+- Simple English is always on for English → English; no separate switch.
+  Sentence cards stay bilingual.
+- The UI calls the setting the card language (what cards explain in);
+  the `native_language` key in `settings.json` stays.
 
 Last finished: the follow-ups from the frontend review of 2026-11-29
 (`frontend/src`, after the backend's), whose bugs were fixed in 1.3.2:
