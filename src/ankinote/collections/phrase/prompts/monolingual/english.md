@@ -44,7 +44,7 @@ Goal: generate compact learning data for Anki cards optimized for recognition an
 | `usage_pattern` | Provide for idioms, multi-word verbs, and fixed expressions. Use `null` for simple phrases. |
 | `production_hint` | A situation where the phrase fits, not the definition again: the recall card already shows the definition. Describe the situation itself; don't start with "what you say". Must not contain the phrase or its words. |
 | `confusions` | 0–2 items about near-synonyms or common misuse. |
-| `etymology_or_memory` | When present, in simple English: an origin, an image, or a link to an easier word. |
+| `etymology_or_memory` | In simple English: a memory image framed as one ("Picture …"), or where the phrase comes from, but only when that is its well-known, accepted origin; never present an image as the origin. When neither helps, JSON `null`, not the text "null". |
 | `associations` | 0–5 items; near-synonyms, contrastive pairs, or common alternatives. |
 - Write each definition starting with a lower-case letter (unless it starts with a name) and without a full stop at the end, e.g. "to leave a bus, train, or plane". When the phrase is used as a verb, its definition always starts with "to".
 - Prefer concise, learner-friendly wording over dictionary-style detail.

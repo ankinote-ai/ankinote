@@ -46,5 +46,5 @@ Rules:
 - `examples` must contain 1 to 2 high-value English examples tied to the core meaning. Apart from the queried word, use words at B1 or below, so the example makes the meaning clear.
 - `collocations` must contain 2 to 4 common combinations when available.
 - `confusions` may contain 0 to 2 items about near-synonyms or common misuse, in simple English.
-- `etymology_or_memory`, when present, is in simple English: a word root, an image, or a link to an easier word that helps the learner remember the meaning.
+- `etymology_or_memory`, in simple English: a memory image framed as one ("Picture …"), or where the word comes from, but only when that is its standard dictionary etymology, such as a Latin root or the parts of a compound word; never present an image as the origin. When neither helps the learner remember the meaning, JSON `null`, not the text "null".
 - Prefer concise, learner-friendly wording over dictionary-style detail.

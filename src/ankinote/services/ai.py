@@ -49,6 +49,11 @@ _GEMINI_DEFAULT_TEMPERATURE = re.compile(r"gemini-([3-9]|\d{2,})")
 # Claude Haiku takes ``thinking: disabled``; Opus 5.5 and Sonnet 5.5 reject it,
 # so other Claude models keep LiteLLM's mapping (only Haiku is tested).
 _CLAUDE_HAIKU = re.compile(r"(^|/)claude-haiku-")
+# Claude caches only prompt parts marked with ``cache_control``; other
+# providers cache long prompts without a marker.  Every card of a kind shares
+# its system prompt, so marking it lets later cards read it from the cache.
+_CLAUDE = re.compile(r"(^|/)claude-")
+_CACHE_SYSTEM_PROMPT = [{"location": "message", "role": "system"}]
 
 # Values accepted by callers that expose a "thinking" choice (the ``--thinking``
 # CLI option and the STEM generation page).  ``off`` disables the model's
@@ -233,6 +238,8 @@ class LiteLLMTextService:
         ):
             completion_kwargs["temperature"] = temperature
         completion_kwargs |= self._thinking_kwargs(model, reasoning_effort)
+        if not self._force_openai_route and _CLAUDE.search(model.lower()):
+            completion_kwargs["cache_control_injection_points"] = _CACHE_SYSTEM_PROMPT
         if self._api_base is not None:
             completion_kwargs["api_base"] = self._api_base
         if self._api_key is not None:

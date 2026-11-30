@@ -35,6 +35,8 @@ Text only: pictures, audio and Anki stay off. The key comes from `.env`
 3. Run [`scripts/compare_prompts.py`](scripts/compare_prompts.py) with
    `--baseline`, at least 3 runs per variant (one run is noise), with the
    default text model the app recommends unless the user names another.
+   Each variant also prints its token usage (prompt, cached, cache written,
+   completion, reasoning).
 4. Read the cards in `--out`, not just the metrics: they are rough screens
    (word-family leaks, style, verb "to", sense count, mixed IPA, and for
    English words above B1 by the CEFR-J and Octanove lists) and miss wrong

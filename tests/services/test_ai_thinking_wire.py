@@ -263,3 +263,37 @@ async def test_custom_endpoint_gets_no_thinking_field_when_off(
 
     assert "reasoning_effort" not in body
     assert "thinking" not in body
+
+
+async def _send_with_system(server: _Recorder, model: str) -> dict[str, Any]:
+    service = LiteLLMTextService(api_base=server.url, api_key="test-key")
+    await service.generate_text(
+        model=model,
+        messages=[
+            {"role": "system", "content": "card rules"},
+            {"role": "user", "content": "hello"},
+        ],
+        reasoning_effort=DISABLE_REASONING,
+    )
+    return server.body
+
+
+@pytest.mark.asyncio
+async def test_anthropic_preset_marks_the_system_prompt_cacheable(
+    provider_server: _Recorder,
+) -> None:
+    body = await _send_with_system(provider_server, ANTHROPIC_TEXT)
+
+    # Claude caches only prompts marked with cache_control; every card of a
+    # kind shares its system prompt, so later cards read it from the cache.
+    assert body["system"] == [
+        {"type": "text", "text": "card rules", "cache_control": {"type": "ephemeral"}}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_openai_preset_gets_no_cache_control(provider_server: _Recorder) -> None:
+    body = await _send_with_system(provider_server, OPENAI_TEXT)
+
+    # OpenAI caches long prompts by itself; the marker is Claude's.
+    assert "cache_control" not in json.dumps(body)

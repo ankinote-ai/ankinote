@@ -52,12 +52,12 @@ types are the product.
 
 ## Next
 
-### 1. Monolingual cards: finish the prompts, then release
+### 1. Monolingual cards: release
 
 English → English word and phrase cards (beta,
 [#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
 [Discussion #3](https://github.com/ankinote-ai/ankinote/discussions/3)).
-Built 2026-11-30 (24bba5d), not released. Decisions and the build contract:
+Built 2026-11-30 (24bba5d), prompts finished the same day, not released. Decisions and the build contract:
 [Monolingual cards plan](plans/monolingual-cards.md).
 
 The prompts were tuned with the
@@ -77,13 +77,20 @@ definition. Follow-ups done 2026-11-30:
   the other fields over 45 cards (13 before; "temporarily", "originally").
   Naming those fields one by one in the rule broke the JSON (a stray `}` or
   `[`, 4 of 24 runs of one phrase); the rule says "all the English text".
+- [x] Memory hooks no longer invent etymologies ("borrow" from "row"): an
+  origin only when it is the standard, accepted one, otherwise an image
+  framed as one ("Picture …"). Checked on Gemini, Claude Haiku, OpenAI and
+  DeepSeek: every origin given was the real one (ubique, ambi- + agere,
+  post + ponere). OpenAI leaves most hooks null (11 of 15), the others few.
+  A rule that started with "null" made models drop nearly every hook
+  (OpenAI 15 of 15) and Gemini write the text "null"; null now comes last.
+- The above-B1 screen stays a rough limit, not a target of zero: some
+  meanings can't be said well at B1, and the definitions and hints already
+  pass.
+- Known and accepted: most memory hooks start with "Picture …", since the
+  rule gives that one framing.
 
-Still open:
-
-- [ ] Memory hooks sometimes invent etymologies ("borrow" from "row",
-  "postpone" from a post in the ground). No metric catches it; read cards.
-
-Then release, with README updates.
+Left: release, with README updates.
 
 ### 2. Card text and cache checks, every card type and tested provider
 
@@ -100,8 +107,13 @@ card (the `Text usage` log, printed per variant).
   (`gpt-6-luna`), DeepSeek (`deepseek-flash`) and Claude Haiku
   (`claude-haiku-5-5`); 3 runs each. Compare card text and errors (JSON,
   contract slips) with Gemini's.
-- Claude Haiku also: whether sending `cache_control` makes our ~1.5k-token
-  prompts cache, and that `thinking: disabled` really turns thinking off.
+- Measured 2026-11-30 on the English → English set: OpenAI and DeepSeek
+  cache the system prompt with no marker (80–93% of prompt tokens).
+  Claude caches only marked prompts (0 of 45 calls before), so the app now
+  marks the system prompt with `cache_control` for Claude models: 91% read
+  from cache over 45 calls. Haiku's `thinking: disabled` holds (0 reasoning
+  tokens, ~420 completion tokens per card). Gemini flash-lite cached
+  nothing.
 - Problems found are fixed one prompt at a time; the token numbers feed
   [token usage statistics](#token-usage-statistics).
 

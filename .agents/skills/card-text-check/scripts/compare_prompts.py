@@ -3,7 +3,8 @@
 Text only: no pictures, no audio, no Anki. Each item is generated ``--runs``
 times with the prompts in the source tree ("new") and, with ``--baseline``,
 with the prompt files saved there ("baseline"). Every card is written to
-``<out>/<variant>-<run>.json``; per-variant metrics are printed.
+``<out>/<variant>-<run>.json``; per-variant metrics and token usage (prompt,
+cached, cache written, completion, reasoning) are printed.
 
 Run from the repo root with the key in the environment, e.g.:
 
@@ -31,6 +32,7 @@ from ankinote.collections import common
 from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language, is_monolingual
+from ankinote.services import ai
 from ankinote.services.ai import LiteLLMTextService
 
 # CEFR levels of English words, from the CEFR-J Wordlist 1.5 (A1–B2; Tono
@@ -308,7 +310,7 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     return list(await asyncio.gather(*(one(item) for item in items)))
 
 
-def summarize(name: str, results: list[dict], usage: list[tuple[int, int]]) -> None:
+def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
         checks = [c for r in rows for c in r.get("checks", [])]
@@ -340,16 +342,43 @@ def summarize(name: str, results: list[dict], usage: list[tuple[int, int]]) -> N
             f"{name:9} unlisted (in no CEFR list; check by eye): {dict(unlisted.most_common(20))}"
         )
     if usage:
-        prompt = sum(p for p, _ in usage)
-        cached = sum(c for _, c in usage)
-        hits = sum(c > 0 for _, c in usage)
+        total = {k: sum(u[k] for u in usage) for k in usage[0]}
         print(
-            f"{name:9} usage    calls={len(usage)} prompt_tokens={prompt} "
-            f"cached={cached} ({cached / max(1, prompt):.0%}) calls_with_cache={hits}"
+            f"{name:9} usage    calls={len(usage)} prompt={total['prompt']} "
+            f"cached={total['cached']} ({total['cached'] / max(1, total['prompt']):.0%}) "
+            f"calls_with_cache={sum(u['cached'] > 0 for u in usage)} "
+            f"cache_written={total['written']} completion={total['completion']} "
+            f"(avg {total['completion'] / len(usage):.0f}) reasoning={total['reasoning']}"
         )
 
 
-USAGE_LINE = re.compile(r"Text usage: .* prompt=(\d+) cached=(\d+)")
+real_acompletion = ai.acompletion
+
+
+def _count(obj: object, name: str) -> int:
+    return int(getattr(obj, name, None) or 0)
+
+
+def recording_acompletion(usage: list[dict]):
+    """The app's ``acompletion``, recording each call's token usage."""
+
+    async def call(**kwargs):
+        response = await real_acompletion(**kwargs)
+        u = getattr(response, "usage", None)
+        prompt_details = getattr(u, "prompt_tokens_details", None)
+        completion_details = getattr(u, "completion_tokens_details", None)
+        usage.append(
+            {
+                "prompt": _count(u, "prompt_tokens"),
+                "cached": _count(prompt_details, "cached_tokens"),
+                "written": _count(u, "cache_creation_input_tokens"),
+                "completion": _count(u, "completion_tokens"),
+                "reasoning": _count(completion_details, "reasoning_tokens"),
+            }
+        )
+        return response
+
+    return call
 
 
 async def main() -> None:
@@ -366,13 +395,8 @@ async def main() -> None:
     args = parser.parse_args()
 
     logger.remove()
-    usage: list[tuple[int, int]] = []
-
-    def collect(message) -> None:
-        if m := USAGE_LINE.search(str(message)):
-            usage.append((int(m[1]), int(m[2])))
-
-    logger.add(collect, level="DEBUG", format="{message}")
+    usage: list[dict] = []
+    ai.acompletion = recording_acompletion(usage)
     native, target = (Language(part) for part in args.pair.split(":"))
     english_mono = is_monolingual(native, target) and target is Language.ENGLISH
     cefr = load_cefr() if english_mono else None
@@ -382,7 +406,7 @@ async def main() -> None:
     variants = [("baseline", baseline_reader(args.baseline))] if args.baseline else []
     variants.append(("new", real_read_prompt))
     results: dict[str, list[dict]] = {}
-    usage_of: dict[str, list[tuple[int, int]]] = {}
+    usage_of: dict[str, list[dict]] = {}
     for name, reader in variants:
         common.read_prompt = reader
         results[name] = []
