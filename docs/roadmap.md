@@ -173,6 +173,16 @@ Progress:
   definitions; one of two "take off" cards gives the plane sense without
   "to"; "taught" is called only "the past tense of teach" (its morphology
   shows teach – taught – taught); "a piece of cake" is "not used for food".
+- Other providers, the 10 `cross` items × 3 runs: no errors. OpenAI
+  (`gpt-6-luna`) gives the shortest, cleanest definitions; "went" 3/3.
+  Gemini flash-lite: "went" 2/3 (the third is still a "went" card, its
+  definition without "the past tense of go"); "although" is "in spite of the
+  fact that" every time. Left, accepted: Claude Haiku makes "went" a "go"
+  card (0/3, as on bilingual cards), writes longer definitions with more
+  words above B1 ("aircraft", "energy", "substance"), once five senses for
+  "ambiguous", and twice a "take off" sense without "to". Completion per card:
+  OpenAI 250 tokens, Gemini 300, DeepSeek 300, Haiku 460. English → English
+  is done.
 - Next, a new session each, by the skill's current rules (30
   items, main test provider only; the other three providers not now):
   1. Chinese → English (a Chinese speaker learning English,
