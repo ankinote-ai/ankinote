@@ -1,9 +1,28 @@
 # Monolingual Cards: English → English (beta)
 
 Implementation contract for [#4](https://github.com/ankinote-ai/ankinote/issues/4).
-The product decisions are in the issue and in the roadmap's
-[Next](../roadmap.md#next); this file pins the names and behaviour the
+Status and open follow-ups are in the roadmap's [Next](../roadmap.md#next);
+this file records the product decisions and pins the names and behaviour the
 acceptance tests check, so the code can be written without reading them.
+
+## Product decisions (2026-11-30)
+
+Monolingual cards explain a language in that language itself, with no
+translation. The first version is English → English word and phrase cards
+(beta).
+
+- Not a separate card type: a separate prompt and data model generate the
+  card, then fill the existing Word/Phrase note fields. Note types,
+  templates and decks are unchanged.
+- Open to other languages later: the code isn't English-specific, the
+  monolingual targets are one server-side list, "simple" is set in each
+  language's prompt, and definitions render as target-language text (ruby
+  included). A language is added only when someone asks and a reader has
+  reviewed its sample cards.
+- Simple English is always on for English → English; no separate switch.
+  Sentence cards stay bilingual.
+- The UI calls the setting the card language (what cards explain in);
+  the `native_language` key in `settings.json` stays.
 
 **Tests are written first and stay hidden while coding.** Don't open
 anything under `tests/` or any `frontend/**/*.test.ts` while implementing.

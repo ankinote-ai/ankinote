@@ -1,7 +1,7 @@
 # Upgrade Compatibility: Plan
 
 Work breakdown for the forward-compatibility review of
-[Upgrades](../roadmap.md#upgrades-notice-a-new-version-upgrade-easily),
+[Upgrades](../roadmap.md#upgrades-notice-a-new-version-upgrade-easily-130-2026-11-25),
 done 2026-11-25. Do the steps in order and mark each one done here (with
 its commit) when it lands. A step that fixes a bug starts with a test that
 reproduces it.
@@ -133,7 +133,7 @@ Estimates are working time including tests and checks.
 
 ## Compatibility rules
 
-These bind every release from now on; they are also listed in the roadmap.
+These bind every release from now on; the roadmap and AGENTS.md link here.
 
 - Never rename: the package `ankinote-ai`; the entry points `ankinote` and
   `ankinote-web`; the image `ghcr.io/ankinote-ai/ankinote` and its

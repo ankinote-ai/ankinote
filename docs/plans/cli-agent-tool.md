@@ -1,7 +1,7 @@
 # CLI as an Agent's Tool: Plan
 
 Work breakdown for the roadmap's
-[CLI as an agent's tool](../roadmap.md#the-cli-as-an-agents-tool), scoped
+[CLI as an agent's tool](../roadmap.md#the-cli-as-an-agents-tool-2026-11-25), scoped
 2026-11-25. Each step ships on its own and fits one session; do them in
 order. Mark a step done here (with its commit) when it lands.
 
@@ -236,6 +236,6 @@ how to find the method, checked in the preview before saving.
 
 ## After this plan
 
-- [Flag problem input on language cards](../roadmap.md#flag-problem-input-on-language-cards):
+- [Flag problem input on language cards](../roadmap.md#problem-input-flagged-on-language-cards-131-2026-11-26):
   its CLI part adds a `warnings` list to each JSON result from step 3.
-- "Review later" (roadmap item 5) needs web app work and stays a later idea.
+- "Review later" (roadmap item 5) needs web app work; it is [waiting for demand](../roadmap.md#waiting-for-demand).
