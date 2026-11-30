@@ -341,6 +341,8 @@
             role="radio"
             aria-checked={session.kind === kind}
             class:on={session.kind === kind}
+            disabled={kind === "sentence" && session.monolingual}
+            aria-describedby={kind === "sentence" && session.monolingual ? "kind-note" : undefined}
             onclick={() => {
               session.kind = kind;
               bracketError = null;
@@ -355,6 +357,9 @@
           </button>
         {/each}
       </div>
+      {#if session.monolingual}
+        <p class="kind-note" id="kind-note">{t("generate.sentenceMonolingual")}</p>
+      {/if}
 
       <label class="prompt" class:stem ondragover={onDragOver} ondrop={onDrop}>
         <span class="mark" aria-hidden="true">&gt;</span>
@@ -811,8 +816,19 @@
     cursor: pointer;
   }
 
-  .kinds button:hover {
+  .kinds button:hover:not(:disabled) {
     color: var(--fg);
+  }
+
+  .kinds button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .kind-note {
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
   }
 
   .kinds button.on {

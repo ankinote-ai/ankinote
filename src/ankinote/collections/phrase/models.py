@@ -86,6 +86,70 @@ EDIT_FORM: Form = (
 )
 
 
+class MonolingualSense(BaseModel):
+    """A sense explained in simple target-language text, with no translation."""
+
+    definition: str
+
+
+class MonolingualExample(BaseModel):
+    """An example sentence, with no translation."""
+
+    sentence: str
+    highlights: list[str] = Field(default_factory=list)
+
+
+class MonolingualPhraseModel(BaseModel):
+    """A phrase card explained in the target language itself.
+
+    Fills the same note fields as ``PhraseModel``.
+    """
+
+    phrase: str
+    difficulty: str
+    core_meaning: MonolingualSense
+    supporting_meanings: list[MonolingualSense] = Field(
+        default_factory=list, max_length=2
+    )
+    examples: list[MonolingualExample] = Field(
+        default_factory=list, min_length=1, max_length=3
+    )
+    usage_pattern: str | None = None
+    production_hint: str | None = None
+    confusions: list[str] = Field(default_factory=list, max_length=2)
+    etymology_or_memory: str | None = None
+    associations: list[str] = Field(default_factory=list, max_length=5)
+    # Problems with the input the model reported; never stored on the note.
+    input_issues: InputIssues = Field(default_factory=list)
+
+    @field_validator("input_issues")
+    @classmethod
+    def _asked_kinds(cls, issues: list[InputIssue]) -> list[InputIssue]:
+        return only_kinds(issues, WORD_ISSUE_KINDS)
+
+    @model_validator(mode="after")
+    def validate_content(self) -> MonolingualPhraseModel:
+        """Ensure the core sense is not duplicated in supporting meanings."""
+        core = self.core_meaning.definition.strip()
+        if core in {sense.definition.strip() for sense in self.supporting_meanings}:
+            msg = "supporting_meanings must not duplicate core_meaning"
+            raise ValueError(msg)
+        return self
+
+
+MONOLINGUAL_EDIT_FORM: Form = (
+    Text("difficulty"),
+    Text("core_meaning.definition", multiline=True),
+    Text("usage_pattern", multiline=True),
+    Rows("examples", ("sentence",)),
+    Rows("supporting_meanings", ("definition",)),
+    Lines("confusions"),
+    Text("etymology_or_memory", multiline=True),
+    Lines("associations"),
+    Text("production_hint", multiline=True),
+)
+
+
 @dataclass
 class PhraseNoteType:
     """Anki note fields for the phrase V2 note type."""

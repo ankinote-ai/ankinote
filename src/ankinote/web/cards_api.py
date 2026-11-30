@@ -53,7 +53,7 @@ from ankinote.collections.stem.models import CardType
 from ankinote.collections.word import models as word_models
 from ankinote.collections.word import templates as word_templates
 from ankinote.collections.word.collection import WordCollection
-from ankinote.consts import Language
+from ankinote.consts import Language, is_monolingual
 from ankinote.model_routes import vision_support
 from ankinote.services import model_check
 from ankinote.services.ai import (
@@ -72,7 +72,7 @@ from ankinote.services.provider_factory import (
     stem_reasoning_effort,
 )
 from ankinote.services.tts import SpeechService
-from ankinote.settings import active_profile, apply_env, load_settings
+from ankinote.settings import Settings, active_profile, apply_env, load_settings
 from ankinote.web import anki_api
 
 # A first card with an image takes 20–60 s; past this something is stuck.
@@ -153,8 +153,17 @@ _FORMS: dict[Kind, Form] = {
 }
 
 
+# A card explained in the target language itself (e.g. English → English).
+_MONOLINGUAL_FORMS: dict[type, Form] = {
+    word_models.MonolingualWordModel: word_models.MONOLINGUAL_EDIT_FORM,
+    phrase_models.MonolingualPhraseModel: phrase_models.MONOLINGUAL_EDIT_FORM,
+}
+
+
 def _form(kind: Kind, card: Any) -> Form:
-    return STEM_FORMS[card.model.card_type] if kind == "stem" else _FORMS[kind]
+    if kind == "stem":
+        return STEM_FORMS[card.model.card_type]
+    return _MONOLINGUAL_FORMS.get(type(card.model)) or _FORMS[kind]
 
 
 def _build(
@@ -455,11 +464,12 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     """Generate the notes for ``text`` (a word: one per part of speech), unsaved.
 
     ``issues`` lists the problems the model saw in the input; empty for STEM.
+    409 ``monolingual_sentence`` for a sentence with a monolingual pair
+    (e.g. English → English): sentence cards translate.
     """
     settings = load_settings()
     apply_env(settings)
-    native = Language(settings.defaults.native_language)
-    target = Language(settings.defaults.target_language)
+    native, target = _languages(kind, settings)
     source, picture = _request_input(kind, body)
     replaced = _saved_draft(body.replaces)
     # Made again, a saved card keeps its type: another would be another note.
@@ -600,6 +610,18 @@ async def sample_note(
         files={},
     )
     return _draft_out(draft, collection)
+
+
+def _languages(kind: Kind, settings: Settings) -> tuple[Language, Language]:
+    """The saved native and target languages, if ``kind`` can use them.
+
+    :raises HTTPException: 409 ``monolingual_sentence``.
+    """
+    native = Language(settings.defaults.native_language)
+    target = Language(settings.defaults.target_language)
+    if kind == "sentence" and is_monolingual(native, target):
+        raise _fail(409, "monolingual_sentence")
+    return native, target
 
 
 def _timeout(kind: Kind) -> int:

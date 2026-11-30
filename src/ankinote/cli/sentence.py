@@ -22,6 +22,7 @@ from ankinote.cli.factory import (
     resolve_languages,
     resolve_thinking,
 )
+from ankinote.consts import is_monolingual
 from ankinote.services.ai import DISABLE_REASONING, Thinking
 
 
@@ -46,6 +47,27 @@ def build_options(
         reasoning_effort=resolve_thinking(thinking, unset=DISABLE_REASONING),
         profile=profile,
     )
+
+
+def build_card_options(
+    native: str | None,
+    target: str | None,
+    llm: str | None,
+    profile: str | None = None,
+    thinking: Thinking | None = None,
+) -> LanguageCollectionOptions:
+    """``build_options`` for making cards, which a monolingual pair can't.
+
+    :raises click.UsageError: the pair is monolingual (e.g. English →
+        English); sentence cards translate.
+    """
+    options = build_options(native, target, llm, profile, thinking)
+    if is_monolingual(options.native_language, options.target_language):
+        raise click.UsageError(
+            "Sentence cards translate, so they need a --native other than "
+            f"{options.target_language}."
+        )
+    return options
 
 
 def _scope(options: LanguageCollectionOptions):
@@ -99,7 +121,7 @@ def add(sentence, as_json, native, target, llm, profile, thinking):
     sentence, notes, and phrase breakdown appear on the back.
     """
     add_one(
-        _scope(build_options(native, target, llm, profile, thinking)),
+        _scope(build_card_options(native, target, llm, profile, thinking)),
         sentence,
         kind="sentence",
         as_json=as_json,
@@ -134,8 +156,8 @@ def batch(
       cat sentences.txt | ankinote sentence batch --file - --json
       ankinote sentence batch "I overslept this morning." --file more.txt
     """
+    options = build_card_options(native, target, llm, profile, thinking)
     items = read_items(sentences, file, noun="sentences")
-    options = build_options(native, target, llm, profile, thinking)
     add_many(
         _scope(options),
         items,

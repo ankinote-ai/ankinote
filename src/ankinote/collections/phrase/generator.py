@@ -17,7 +17,9 @@ from ankinote.consts import Language
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
-from .models import PhraseModel
+from .models import MonolingualPhraseModel, PhraseModel
+
+type AnyPhraseModel = PhraseModel | MonolingualPhraseModel
 
 
 @dataclass
@@ -52,6 +54,17 @@ _load_prompt_template = create_prompt_loader(
     _LANGUAGE_TO_FILENAME,
 )
 
+# One prompt per member of consts.MONOLINGUAL_TARGETS: cards explained in the
+# target language itself. "Simple" is set in each prompt.
+_MONOLINGUAL_LANGUAGE_TO_FILENAME: dict[Language, str] = {
+    Language.ENGLISH: "monolingual/english.md",
+}
+
+_load_monolingual_prompt_template = create_prompt_loader(
+    "ankinote.collections.phrase",
+    _MONOLINGUAL_LANGUAGE_TO_FILENAME,
+)
+
 
 def _extract_json_payload(content: str) -> str:
     """Extract a JSON payload from common fenced LLM output."""
@@ -76,7 +89,8 @@ async def generate_phrase_data(
     reasoning_effort: str | None = DISABLE_REASONING,
     context: str | None = None,
     as_typed: bool = False,
-) -> PhraseModel:
+    monolingual: bool = False,
+) -> AnyPhraseModel:
     """Generate phrase card data via LLM.
 
     Args:
@@ -92,26 +106,33 @@ async def generate_phrase_data(
             example. None sends the usual prompt unchanged.
         as_typed: The learner confirmed the spelling; the model makes the
             card for it rather than for a correction.
+        monolingual: Explain the phrase in the target language itself (a
+            MonolingualPhraseModel) instead of translating it.
 
     Returns:
-        A PhraseModel object describing the phrase.
+        A PhraseModel (MonolingualPhraseModel) describing the phrase.
 
     Raises:
         FileNotFoundError: If no prompt template exists for the target language.
         RuntimeError: If AI generation or JSON parsing fails.
     """
 
-    system_prompt = with_input_issues(
-        "ankinote.collections.phrase", _load_prompt_template(target_language)
-    )
+    package = "ankinote.collections.phrase"
+    if monolingual:
+        prompt = _load_monolingual_prompt_template(target_language)
+        card_language = f"Card language: {target_language.value} (no translation)"
+        context_rules = "monolingual/context.md"
+    else:
+        prompt = _load_prompt_template(target_language)
+        card_language = f"Native language: {native_language.value}"
+        context_rules = "context.md"
+    system_prompt = with_input_issues(package, prompt)
     user_message = (
-        f"Phrase: {phrase}\n"
-        f"Target language: {target_language.value}\n"
-        f"Native language: {native_language.value}"
+        f"Phrase: {phrase}\nTarget language: {target_language.value}\n{card_language}"
     )
     user_message = with_as_typed(user_message, as_typed)
     system_prompt, user_message = with_context(
-        "ankinote.collections.phrase", system_prompt, user_message, context
+        package, system_prompt, user_message, context, rules=context_rules
     )
 
     logger.info(
@@ -140,7 +161,8 @@ async def generate_phrase_data(
             logger.debug(f"Response content: {content[:500]}...")
             raise RuntimeError(f"AI returned invalid JSON: {e}") from e
 
-        phrase_model = PhraseModel.model_validate(data)
+        model_type = MonolingualPhraseModel if monolingual else PhraseModel
+        phrase_model = model_type.model_validate(data)
         logger.success(f"Generated phrase model for '{phrase}'")
         return phrase_model
 
@@ -172,7 +194,8 @@ class PhraseGenerator:
         reasoning_effort: str | None = DISABLE_REASONING,
         context: str | None = None,
         as_typed: bool = False,
-    ) -> PhraseModel:
+        monolingual: bool = False,
+    ) -> AnyPhraseModel:
         """Generate structured phrase data via LLM."""
         return await generate_phrase_data(
             phrase=phrase,
@@ -184,11 +207,12 @@ class PhraseGenerator:
             reasoning_effort=reasoning_effort,
             context=context,
             as_typed=as_typed,
+            monolingual=monolingual,
         )
 
     async def generate_media(
         self,
-        phrase_model: PhraseModel,
+        phrase_model: AnyPhraseModel,
         target_lang: Language,
     ) -> PhraseMediaFiles:
         """Generate all audio assets for a PhraseModel.

@@ -18,22 +18,32 @@ from ankinote.collections.common import (
     strip_phonetic_annotations,
     template_upserts,
 )
-from ankinote.consts import RUBY_ANNOTATION_LANGUAGES, Language
+from ankinote.consts import RUBY_ANNOTATION_LANGUAGES, Language, is_monolingual
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.anki import AnkiCollectionClient
 from ankinote.services.anki_batch import anki_write_batch
 from ankinote.services.tts import SpeechService
 
-from .generator import PhraseGenerator, PhraseMediaFiles
-from .models import Example, PhraseModel, PhraseNoteType, Sense
+from .generator import AnyPhraseModel, PhraseGenerator, PhraseMediaFiles
+from .models import (
+    Example,
+    MonolingualExample,
+    MonolingualPhraseModel,
+    MonolingualSense,
+    PhraseNoteType,
+    Sense,
+)
 from .templates import load_card_style, load_template
 
 
 @dataclass
 class PhraseCardData:
-    """Complete card data including model and media files."""
+    """Complete card data including model and media files.
 
-    model: PhraseModel
+    ``model`` is a ``MonolingualPhraseModel`` for a monolingual pair.
+    """
+
+    model: AnyPhraseModel
     media: PhraseMediaFiles
 
 
@@ -46,7 +56,11 @@ class MediaReferences:
 
 
 class PhraseCollection:
-    """Manages phrase / idiom notes in Anki (V2)."""
+    """Manages phrase / idiom notes in Anki (V2).
+
+    A monolingual pair (``consts.is_monolingual``) makes cards explained in
+    the target language itself, into the same note fields.
+    """
 
     def __init__(
         self,
@@ -65,6 +79,7 @@ class PhraseCollection:
         self.deck_name = deck_name
         self._native_language = native_language
         self._target_language = target_language
+        self._monolingual = is_monolingual(native_language, target_language)
         self._anki_client = anki_client
         self._reasoning_effort = reasoning_effort
         # None: cards are made without audio.
@@ -197,6 +212,7 @@ class PhraseCollection:
             reasoning_effort=self._reasoning_effort,
             context=context,
             as_typed=as_typed,
+            monolingual=self._monolingual,
         )
         media = await self._generator.generate_media(
             phrase_model=phrase_model,
@@ -214,7 +230,7 @@ class PhraseCollection:
         )
 
     async def revise_card(
-        self, card: PhraseCardData, model: PhraseModel
+        self, card: PhraseCardData, model: AnyPhraseModel
     ) -> PhraseCardData:
         """``card`` with an edited ``model``; changed examples get new audio.
 
@@ -325,20 +341,31 @@ class PhraseCollection:
 
     def _convert_to_note_type(
         self,
-        phrase_model: PhraseModel,
+        phrase_model: AnyPhraseModel,
         media_refs: MediaReferences,
     ) -> dict[str, str]:
         """Convert PhraseModel and media references to Anki note fields."""
-        senses = [phrase_model.core_meaning, *phrase_model.supporting_meanings]
+        if isinstance(phrase_model, MonolingualPhraseModel):
+            core_meaning = self._format_definition(phrase_model.core_meaning)
+            sense_notes = self._format_definition_notes(
+                phrase_model.supporting_meanings
+            )
+            translations = ""  # nothing is translated
+        else:
+            core_meaning = self._format_core_meaning(phrase_model.core_meaning)
+            sense_notes = self._format_sense_notes(phrase_model.supporting_meanings)
+            translations = self._format_translations(
+                [phrase_model.core_meaning, *phrase_model.supporting_meanings]
+            )
         return {
             "phrase": phrase_model.phrase,
             "pron_audio": f"[sound:{media_refs.phrase_audio}]"
             if media_refs.phrase_audio
             else "",
             "difficulty": phrase_model.difficulty,
-            "core_meaning": self._format_core_meaning(phrase_model.core_meaning),
-            "sense_notes": self._format_sense_notes(phrase_model.supporting_meanings),
-            "translations": self._format_translations(senses),
+            "core_meaning": core_meaning,
+            "sense_notes": sense_notes,
+            "translations": translations,
             "examples": self._format_examples(
                 phrase_model.examples,
                 media_refs.example_audios,
@@ -370,6 +397,24 @@ class PhraseCollection:
             "</div>"
         )
 
+    def _format_definition(self, sense: MonolingualSense) -> str:
+        # The definition sits where a translation would: the element the
+        # Recall front shows.
+        definition = self._render_target_text(sense.definition)
+        return (
+            "<div class='meaning-anchor'>"
+            f"<div class='meaning-native'>{definition}</div>"
+            "</div>"
+        )
+
+    def _format_definition_notes(self, senses: list[MonolingualSense]) -> str:
+        return "".join(
+            "<div class='sense-note'>"
+            f"<span class='sense-target'>{self._render_target_text(sense.definition)}</span>"
+            "</div>"
+            for sense in senses
+        )
+
     def _format_sense_notes(self, senses: list[Sense]) -> str:
         if not senses:
             return ""
@@ -399,7 +444,7 @@ class PhraseCollection:
 
     def _format_examples(
         self,
-        examples: list[Example],
+        examples: list[Example] | list[MonolingualExample],
         audio_refs: list[str],
         phrase: str,
     ) -> str:
@@ -410,7 +455,11 @@ class PhraseCollection:
             # we filter empty / non-matching entries
             highlights = self._filter_highlights(example.highlights, phrase)
             sentence_html = self._render_sentence(sentence, highlights)
-            translation_html = html.escape(example.translation)
+            translation_html = (
+                f"<div class='example-translation'>{html.escape(example.translation)}</div>"
+                if isinstance(example, Example)
+                else ""
+            )
             audio_html = ""
             if index < len(audio_refs):
                 audio_html = (
@@ -421,7 +470,7 @@ class PhraseCollection:
             blocks.append(
                 "<article class='example-block'>"
                 f"<div class='example-sentence'>{sentence_html}{audio_html}</div>"
-                f"<div class='example-translation'>{translation_html}</div>"
+                f"{translation_html}"
                 "</article>"
             )
         return "".join(blocks)

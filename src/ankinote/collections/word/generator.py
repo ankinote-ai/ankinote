@@ -25,12 +25,14 @@ from ankinote.services.ai import (
 )
 from ankinote.services.tts import SpeechSynthesizer
 
-from .models import Sense, WordModel
+from .models import MonolingualSense, MonolingualWordModel, Sense, WordModel
+
+type AnyWordModel = WordModel | MonolingualWordModel
 
 
 @dataclass
 class WordMediaFiles:
-    """Media files generated for a single WordModel.
+    """Media files generated for a single WordModel or MonolingualWordModel.
 
     Audio is all or nothing: ``headword_audio`` is None and
     ``example_audios`` empty when speech is off or failed; ``gaps`` says so.
@@ -58,6 +60,17 @@ _load_prompt_template = create_prompt_loader(
     _LANGUAGE_TO_FILENAME,
 )
 
+# One prompt per member of consts.MONOLINGUAL_TARGETS: cards explained in the
+# target language itself. "Simple" is set in each prompt.
+_MONOLINGUAL_LANGUAGE_TO_FILENAME: dict[Language, str] = {
+    Language.ENGLISH: "monolingual/english.md",
+}
+
+_load_monolingual_prompt_template = create_prompt_loader(
+    "ankinote.collections.word",
+    _MONOLINGUAL_LANGUAGE_TO_FILENAME,
+)
+
 
 def _extract_json_payload(content: str) -> str:
     """Extract a JSON payload from common fenced LLM output."""
@@ -82,7 +95,7 @@ def _image_style() -> str:
     )
 
 
-def build_image_prompt(sense: Sense) -> str | None:
+def build_image_prompt(sense: Sense | MonolingualSense) -> str | None:
     """Return the image-model prompt for a sense, or None when it has no scene.
 
     The prompt is a plain visual description followed by a fixed style suffix.
@@ -105,7 +118,8 @@ async def generate_word_data(
     reasoning_effort: str | None = DISABLE_REASONING,
     context: str | None = None,
     as_typed: bool = False,
-) -> list[WordModel]:
+    monolingual: bool = False,
+) -> list[AnyWordModel]:
     """Generate vocabulary card data for a word using AI.
 
     Extended model "thinking" is disabled by default: the prompt is tightly
@@ -116,19 +130,28 @@ async def generate_word_data(
         the first example. ``None`` sends the usual prompt unchanged.
     :param as_typed: the learner confirmed the spelling; the model makes the
         card for it rather than for a correction.
+    :param monolingual: explain the word in the target language itself
+        (``MonolingualWordModel``s) instead of translating it.
     """
-    system_prompt = with_input_issues(
-        "ankinote.collections.word", _load_prompt_template(target_language)
-    )
+    package = "ankinote.collections.word"
+    if monolingual:
+        prompt = _load_monolingual_prompt_template(target_language)
+        card_language = f"Card language: {target_language.value} (no translation)"
+        context_rules = "monolingual/context.md"
+    else:
+        prompt = _load_prompt_template(target_language)
+        card_language = f"Native language: {native_language.value}"
+        context_rules = "context.md"
+    system_prompt = with_input_issues(package, prompt)
     user_message = (
         f"Word: {word}\n"
         f"Target language: {target_language.value}\n"
-        f"Native language: {native_language.value}\n"
+        f"{card_language}\n"
         "Goal: Create concise Anki cards optimized for recognition, recall, and spelling."
     )
     user_message = with_as_typed(user_message, as_typed)
     system_prompt, user_message = with_context(
-        "ankinote.collections.word", system_prompt, user_message, context
+        package, system_prompt, user_message, context, rules=context_rules
     )
 
     logger.info(
@@ -163,7 +186,10 @@ async def generate_word_data(
             loaded = [loaded]
         data = cast(list[object], loaded)
 
-        word_models = [WordModel.model_validate(item) for item in data]
+        model_type = MonolingualWordModel if monolingual else WordModel
+        word_models: list[AnyWordModel] = [
+            model_type.model_validate(item) for item in data
+        ]
 
         logger.success(
             f"Generated {len(word_models)} word model(s) for '{word}' "
@@ -199,7 +225,8 @@ class WordGenerator:
         reasoning_effort: str | None = DISABLE_REASONING,
         context: str | None = None,
         as_typed: bool = False,
-    ) -> list[WordModel]:
+        monolingual: bool = False,
+    ) -> list[AnyWordModel]:
         """Generate structured word data via LLM."""
         return await generate_word_data(
             word=word,
@@ -211,11 +238,12 @@ class WordGenerator:
             reasoning_effort=reasoning_effort,
             context=context,
             as_typed=as_typed,
+            monolingual=monolingual,
         )
 
     async def generate_media(
         self,
-        word_model: WordModel,
+        word_model: AnyWordModel,
         target_lang: Language,
     ) -> WordMediaFiles:
         """Generate audio and optional images for a WordModel.
@@ -246,7 +274,7 @@ class WordGenerator:
         )
 
     async def _generate_images(
-        self, word_model: WordModel
+        self, word_model: AnyWordModel
     ) -> tuple[dict[int, bytes], list[MediaGap]]:
         image_service = self._image_service
         if image_service is None:

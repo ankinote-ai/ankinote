@@ -21,6 +21,7 @@
  * reload starts a new one (drafts are in the server's memory anyway).
  */
 import { parseLine, type BracketError } from "./brackets";
+import { isMonolingual } from "./languages";
 import type { Picture } from "./picture";
 import { randomId } from "./randomId";
 import {
@@ -252,6 +253,8 @@ class Session {
   imageAvailable = $state(true);
   /** Whether the main model can read a picture; "unknown" may be tried. */
   vision = $state<"yes" | "no" | "unknown">("unknown");
+  /** The saved pair explains the target in itself (English → English): no sentence cards. */
+  monolingual = $state(false);
   /** Ticks every second while something generates, for elapsed times. */
   now = $state(Date.now());
 
@@ -297,6 +300,15 @@ class Session {
       this.#settingsLoaded = true;
     } catch {
       // Keep the switches as they are; a failed request shows on the row.
+    }
+    try {
+      const languages = await api.languages();
+      const monolingual = languages.targets.filter((t) => t.monolingual).map((t) => t.id);
+      this.monolingual = isMonolingual(languages.native, languages.target, monolingual);
+      // Sentence cards translate; a sentence choice saved before falls back.
+      if (this.monolingual && this.kind === "sentence") this.kind = "word";
+    } catch {
+      // A sentence row would get the server's refusal.
     }
   }
 

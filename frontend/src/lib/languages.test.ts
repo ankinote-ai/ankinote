@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { browserNative, chineseScript } from "./languages";
+import { browserNative, chineseScript, isMonolingual, pairAllowed } from "./languages";
 
 describe("chineseScript", () => {
   it.each([
@@ -35,5 +35,43 @@ describe("browserNative", () => {
     expect(browserNative(["nl-NL", "zh-TW", "en"])).toBe("Chinese(Traditional)");
     expect(browserNative(["de-AT"])).toBe("German");
     expect(browserNative(["nl"])).toBeNull();
+  });
+});
+
+// Monolingual cards (#4): the targets marked `monolingual` by GET /api/languages.
+describe("monolingual pairs", () => {
+  const monolingual = ["English"];
+
+  it("English for English is monolingual", () => {
+    expect(isMonolingual("English", "English", monolingual)).toBe(true);
+  });
+
+  it.each([
+    ["Chinese(Simplified)", "English"],
+    ["English", "French"],
+    // Not in the server's list (yet).
+    ["Japanese", "Japanese"],
+    ["Chinese(Traditional)", "Chinese(Simplified)"],
+  ])("%s for %s isn't", (native, target) => {
+    expect(isMonolingual(native, target, monolingual)).toBe(false);
+  });
+
+  it("follows the server's list, not English", () => {
+    expect(isMonolingual("English", "English", [])).toBe(false);
+    expect(isMonolingual("French", "French", ["English", "French"])).toBe(true);
+  });
+
+  it.each([
+    ["Chinese(Simplified)", "English", true],
+    ["English", "English", true],
+    ["Japanese", "Japanese", false],
+    ["Chinese(Simplified)", "Chinese(Traditional)", false],
+    ["Chinese(Traditional)", "Chinese(Traditional)", false],
+  ])("%s → %s allowed: %s", (native, target, allowed) => {
+    expect(pairAllowed(native, target, monolingual)).toBe(allowed);
+  });
+
+  it("refuses English for English when no target is monolingual", () => {
+    expect(pairAllowed("English", "English", [])).toBe(false);
   });
 });

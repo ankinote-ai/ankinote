@@ -19,7 +19,7 @@ from ankinote.collections.common import (
     strip_phonetic_annotations,
     template_upserts,
 )
-from ankinote.consts import RUBY_ANNOTATION_LANGUAGES, Language
+from ankinote.consts import RUBY_ANNOTATION_LANGUAGES, Language, is_monolingual
 from ankinote.services.ai import (
     DISABLE_REASONING,
     ImageGenerationService,
@@ -29,16 +29,25 @@ from ankinote.services.anki import AnkiCollectionClient
 from ankinote.services.anki_batch import anki_write_batch
 from ankinote.services.tts import SpeechService
 
-from .generator import WordGenerator, WordMediaFiles
-from .models import Example, Sense, WordModel, WordNoteType
+from .generator import AnyWordModel, WordGenerator, WordMediaFiles
+from .models import (
+    Example,
+    MonolingualExample,
+    MonolingualSense,
+    Sense,
+    WordNoteType,
+)
 from .templates import load_card_style, load_template
 
 
 @dataclass
 class WordCardData:
-    """Complete card data including model and generated media."""
+    """Complete card data including model and generated media.
 
-    model: WordModel
+    ``model`` is a ``MonolingualWordModel`` for a monolingual pair.
+    """
+
+    model: AnyWordModel
     media: WordMediaFiles
 
 
@@ -52,7 +61,11 @@ class MediaReferences:
 
 
 class WordCollection:
-    """Manages vocabulary word notes in Anki."""
+    """Manages vocabulary word notes in Anki.
+
+    A monolingual pair (``consts.is_monolingual``) makes cards explained in
+    the target language itself, into the same note fields.
+    """
 
     def __init__(
         self,
@@ -72,6 +85,7 @@ class WordCollection:
         self.deck_name = deck_name
         self._native_language = native_language
         self._target_language = target_language
+        self._monolingual = is_monolingual(native_language, target_language)
         self._anki_client = anki_client
         self._reasoning_effort = reasoning_effort
         # None: cards are made without audio.
@@ -217,7 +231,9 @@ class WordCollection:
             tags=tags or [self._target_language.value, "AI-generated", "Word"],
         )
 
-    async def revise_card(self, card: WordCardData, model: WordModel) -> WordCardData:
+    async def revise_card(
+        self, card: WordCardData, model: AnyWordModel
+    ) -> WordCardData:
         """``card`` with an edited ``model``; changed examples get new audio.
 
         Raises:
@@ -276,7 +292,7 @@ class WordCollection:
 
     async def _generate_word_models(
         self, word: str, context: str | None = None, as_typed: bool = False
-    ) -> list[WordModel]:
+    ) -> list[AnyWordModel]:
         return await self._generator.generate_word_data(
             word=word,
             target_lang=self._target_language,
@@ -284,6 +300,7 @@ class WordCollection:
             reasoning_effort=self._reasoning_effort,
             context=context,
             as_typed=as_typed,
+            monolingual=self._monolingual,
         )
 
     async def _add_or_update_note(
@@ -345,7 +362,7 @@ class WordCollection:
 
     def _convert_to_note_type(
         self,
-        word_model: WordModel,
+        word_model: AnyWordModel,
         media_refs: MediaReferences,
     ) -> dict[str, str]:
         senses = [word_model.core_meaning]
@@ -379,7 +396,17 @@ class WordCollection:
             "target_language": self._target_language.value,
         }
 
-    def _format_core_meaning(self, sense: Sense) -> str:
+    def _format_core_meaning(self, sense: Sense | MonolingualSense) -> str:
+        if isinstance(sense, MonolingualSense):
+            # The definition sits where a translation would: the element the
+            # Recall and Spelling fronts show.
+            rows = "".join(
+                "<div class='meaning-row'>"
+                f"<div class='meaning-native'>{self._render_target_text(part)}</div>"
+                "</div>"
+                for part in self._split_senses(sense.definition) or [sense.definition]
+            )
+            return f"<div class='meaning-anchor'>{rows}</div>"
         targets = self._split_senses(sense.target_text)
         natives = self._split_senses(sense.native_text)
         if len(targets) > 1 and len(targets) == len(natives):
@@ -402,7 +429,7 @@ class WordCollection:
 
     def _format_examples(
         self,
-        examples: list[Example],
+        examples: list[Example] | list[MonolingualExample],
         audio_refs: list[str],
         lemma: str,
     ) -> str:
@@ -411,7 +438,11 @@ class WordCollection:
             sentence = self._strip_wrapping_quotes(example.sentence)
             highlights = self._filter_highlights(example.highlights, lemma)
             sentence_html = self._render_sentence(sentence, highlights)
-            translation_html = html.escape(example.translation)
+            translation_html = (
+                f"<div class='example-translation'>{html.escape(example.translation)}</div>"
+                if isinstance(example, Example)
+                else ""
+            )
             audio_html = ""
             if index < len(audio_refs):
                 audio_html = (
@@ -422,7 +453,7 @@ class WordCollection:
             blocks.append(
                 "<article class='example-block'>"
                 f"<div class='example-sentence'>{sentence_html}{audio_html}</div>"
-                f"<div class='example-translation'>{translation_html}</div>"
+                f"{translation_html}"
                 "</article>"
             )
         return "".join(blocks)
@@ -449,7 +480,7 @@ class WordCollection:
         return "".join(f"<li>{self._render_mixed_text(item)}</li>" for item in items)
 
     def _format_image_refs(
-        self, senses: list[Sense], image_refs: dict[int, str]
+        self, senses: list[Sense | MonolingualSense], image_refs: dict[int, str]
     ) -> str:
         blocks: list[str] = []
         for index, image_ref in image_refs.items():

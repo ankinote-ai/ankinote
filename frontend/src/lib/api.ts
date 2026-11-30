@@ -171,7 +171,8 @@ export type Languages = {
   native: string;
   target: string;
   natives: string[];
-  targets: { id: string; beta: boolean }[];
+  /** `monolingual`: also offered as the card language (cards explain it in itself). */
+  targets: { id: string; beta: boolean; monolingual: boolean }[];
 };
 /** What a line of input becomes. */
 export type Kind = "word" | "phrase" | "sentence" | "stem";

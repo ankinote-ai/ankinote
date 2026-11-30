@@ -3,7 +3,7 @@
  * target language they teach. Shared by the wizard and Settings → Languages.
  */
 import { api, ApiError, type Languages } from "./api";
-import { browserNative, sameLanguage } from "./languages";
+import { browserNative, isMonolingual, pairAllowed } from "./languages";
 
 /** What a fresh install has saved before anyone chose. */
 const FACTORY = { native: "Chinese(Simplified)", target: "English" };
@@ -19,8 +19,14 @@ export class LanguageSetup {
   /** The pair in settings.json. */
   saved = $state<{ native: string; target: string } | null>(null);
 
+  /** The targets that can also be the card language (English → English). */
+  readonly monolingualTargets = $derived(this.options?.targets.filter((t) => t.monolingual).map((t) => t.id) ?? []);
   readonly ready = $derived(
-    this.native !== null && this.target !== null && !sameLanguage(this.native, this.target),
+    this.native !== null && this.target !== null && pairAllowed(this.native, this.target, this.monolingualTargets),
+  );
+  /** Cards explain the target in itself: word and phrase cards only. */
+  readonly monolingual = $derived(
+    this.native !== null && this.target !== null && isMonolingual(this.native, this.target, this.monolingualTargets),
   );
   readonly changed = $derived(
     this.saved !== null && (this.native !== this.saved.native || this.target !== this.saved.target),
@@ -45,14 +51,17 @@ export class LanguageSetup {
     if (native === FACTORY.native && target === FACTORY.target && browser && natives.includes(browser)) {
       this.native = browser;
     }
-    if (this.native && this.target && sameLanguage(this.native, this.target)) this.target = null;
+    if (this.native && this.target && !pairAllowed(this.native, this.target, this.monolingualTargets)) {
+      this.target = null;
+    }
   }
 
   pickNative(id: string) {
     this.native = id;
     this.failure = "";
-    // Learning your own language isn't a choice; let the user pick again.
-    if (this.target && sameLanguage(id, this.target)) this.target = null;
+    // Learning your own language isn't a choice (unless the target can be
+    // explained in itself); let the user pick again.
+    if (this.target && !pairAllowed(id, this.target, this.monolingualTargets)) this.target = null;
   }
 
   pickTarget(id: string) {

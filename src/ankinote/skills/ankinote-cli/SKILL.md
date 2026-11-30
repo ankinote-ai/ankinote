@@ -72,7 +72,11 @@ Decisions that matter:
 
 - **Languages:** `word`/`phrase`/`sentence` use the native and target
   languages saved in the web app's settings. Pass `--native`/`--target` only
-  when the user wants cards for a different pair this time.
+  when the user wants cards for a different pair this time. English →
+  English (`--native English --target English`, beta) makes `word` and
+  `phrase` cards explained in simple English, with no translation;
+  `sentence` refuses that pair (usage error) because sentence cards
+  translate.
 - **Provider:** prefer `--profile <name>` (and `--image-profile` for
   `word`/`stem`) with a name from `profiles list`. `--llm` / `--image-model`
   override just the model.

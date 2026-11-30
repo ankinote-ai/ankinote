@@ -53,9 +53,28 @@ export const SAMPLE_MEANING: Record<string, string> = {
   Korean: "달",
 };
 
+/** The sample word explained in itself, for a monolingual pair (`isMonolingual`). */
+export const SAMPLE_DEFINITION: Record<string, string> = {
+  English: "the round thing that shines in the sky at night",
+};
+
 /** Mirrors the server's `language_pair_error`: Simplified/Traditional are one language to learn. */
 export function sameLanguage(a: string, b: string): boolean {
   return a === b || (a.startsWith("Chinese") && b.startsWith("Chinese"));
+}
+
+/**
+ * Mirrors the server's `is_monolingual`: cards explain `target` in itself
+ * (English → English). `monolingual` lists the targets marked so by
+ * `GET /api/languages`.
+ */
+export function isMonolingual(native: string, target: string, monolingual: readonly string[]): boolean {
+  return native === target && monolingual.includes(target);
+}
+
+/** Whether `native` can learn `target`: another language, or a monolingual pair. */
+export function pairAllowed(native: string, target: string, monolingual: readonly string[]): boolean {
+  return !sameLanguage(native, target) || isMonolingual(native, target, monolingual);
 }
 
 /**

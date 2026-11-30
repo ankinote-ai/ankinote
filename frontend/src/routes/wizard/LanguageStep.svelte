@@ -4,7 +4,15 @@
   import StepNav from "../../components/StepNav.svelte";
   import { t, tCode, type MessageKey } from "../../lib/i18n.svelte";
   import { LanguageSetup } from "../../lib/languageSetup.svelte";
-  import { ENDONYM, LANG_TAG, SAMPLE_MEANING, SAMPLE_WORD, sameLanguage } from "../../lib/languages";
+  import {
+    ENDONYM,
+    LANG_TAG,
+    SAMPLE_DEFINITION,
+    SAMPLE_MEANING,
+    SAMPLE_WORD,
+    isMonolingual,
+    pairAllowed,
+  } from "../../lib/languages";
 
   /** `settings`: Settings → Languages, where the footer saves instead of moving on. */
   let {
@@ -21,7 +29,14 @@
   const options = $derived(setup.options);
   const beta = $derived(options?.targets.find((o) => o.id === setup.target)?.beta ?? false);
   const sample = $derived(setup.ready ? SAMPLE_WORD[setup.target!] : undefined);
-  const meaning = $derived(setup.ready ? SAMPLE_MEANING[setup.native!] : undefined);
+  // A monolingual card explains the word in itself rather than translating it.
+  const meaning = $derived(
+    !setup.ready
+      ? undefined
+      : setup.monolingual
+        ? (SAMPLE_DEFINITION[setup.target!] ?? SAMPLE_MEANING[setup.native!])
+        : SAMPLE_MEANING[setup.native!],
+  );
 
   /** The language's name in the interface language, unless the endonym already says it. */
   function localName(id: string): string {
@@ -78,7 +93,9 @@
           <p class="note">{t("languages.targetNote")}</p>
           <div class="grid">
             {#each options.targets as option (option.id)}
-              {@const own = setup.native !== null && sameLanguage(setup.native, option.id)}
+              {@const own =
+                setup.native !== null && !pairAllowed(setup.native, option.id, setup.monolingualTargets)}
+              {@const inItself = setup.native !== null && isMonolingual(setup.native, option.id, setup.monolingualTargets)}
               <label class="opt">
                 <input
                   type="radio"
@@ -89,12 +106,14 @@
                   onchange={() => setup.pickTarget(option.id)}
                 />
                 <span class="name" lang={LANG_TAG[option.id]}>{ENDONYM[option.id] ?? option.id}</span>
-                <span class="sub">{own ? t("languages.yours") : localName(option.id)}</span>
-                {#if option.beta}<span class="tag">{t("languages.beta")}</span>{/if}
+                <span class="sub">{own || inItself ? t("languages.yours") : localName(option.id)}</span>
+                {#if option.beta || inItself}<span class="tag">{t("languages.beta")}</span>{/if}
               </label>
             {/each}
           </div>
-          {#if beta}
+          {#if setup.monolingual}
+            <p class="note beta-note">{t("languages.monolingualNote", { lang: t(`lang.${setup.target}` as MessageKey) })}</p>
+          {:else if beta}
             <p class="note beta-note">{t("languages.betaNote", { lang: ENDONYM[setup.target!] ?? "" })}</p>
           {/if}
         </fieldset>

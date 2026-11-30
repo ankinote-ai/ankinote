@@ -47,19 +47,35 @@ NATIVE_LANGUAGES = tuple(lang for lang in Language if lang is not Language.OTHER
 # are offered.
 BETA_TARGET_LANGUAGES = frozenset({Language.KOREAN})
 
+# Targets a learner can also learn in that same language (English → English
+# cards): definitions in simple target-language text instead of a
+# translation. Word and phrase cards only; sentence cards translate. Adding a
+# language here needs its monolingual word and phrase prompts
+# (collections/{word,phrase}/prompts/monolingual/). Read it through
+# ``is_monolingual`` or ``consts.MONOLINGUAL_TARGETS`` at call time.
+MONOLINGUAL_TARGETS: frozenset[Language] = frozenset({Language.ENGLISH})
+
 _CHINESE = frozenset({Language.CHINESE_S, Language.CHINESE_T})
 
 type PairError = Literal["not_native", "not_target", "same_language"]
+
+
+def is_monolingual(native: Language, target: Language) -> bool:
+    """Whether ``native`` → ``target`` makes cards in the target language itself."""
+    return native == target and target in MONOLINGUAL_TARGETS
 
 
 def language_pair_error(native: Language, target: Language) -> PairError | None:
     """Why ``native`` can't learn ``target``, or None if it can.
 
     Simplified and Traditional Chinese are distinct natives, but one language
-    to learn: a reader of either doesn't learn the other here.
+    to learn: a reader of either doesn't learn the other here. A monolingual
+    pair (``is_monolingual``) is allowed.
     """
     if native not in NATIVE_LANGUAGES:
         return "not_native"
+    if is_monolingual(native, target):
+        return None
     if native == target or {native, target} <= _CHINESE:
         return "same_language"
     if target not in TARGET_LANGUAGES:

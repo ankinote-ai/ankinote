@@ -148,13 +148,15 @@ def test_patch_settings_rejects_learning_your_own_language(client: TestClient) -
 
 
 def test_patch_checks_the_pair_against_the_saved_half(client: TestClient) -> None:
-    # The saved target is English; making English the native would pair it
-    # with itself even though the patch names only one side.
-    response = client.patch("/api/settings", json={"native_language": "English"})
+    # The saved native is Simplified Chinese; making Traditional the target
+    # would pair Chinese with itself even though the patch names only one side.
+    response = client.patch(
+        "/api/settings", json={"target_language": "Chinese(Traditional)"}
+    )
 
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "same_language"
-    assert load_settings().defaults.native_language == "Chinese(Simplified)"
+    assert load_settings().defaults.target_language == "English"
 
 
 def test_patch_settings_rejects_other_as_native(client: TestClient) -> None:

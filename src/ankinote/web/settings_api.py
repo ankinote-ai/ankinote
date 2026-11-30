@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException
 from loguru import logger
 from pydantic import BaseModel, Field
 
+from ankinote import consts
 from ankinote.consts import (
     BETA_TARGET_LANGUAGES,
     NATIVE_LANGUAGES,
@@ -119,7 +120,12 @@ async def languages() -> dict:
         "target": defaults.target_language,
         "natives": [lang.value for lang in NATIVE_LANGUAGES],
         "targets": [
-            {"id": lang.value, "beta": lang in BETA_TARGET_LANGUAGES}
+            {
+                "id": lang.value,
+                "beta": lang in BETA_TARGET_LANGUAGES,
+                # Can also be the card language: cards explain it in itself.
+                "monolingual": lang in consts.MONOLINGUAL_TARGETS,
+            }
             for lang in TARGET_LANGUAGES
         ],
     }

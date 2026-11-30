@@ -88,6 +88,20 @@ class FakeImages:
 
 
 @pytest.fixture
+def english_labels(english_cards: None) -> None:
+    """English card labels on a bilingual pair.
+
+    English is the card language and the default target, and English →
+    English makes monolingual cards; these tests' answers are bilingual.
+    """
+    from ankinote.settings import load_settings, save_settings
+
+    settings = load_settings()
+    settings.defaults.target_language = "French"
+    save_settings(settings)
+
+
+@pytest.fixture
 def models(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     """Fake text answers; speech and images on unless a test turns them off."""
     state: dict[str, Any] = {
@@ -122,7 +136,7 @@ async def _gemini(api: httpx.AsyncClient, *, image: bool = True) -> None:
     assert response.status_code == 200, response.text
 
 
-@pytest.mark.usefixtures("english_cards")
+@pytest.mark.usefixtures("english_labels")
 async def test_generate_returns_a_preview_of_every_card(
     api: httpx.AsyncClient, models: dict[str, Any]
 ) -> None:
@@ -280,7 +294,7 @@ async def test_unknown_draft_is_gone(api: httpx.AsyncClient) -> None:
         ),
     ],
 )
-@pytest.mark.usefixtures("english_cards")
+@pytest.mark.usefixtures("english_labels")
 async def test_phrase_and_sentence_preview_then_save(
     api: httpx.AsyncClient,
     models: dict[str, Any],
