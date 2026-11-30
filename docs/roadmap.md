@@ -228,7 +228,21 @@ Progress:
      Google Cloud TTS and OpenAI speech (`instructions`) take the variety;
      Gemini speech can't be told one (README says so). Release notes: OpenAI
      speech now asks for the variety's accent.
-  2. English → English: the last round again, after step 1.
+  2. [x] English → English: the last round again, after step 1 (2026-11-30),
+     word and phrase cards. DeepSeek 30 × 3: no errors; colour → color 3/3
+     (was a "colour" card), the British spelling only in `confusions`; went
+     and happier as before; 83% of prompt tokens cached, 304 completion
+     tokens per card. Fixed in `word/prompts/monolingual/english.md`: the
+     variety rule made up British/American differences ("sensible" 3/3:
+     "in British English it can also mean aware of something", "sensible
+     shoes"); it now asks only for everyday differences the model is sure
+     of. `morphology` gave "reliabler – reliablest (rare)" (4 of 6, none
+     before); it now asks for forms in common use. Both only went down
+     (6 runs with the new wording: sensible 3, reliabler 2), accepted. Other providers, 30
+     × 1 each, no errors, color 3/3; Claude Haiku now makes a "went" card
+     (was "go" 0/3) but calls it `other`; Gemini drops the British-spelling
+     note; hooks null on OpenAI 20 of 32, Gemini 15, Haiku 7. Completion
+     per card: OpenAI 240, Gemini 275, DeepSeek 305, Haiku 435.
   3. Chinese → English: the last round again, after step 1.
   4. Japanese → English: full check (`english-japanese-native.json`, 28
      items, grown to 30).
