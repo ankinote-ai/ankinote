@@ -118,6 +118,42 @@ card (the `Text usage` log, printed per variant).
 - Problems found are fixed one prompt at a time; the token numbers feed
   [token usage statistics](#token-usage-statistics).
 
+Progress:
+
+- [x] Bilingual word cards, `latin_alphabet` with a Chinese speaker learning
+  English (2026-11-30). Item set `english-chinese-native.json`; DeepSeek on
+  all of it (3 runs), the other three providers on 5 of its words (lie,
+  awkward, colour, went, happier). Fixed: the English definition written in
+  Chinese, repeating the translation (36 of 70 cards on DeepSeek); confusions
+  in English; definition and translation sense counts that didn't match;
+  definitions using the word itself (also the same word as another part of
+  speech); mixed British/American IPA; verbs without "to"; two records with
+  the same part of speech; morphology wrong for one sense ("lie": lied).
+  Memory hooks now follow the English → English rule (real origin or a
+  framed image, else null) instead of restating the meaning.
+- Decided: an inflected form typed as the word. An irregular one ("went")
+  gets a card for that form ("the past tense of go", go – went – gone), since
+  the learner typed it to remember that form; the reverse and spelling cards
+  then ask for it. A regular one ("walked", "happier") gets the dictionary
+  form's card. No separate card type.
+- Code: DeepSeek's two records wrapped in `{"records": …}` failed 4 of 63
+  calls; a list longer than the card allows (Claude Haiku: five
+  collocations) failed the card. Both are read now. An answer that still
+  can't be read shows `bad_output`, which tells the user to regenerate.
+- DeepSeek word cards send `thinking: disabled` and get no
+  `reasoning_content` back (checked on the wire, 2026-11-30); DeepSeek
+  reports no reasoning-token count, so a 0 there proves nothing.
+- Left, accepted for now: Claude Haiku still makes "went" a "go" card (other
+  irregular forms work) and writes about half its confusions in English;
+  Gemini leaves "lied" out of "lie"; OpenAI leaves about half its memory
+  hooks null; Gemini flash-lite sometimes invents an origin. The prompt grew
+  from about 1.3k to 2.2k tokens; completion is unchanged (350–460 tokens,
+  Haiku about 560).
+- Next: the same prompt is shared with French, Spanish and German targets
+  (untested); then the `chinese`, `japanese`, `korean` word prompts, which
+  share the definition-plus-translation structure, and the phrase and
+  sentence prompts. English → English could take the inflected-form rule.
+
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.

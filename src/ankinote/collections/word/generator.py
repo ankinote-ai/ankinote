@@ -8,6 +8,7 @@ from importlib.resources import files
 from typing import cast
 
 from loguru import logger
+from pydantic import BaseModel
 
 from ankinote.collections.common import (
     MediaGap,
@@ -83,6 +84,51 @@ def _extract_json_payload(content: str) -> str:
             lines = lines[:-1]
         return "\n".join(lines).strip()
     return stripped
+
+
+def _records(loaded: object) -> list[object]:
+    """The records of a word answer, whatever shape the model gave them.
+
+    The prompt asks for a JSON array, but models also return a bare record,
+    or (DeepSeek) an object holding the records under some key with
+    ``input_issues`` beside them; that ``input_issues`` belongs to the first
+    record.
+    """
+    if not isinstance(loaded, dict):
+        return cast(list[object], loaded)
+    wrapped = [
+        value
+        for key, value in loaded.items()
+        if key != "input_issues"
+        and isinstance(value, list)
+        and value
+        and all(isinstance(item, dict) for item in value)
+    ]
+    if "lemma" in loaded or len(wrapped) != 1:
+        return [loaded]
+    records = [dict(item) for item in wrapped[0]]
+    if "input_issues" in loaded:
+        records[0].setdefault("input_issues", loaded["input_issues"])
+    return cast(list[object], records)
+
+
+def _fit_lists(model_type: type[BaseModel], item: object) -> object:
+    """Cut lists the model made longer than the card allows to their first items.
+
+    Models now and then give one item too many (Claude Haiku: five
+    collocations); that shouldn't lose the whole card. Only model output is
+    cut: a user's edit over the limit still fails validation.
+    """
+    if not isinstance(item, dict):
+        return item
+    fitted = dict(item)
+    for name, info in model_type.model_fields.items():
+        limits = [getattr(m, "max_length", None) for m in info.metadata]
+        limit = next((n for n in limits if isinstance(n, int)), None)
+        value = fitted.get(name)
+        if limit is not None and isinstance(value, list) and len(value) > limit:
+            fitted[name] = value[:limit]
+    return fitted
 
 
 @cache
@@ -180,15 +226,11 @@ async def generate_word_data(
             logger.debug(f"Response content: {content[:500]}...")
             raise RuntimeError(f"AI returned invalid JSON: {exc}") from exc
 
-        # The prompt asks for a JSON array, but the model occasionally returns a
-        # single record object; accept both rather than failing the run.
-        if isinstance(loaded, dict):
-            loaded = [loaded]
-        data = cast(list[object], loaded)
+        data = _records(loaded)
 
         model_type = MonolingualWordModel if monolingual else WordModel
         word_models: list[AnyWordModel] = [
-            model_type.model_validate(item) for item in data
+            model_type.model_validate(_fit_lists(model_type, item)) for item in data
         ]
 
         logger.success(

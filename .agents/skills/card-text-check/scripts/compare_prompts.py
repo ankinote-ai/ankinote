@@ -31,7 +31,7 @@ from loguru import logger
 from ankinote.collections import common
 from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.word.collection import WordCollection
-from ankinote.consts import Language, is_monolingual
+from ankinote.consts import Language
 from ankinote.services import ai
 from ankinote.services.ai import LiteLLMTextService
 
@@ -231,7 +231,55 @@ def screened(words_: list[str], head: str, cefr: dict[str, str]) -> tuple[list, 
     return sorted(above), sorted(unlisted)
 
 
-def check(kind: str, card: dict, item: dict, cefr: dict[str, str] | None) -> dict:
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def native_checks(card: dict, native: Language | None) -> dict:
+    """Bilingual cards: sense alignment, and native-language fields in that language.
+
+    The script test only works for natives written in CJK; for others only
+    the alignment is checked.
+    """
+    if native is None:
+        return {}
+    core = card["core_meaning"]
+    split = lambda t: [s for s in re.split(r"[;；]", t or "") if s.strip()]
+    cjk_native = native in {
+        Language.CHINESE_S,
+        Language.CHINESE_T,
+        Language.JAPANESE,
+        Language.KOREAN,
+    }
+    hook = card.get("etymology_or_memory")
+    not_native = []
+    if cjk_native:
+        fields = {"native_text": core.get("native_text")}
+        fields |= {
+            f"translation{i}": e.get("translation")
+            for i, e in enumerate(card.get("examples", []))
+        }
+        fields |= {
+            f"confusion{i}": c for i, c in enumerate(card.get("confusions") or [])
+        }
+        fields["memory"] = hook
+        not_native = [k for k, v in fields.items() if v and not CJK.search(v)]
+    return {
+        # A Latin-script target's definition written in the (CJK) native language.
+        "target_native": cjk_native and bool(CJK.search(core.get("target_text") or "")),
+        "misaligned": len(split(core.get("target_text")))
+        != len(split(core.get("native_text"))),
+        "not_native": not_native,
+        "hook_null": not hook,
+    }
+
+
+def check(
+    kind: str,
+    card: dict,
+    item: dict,
+    cefr: dict[str, str] | None,
+    native: Language | None = None,
+) -> dict:
     head = card["lemma"] if kind == "word" else card["phrase"]
     senses = senses_of(kind, card)
     hint = card.get("production_hint") or ""
@@ -245,17 +293,25 @@ def check(kind: str, card: dict, item: dict, cefr: dict[str, str] | None) -> dic
         if kind == "word"
         else bool(item.get("verb"))
     )
+    # A card for an inflected form names its base word ("the plural of child").
+    base = re.match(r"the [a-z ]+ of (\w+)", senses[0]) if senses else None
     result = {
-        "leaks": leaks(head, " ".join(senses)) + leaks(head, hint),
+        "leaks": [
+            w
+            for w in leaks(head, " ".join(senses)) + leaks(head, hint)
+            if not base or w != base.group(1)
+        ],
         "above_b1": [],
         "above_b1_rest": [],
         "unlisted": [],
         "style_bad": any(s[:1].isupper() or s.endswith(".") for s in senses),
-        "verb_no_to": sum(not s.startswith("to ") for s in senses) if verb else 0,
+        "verb_no_to": sum(not s.startswith("to ") for s in senses)
+        if verb and not base
+        else 0,
         "senses": len(senses),
         "longest_sense": max((len(words(s)) for s in senses), default=0),
         "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
-    }
+    } | native_checks(card, native)
     if cefr is not None:
         main, unlisted = screened(words(" ".join(senses) + " " + hint), head, cefr)
         other, unlisted_rest = screened(words(" ".join(rest)), head, cefr)
@@ -304,7 +360,10 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
         return {
             **out,
             "cards": dumped,
-            "checks": [check(kind, c, item, cefr) for c in dumped],
+            "checks": [
+                check(kind, c, item, cefr, None if native is target else native)
+                for c in dumped
+            ],
         }
 
     return list(await asyncio.gather(*(one(item) for item in items)))
@@ -327,6 +386,18 @@ def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
             f"longest_sense_avg={sum(c['longest_sense'] for c in checks) / n:.1f} "
             f"ipa_mixed={sum(c['ipa_mixed'] for c in checks)}"
         )
+        if checks and "misaligned" in checks[0]:
+            print(
+                f"{'':19}target_native={sum(c['target_native'] for c in checks)} "
+                f"misaligned={sum(c['misaligned'] for c in checks)} "
+                f"not_native={sum(bool(c['not_native']) for c in checks)} "
+                f"hook_null={sum(c['hook_null'] for c in checks)}"
+            )
+            seen = Counter(
+                re.sub(r"\d", "", k) for c in checks for k in c["not_native"]
+            )
+            if seen:
+                print(f"{'':19}not_native: {dict(seen)}")
         for key in ("above_b1", "above_b1_rest", "leaks"):
             seen = Counter(w for c in checks for w in set(c[key]))
             if seen:
@@ -398,8 +469,9 @@ async def main() -> None:
     usage: list[dict] = []
     ai.acompletion = recording_acompletion(usage)
     native, target = (Language(part) for part in args.pair.split(":"))
-    english_mono = is_monolingual(native, target) and target is Language.ENGLISH
-    cefr = load_cefr() if english_mono else None
+    # English definitions are screened for any native language: simple
+    # English helps a bilingual card too, though there it is only a hint.
+    cefr = load_cefr() if target is Language.ENGLISH else None
     items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
     args.out.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(args.concurrency)

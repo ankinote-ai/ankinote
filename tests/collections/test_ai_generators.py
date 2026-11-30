@@ -191,6 +191,93 @@ async def test_word_generator_accepts_single_object_response():
 
 
 @pytest.mark.asyncio
+async def test_word_generator_accepts_records_wrapped_with_input_issues():
+    """DeepSeek may wrap two records in an object and hoist ``input_issues``."""
+    record = """
+      {{
+        "lemma": "{lemma}",
+        "part_of_speech": "{pos}",
+        "pronunciation": null,
+        "difficulty": "A2",
+        "morphology": null,
+        "core_meaning": {{
+          "target_text": "warmth",
+          "native_text": "热",
+          "is_visualizable": false
+        }},
+        "examples": [{{"sentence": "The heat.", "translation": "热。", "highlights": ["heat"]}}],
+        "collocations": [],
+        "confusions": [],
+        "etymology_or_memory": null
+      }}
+    """
+    text_service = FakeTextService(
+        [
+            '{"input_issues": [{"kind": "corrected", "note": "拼错了", '
+            '"correction": "heat", "parts": []}], "records": ['
+            + record.format(lemma="heat", pos="noun")
+            + ","
+            + record.format(lemma="heat", pos="verb")
+            + "]}"
+        ]
+    )
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=text_service,
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+
+    models = await generator.generate_word_data(
+        "haet",
+        Language.ENGLISH,
+        Language.CHINESE_S,
+    )
+
+    assert [m.part_of_speech for m in models] == ["noun", "verb"]
+    assert [i.correction for i in models[0].input_issues] == ["heat"]
+    assert models[1].input_issues == []
+
+
+@pytest.mark.asyncio
+async def test_word_generator_keeps_the_first_items_of_an_overlong_list():
+    """One collocation too many (Claude Haiku) must not lose the whole card."""
+    text_service = FakeTextService(
+        [
+            """
+            [{
+              "lemma": "heat",
+              "part_of_speech": "noun",
+              "difficulty": "A2",
+              "core_meaning": {"target_text": "warmth", "native_text": "热"},
+              "examples": [
+                {"sentence": "a", "translation": "a"},
+                {"sentence": "b", "translation": "b"},
+                {"sentence": "c", "translation": "c"}
+              ],
+              "collocations": ["1", "2", "3", "4", "5"],
+              "confusions": ["x", "y", "z"]
+            }]
+            """
+        ]
+    )
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=text_service,
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+
+    [model] = await generator.generate_word_data(
+        "heat", Language.ENGLISH, Language.CHINESE_S
+    )
+
+    assert model.collocations == ["1", "2", "3", "4"]
+    assert [e.sentence for e in model.examples] == ["a", "b"]
+    assert model.confusions == ["x", "y"]
+
+
+@pytest.mark.asyncio
 async def test_phrase_generator_uses_unified_text_service():
     text_service = FakeTextService(
         [
