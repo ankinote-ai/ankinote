@@ -14,7 +14,7 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language
+from ankinote.consts import Language, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -129,7 +129,7 @@ async def generate_phrase_data(
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (
-        f"Phrase: {phrase}\nTarget language: {target_language.value}\n{card_language}"
+        f"Phrase: {phrase}\n{target_language_line(target_language)}\n{card_language}"
     )
     user_message = with_as_typed(user_message, as_typed)
     system_prompt, user_message = with_context(

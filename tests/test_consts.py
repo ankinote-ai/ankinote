@@ -6,6 +6,7 @@ from ankinote.consts import (
     MONOLINGUAL_TARGETS,
     NATIVE_LANGUAGES,
     TARGET_LANGUAGES,
+    VARIETIES,
     Language,
     is_monolingual,
     language_pair_error,
@@ -81,3 +82,14 @@ def test_monolingual_follows_the_list_not_english(
         consts.language_pair_error(Language.ENGLISH, Language.ENGLISH)
         == "same_language"
     )
+
+
+def test_every_target_language_has_one_variety() -> None:
+    assert set(VARIETIES) == set(TARGET_LANGUAGES)
+    assert len({v.name for v in VARIETIES.values()}) == len(VARIETIES)
+    assert len({v.tag for v in VARIETIES.values()}) == len(VARIETIES)
+
+
+def test_english_is_american_and_spanish_latin_american() -> None:
+    assert VARIETIES[Language.ENGLISH].tag == "en-US"
+    assert VARIETIES[Language.SPANISH].tag == "es-419"

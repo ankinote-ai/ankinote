@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
@@ -27,7 +28,8 @@ RUBY_ANNOTATION_LANGUAGES = {
 
 # Languages selectable as the "target" (language being learned): every
 # collection's prompt templates must cover each of these. Keep in sync with
-# the `_LANGUAGE_TO_FILENAME` maps in collections/{word,sentence,phrase}/generator.py.
+# the `_LANGUAGE_TO_FILENAME` maps in collections/{word,sentence,phrase}/generator.py
+# and give each a variety in `VARIETIES` (tests check both).
 TARGET_LANGUAGES = (
     Language.ENGLISH,
     Language.FRENCH,
@@ -38,6 +40,41 @@ TARGET_LANGUAGES = (
     Language.CHINESE_T,
     Language.KOREAN,
 )
+
+
+@dataclass(frozen=True)
+class Variety:
+    """Which variety of a target language its cards teach.
+
+    :param name: what prompts call it, e.g. "American English".
+    :param tag: its BCP 47 language tag, e.g. "en-US"; speech maps it to
+        each provider's own locale.
+    """
+
+    name: str
+    tag: str
+
+
+# The one place that says which variety each target language is: prompts and
+# speech both read it. Another variety (British English, Spain's Spanish)
+# would be a target language of its own, not a parameter, so saved settings
+# and notes keep their plain "English", "Spanish".
+VARIETIES: dict[Language, Variety] = {
+    Language.ENGLISH: Variety("American English", "en-US"),
+    Language.FRENCH: Variety("French of France", "fr-FR"),
+    Language.SPANISH: Variety("Latin American Spanish", "es-419"),
+    Language.GERMAN: Variety("German of Germany", "de-DE"),
+    Language.JAPANESE: Variety("Standard Japanese", "ja-JP"),
+    Language.CHINESE_S: Variety("Mainland Mandarin", "zh-CN"),
+    Language.CHINESE_T: Variety("Taiwan Mandarin", "zh-TW"),
+    Language.KOREAN: Variety("Standard Korean of South Korea", "ko-KR"),
+}
+
+
+def target_language_line(target: Language) -> str:
+    """The user-message line naming the target language and its variety."""
+    return f"Target language: {target.value} ({VARIETIES[target].name})"
+
 
 # Languages selectable as "native" (the one cards explain in).
 NATIVE_LANGUAGES = tuple(lang for lang in Language if lang is not Language.OTHER)

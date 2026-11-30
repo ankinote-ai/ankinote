@@ -1,7 +1,7 @@
 """Build AI services from provider profiles, shared by the CLI and GUI."""
 
 from ankinote.config import envs
-from ankinote.consts import Language
+from ankinote.consts import VARIETIES, Language
 from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR, PRESETS, preset_for
 from ankinote.services.ai import (
     ImageGenerationService,
@@ -12,7 +12,7 @@ from ankinote.services.ai import (
 )
 from ankinote.services.fal import FalImageService
 from ankinote.services.speech import GeminiSpeechService, OpenAISpeechService
-from ankinote.services.tts import TTS_LANG_CODES, GoogleTTSService, SpeechService
+from ankinote.services.tts import GoogleTTSService, SpeechService, google_tts_locale
 from ankinote.settings import CUSTOM_VENDOR, ProviderProfile, Settings, active_profile
 
 # Sent to an OpenAI-compatible endpoint saved without a key (a local server
@@ -117,12 +117,18 @@ def build_speech_service(profile: ProviderProfile, language: Language) -> Speech
     """Assemble a speech service from a speech-route profile."""
     match profile.vendor:
         case "Gemini":
+            # Gemini TTS takes no language or accent setting: it detects the
+            # language from the text, and its docs advise against accent
+            # instructions. Its English and Spanish accent isn't chosen.
             return GeminiSpeechService(
                 model=profile.model, api_key=profile.api_key, base_url=profile.base_url
             )
         case "OpenAI":
             return OpenAISpeechService(
-                model=profile.model, api_key=profile.api_key, base_url=profile.base_url
+                model=profile.model,
+                api_key=profile.api_key,
+                base_url=profile.base_url,
+                variety=VARIETIES[language],
             )
         case vendor if vendor == CUSTOM_VENDOR:
             # Self-hosted /audio/speech servers rarely know OpenAI's voice names.
@@ -134,7 +140,7 @@ def build_speech_service(profile: ProviderProfile, language: Language) -> Speech
             )
         case vendor if vendor == GOOGLE_TTS_VENDOR:
             return GoogleTTSService(
-                TTS_LANG_CODES[language],
+                google_tts_locale(language),
                 model=profile.model or "Chirp3-HD",
                 api_key=profile.api_key or None,
             )
@@ -150,7 +156,7 @@ def speech_service_for(settings: Settings, language: Language) -> SpeechService:
     """
     profile = active_profile(settings, "speech")
     if profile is None:
-        return GoogleTTSService(TTS_LANG_CODES[language])
+        return GoogleTTSService(google_tts_locale(language))
     return build_speech_service(profile, language)
 
 

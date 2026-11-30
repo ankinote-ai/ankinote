@@ -11,7 +11,7 @@ Languages: `target_text`, example sentences, and `collocations` are in the targe
   {
     "lemma": "string",
     "part_of_speech": "noun|verb|adjective|adverb|other; use the standard part-of-speech category for the target language (e.g. include 'phrasal verb' only if the target language has genuine phrasal or separable verbs)",
-    "pronunciation": "/IPA/ or null; standard IPA for the target language (for English, General American), no syllable dots",
+    "pronunciation": "/IPA/ or null; standard IPA of the variety named in brackets after `Target language:` in the user message, no syllable dots",
     "difficulty": "A1|A2|B1|B2|C1|C2",
     "morphology": "Short morphology note such as plural, past tense, comparative, stress pattern, or null",
     "core_meaning": {

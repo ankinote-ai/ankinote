@@ -4,6 +4,8 @@ Return only valid JSON. No markdown. No comments.
 
 Goal: generate compact learning data for Anki cards optimized for recognition and recall. No spelling or image cards.
 
+The target language is the variety named in brackets after `Target language:` in the user message (e.g. American English): every target-language string on the card uses its spelling, words, and usage. A phrase typed in another variety's spelling or wording gets the card for this variety's form when it has one (e.g. British "at the weekend" → "on the weekend" for American English), unless the user message says the spelling is as typed; say how the two differ in `confusions`.
+
 ```json
 {
   "phrase": "string",

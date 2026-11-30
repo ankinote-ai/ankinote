@@ -87,10 +87,23 @@ async def _phrase(
 
 
 @pytest.mark.parametrize(
-    ("target", "prompt_file"),
-    [(Language.ENGLISH, "english.md"), (Language.CHINESE_S, "chinese.md")],
+    ("target", "prompt_file", "target_line"),
+    [
+        (
+            Language.ENGLISH,
+            "english.md",
+            "Target language: English (American English)",
+        ),
+        (
+            Language.CHINESE_S,
+            "chinese.md",
+            "Target language: Chinese(Simplified) (Mainland Mandarin)",
+        ),
+    ],
 )
-async def test_word_prompt_without_context_is_unchanged(target, prompt_file):
+async def test_word_prompt_without_context_is_unchanged(
+    target, prompt_file, target_line
+):
     system, user = await _word(target=target)
 
     assert system == _prompt("word", prompt_file) + "\n\n" + _prompt(
@@ -98,7 +111,7 @@ async def test_word_prompt_without_context_is_unchanged(target, prompt_file):
     )
     assert user == (
         "Word: bank\n"
-        f"Target language: {target.value}\n"
+        f"{target_line}\n"
         "Native language: Chinese(Simplified)\n"
         "Write in Chinese(Simplified), the language the learner reads "
         "explanations in, even when they are about target-language words: "
@@ -110,19 +123,30 @@ async def test_word_prompt_without_context_is_unchanged(target, prompt_file):
 
 
 @pytest.mark.parametrize(
-    ("target", "prompt_file"),
-    [(Language.ENGLISH, "latin_alphabet.md"), (Language.JAPANESE, "japanese.md")],
+    ("target", "prompt_file", "target_line"),
+    [
+        (
+            Language.ENGLISH,
+            "latin_alphabet.md",
+            "Target language: English (American English)",
+        ),
+        (
+            Language.JAPANESE,
+            "japanese.md",
+            "Target language: Japanese (Standard Japanese)",
+        ),
+    ],
 )
-async def test_phrase_prompt_without_context_is_unchanged(target, prompt_file):
+async def test_phrase_prompt_without_context_is_unchanged(
+    target, prompt_file, target_line
+):
     system, user = await _phrase(target=target)
 
     assert system == _prompt("phrase", prompt_file) + "\n\n" + _prompt(
         "phrase", "input_issues.md"
     )
     assert user == (
-        "Phrase: pick up\n"
-        f"Target language: {target.value}\n"
-        "Native language: Chinese(Simplified)"
+        f"Phrase: pick up\n{target_line}\nNative language: Chinese(Simplified)"
     )
 
 

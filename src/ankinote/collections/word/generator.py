@@ -19,7 +19,7 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language
+from ankinote.consts import Language, target_language_line
 from ankinote.services.ai import (
     DISABLE_REASONING,
     ImageGenerationService,
@@ -216,7 +216,7 @@ async def generate_word_data(
     system_prompt = with_input_issues(package, prompt)
     user_message = (
         f"Word: {word}\n"
-        f"Target language: {target_language.value}\n"
+        f"{target_language_line(target_language)}\n"
         f"{card_language}\n"
         "Goal: Create concise Anki cards optimized for recognition, recall, and spelling."
     )

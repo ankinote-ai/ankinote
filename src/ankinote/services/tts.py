@@ -12,19 +12,22 @@ from google.cloud.texttospeech import (
 )
 
 from ankinote.config import envs
-from ankinote.consts import Language
+from ankinote.consts import VARIETIES, Language
 
-TTS_LANG_CODES: dict[Language, str] = {
-    Language.ENGLISH: "en-US",
-    Language.JAPANESE: "ja-JP",
-    Language.CHINESE_S: "cmn-CN",
-    Language.CHINESE_T: "cmn-TW",
-    Language.FRENCH: "fr-FR",
-    Language.SPANISH: "es-US",  # Latin American: Google has no es-MX voices of its own
-    Language.GERMAN: "de-DE",
-    Language.KOREAN: "ko-KR",
+# Google's voice locale where it isn't the variety's own BCP 47 tag. Google
+# has no Latin American (es-419) voices; its es-US ones serve that variety.
+_GOOGLE_LOCALES: dict[str, str] = {
+    "es-419": "es-US",
+    "zh-CN": "cmn-CN",
+    "zh-TW": "cmn-TW",
 }
 REQUEST_TIMEOUT_SECONDS = 60
+
+
+def google_tts_locale(language: Language) -> str:
+    """The Google Cloud TTS voice locale for ``language``'s variety."""
+    tag = VARIETIES[language].tag
+    return _GOOGLE_LOCALES.get(tag, tag)
 
 
 class SpeechSynthesizer(Protocol):

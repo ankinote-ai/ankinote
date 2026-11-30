@@ -218,9 +218,13 @@ Progress:
 - Next, a new session each, English word cards only (by the skill's current
   rules; the last round is 30 × 3 on the main test provider, then 30 × 1 on
   each of the other three):
-  1. Language varieties in code ([plan](plans/language-varieties.md)):
-     one table says which variety each target language is (American
-     English, Latin American Spanish, …); prompts and speech read it.
+  1. [x] Language varieties in code ([plan](plans/language-varieties.md)),
+     done 2026-11-30: `VARIETIES` in `consts.py`; every word, phrase and
+     sentence card sends `Target language: English (American English)`,
+     and the English prompts follow that variety instead of naming it.
+     Google Cloud TTS and OpenAI speech (`instructions`) take the variety;
+     Gemini speech can't be told one (README says so). Release notes: OpenAI
+     speech now asks for the variety's accent.
   2. English → English: the last round again, after step 1.
   3. Chinese → English: the last round again, after step 1.
   4. Japanese → English: full check (`english-japanese-native.json`, 28
@@ -350,8 +354,8 @@ Designed or discussed; built only once users ask.
   not only a draft id.
 - **British English and Spain's Spanish** (2026-11-30): today "English" means
   American English and "Spanish" Latin American Spanish, in text and audio
-  (README says so; varieties move into code per
-  [Language varieties](plans/language-varieties.md)). If asked for, add
+  (README says so; since 2026-11-30 the `VARIETIES` table in `consts.py`,
+  per [Language varieties](plans/language-varieties.md)). If asked for, add
   each as a target language of its own,
   like Chinese (Simplified) and (Traditional), not as a prompt parameter:
   prompt, voice (en-GB, es-ES), IPA and spelling are all keyed on the target

@@ -1,11 +1,12 @@
 # Language Varieties in Code
 
-Proposed 2026-11-30, not built. Today "English" means American English and
-"Spanish" Latin American Spanish, but only prose says so: a paragraph in
+Built 2026-11-30 (the Speech item below says what Gemini and OpenAI
+allow). Before, "English" meant American English and "Spanish" Latin
+American Spanish, but only prose said so: a paragraph in
 `word/prompts/english.md`, rules in `word/prompts/spanish.md`, a comment
 beside `es-US` in `services/tts.py`. The phrase and sentence prompts
-(`latin_alphabet.md`) and the English → English prompts say nothing, and
-Gemini and OpenAI speech get no language at all. Make the variety a fact
+(`latin_alphabet.md`) and the English → English prompts said nothing, and
+Gemini and OpenAI speech got no language at all. Make the variety a fact
 in code that prompts and speech both read.
 
 ## Design
@@ -19,10 +20,13 @@ in code that prompts and speech both read.
   notes and older installs are untouched (compatibility rules).
 - Speech: `TTS_LANG_CODES` goes. Google Cloud TTS maps the tag to its own
   voice locale where they differ (`es-419` → `es-US`, `zh-CN` → `cmn-CN`,
-  `zh-TW` → `cmn-TW`). Gemini and OpenAI speech: find out whether they can
-  be told the variety (Gemini's text prompt, an `instructions` field for
-  OpenAI's newer speech models); if so, pass it, if not, README's "text and
-  audio" claim must say it holds for Google TTS.
+  `zh-TW` → `cmn-TW`). OpenAI speech: `gpt-4o-mini-tts` gets
+  `instructions` ("Speak in American English, with its standard
+  pronunciation."); `tts-1` models ignore the field and OpenAI-compatible
+  servers may reject it, so neither gets it. Gemini speech: no language or
+  accent field (it detects the language from the text) and its docs advise
+  against accent instructions, so nothing is sent; README says the audio
+  variety holds for Google Cloud TTS and OpenAI.
 - Prompts: word, phrase and sentence cards send `Target language: English
   (American English)`. `english.md` (and `monolingual/english.md`) follow
   the variety on that line instead of naming American English: spelling,

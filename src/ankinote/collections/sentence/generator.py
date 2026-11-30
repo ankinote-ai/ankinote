@@ -12,7 +12,7 @@ from ankinote.collections.common import (
     synthesize_all,
     with_input_issues,
 )
-from ankinote.consts import Language
+from ankinote.consts import Language, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -85,7 +85,7 @@ async def generate_sentence_data(
     )
     user_message = (
         f"Target sentence: {target_sentence}\n"
-        f"Target language: {target_language.value}\n"
+        f"{target_language_line(target_language)}\n"
         f"Native language: {native_language.value}"
     )
 

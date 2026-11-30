@@ -15,6 +15,7 @@ from typing import Any
 import httpx
 import lameenc
 
+from ankinote.consts import Variety
 from ankinote.services.ai import GenerationTimeoutError
 
 REQUEST_TIMEOUT_SECONDS = 60
@@ -158,8 +159,19 @@ class GeminiSpeechService(_HttpSpeech):
         return audio_to_mp3(base64.b64decode(data), mime)
 
 
+def _takes_instructions(model: str) -> bool:
+    """Whether an OpenAI speech model follows ``instructions``: tts-1 and
+    tts-1-hd don't."""
+    return not model.startswith("tts-1")
+
+
 class OpenAISpeechService(_HttpSpeech):
-    """OpenAI's ``/audio/speech``, or any server that copies it."""
+    """OpenAI's ``/audio/speech``, or any server that copies it.
+
+    Given a ``variety``, models that take ``instructions`` are told to speak
+    it (the language alone comes from the text). Leave it out for servers
+    that copy the API: they may reject the field.
+    """
 
     provider = "OpenAI"
 
@@ -170,11 +182,17 @@ class OpenAISpeechService(_HttpSpeech):
         api_key: str,
         base_url: str,
         voices: tuple[str, ...] = OPENAI_VOICES,
+        variety: Variety | None = None,
     ) -> None:
         self._model = model.removeprefix("openai/")
         self._api_key = api_key
         self._url = f"{base_url.rstrip('/')}/audio/speech"
         self._voices = voices
+        self._instructions = (
+            f"Speak in {variety.name}, with its standard pronunciation."
+            if variety and _takes_instructions(self._model)
+            else None
+        )
 
     async def synthesize(self, text: str) -> bytes:
         """Speak ``text`` as MP3 in a random voice."""
@@ -185,5 +203,7 @@ class OpenAISpeechService(_HttpSpeech):
             "voice": random.choice(self._voices),
             "response_format": "mp3",
         }
+        if self._instructions:
+            body["instructions"] = self._instructions
         response = await self._post(self._url, headers=headers, body=body)
         return audio_to_mp3(response.content, response.headers.get("content-type", ""))

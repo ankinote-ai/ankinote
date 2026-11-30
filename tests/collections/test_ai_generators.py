@@ -423,10 +423,9 @@ async def test_sentence_generator_uses_unified_text_service():
     assert model.target_sentence == "This is a test."
     assert text_service.calls[0]["model"] == "sentence-model"
     assert text_service.calls[0]["reasoning_effort"] == DISABLE_REASONING
-    assert (
-        "Target sentence: This is a test."
-        in text_service.calls[0]["messages"][1]["content"]
-    )
+    user_message = text_service.calls[0]["messages"][1]["content"]
+    assert "Target sentence: This is a test." in user_message
+    assert "Target language: English (American English)\n" in user_message
 
 
 @pytest.mark.asyncio

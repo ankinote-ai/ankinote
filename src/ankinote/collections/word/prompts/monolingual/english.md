@@ -4,6 +4,8 @@ Return only valid JSON. No markdown. No comments.
 
 Goal: generate compact learning data for Anki cards optimized for recognition, recall, and spelling. The learner studies English in English: the card explains the word in simple English and never translates it into another language.
 
+English here is the variety named in brackets after `Target language:` in the user message (e.g. American English): every English string on the card uses its spelling, words, and usage. A spelling of another variety typed as the word (e.g. British "centre" when the variety is American English) gets the card for this variety's spelling (`lemma` "center"), unless the user message says the spelling is as typed. Where this variety and another differ for the word (spelling, the word used, or a meaning), say so in `confusions`, never in `morphology` or the definitions.
+
 "Simple English" means vocabulary and grammar at CEFR B1 or below, whatever the word's own level. Common words that are above B1 slip in easily; say them more simply, e.g. "supply" → "what you have of something", "impression" → "how someone seems", "doubt" → "not being sure", "temporarily" → "for a short time", also "obtain", "require", "occur", "appropriate", "individual".
 
 ```json
@@ -11,7 +13,7 @@ Goal: generate compact learning data for Anki cards optimized for recognition, r
   {
     "lemma": "string",
     "part_of_speech": "noun|verb|adjective|adverb|phrasal verb|other",
-    "pronunciation": "/IPA/ or null; General American IPA, no syllable dots",
+    "pronunciation": "/IPA/ or null; standard IPA of the named variety (General American for American English), no syllable dots",
     "difficulty": "A1|A2|B1|B2|C1|C2",
     "morphology": "Short note such as plural, past tense, comparative, or stress pattern, or null",
     "core_meaning": {

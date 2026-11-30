@@ -147,6 +147,39 @@ async def test_openai_speech_asks_for_mp3(server: dict[str, Any]) -> None:
     assert body["model"] == "gpt-4o-mini-tts"
     assert body["response_format"] == "mp3"
     assert body["voice"] in speech.OPENAI_VOICES
+    assert "instructions" not in body  # no variety given
+
+
+async def test_openai_speech_is_told_the_variety(server: dict[str, Any]) -> None:
+    server["response"] = httpx.Response(
+        200, content=b"ID3", headers={"content-type": "audio/mpeg"}
+    )
+    profile = ProviderProfile(
+        "OpenAI", OPENAI.models["speech"], OPENAI.base_url, "sk-key", "openai"
+    )
+
+    await build_speech_service(profile, Language.SPANISH).synthesize("hola")
+
+    body = json.loads(server["requests"][0].content)
+    assert "Latin American Spanish" in body["instructions"]
+
+
+@pytest.mark.parametrize(
+    ("vendor", "model"), [("OpenAI", "tts-1-hd"), ("Custom / Other", "kokoro")]
+)
+async def test_openai_speech_without_instructions(
+    server: dict[str, Any], vendor: str, model: str
+) -> None:
+    # tts-1 ignores instructions; a server copying the API may reject them.
+    server["response"] = httpx.Response(
+        200, content=b"ID3", headers={"content-type": "audio/mpeg"}
+    )
+    profile = ProviderProfile(vendor, model, OPENAI.base_url, "sk-key")
+    service = build_speech_service(profile, Language.ENGLISH)
+
+    await service.synthesize("hello")
+
+    assert "instructions" not in json.loads(server["requests"][0].content)
 
 
 def test_audio_to_mp3_rejects_unknown_formats() -> None:
@@ -181,6 +214,25 @@ def test_google_cloud_tts_uses_the_profile_key_and_language() -> None:
     assert service._api_key == "gcloud-key"
     assert service._lang_code == "ja-JP"
     assert service._model == "Neural2"
+
+
+@pytest.mark.parametrize(
+    ("language", "locale"),
+    [
+        (Language.ENGLISH, "en-US"),
+        (Language.SPANISH, "es-US"),  # Google has no es-419 voices
+        (Language.CHINESE_S, "cmn-CN"),
+        (Language.CHINESE_T, "cmn-TW"),
+        (Language.KOREAN, "ko-KR"),
+    ],
+)
+def test_google_cloud_tts_speaks_the_variety(language: Language, locale: str) -> None:
+    profile = ProviderProfile("Google Cloud TTS", "Chirp3-HD", "", "gcloud-key")
+
+    service = build_speech_service(profile, language)
+
+    assert isinstance(service, GoogleTTSService)
+    assert service._lang_code == locale
 
 
 def test_text_only_vendor_has_no_speech() -> None:
