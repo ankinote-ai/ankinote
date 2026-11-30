@@ -46,14 +46,15 @@ TARGET_LANGUAGES = (
 class Variety:
     """Which variety of a target language its cards teach.
 
-    :param name: what prompts call it, e.g. "American English"; ``None``
-        when the language's own name says enough (Chinese: Simplified or
-        Traditional is the whole choice), so prompts name no variety.
+    :param region: what prompts put in brackets after the language, e.g.
+        "US" for "English (US)"; ``None`` when there is no variety to choose
+        (Chinese is Simplified or Traditional; Japanese, Korean), so prompts
+        name none.
     :param tag: its BCP 47 language tag, e.g. "en-US"; speech maps it to
         each provider's own locale.
     """
 
-    name: str | None
+    region: str | None
     tag: str
 
 
@@ -62,22 +63,27 @@ class Variety:
 # would be a target language of its own, not a parameter, so saved settings
 # and notes keep their plain "English", "Spanish".
 VARIETIES: dict[Language, Variety] = {
-    Language.ENGLISH: Variety("American English", "en-US"),
-    Language.FRENCH: Variety("French of France", "fr-FR"),
-    Language.SPANISH: Variety("Latin American Spanish", "es-419"),
-    Language.GERMAN: Variety("German of Germany", "de-DE"),
-    Language.JAPANESE: Variety("Standard Japanese", "ja-JP"),
+    Language.ENGLISH: Variety("US", "en-US"),
+    Language.FRENCH: Variety("France", "fr-FR"),
+    Language.SPANISH: Variety("Latin America", "es-419"),
+    Language.GERMAN: Variety("Germany", "de-DE"),
+    Language.JAPANESE: Variety(None, "ja-JP"),
     Language.CHINESE_S: Variety(None, "zh-CN"),
     Language.CHINESE_T: Variety(None, "zh-TW"),
-    Language.KOREAN: Variety("Standard Korean of South Korea", "ko-KR"),
+    Language.KOREAN: Variety(None, "ko-KR"),
 }
+
+
+def variety_label(target: Language) -> str | None:
+    """The language with its variety, e.g. "English (US)"; ``None`` when it
+    has no variety to name."""
+    region = VARIETIES[target].region
+    return f"{target.value} ({region})" if region else None
 
 
 def target_language_line(target: Language) -> str:
     """The user-message line naming the target language and its variety."""
-    name = VARIETIES[target].name
-    variety = f" ({name})" if name else ""
-    return f"Target language: {target.value}{variety}"
+    return f"Target language: {variety_label(target) or target.value}"
 
 
 # Languages selectable as "native" (the one cards explain in).

@@ -1,7 +1,7 @@
 """Build AI services from provider profiles, shared by the CLI and GUI."""
 
 from ankinote.config import envs
-from ankinote.consts import VARIETIES, Language
+from ankinote.consts import Language, variety_label
 from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR, PRESETS, preset_for
 from ankinote.services.ai import (
     ImageGenerationService,
@@ -128,7 +128,7 @@ def build_speech_service(profile: ProviderProfile, language: Language) -> Speech
                 model=profile.model,
                 api_key=profile.api_key,
                 base_url=profile.base_url,
-                variety=VARIETIES[language],
+                variety=variety_label(language),
             )
         case vendor if vendor == CUSTOM_VENDOR:
             # Self-hosted /audio/speech servers rarely know OpenAI's voice names.

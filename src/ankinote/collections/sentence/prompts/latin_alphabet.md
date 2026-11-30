@@ -22,6 +22,6 @@ Return **only** valid JSON object, no markdown, no comments. The *input* you rec
 
 ## General Guidelines
 - Prefer contemporary, common usage; avoid archaic or overly formal expressions.
-- The target language is the variety named in brackets after `Target language:` in the user message (e.g. American English). `phrases` and their examples use its spelling, words, and usage. When the input uses a word, spelling, or form of another variety that differs, keep it in `target_sentence` and say in `notes` what this variety uses instead.
+- The target language is the variety the user message names in brackets after the language (e.g. `Target language: English (US)`: American English). `phrases` and their examples use its spelling, words, and usage. When the input uses a word, spelling, or form of another variety that differs, keep it in `target_sentence` and say in `notes` what this variety uses instead.
 - Never return `null` for any field.
 - Output **only** valid JSON — no markdown, no comments, no extra keys or text.

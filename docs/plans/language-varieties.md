@@ -12,25 +12,26 @@ in code that prompts and speech both read.
 ## Design
 
 - `consts.py`: a frozen `Variety` per target language, the one source:
-  `name` for prompts ("American English", "Latin American Spanish",
-  "French (France)", …) and `tag`, a standard BCP 47 tag (`en-US`,
-  `es-419`, `fr-FR`, `de-DE`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`).
-  Chinese has no `name` (decided 2026-11-30: Simplified or Traditional is
-  the whole choice), so its prompt line names no variety. No
+  `region` for prompts (`English (US)`, `Spanish (Latin America)`,
+  `French (France)`, `German (Germany)`) and `tag`, a standard BCP 47 tag
+  (`en-US`, `es-419`, `fr-FR`, `de-DE`, `ja-JP`, `zh-CN`, `zh-TW`,
+  `ko-KR`). Decided 2026-11-30: a region, not a name such as "American
+  English" that repeats the language; Chinese (Simplified or Traditional
+  is the whole choice), Japanese and Korean have none, so their prompt
+  line names no variety. No
   separate enum for tags: the table is the closed set.
 - The saved `English`, `Spanish`, … values don't change, so settings,
   notes and older installs are untouched (compatibility rules).
 - Speech: `TTS_LANG_CODES` goes. Google Cloud TTS maps the tag to its own
   voice locale where they differ (`es-419` → `es-US`, `zh-CN` → `cmn-CN`,
   `zh-TW` → `cmn-TW`). OpenAI speech: `gpt-4o-mini-tts` gets
-  `instructions` ("Speak in American English, with its standard
-  pronunciation."); `tts-1` models ignore the field and OpenAI-compatible
+  `instructions` ("Speak English (US) with its standard pronunciation."); `tts-1` models ignore the field and OpenAI-compatible
   servers may reject it, so neither gets it. Gemini speech: no language or
   accent field (it detects the language from the text) and its docs advise
   against accent instructions, so nothing is sent; README says the audio
   variety holds for Google Cloud TTS and OpenAI.
 - Prompts: word, phrase and sentence cards send `Target language: English
-  (American English)`. `english.md` (and `monolingual/english.md`) follow
+  (US)`. `english.md` (and `monolingual/english.md`) follow
   the variety on that line instead of naming American English: spelling,
   words, IPA; a spelling of another variety typed as the word gets this
   variety's card, the difference only in `confusions`. `latin_alphabet.md`

@@ -15,7 +15,6 @@ from typing import Any
 import httpx
 import lameenc
 
-from ankinote.consts import Variety
 from ankinote.services.ai import GenerationTimeoutError
 
 REQUEST_TIMEOUT_SECONDS = 60
@@ -168,8 +167,8 @@ def _takes_instructions(model: str) -> bool:
 class OpenAISpeechService(_HttpSpeech):
     """OpenAI's ``/audio/speech``, or any server that copies it.
 
-    Given a ``variety``, models that take ``instructions`` are told to speak
-    it (the language alone comes from the text). Leave it out for servers
+    Given a ``variety`` ("English (US)"), models that take ``instructions``
+    are told to speak it (the language alone comes from the text). Leave it out for servers
     that copy the API: they may reject the field.
     """
 
@@ -182,15 +181,15 @@ class OpenAISpeechService(_HttpSpeech):
         api_key: str,
         base_url: str,
         voices: tuple[str, ...] = OPENAI_VOICES,
-        variety: Variety | None = None,
+        variety: str | None = None,
     ) -> None:
         self._model = model.removeprefix("openai/")
         self._api_key = api_key
         self._url = f"{base_url.rstrip('/')}/audio/speech"
         self._voices = voices
         self._instructions = (
-            f"Speak in {variety.name}, with its standard pronunciation."
-            if variety and variety.name and _takes_instructions(self._model)
+            f"Speak {variety} with its standard pronunciation."
+            if variety and _takes_instructions(self._model)
             else None
         )
 

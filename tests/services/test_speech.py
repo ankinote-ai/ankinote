@@ -161,7 +161,7 @@ async def test_openai_speech_is_told_the_variety(server: dict[str, Any]) -> None
     await build_speech_service(profile, Language.SPANISH).synthesize("hola")
 
     body = json.loads(server["requests"][0].content)
-    assert "Latin American Spanish" in body["instructions"]
+    assert body["instructions"].startswith("Speak Spanish (Latin America) ")
 
 
 @pytest.mark.parametrize(

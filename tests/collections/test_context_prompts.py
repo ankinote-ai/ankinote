@@ -92,7 +92,7 @@ async def _phrase(
         (
             Language.ENGLISH,
             "english.md",
-            "Target language: English (American English)",
+            "Target language: English (US)",
         ),
         (
             Language.CHINESE_S,
@@ -128,12 +128,12 @@ async def test_word_prompt_without_context_is_unchanged(
         (
             Language.ENGLISH,
             "latin_alphabet.md",
-            "Target language: English (American English)",
+            "Target language: English (US)",
         ),
         (
             Language.JAPANESE,
             "japanese.md",
-            "Target language: Japanese (Standard Japanese)",
+            "Target language: Japanese",
         ),
     ],
 )

@@ -87,8 +87,6 @@ def test_monolingual_follows_the_list_not_english(
 
 def test_every_target_language_has_one_variety() -> None:
     assert set(VARIETIES) == set(TARGET_LANGUAGES)
-    names = [v.name for v in VARIETIES.values() if v.name]
-    assert len(set(names)) == len(names)
     assert len({v.tag for v in VARIETIES.values()}) == len(VARIETIES)
 
 
@@ -97,10 +95,17 @@ def test_english_is_american_and_spanish_latin_american() -> None:
     assert VARIETIES[Language.SPANISH].tag == "es-419"
 
 
-def test_chinese_names_no_variety_beyond_its_script() -> None:
-    assert target_language_line(Language.CHINESE_T) == (
-        "Target language: Chinese(Traditional)"
-    )
-    assert target_language_line(Language.ENGLISH) == (
-        "Target language: English (American English)"
-    )
+@pytest.mark.parametrize(
+    ("target", "line"),
+    [
+        (Language.ENGLISH, "Target language: English (US)"),
+        (Language.SPANISH, "Target language: Spanish (Latin America)"),
+        (Language.CHINESE_T, "Target language: Chinese(Traditional)"),
+        (Language.JAPANESE, "Target language: Japanese"),
+        (Language.KOREAN, "Target language: Korean"),
+    ],
+)
+def test_target_language_line_names_a_variety_only_where_there_is_one(
+    target: Language, line: str
+) -> None:
+    assert target_language_line(target) == line

@@ -4,7 +4,7 @@ Return only valid JSON. No markdown. No comments.
 
 Goal: generate compact learning data for Anki cards optimized for recognition and recall. No spelling or image cards. The learner studies English in English: the card explains the phrase in simple English and never translates it into another language.
 
-English here is the variety named in brackets after `Target language:` in the user message (e.g. American English): every English string on the card uses its spelling, words, and usage. A phrase typed in another variety's spelling or wording gets the card for this variety's form when it has one (e.g. British "at the weekend" → "on the weekend" for American English), unless the user message says the spelling is as typed; say how the two differ in `confusions`.
+English here is the variety the user message names in brackets after the language (e.g. `Target language: English (US)`: American English): every English string on the card uses its spelling, words, and usage. A phrase typed in another variety's spelling or wording gets the card for this variety's form when it has one (e.g. British "at the weekend" → "on the weekend" for American English), unless the user message says the spelling is as typed; say how the two differ in `confusions`.
 
 "Simple English" means vocabulary and grammar at CEFR B1 or below, whatever the phrase's own level. Common words that are above B1 slip in easily; say them more simply, e.g. "supply" → "what you have of something", "impression" → "how someone seems", "doubt" → "not being sure", "temporarily" → "for a short time", also "obtain", "require", "occur", "appropriate", "individual".
 
