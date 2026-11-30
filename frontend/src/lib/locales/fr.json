@@ -164,6 +164,7 @@
   "model.err.load": "Impossible de charger la liste des fournisseurs depuis le serveur AnkiNote. Rechargez la page pour réessayer.",
   "wizard.saving": "Enregistrement…",
   "model.custom": "Compatible OpenAI",
+  "model.customName": "Autre fournisseur",
   "model.howTo": "Obtenir la clé",
   "model.howTo.key": "Connectez-vous à Google AI Studio et créez une clé d’API.",
   "model.howTo.open": "Ouvrir AI Studio",

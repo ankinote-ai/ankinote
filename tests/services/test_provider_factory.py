@@ -8,6 +8,7 @@ from pytest_mock import MockerFixture
 from ankinote.model_presets import CUSTOM_VENDOR
 from ankinote.services.ai import DISABLE_REASONING
 from ankinote.services.provider_factory import (
+    NO_KEY,
     STEM_THINKING,
     build_text_service,
     stem_reasoning_effort,
@@ -85,6 +86,21 @@ async def test_another_openai_compatible_endpoint_keeps_the_openai_route(
 
     assert kwargs["model"] == "openai/Qwen/Qwen3-8B"
     assert "reasoning_effort" not in kwargs
+
+
+@pytest.mark.asyncio
+async def test_a_keyless_custom_endpoint_gets_no_key_from_the_environment(
+    mocker: MockerFixture,
+):
+    """Without a key LiteLLM sends ``OPENAI_API_KEY`` (it even loads ``.env``
+    itself), which would hand the user's OpenAI key to another server."""
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR, model="m", base_url="http://localhost:8000/v1"
+    )
+
+    kwargs = await _call(mocker, profile, None)
+
+    assert kwargs["api_key"] == NO_KEY
 
 
 def test_stem_thinks_at_the_default_level_on_deepseek_but_not_on_a_custom_endpoint():

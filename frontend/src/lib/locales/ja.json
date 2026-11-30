@@ -164,6 +164,7 @@
   "model.err.load": "AnkiNote サーバーから提供元の一覧を読み込めませんでした。ページを再読み込みしてください。",
   "wizard.saving": "保存中…",
   "model.custom": "OpenAI 互換",
+  "model.customName": "その他のサービス",
   "model.howTo": "キーの取得方法",
   "model.howTo.key": "Google AI Studio にサインインして、API キーを作成します。",
   "model.howTo.open": "AI Studio を開く",

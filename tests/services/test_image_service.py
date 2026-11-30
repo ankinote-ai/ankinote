@@ -1,7 +1,9 @@
 """Provider routing and Fal HTTP regression tests."""
 
+import base64
 import io
 import json
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -13,7 +15,11 @@ from ankinote.services.ai import (
     LiteLLMImageService,
     LiteLLMTextService,
 )
-from ankinote.services.provider_factory import build_image_service, build_text_service
+from ankinote.services.provider_factory import (
+    NO_KEY,
+    build_image_service,
+    build_text_service,
+)
 from ankinote.settings import CUSTOM_VENDOR, PROVIDERS, ProviderProfile
 
 
@@ -91,6 +97,27 @@ def test_other_image_vendors_keep_litellm_routing(vendor: str) -> None:
     )
     assert isinstance(service, LiteLLMImageService)
     assert service._force_openai_route == (vendor == CUSTOM_VENDOR)
+
+
+async def test_a_keyless_custom_image_endpoint_gets_no_key_from_the_environment(
+    mocker: MockerFixture,
+) -> None:
+    png = io.BytesIO()
+    Image.new("RGB", (4, 4)).save(png, format="PNG")
+    litellm = mocker.patch(
+        "ankinote.services.ai.aimage_generation",
+        return_value=SimpleNamespace(
+            data=[SimpleNamespace(b64_json=base64.b64encode(png.getvalue()).decode())]
+        ),
+    )
+    service = build_image_service(
+        ProviderProfile(vendor=CUSTOM_VENDOR, model="m", base_url="http://x.test/v1"),
+        image_size=512,
+    )
+
+    await service.generate_image(prompt="a cat")
+
+    assert litellm.await_args.kwargs["api_key"] == NO_KEY
 
 
 @pytest.mark.parametrize(

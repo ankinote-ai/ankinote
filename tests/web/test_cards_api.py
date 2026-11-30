@@ -11,8 +11,11 @@ import httpx
 import litellm
 import pytest
 
+from ankinote.config import envs
 from ankinote.model_presets import PRESETS
+from ankinote.services import provider_factory
 from ankinote.services.anki_factory import create_anki_client, get_shared_runtime
+from ankinote.services.tts import GoogleTTSService
 from ankinote.web import cards_api
 from tests.web.anki_fakes import builtin, login
 
@@ -121,7 +124,7 @@ def models(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         return _completion(answer)
 
     monkeypatch.setattr("ankinote.services.ai.acompletion", acompletion)
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: FakeSpeech())
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: FakeSpeech())
     monkeypatch.setattr(cards_api, "build_image_service", lambda *_, **__: FakeImages())
     monkeypatch.setattr(cards_api, "_drafts", type(cards_api._drafts)())
     return state
@@ -176,7 +179,7 @@ async def test_missing_routes_make_a_card_without_media_and_say_so(
     api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _gemini(api, image=False)
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: None)
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: None)
 
     response = await api.post("/api/cards/word", json={"text": "moon"})
 
@@ -187,6 +190,26 @@ async def test_missing_routes_make_a_card_without_media_and_say_so(
     }
     assert "replay-button" not in note["cards"][0]["front"]
     assert "<img" not in note["cards"][0]["back"]
+
+
+async def test_audio_needs_a_speech_route_even_with_a_tts_key_in_the_environment(
+    api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The web app uses only the keys set up on its pages."""
+    await _gemini(api, image=False)
+    monkeypatch.setattr(envs, "GOOGLE_TTS_KEY", "key-from-env")
+    monkeypatch.setattr(GoogleTTSService, "synthesize", FakeSpeech.synthesize)
+    monkeypatch.setattr(
+        cards_api,
+        "configured_speech_service",
+        provider_factory.configured_speech_service,
+    )
+
+    response = await api.post("/api/cards/word", json={"text": "moon"})
+
+    [note] = response.json()["notes"]
+    assert ("audio", "not_set_up") in {(g["kind"], g["reason"]) for g in note["gaps"]}
+    assert "replay-button" not in note["cards"][0]["front"]
 
 
 async def test_media_turned_off_is_left_out_without_a_gap(
@@ -339,7 +362,7 @@ async def test_sentence_without_speech_says_so_and_never_asks_for_images(
     api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _gemini(api, image=False)
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: None)
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: None)
     models["answer"] = json.dumps(OVERSLEPT)
 
     response = await api.post(
@@ -519,7 +542,7 @@ async def test_a_changed_example_gets_new_audio(
             spoken.append(text)
             return await super().synthesize(text)
 
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: Speech())
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: Speech())
     note = (await api.post("/api/cards/word", json={"text": "moon"})).json()["notes"][0]
     before = note["cards"][0]["back"]
     spoken.clear()
@@ -554,12 +577,12 @@ async def test_an_edit_never_costs_the_audio_a_card_has(
         async def synthesize(self, text: str) -> bytes:
             raise RuntimeError("quota exceeded")
 
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: Broken())
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: Broken())
     failed = await api.put(
         f"/api/cards/drafts/{note['id']}/fields",
         json=_edit(note, sentence="The moon rose late."),
     )
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: None)
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: None)
     unset = await api.put(
         f"/api/cards/drafts/{note['id']}/fields",
         json=_edit(note, sentence="The moon rose late."),

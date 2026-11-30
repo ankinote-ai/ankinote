@@ -68,7 +68,7 @@ from ankinote.services.anki_factory import create_anki_client, get_shared_runtim
 from ankinote.services.provider_factory import (
     build_image_service,
     build_text_service,
-    optional_speech_service,
+    configured_speech_service,
     stem_reasoning_effort,
 )
 from ankinote.services.tts import SpeechService
@@ -499,7 +499,7 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
         image_service=build_image_service(image, image_size=settings.image_size)
         if image
         else None,
-        tts=optional_speech_service(settings, target)
+        tts=configured_speech_service(settings, target)
         if body.audio and kind != "stem"
         else None,
         card_type=card_type if kind == "stem" else None,
@@ -681,7 +681,7 @@ async def edit_fields(draft_id: str, body: FieldsIn) -> dict:
     apply_env(settings)
     collection = _for_draft(
         draft,
-        tts=optional_speech_service(settings, draft.target)
+        tts=configured_speech_service(settings, draft.target)
         if draft.kind != "stem"
         else None,
     )

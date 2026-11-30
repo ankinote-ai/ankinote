@@ -15,6 +15,19 @@ from ankinote.services.speech import GeminiSpeechService, OpenAISpeechService
 from ankinote.services.tts import TTS_LANG_CODES, GoogleTTSService, SpeechService
 from ankinote.settings import CUSTOM_VENDOR, ProviderProfile, Settings, active_profile
 
+# Sent to an OpenAI-compatible endpoint saved without a key (a local server
+# may need none). Given no key at all, LiteLLM sends ``OPENAI_API_KEY`` from
+# the environment, or from a ``.env`` it loads itself: the user's OpenAI key
+# would go to another server.
+NO_KEY = "no-key"
+
+
+def _api_key(profile: ProviderProfile) -> str | None:
+    """The key to send; ``None`` lets the library look up its own."""
+    if profile.api_key:
+        return profile.api_key
+    return NO_KEY if profile.vendor == CUSTOM_VENDOR else None
+
 
 def _completion_base(profile: ProviderProfile) -> str | None:
     """The ``api_base`` LiteLLM expects for chat completions.
@@ -53,7 +66,7 @@ def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     deepseek = _is_deepseek(profile)
     return LiteLLMTextService(
         api_base=_completion_base(profile),
-        api_key=profile.api_key or None,
+        api_key=_api_key(profile),
         force_openai_route=_is_custom(profile),
         model_prefix=f"{PRESETS['deepseek'].litellm_provider}/" if deepseek else "",
     )
@@ -94,7 +107,7 @@ def build_image_service(
     return LiteLLMImageService(
         model=selected_model,
         image_size=image_size,
-        api_key=profile.api_key or None,
+        api_key=_api_key(profile),
         api_base=profile.base_url or None,
         force_openai_route=_is_custom(profile),
     )
@@ -152,3 +165,15 @@ def optional_speech_service(
     if active_profile(settings, "speech") is None and not envs.GOOGLE_TTS_KEY:
         return None
     return speech_service_for(settings, language)
+
+
+def configured_speech_service(
+    settings: Settings, language: Language
+) -> SpeechService | None:
+    """The active speech route's service, or ``None`` when it is off.
+
+    For the web app, which uses only what its pages set up: unlike
+    :func:`optional_speech_service` (the CLI), no ``GOOGLE_TTS_KEY`` fallback.
+    """
+    profile = active_profile(settings, "speech")
+    return build_speech_service(profile, language) if profile else None

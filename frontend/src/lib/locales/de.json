@@ -164,6 +164,7 @@
   "model.err.load": "Die Anbieterliste konnte nicht vom AnkiNote-Server geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
   "wizard.saving": "Wird gespeichert …",
   "model.custom": "OpenAI-kompatibel",
+  "model.customName": "Anderer Anbieter",
   "model.howTo": "So bekommst du den Schlüssel",
   "model.howTo.key": "Melde dich bei Google AI Studio an und erstelle einen API-Schlüssel.",
   "model.howTo.open": "AI Studio öffnen",

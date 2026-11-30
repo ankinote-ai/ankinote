@@ -75,16 +75,18 @@ export class ModelSetup {
   readonly customized = $derived(
     ROUTES.some((route) => {
       const r = this.routes[route];
+      // A custom main provider writes the cards; nothing else follows from it.
+      if (this.main === CUSTOM && route === "text") return r.provider !== CUSTOM;
       const model = this.provider(this.main)?.models[route];
       if (!model) return r.provider !== OFF;
       return r.provider !== this.main || r.model.trim() !== model;
     }),
   );
-  /** Providers that can be the main one: any preset that writes cards. */
+  /** Providers that can be the main one: any preset that writes cards, then a custom endpoint. */
   readonly mainChoices = $derived(
     [...this.providers]
-      .filter((p) => p.id !== CUSTOM && p.models.text)
-      .sort((a, b) => Number(b.recommended) - Number(a.recommended)),
+      .filter((p) => p.id === CUSTOM || p.models.text)
+      .sort((a, b) => Number(b.recommended) - Number(a.recommended) || Number(a.id === CUSTOM) - Number(b.id === CUSTOM)),
   );
   /** Every route that's on has a model, a key and (custom) an address. */
   readonly ready = $derived(ROUTES.every((route) => this.routeReady(route)));
@@ -142,7 +144,7 @@ export class ModelSetup {
     const main = this.providers.find((p) => p.recommended)?.id ?? this.providers[0]?.id ?? "";
     const text = this.saved?.models.text;
     if (this.saved && !this.saved.needs_setup && text && this.provider(text.provider)) {
-      // The provider writing the cards is the main one, unless it's a custom endpoint.
+      // The provider writing the cards is the main one.
       this.main = this.mainChoices.some((p) => p.id === text.provider) ? text.provider : main;
       for (const route of ROUTES) {
         const view = this.saved.models[route];

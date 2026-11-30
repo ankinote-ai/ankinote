@@ -164,6 +164,7 @@
   "model.err.load": "無法從 AnkiNote 伺服器載入供應商清單。請重新整理頁面再試。",
   "wizard.saving": "儲存中…",
   "model.custom": "OpenAI 相容",
+  "model.customName": "其他服務商",
   "model.howTo": "取得金鑰",
   "model.howTo.key": "登入 Google AI Studio 並建立 API 金鑰。",
   "model.howTo.open": "開啟 AI Studio",

@@ -164,6 +164,7 @@
   "model.err.load": "Couldn't load the provider list from the AnkiNote server. Reload the page to try again.",
   "wizard.saving": "Saving…",
   "model.custom": "OpenAI-compatible",
+  "model.customName": "Other provider",
   "model.howTo": "Getting the key",
   "model.howTo.key": "Sign in to Google AI Studio and create an API key.",
   "model.howTo.open": "Open AI Studio",

@@ -26,7 +26,10 @@ at a profile name rather than relying on whatever env vars happen to be set.
 
 Environment variables (`.env` or the shell) remain a supported fallback and
 still take priority when set — useful for one-off overrides or CI where you
-don't want a `settings.json` at all:
+don't want a `settings.json` at all. The AI keys among them are for the CLI
+only: the web app uses just the keys set up on its pages, and an
+OpenAI-compatible endpoint saved without a key is never sent one from the
+environment.
 
 ```env
 # Uncomment whichever provider(s) you want litellm to fall back to

@@ -6,7 +6,7 @@
   import StepNav from "../../components/StepNav.svelte";
   import { t, type MessageKey } from "../../lib/i18n.svelte";
   import { displayModel } from "../../lib/modelName";
-  import { ModelSetup, OFF } from "../../lib/modelSetup.svelte";
+  import { CUSTOM, ModelSetup, OFF } from "../../lib/modelSetup.svelte";
   import type { Provider } from "../../lib/api";
 
   /** `settings`: Settings → Models, where the footer saves instead of moving on. */
@@ -22,13 +22,16 @@
   });
 
   const main = $derived(setup.mainProvider);
-  const savedHint = $derived(setup.savedKeyHint(setup.main));
+  const isCustom = $derived(setup.main === CUSTOM);
+  const text = $derived(setup.routes.text);
+  const savedHint = $derived(setup.savedKeyHint(setup.main, isCustom ? text.baseUrl.trim() : ""));
   const mainRoutes = $derived(ROUTES.filter((route) => setup.sameAsMain(route)));
   // Gemini's key steps (AI Studio, billing for pictures) are its own; others get the generic ones.
   const isGemini = $derived(main?.id === "gemini");
 
   /** What a provider can make with its one key, for its tile. */
   function abilities(p: Provider): string {
+    if (p.id === CUSTOM) return t("model.custom");
     const can = ROUTES.filter((route) => p.models[route]);
     if (can.length === ROUTES.length) return t("model.can.all");
     if (can.length === 1 && can[0] === "text") return t("model.can.textOnly");
@@ -45,7 +48,8 @@
   function elsewhere(route: (typeof ROUTES)[number]): { text: string; model: string } {
     const r = setup.routes[route];
     if (r.provider === OFF) {
-      const unsupported = !main?.models[route];
+      // A custom endpoint may well draw or speak: it's just not set up for it.
+      const unsupported = !isCustom && !main?.models[route];
       return { text: unsupported ? t("model.plan.unsupported", { name: main?.label ?? "" }) : t("model.off"), model: "" };
     }
     return { text: setup.label(r.provider), model: displayModel(r.model) };
@@ -107,7 +111,7 @@
             onchange={() => pick(p.id)}
           />
           <span class="name">
-            {p.label}
+            {p.id === CUSTOM ? t("model.customName") : p.label}
             {#if p.recommended}<span class="tag">{t("model.recommendedTag")}</span>{/if}
           </span>
           <span class="sub">{abilities(p)}</span>
@@ -118,27 +122,46 @@
   </fieldset>
 
   {#if setup.usesMain}
-    <section class="howto" aria-labelledby="howto-title">
-      <h2 id="howto-title" class="label">{t("model.howTo")}</h2>
-      <ol>
-        <li>
-          {isGemini ? t("model.howTo.key") : t("model.howTo.keyOther", { name: main.label })}
-          {#if main.key_url}
-            <a href={main.key_url} target="_blank" rel="noreferrer">
-              {isGemini ? t("model.howTo.open") : t("model.howTo.openOther", { name: main.label })} ↗
-            </a>
-          {/if}
-        </li>
-        {#if isGemini && mainRoutes.includes("image")}<li>{t("model.howTo.billing")}</li>{/if}
-      </ol>
-      {#if isGemini}
-        <p class="note">{t("model.howTo.noApis")}</p>
-        {#if mainRoutes.includes("speech")}<p class="note">{t("model.howTo.freeLimits")}</p>{/if}
-      {/if}
-    </section>
+    {#if isCustom}
+      <div class="field key">
+        <label class="label" for="base-url">{t("model.baseUrl")}</label>
+        <input
+          id="base-url"
+          class="input mono"
+          type="url"
+          bind:value={text.baseUrl}
+          placeholder="http://localhost:11434/v1"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+          onchange={() => setup.loadOptions("text")}
+        />
+      </div>
+    {:else}
+      <section class="howto" aria-labelledby="howto-title">
+        <h2 id="howto-title" class="label">{t("model.howTo")}</h2>
+        <ol>
+          <li>
+            {isGemini ? t("model.howTo.key") : t("model.howTo.keyOther", { name: main.label })}
+            {#if main.key_url}
+              <a href={main.key_url} target="_blank" rel="noreferrer">
+                {isGemini ? t("model.howTo.open") : t("model.howTo.openOther", { name: main.label })} ↗
+              </a>
+            {/if}
+          </li>
+          {#if isGemini && mainRoutes.includes("image")}<li>{t("model.howTo.billing")}</li>{/if}
+        </ol>
+        {#if isGemini}
+          <p class="note">{t("model.howTo.noApis")}</p>
+          {#if mainRoutes.includes("speech")}<p class="note">{t("model.howTo.freeLimits")}</p>{/if}
+        {/if}
+      </section>
+    {/if}
 
     <div class="field key">
-      <label class="label" for="api-key">{t("model.routeKey", { name: setup.label(main.id) })}</label>
+      <label class="label" for="api-key">
+        {isCustom ? t("model.keyOptional") : t("model.routeKey", { name: setup.label(main.id) })}
+      </label>
       <div class="key-row">
         <input
           id="api-key"
@@ -149,13 +172,36 @@
           spellcheck="false"
           autocapitalize="off"
           placeholder={savedHint ? t("model.keySaved", { hint: savedHint }) : ""}
-          onchange={refreshOptions}
+          onchange={() => (isCustom ? setup.loadOptions("text") : refreshOptions())}
         />
         <button class="secondary" type="button" onclick={() => (showKey = !showKey)} aria-pressed={showKey}>
           {showKey ? t("model.hide") : t("model.show")}
         </button>
       </div>
     </div>
+
+    {#if isCustom}
+      <div class="field key">
+        <label class="label" for="main-model">{t("model.model")}</label>
+        <input
+          id="main-model"
+          class="input mono"
+          list="main-models"
+          bind:value={text.model}
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+        />
+        <datalist id="main-models">
+          {#each text.options as option (option)}<option value={option}></option>{/each}
+        </datalist>
+        {#if text.optionsLoading}
+          <p class="note">{t("model.loadingModels")}</p>
+        {:else if text.optionsFailed}
+          <p class="note">{t("model.fetchFailed")}</p>
+        {/if}
+      </div>
+    {/if}
 
     <div class="plan">
       <span class="label">{t("model.plan")}</span>
@@ -349,6 +395,10 @@
 
   .key {
     max-width: 620px;
+  }
+
+  .key + .key {
+    margin-top: 14px;
   }
 
   .key-row {

@@ -164,6 +164,7 @@
   "model.err.load": "AnkiNote 서버에서 제공업체 목록을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.",
   "wizard.saving": "저장 중…",
   "model.custom": "OpenAI 호환",
+  "model.customName": "기타 서비스",
   "model.howTo": "키 받는 방법",
   "model.howTo.key": "Google AI Studio에 로그인해 API 키를 만드세요.",
   "model.howTo.open": "AI Studio 열기",

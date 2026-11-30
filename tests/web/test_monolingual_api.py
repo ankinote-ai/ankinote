@@ -103,7 +103,7 @@ def models(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         return _completion(state["answer"])
 
     monkeypatch.setattr("ankinote.services.ai.acompletion", acompletion)
-    monkeypatch.setattr(cards_api, "optional_speech_service", lambda *_: FakeSpeech())
+    monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: FakeSpeech())
     monkeypatch.setattr(cards_api, "_drafts", type(cards_api._drafts)())
     return state
 
