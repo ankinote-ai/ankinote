@@ -1,0 +1,45 @@
+# Language Varieties in Code
+
+Proposed 2026-11-30, not built. Today "English" means American English and
+"Spanish" Latin American Spanish, but only prose says so: a paragraph in
+`word/prompts/english.md`, rules in `word/prompts/spanish.md`, a comment
+beside `es-US` in `services/tts.py`. The phrase and sentence prompts
+(`latin_alphabet.md`) and the English → English prompts say nothing, and
+Gemini and OpenAI speech get no language at all. Make the variety a fact
+in code that prompts and speech both read.
+
+## Design
+
+- `consts.py`: a frozen `Variety` per target language, the one source:
+  `name` for prompts ("American English", "Latin American Spanish",
+  "French (France)", …) and `tag`, a standard BCP 47 tag (`en-US`,
+  `es-419`, `fr-FR`, `de-DE`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`). No
+  separate enum for tags: the table is the closed set.
+- The saved `English`, `Spanish`, … values don't change, so settings,
+  notes and older installs are untouched (compatibility rules).
+- Speech: `TTS_LANG_CODES` goes. Google Cloud TTS maps the tag to its own
+  voice locale where they differ (`es-419` → `es-US`, `zh-CN` → `cmn-CN`,
+  `zh-TW` → `cmn-TW`). Gemini and OpenAI speech: find out whether they can
+  be told the variety (Gemini's text prompt, an `instructions` field for
+  OpenAI's newer speech models); if so, pass it, if not, README's "text and
+  audio" claim must say it holds for Google TTS.
+- Prompts: word, phrase and sentence cards send `Target language: English
+  (American English)`. `english.md` (and `monolingual/english.md`) follow
+  the variety on that line instead of naming American English: spelling,
+  words, IPA; a spelling of another variety typed as the word gets this
+  variety's card, the difference only in `confusions`. `latin_alphabet.md`
+  (phrase, sentence) and the monolingual phrase prompt get the same rule.
+  `spanish.md` keeps its Latin American rules (vosotros, /θ/, regional
+  words), which a parameter can't express.
+- Tests: every target language has a variety; speech and the user message
+  take it from the table.
+- Later, British English: a new target language with `Variety("British
+  English", "en-GB")` on the same `english.md`. Spain's Spanish: its own
+  target language and prompt.
+
+## Checks
+
+Prompt input changes, so English → English and Chinese → English word cards
+get their last round again, each in a session of its own (roadmap Next).
+Phrase and sentence prompts get the rule here but are checked later, with
+phrase cards.

@@ -215,16 +215,25 @@ Progress:
   → mouse, children → child (as before); up to 5 senses (get, quite); made-up
   hooks (quite "has one more t than quiet"). Completion per card: OpenAI 320
   tokens, Gemini 400, DeepSeek 410, Haiku 590.
-- Next, a new session each, by the skill's current rules (30
-  items; main test provider 30 × 2 first, 30 × 3 last; then the other three
-  providers 30 × 1 each):
-  1. An English speaker learning Chinese (the `chinese` word prompt).
-  2. English → English: the same American English rule as the bilingual
-     `english.md` word prompt (American spelling and words everywhere; a
-     British spelling typed gets the American spelling's card; American and
-     British differences only in `confusions`).
-  Korean is skipped for now. Later: French and German targets, the
-  `japanese` word prompt, and the phrase and sentence prompts.
+- Next, a new session each, English word cards only (by the skill's current
+  rules; the last round is 30 × 3 on the main test provider, then 30 × 1 on
+  each of the other three):
+  1. Language varieties in code ([plan](plans/language-varieties.md)):
+     one table says which variety each target language is (American
+     English, Latin American Spanish, …); prompts and speech read it.
+  2. English → English: the last round again, after step 1.
+  3. Chinese → English: the last round again, after step 1.
+  4. Japanese → English: full check (`english-japanese-native.json`, 28
+     items, grown to 30).
+  5. Spanish → English (a Spanish speaker learning English): full check, a
+     new 30-item set.
+  That finishes word cards for learning English. Other native languages
+  are not checked; problems are handled when someone reports them.
+- Then phrase cards (every check so far is word cards only), starting with
+  English phrases.
+- Later, to discuss: word cards with a context sentence (the sense met in a
+  text) deserve their own card-making flow in the web app, designed for
+  that case rather than the `[bracket]` syntax on the Generate page.
 
 ### 2. Monolingual cards: release
 
@@ -341,14 +350,16 @@ Designed or discussed; built only once users ask.
   not only a draft id.
 - **British English and Spain's Spanish** (2026-11-30): today "English" means
   American English and "Spanish" Latin American Spanish, in text and audio
-  (README says so). If asked for, add each as a target language of its own,
+  (README says so; varieties move into code per
+  [Language varieties](plans/language-varieties.md)). If asked for, add
+  each as a target language of its own,
   like Chinese (Simplified) and (Traditional), not as a prompt parameter:
   prompt, voice (en-GB, es-ES), IPA and spelling are all keyed on the target
   language already, while a parameter would have to pass through settings,
   CLI, web and jsonl. The saved `English` and `Spanish` keep their meaning,
   so nothing migrates; older installs must still read a settings file with
   the new value (compatibility rules). British English can share
-  `english.md` with only its American English paragraph swapped; Spain's
+  `english.md`, its variety coming from the table; Spain's
   Spanish needs its own prompt (vosotros, /θ/, regional words).
 - **Per-field rewrite / simplify buttons** on STEM cards: only if users keep
   wanting to change one field rather than the whole card.
