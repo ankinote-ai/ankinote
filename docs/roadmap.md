@@ -3,7 +3,8 @@
 Product directions, grouped by status. Nothing here is a commitment to a date,
 framework, or API. Last reorganized 2026-11-25.
 
-- **Next**: [monolingual cards, English → English first](#next).
+- **Next**: [monolingual cards, English → English first](#next), then card
+  text checks for every card type.
 - **Small follow-ups**: [unscheduled, independent of each other](#small-follow-ups).
 - **Waiting for demand**: [built only once users ask](#waiting-for-demand).
 - **Later ideas**: [CLI as an agent's tool](#the-cli-as-an-agents-tool),
@@ -64,6 +65,30 @@ The first version is English → English word and phrase cards (beta). Decided
   Sentence cards stay bilingual.
 - The UI calls the setting the card language (what cards explain in);
   the `native_language` key in `settings.json` stays.
+- Names and behaviour for the build: [Monolingual cards
+  plan](plans/monolingual-cards.md); its acceptance tests are written first.
+
+Built 2026-11-30, not released. The English prompts were tuned on #4's test
+set plus held-out items with the [`card-text-check`
+skill](../.agents/skills/card-text-check/SKILL.md) (3 runs per prompt
+version, `gemini-3.5-flash-lite`): no word-family leaks; consistent
+definition style and General American IPA; near-duplicate senses mostly
+gone; phrase recall hints describe a situation instead of repeating the
+definition. Prompt follow-ups, each checked the same way:
+
+- "impression" and "personality" still reach `come across` (second sense,
+  and the context card); name them with simpler ways to say them.
+- Occasional words above B1 in other cards ("exactness", "originally").
+- Verb definitions sometimes start with "to", sometimes not; pick one.
+- The above-B1 screen is a hand-made word list; a real CEFR list (e.g.
+  English Vocabulary Profile levels) would make it a measurement.
+
+**After that: card text checks for every card type.** The same check (fixed
+test and held-out items, real-model runs, old vs new prompt) for the
+bilingual word, phrase and sentence prompts (one item set per prompt family:
+`latin_alphabet`, `japanese`, `chinese`, `korean`) and for STEM. Each needs
+its item set, and sentence and STEM cards their own checks in the script;
+the problems it finds are fixed one prompt at a time.
 
 Last finished: the follow-ups from the frontend review of 2026-11-29
 (`frontend/src`, after the backend's), whose bugs were fixed in 1.3.2:

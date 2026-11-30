@@ -1,0 +1,20 @@
+{
+  "about": "English → English word and phrase cards. 'test': the set from issue #4. 'holdout': never quoted in a prompt, to catch changes tuned to the test set.",
+  "items": [
+    {"kind": "word", "text": "ubiquitous", "group": "test"},
+    {"kind": "word", "text": "reluctant", "group": "test"},
+    {"kind": "word", "text": "ambiguous", "group": "test"},
+    {"kind": "word", "text": "borrow", "group": "test"},
+    {"kind": "word", "text": "achieve", "group": "test"},
+    {"kind": "phrase", "text": "come across", "group": "test"},
+    {"kind": "phrase", "text": "run out of", "group": "test"},
+    {"kind": "phrase", "text": "get along with", "group": "test"},
+    {"kind": "word", "text": "borrow", "context": "Can I borrow your pen for a minute?", "group": "test"},
+    {"kind": "phrase", "text": "come across", "context": "She comes across as a bit shy at first.", "group": "test"},
+    {"kind": "word", "text": "meticulous", "group": "holdout"},
+    {"kind": "word", "text": "postpone", "group": "holdout"},
+    {"kind": "word", "text": "reliable", "group": "holdout"},
+    {"kind": "phrase", "text": "put up with", "group": "holdout"},
+    {"kind": "phrase", "text": "look forward to", "group": "holdout"}
+  ]
+}
