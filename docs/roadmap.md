@@ -52,46 +52,16 @@ types are the product.
 
 ## Next
 
-### 1. Monolingual cards: release
+### 1. Settings forgets a saved custom endpoint on a tile switch
 
-English → English word and phrase cards (beta,
-[#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
-[Discussion #3](https://github.com/ankinote-ai/ankinote/discussions/3)).
-Built 2026-11-30 (24bba5d), prompts finished the same day, not released. Decisions and the build contract:
-[Monolingual cards plan](plans/monolingual-cards.md).
-
-The prompts were tuned with the
-[`card-text-check` skill](../.agents/skills/card-text-check/SKILL.md) on #4's
-test set plus held-out items (3 runs per prompt version,
-`gemini-3.5-flash-lite`). Fixed: word-family leaks, inconsistent definition
-style and IPA, near-duplicate senses, phrase recall hints that repeated the
-definition. Follow-ups done 2026-11-30:
-
-- [x] The above-B1 screen uses the CEFR-J and Octanove lists instead of a
-  hand-made one. By them "impression" (B1) and "personality" (A2) in
-  `come across` are fine; the hand list had them wrong. CEFR-J rates some
-  words lower than other lists ("appropriate" A2), so it is a lenient screen.
-- [x] Verb definitions (words and verb phrases) always start with "to".
-- [x] The above-B1 re-read covers examples, confusions and memory hooks, not
-  only definitions. Last run: no above-B1 words in definitions or hints, 3 in
-  the other fields over 45 cards (13 before; "temporarily", "originally").
-  Naming those fields one by one in the rule broke the JSON (a stray `}` or
-  `[`, 4 of 24 runs of one phrase); the rule says "all the English text".
-- [x] Memory hooks no longer invent etymologies ("borrow" from "row"): an
-  origin only when it is the standard, accepted one, otherwise an image
-  framed as one ("Picture …"). Checked on Gemini, Claude Haiku, OpenAI and
-  DeepSeek: every origin given was the real one (ubique, ambi- + agere,
-  post + ponere). OpenAI leaves most hooks null (11 of 15), the others few.
-  A rule that started with "null" made models drop nearly every hook
-  (OpenAI 15 of 15) and Gemini write the text "null"; null now comes last.
-- The above-B1 screen stays a rough limit, not a target of zero: some
-  meanings can't be said well at B1, and the definitions and hints already
-  pass.
-- Known and accepted: most memory hooks start with "Picture …", since the
-  rule gives that one framing.
-
-READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
-the release, after the checks in Next 2 for the other card types.
+Found 2026-11-30. Settings → model, with an OpenAI-compatible endpoint
+("other provider") filled in and saved: click Gemini, then the custom tile
+again, and the address, model and saved-key hint are gone. `select()` in
+`frontend/src/lib/modelSetup.svelte.ts` resets every route on a tile change.
+Switching back to the saved provider should bring back what was saved
+(address, model; the key stays on the server, its hint shows again). Write
+the failing test first (Vitest, `make web-test`). Do this before the card
+checks in Next 2.
 
 ### 2. Card text and cache checks, every card type and tested provider
 
@@ -195,13 +165,57 @@ Progress:
   in Spain); Gemini flash-lite gives "embarazada" an "embarrassed" sense
   (2 of 3); Claude Haiku writes more than 3 senses for "por" and "ya" and
   their translations don't match; a rare invalid JSON (1 in 144).
-- Next, a new session each:
-  1. English → English and Chinese → English on the main test provider,
-     each item set grown to 30 (the other three providers not now).
-  2. An English speaker learning Chinese (the `chinese` word prompt).
+- Next, after Next 1, a new session each, by the skill's current rules (30
+  items, main test provider only; the other three providers not now):
+  1. English → English: re-check, its item set grown to 30.
+  2. Chinese → English (a Chinese speaker learning English,
+     `english-chinese-native.json`): re-check, its item set grown to 30.
+  3. An English speaker learning Chinese (the `chinese` word prompt).
   Korean is skipped for now. Later: French and German targets, the
   `japanese` word prompt, and the phrase and sentence prompts. English →
   English could take the inflected-form rule.
+
+### 3. Monolingual cards: release
+
+English → English word and phrase cards (beta,
+[#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
+[Discussion #3](https://github.com/ankinote-ai/ankinote/discussions/3)).
+Built 2026-11-30 (24bba5d), prompts finished the same day, not released. Decisions and the build contract:
+[Monolingual cards plan](plans/monolingual-cards.md).
+
+The prompts were tuned with the
+[`card-text-check` skill](../.agents/skills/card-text-check/SKILL.md) on #4's
+test set plus held-out items (3 runs per prompt version,
+`gemini-3.5-flash-lite`). Fixed: word-family leaks, inconsistent definition
+style and IPA, near-duplicate senses, phrase recall hints that repeated the
+definition. Follow-ups done 2026-11-30:
+
+- [x] The above-B1 screen uses the CEFR-J and Octanove lists instead of a
+  hand-made one. By them "impression" (B1) and "personality" (A2) in
+  `come across` are fine; the hand list had them wrong. CEFR-J rates some
+  words lower than other lists ("appropriate" A2), so it is a lenient screen.
+- [x] Verb definitions (words and verb phrases) always start with "to".
+- [x] The above-B1 re-read covers examples, confusions and memory hooks, not
+  only definitions. Last run: no above-B1 words in definitions or hints, 3 in
+  the other fields over 45 cards (13 before; "temporarily", "originally").
+  Naming those fields one by one in the rule broke the JSON (a stray `}` or
+  `[`, 4 of 24 runs of one phrase); the rule says "all the English text".
+- [x] Memory hooks no longer invent etymologies ("borrow" from "row"): an
+  origin only when it is the standard, accepted one, otherwise an image
+  framed as one ("Picture …"). Checked on Gemini, Claude Haiku, OpenAI and
+  DeepSeek: every origin given was the real one (ubique, ambi- + agere,
+  post + ponere). OpenAI leaves most hooks null (11 of 15), the others few.
+  A rule that started with "null" made models drop nearly every hook
+  (OpenAI 15 of 15) and Gemini write the text "null"; null now comes last.
+- The above-B1 screen stays a rough limit, not a target of zero: some
+  meanings can't be said well at B1, and the definitions and hints already
+  pass.
+- Known and accepted: most memory hooks start with "Picture …", since the
+  rule gives that one framing.
+
+READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
+the release. It waits for the card text checks in Next 2, at least on the
+language cards (word, phrase, sentence); decided 2026-11-30.
 
 ## Small follow-ups
 
