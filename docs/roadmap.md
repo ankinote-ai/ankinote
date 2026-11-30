@@ -90,7 +90,8 @@ definition. Follow-ups done 2026-11-30:
 - Known and accepted: most memory hooks start with "Picture …", since the
   rule gives that one framing.
 
-Left: release, with README updates.
+READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
+the release, after the checks in Next 2 for the other card types.
 
 ### 2. Card text and cache checks, every card type and tested provider
 
