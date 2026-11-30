@@ -85,7 +85,7 @@ def _profile_preset(profile: ProviderProfile) -> str:
 
 type Vision = Literal["yes", "no", "unknown"]
 
-# The preset reaches DeepSeek through the OpenAI-compatible route, but
+# DeepSeek ids are saved without a provider prefix ("deepseek-flash"), but
 # litellm's catalog lists its models as "deepseek/<id>".
 _CATALOG_PREFIX = {"deepseek": "deepseek/"}
 

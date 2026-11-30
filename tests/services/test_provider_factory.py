@@ -1,0 +1,97 @@
+"""How a text profile becomes a LiteLLM call: route, model id, thinking."""
+
+from types import SimpleNamespace
+
+import pytest
+from pytest_mock import MockerFixture
+
+from ankinote.model_presets import CUSTOM_VENDOR
+from ankinote.services.ai import DISABLE_REASONING
+from ankinote.services.provider_factory import (
+    STEM_THINKING,
+    build_text_service,
+    stem_reasoning_effort,
+)
+from ankinote.settings import ProviderProfile
+
+
+def _deepseek(
+    *,
+    preset: str = "deepseek",
+    model: str = "deepseek-flash",
+    base: str = "https://api.deepseek.com",
+) -> ProviderProfile:
+    # Stored as an OpenAI-compatible profile, as every release has saved it.
+    return ProviderProfile(
+        vendor=CUSTOM_VENDOR, model=model, base_url=base, api_key="k", preset=preset
+    )
+
+
+async def _call(mocker: MockerFixture, profile: ProviderProfile, effort: str | None):
+    completion = mocker.patch(
+        "ankinote.services.ai.acompletion",
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))]
+        ),
+    )
+    await build_text_service(profile).generate_text(
+        model=profile.model,
+        messages=[{"role": "user", "content": "hello"}],
+        reasoning_effort=effort,
+    )
+    return completion.await_args.kwargs
+
+
+@pytest.mark.asyncio
+async def test_deepseek_preset_uses_litellms_own_deepseek_provider(
+    mocker: MockerFixture,
+):
+    kwargs = await _call(mocker, _deepseek(), DISABLE_REASONING)
+
+    # LiteLLM's DeepSeek provider knows its prices and cache fields; the
+    # OpenAI route ("openai/deepseek-flash") does not.
+    assert kwargs["model"] == "deepseek/deepseek-flash"
+    assert kwargs["api_base"] == "https://api.deepseek.com"
+    assert kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+
+
+@pytest.mark.asyncio
+async def test_a_saved_deepseek_profile_with_its_own_model_is_recognized(
+    mocker: MockerFixture,
+):
+    # A model the user picked clears the preset marker; the base URL still
+    # says DeepSeek.
+    profile = _deepseek(
+        preset="", model="deepseek-pro", base="https://api.deepseek.com/"
+    )
+
+    kwargs = await _call(mocker, profile, DISABLE_REASONING)
+
+    assert kwargs["model"] == "deepseek/deepseek-pro"
+
+
+@pytest.mark.asyncio
+async def test_another_openai_compatible_endpoint_keeps_the_openai_route(
+    mocker: MockerFixture,
+):
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="Qwen/Qwen3-8B",
+        base_url="http://localhost:8000/v1",
+        api_key="k",
+    )
+
+    kwargs = await _call(mocker, profile, DISABLE_REASONING)
+
+    assert kwargs["model"] == "openai/Qwen/Qwen3-8B"
+    assert "reasoning_effort" not in kwargs
+
+
+def test_stem_thinks_at_the_default_level_on_deepseek_but_not_on_a_custom_endpoint():
+    custom = ProviderProfile(
+        vendor=CUSTOM_VENDOR, model="m", base_url="http://localhost:8000/v1"
+    )
+
+    assert stem_reasoning_effort(None, _deepseek()) == STEM_THINKING
+    assert stem_reasoning_effort(None, _deepseek(preset="")) == STEM_THINKING
+    assert stem_reasoning_effort(None, custom) is None

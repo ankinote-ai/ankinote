@@ -41,6 +41,11 @@ types are the product.
   skill short and near the end.
 - **Curated over configurable**: a few good themes and language pairs
   rather than open-ended editors.
+- **Four text providers are tested** (2026-11-30): Gemini, OpenAI, DeepSeek
+  and Claude (Haiku only). Real-model checks and token usage statistics cover
+  only these; any OpenAI-compatible endpoint still works but is neither
+  measured nor counted. Image and speech providers stay as they are and are
+  not counted. Adding a text provider waits for demand.
 - **Never break existing cards**: note type names and fields stay or get a
   migration (field changes force a full AnkiWeb sync). Every release follows
   the [compatibility rules](plans/upgrade-compatibility.md#compatibility-rules).
@@ -80,13 +85,25 @@ Still open:
 
 Then release, with README updates.
 
-### 2. Card text checks for every card type
+### 2. Card text and cache checks, every card type and tested provider
 
-The same check (fixed test and held-out items, real-model runs, old vs new
-prompt) for the bilingual word, phrase and sentence prompts, with one item
-set per prompt family (`latin_alphabet`, `japanese`, `chinese`, `korean`),
-and for STEM. Sentence and STEM cards need their own checks in the script.
-The problems it finds are fixed one prompt at a time.
+One set of real-model runs answers both, so each is paid for once: the
+[`card-text-check`](../.agents/skills/card-text-check/SKILL.md) runs that
+judge the card prompts also record prompt, cached and completion tokens per
+card (the `Text usage` log, printed per variant).
+
+- Card types: the bilingual word, phrase and sentence prompts, with one item
+  set per prompt family (`latin_alphabet`, `japanese`, `chinese`,
+  `korean`), and STEM. Sentence and STEM cards need their own checks in the
+  script.
+- Providers: Gemini (the default) and, with `--model`, OpenAI
+  (`gpt-6-luna`), DeepSeek (`deepseek-flash`) and Claude Haiku
+  (`claude-haiku-5-5`); 3 runs each. Compare card text and errors (JSON,
+  contract slips) with Gemini's.
+- Claude Haiku also: whether sending `cache_control` makes our ~1.5k-token
+  prompts cache, and that `thinking: disabled` really turns thinking off.
+- Problems found are fixed one prompt at a time; the token numbers feed
+  [token usage statistics](#token-usage-statistics).
 
 ## Small follow-ups
 
@@ -96,11 +113,8 @@ Unscheduled; each can ship on its own.
 
 The wire and unit tests prove the requests are right, not how models behave.
 
-- What thinking "off" saves on the presets (latency, tokens per card); same
-  for STEM's medium against high.
-- Whether DeepSeek honours `reasoning_effort` levels. It is set up as a
-  custom endpoint, so STEM keeps its default there; if it does, give it the
-  medium default like the known vendors.
+- What thinking "off" saves on the four tested text presets (latency, tokens
+  per card); same for STEM's medium against high.
 - Output contract slips with thinking off (`word` occasionally returns a bare
   record instead of a JSON array; now tolerated in `generate_word_data`).
   Watch the other language generators; tighten prompts or parsing as needed.
@@ -112,7 +126,8 @@ The wire and unit tests prove the requests are right, not how models behave.
 
 Approach to be decided (added 2026-11-30): what to count (per card, per
 batch, per provider), where to show it (web app, CLI `--json`, logs), and
-whether to estimate cost. What exists: every text call logs `Text usage:
+whether to estimate cost. Text calls to the four tested providers only;
+LiteLLM's model table has their prices, cached reads included. What exists: every text call logs `Text usage:
 model=… prompt=… cached=… completion=…` at DEBUG (`services/ai.py`), and
 LiteLLM maps each provider's cached-token count into it.
 
@@ -126,7 +141,9 @@ tokens), so the repeated system prompt is most of the tokens. Options, none
 chosen: several items per request (per-item results, retries and
 `input_issues` get harder, and quality must be re-checked), Gemini's
 explicit context caching (has its own minimum size and storage price), or
-shorter prompts. OpenAI and DeepSeek caching are unmeasured.
+shorter prompts. DeepSeek caches at our size without being asked (second
+call: 1,408 of 1,619 prompt tokens). OpenAI is unmeasured; Claude Haiku 5.5
+caches from 512 tokens but only with `cache_control`, which we don't send.
 
 ### Rendering polish
 
@@ -283,8 +300,14 @@ LiteLLM 1.81 silently dropped every level for `gpt-6-luna`):
 - Gemini 3: the lowest `thinkingLevel` the model takes (`minimal` for
   `gemini-3.5-flash-lite`, `low` for `gemini-3.8-flash`); Gemini 3 cannot
   switch thinking off.
-- Anthropic: no `thinking` block.
-- DeepSeek: `extra_body={"thinking": {"type": "disabled"}}`.
+- Claude Haiku: `thinking={"type": "disabled"}` (2026-11-30; before, no
+  `thinking` block, which Haiku 5.5 takes as thinking at medium effort).
+  Other Claude models keep LiteLLM's mapping: Opus 5.5 and Sonnet 5.5
+  reject "disabled", and only Haiku is tested.
+- DeepSeek: `extra_body={"thinking": {"type": "disabled"}}`, through
+  LiteLLM's own `deepseek/` provider since 2026-11-30 (before, the OpenAI
+  route). Profiles are still saved as OpenAI-compatible at DeepSeek's base
+  URL, so older installs read them unchanged.
 - A custom OpenAI-compatible endpoint: nothing, as a local server may reject
   the value.
 
@@ -296,7 +319,8 @@ sends no `temperature`, which thinking models ignore or reject.
 STEM thinks at `medium` unless the user picks a level (2026-11-26; the CLI
 used `high` before, the web app the provider default, which differed widely:
 Gemini 3 thinks hard by default, Anthropic and recent OpenAI models not at
-all). A custom endpoint (DeepSeek's preset is one) keeps its own default.
+all). A custom endpoint keeps its own default. DeepSeek has no levels: any
+level turns thinking on, so STEM thinks there (since 2026-11-30).
 `services.provider_factory.stem_reasoning_effort` decides this for the CLI
 and the web app. The Generate page offers Auto (medium), Off, Low, Medium,
 High and Model default for STEM, remembered in the browser; a rewrite or

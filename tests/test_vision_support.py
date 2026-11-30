@@ -48,8 +48,8 @@ def test_a_model_the_catalog_does_not_know_is_unknown() -> None:
 
 
 def test_deepseek_is_looked_up_under_its_own_name() -> None:
-    # The preset reaches DeepSeek through the OpenAI-compatible route, but the
-    # catalog lists its models as "deepseek/<id>".
+    # DeepSeek ids are saved without a prefix, but the catalog lists its
+    # models as "deepseek/<id>".
     assert vision_support(_preset("deepseek", "deepseek-vision")) == "yes"
     assert vision_support(_preset("deepseek", "deepseek-plain")) == "no"
 

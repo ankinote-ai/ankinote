@@ -87,9 +87,12 @@ PRESETS: dict[str, Preset] = {
         Preset(
             id="deepseek",
             label="DeepSeek",
+            # Saved as an OpenAI-compatible profile, as every release has
+            # (older installs read the same settings.json); the text service
+            # still calls it through LiteLLM's own DeepSeek provider.
             vendor=CUSTOM_VENDOR,
             base_url="https://api.deepseek.com",
-            litellm_provider="openai",
+            litellm_provider="deepseek",
             models={"text": "deepseek-flash"},
             key_url="https://platform.deepseek.com/api_keys",
         ),

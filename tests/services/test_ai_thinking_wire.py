@@ -20,6 +20,8 @@ import pytest
 
 from ankinote.model_presets import PRESETS
 from ankinote.services.ai import DISABLE_REASONING, LiteLLMTextService
+from ankinote.services.provider_factory import build_text_service
+from ankinote.settings import ProviderProfile
 
 _OPENAI_REPLY = {
     "id": "chatcmpl-test",
@@ -128,6 +130,27 @@ async def _send(
     return server.body
 
 
+async def _send_profile(
+    server: _Recorder, preset_id: str, reasoning_effort: str | None
+) -> dict[str, Any]:
+    """Send through ``build_text_service`` with a profile saved from a preset."""
+    preset = PRESETS[preset_id]
+    profile = ProviderProfile(
+        vendor=preset.vendor,
+        model=preset.models["text"],
+        base_url=server.url,
+        api_key="test-key",
+        preset=preset_id,
+    )
+    await build_text_service(profile).generate_text(
+        model=profile.model,
+        messages=[{"role": "user", "content": "hello"}],
+        temperature=0.3,
+        reasoning_effort=reasoning_effort,
+    )
+    return server.body
+
+
 GEMINI_TEXT = PRESETS["gemini"].models["text"]
 OPENAI_TEXT = PRESETS["openai"].models["text"]
 ANTHROPIC_TEXT = PRESETS["anthropic"].models["text"]
@@ -201,18 +224,31 @@ async def test_anthropic_preset_turns_thinking_off(
 ) -> None:
     body = await _send(provider_server, ANTHROPIC_TEXT, DISABLE_REASONING)
 
-    assert "thinking" not in body
+    # Haiku 5.5 thinks by default (adaptive, medium effort) when the request
+    # has no ``thinking`` block; only an explicit "disabled" turns it off.
+    assert body["thinking"] == {"type": "disabled"}
     assert "output_config" not in body
+    # Haiku 5.5 rejects any non-default temperature with a 400.
+    assert "temperature" not in body
 
 
 @pytest.mark.asyncio
 async def test_deepseek_preset_turns_thinking_off(provider_server: _Recorder) -> None:
-    body = await _send(
-        provider_server, DEEPSEEK_TEXT, DISABLE_REASONING, force_openai_route=True
-    )
+    body = await _send_profile(provider_server, "deepseek", DISABLE_REASONING)
 
+    assert body["model"] == DEEPSEEK_TEXT
     assert body["thinking"] == {"type": "disabled"}
     assert "reasoning_effort" not in body
+
+
+@pytest.mark.asyncio
+async def test_deepseek_preset_turns_thinking_on_for_a_level(
+    provider_server: _Recorder,
+) -> None:
+    # DeepSeek has no levels: any level is thinking on.
+    body = await _send_profile(provider_server, "deepseek", "medium")
+
+    assert body["thinking"] == {"type": "enabled"}
 
 
 @pytest.mark.asyncio

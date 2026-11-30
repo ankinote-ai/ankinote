@@ -2,7 +2,7 @@
 
 from ankinote.config import envs
 from ankinote.consts import Language
-from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR
+from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR, PRESETS, preset_for
 from ankinote.services.ai import (
     ImageGenerationService,
     LiteLLMImageService,
@@ -28,19 +28,34 @@ def _completion_base(profile: ProviderProfile) -> str | None:
     return base or None
 
 
+def _is_deepseek(profile: ProviderProfile) -> bool:
+    """A DeepSeek profile: saved from the preset, or an OpenAI-compatible one
+    at DeepSeek's base URL (a model the user picked clears the preset)."""
+    return profile.preset == "deepseek" or (
+        profile.vendor == CUSTOM_VENDOR
+        and preset_for(profile.vendor, profile.base_url).id == "deepseek"
+    )
+
+
 def _is_custom(profile: ProviderProfile) -> bool:
     """An OpenAI-compatible endpoint of the user's own: routed as OpenAI, and
     sent no ``reasoning_effort`` it didn't ask for (a local server may reject
-    the parameter)."""
-    return profile.vendor == CUSTOM_VENDOR
+    the parameter). DeepSeek is saved like one but is a known vendor."""
+    return profile.vendor == CUSTOM_VENDOR and not _is_deepseek(profile)
 
 
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
-    """Assemble a text service from the active text provider profile."""
+    """Assemble a text service from the active text provider profile.
+
+    DeepSeek goes through LiteLLM's own provider (``deepseek/<model>``), which
+    knows its prices and cached-token counts, unlike the OpenAI route.
+    """
+    deepseek = _is_deepseek(profile)
     return LiteLLMTextService(
         api_base=_completion_base(profile),
         api_key=profile.api_key or None,
         force_openai_route=_is_custom(profile),
+        model_prefix=f"{PRESETS['deepseek'].litellm_provider}/" if deepseek else "",
     )
 
 

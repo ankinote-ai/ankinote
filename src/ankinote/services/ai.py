@@ -36,8 +36,9 @@ class GenerationTimeoutError(RuntimeError):
 # that pass adds little but costs tokens and latency (and thinking models
 # ignore or reject ``temperature`` while it is on).  LiteLLM maps it per model:
 # OpenAI gets ``reasoning_effort="none"``, Gemini 3 its lowest thinking level
-# (it cannot switch thinking off), Anthropic no ``thinking`` block.  DeepSeek
-# takes the OpenAI-format ``thinking`` field instead.
+# (it cannot switch thinking off), DeepSeek ``thinking: disabled``.  Claude
+# Haiku gets an explicit ``thinking: disabled`` from us: with no ``thinking``
+# block (LiteLLM's mapping) Haiku 5.5 thinks by default.
 # https://api-docs.deepseek.com/guides/thinking_mode
 DISABLE_REASONING = "none"
 
@@ -45,6 +46,9 @@ DISABLE_REASONING = "none"
 # lower values can make the model loop or degrade, so none is sent.
 # https://ai.google.dev/gemini-api/docs/gemini-3
 _GEMINI_DEFAULT_TEMPERATURE = re.compile(r"gemini-([3-9]|\d{2,})")
+# Claude Haiku takes ``thinking: disabled``; Opus 5.5 and Sonnet 5.5 reject it,
+# so other Claude models keep LiteLLM's mapping (only Haiku is tested).
+_CLAUDE_HAIKU = re.compile(r"(^|/)claude-haiku-")
 
 # Values accepted by callers that expose a "thinking" choice (the ``--thinking``
 # CLI option and the STEM generation page).  ``off`` disables the model's
@@ -141,10 +145,14 @@ class LiteLLMTextService:
         api_base: str | None = None,
         api_key: str | None = None,
         force_openai_route: bool = False,
+        model_prefix: str = "",
     ) -> None:
+        """:param model_prefix: LiteLLM provider prefix put on model ids that
+        lack it, e.g. ``"deepseek/"`` for ids saved as ``deepseek-flash``."""
         self._api_base = api_base
         self._api_key = api_key
         self._force_openai_route = force_openai_route
+        self._model_prefix = model_prefix
 
     def _resolve_model(self, model: str) -> str:
         """Tell LiteLLM which provider owns models on a custom endpoint.
@@ -161,6 +169,8 @@ class LiteLLMTextService:
         routes correctly and must not be rewritten just because ``api_base``
         happens to be set too.
         """
+        if self._model_prefix and not model.startswith(self._model_prefix):
+            return f"{self._model_prefix}{model}"
         if (
             self._force_openai_route
             and self._api_base is not None
@@ -168,6 +178,33 @@ class LiteLLMTextService:
         ):
             return f"openai/{model}"
         return model
+
+    def _thinking_kwargs(
+        self, model: str, reasoning_effort: str | None
+    ) -> dict[str, object]:
+        """The completion arguments that set the model's thinking."""
+        lowered = model.lower()
+        if reasoning_effort != DISABLE_REASONING:
+            return (
+                {}
+                if reasoning_effort is None
+                else {"reasoning_effort": reasoning_effort}
+            )
+        if "deepseek" in lowered:
+            # DeepSeek honours the OpenAI-format ``thinking`` field, not
+            # ``reasoning_effort`` (OpenAI rejects that field instead).
+            return {"extra_body": {"thinking": {"type": "disabled"}}}
+        if self._force_openai_route:
+            # A custom endpoint keeps its default, since a local server may
+            # reject an unknown ``reasoning_effort`` value.
+            return {}
+        if _CLAUDE_HAIKU.search(lowered):
+            # Haiku 5.5 thinks (adaptive, medium) when the request has no
+            # ``thinking`` block, which is what LiteLLM sends for "none".
+            return {"thinking": {"type": "disabled"}}
+        # A known vendor: LiteLLM maps "none" per model, e.g. OpenAI's
+        # ``reasoning_effort="none"`` or Gemini 3's lowest thinking level.
+        return {"reasoning_effort": DISABLE_REASONING}
 
     async def generate_text(
         self,
@@ -195,20 +232,7 @@ class LiteLLMTextService:
             model.lower()
         ):
             completion_kwargs["temperature"] = temperature
-        if reasoning_effort == DISABLE_REASONING:
-            if "deepseek" in model.lower():
-                # DeepSeek honours the OpenAI-format ``thinking`` field, not
-                # ``reasoning_effort`` (OpenAI rejects that field instead).
-                completion_kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
-            elif not self._force_openai_route:
-                # A known vendor: LiteLLM maps "none" per model, e.g. OpenAI's
-                # ``reasoning_effort="none"``, Gemini 3's lowest thinking
-                # level, or no Anthropic ``thinking`` block.  A custom
-                # endpoint keeps its default, since a local server may reject
-                # an unknown ``reasoning_effort`` value.
-                completion_kwargs["reasoning_effort"] = DISABLE_REASONING
-        elif reasoning_effort is not None:
-            completion_kwargs["reasoning_effort"] = reasoning_effort
+        completion_kwargs |= self._thinking_kwargs(model, reasoning_effort)
         if self._api_base is not None:
             completion_kwargs["api_base"] = self._api_base
         if self._api_key is not None:
