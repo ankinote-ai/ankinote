@@ -14,7 +14,9 @@ in code that prompts and speech both read.
 - `consts.py`: a frozen `Variety` per target language, the one source:
   `name` for prompts ("American English", "Latin American Spanish",
   "French (France)", …) and `tag`, a standard BCP 47 tag (`en-US`,
-  `es-419`, `fr-FR`, `de-DE`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`). No
+  `es-419`, `fr-FR`, `de-DE`, `ja-JP`, `zh-CN`, `zh-TW`, `ko-KR`).
+  Chinese has no `name` (decided 2026-11-30: Simplified or Traditional is
+  the whole choice), so its prompt line names no variety. No
   separate enum for tags: the table is the closed set.
 - The saved `English`, `Spanish`, … values don't change, so settings,
   notes and older installs are untouched (compatibility rules).

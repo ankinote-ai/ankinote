@@ -222,6 +222,8 @@ Progress:
      done 2026-11-30: `VARIETIES` in `consts.py`; every word, phrase and
      sentence card sends `Target language: English (American English)`,
      and the English prompts follow that variety instead of naming it.
+     Chinese names no variety (user: Simplified or Traditional is enough),
+     so its line is unchanged; its speech tags stay `zh-CN`, `zh-TW`.
      Google Cloud TTS and OpenAI speech (`instructions`) take the variety;
      Gemini speech can't be told one (README says so). Release notes: OpenAI
      speech now asks for the variety's accent.

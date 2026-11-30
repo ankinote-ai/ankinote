@@ -97,7 +97,7 @@ async def _phrase(
         (
             Language.CHINESE_S,
             "chinese.md",
-            "Target language: Chinese(Simplified) (Mainland Mandarin)",
+            "Target language: Chinese(Simplified)",
         ),
     ],
 )

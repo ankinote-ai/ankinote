@@ -46,12 +46,14 @@ TARGET_LANGUAGES = (
 class Variety:
     """Which variety of a target language its cards teach.
 
-    :param name: what prompts call it, e.g. "American English".
+    :param name: what prompts call it, e.g. "American English"; ``None``
+        when the language's own name says enough (Chinese: Simplified or
+        Traditional is the whole choice), so prompts name no variety.
     :param tag: its BCP 47 language tag, e.g. "en-US"; speech maps it to
         each provider's own locale.
     """
 
-    name: str
+    name: str | None
     tag: str
 
 
@@ -65,15 +67,17 @@ VARIETIES: dict[Language, Variety] = {
     Language.SPANISH: Variety("Latin American Spanish", "es-419"),
     Language.GERMAN: Variety("German of Germany", "de-DE"),
     Language.JAPANESE: Variety("Standard Japanese", "ja-JP"),
-    Language.CHINESE_S: Variety("Mainland Mandarin", "zh-CN"),
-    Language.CHINESE_T: Variety("Taiwan Mandarin", "zh-TW"),
+    Language.CHINESE_S: Variety(None, "zh-CN"),
+    Language.CHINESE_T: Variety(None, "zh-TW"),
     Language.KOREAN: Variety("Standard Korean of South Korea", "ko-KR"),
 }
 
 
 def target_language_line(target: Language) -> str:
     """The user-message line naming the target language and its variety."""
-    return f"Target language: {target.value} ({VARIETIES[target].name})"
+    name = VARIETIES[target].name
+    variety = f" ({name})" if name else ""
+    return f"Target language: {target.value}{variety}"
 
 
 # Languages selectable as "native" (the one cards explain in).

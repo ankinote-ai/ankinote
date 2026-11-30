@@ -190,7 +190,7 @@ class OpenAISpeechService(_HttpSpeech):
         self._voices = voices
         self._instructions = (
             f"Speak in {variety.name}, with its standard pronunciation."
-            if variety and _takes_instructions(self._model)
+            if variety and variety.name and _takes_instructions(self._model)
             else None
         )
 

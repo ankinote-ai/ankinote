@@ -182,6 +182,19 @@ async def test_openai_speech_without_instructions(
     assert "instructions" not in json.loads(server["requests"][0].content)
 
 
+async def test_openai_speech_names_no_chinese_variety(server: dict[str, Any]) -> None:
+    server["response"] = httpx.Response(
+        200, content=b"ID3", headers={"content-type": "audio/mpeg"}
+    )
+    profile = ProviderProfile(
+        "OpenAI", OPENAI.models["speech"], OPENAI.base_url, "sk-key", "openai"
+    )
+
+    await build_speech_service(profile, Language.CHINESE_S).synthesize("你好")
+
+    assert "instructions" not in json.loads(server["requests"][0].content)
+
+
 def test_audio_to_mp3_rejects_unknown_formats() -> None:
     with pytest.raises(ValueError, match="audio/ogg"):
         audio_to_mp3(b"OggS", "audio/ogg")
