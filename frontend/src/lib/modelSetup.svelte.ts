@@ -141,33 +141,45 @@ export class ModelSetup {
       this.loadError = true;
       return;
     }
-    const main = this.providers.find((p) => p.recommended)?.id ?? this.providers[0]?.id ?? "";
-    const text = this.saved?.models.text;
-    if (this.saved && !this.saved.needs_setup && text && this.provider(text.provider)) {
-      // The provider writing the cards is the main one.
-      this.main = this.mainChoices.some((p) => p.id === text.provider) ? text.provider : main;
-      for (const route of ROUTES) {
-        const view = this.saved.models[route];
-        const known = view && this.provider(view.provider);
-        this.routes[route] = known
-          ? {
-              ...emptyRoute(),
-              provider: view.provider,
-              model: view.model,
-              baseUrl: view.provider === CUSTOM ? view.base_url : "",
-            }
-          : emptyRoute();
-      }
+    const saved = this.savedMain();
+    if (saved) {
+      this.select(saved);
       this.savedFor = JSON.stringify(this.buildPayload());
     } else {
-      this.select(main);
+      this.select(this.providers.find((p) => p.recommended)?.id ?? this.providers[0]?.id ?? "");
     }
   }
 
-  /** Pick the main provider; every route resets to its recommended model, or off. */
+  /** The main provider of a finished setup: the one writing the cards. */
+  private savedMain(): string {
+    const text = this.saved && !this.saved.needs_setup ? this.saved.models.text : null;
+    return text && this.mainChoices.some((p) => p.id === text.provider) ? text.provider : "";
+  }
+
+  /**
+   * Pick the main provider. The saved one gets back what was saved (its key
+   * stays on the server); any other resets every route to its recommended
+   * model, or off.
+   */
   select(id: string) {
     if (id !== this.main) this.apiKey = "";
     this.main = id;
+    this.draftError = null;
+    if (this.saved && id === this.savedMain()) {
+      for (const route of ROUTES) {
+        const view = this.saved.models[route];
+        this.routes[route] =
+          view && this.provider(view.provider)
+            ? {
+                ...emptyRoute(),
+                provider: view.provider,
+                model: view.model,
+                baseUrl: view.provider === CUSTOM ? view.base_url : "",
+              }
+            : emptyRoute();
+      }
+      return;
+    }
     const provider = this.provider(id);
     for (const route of ROUTES) {
       const model = provider?.models[route];
@@ -175,7 +187,6 @@ export class ModelSetup {
       else if (id === CUSTOM && route === "text") this.routes[route] = { ...emptyRoute(), provider: id };
       else this.routes[route] = emptyRoute();
     }
-    this.draftError = null;
   }
 
   /** Point one route at another provider, using its recommended model. */

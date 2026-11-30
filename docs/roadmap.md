@@ -52,18 +52,7 @@ types are the product.
 
 ## Next
 
-### 1. Settings forgets a saved custom endpoint on a tile switch
-
-Found 2026-11-30. Settings → model, with an OpenAI-compatible endpoint
-("other provider") filled in and saved: click Gemini, then the custom tile
-again, and the address, model and saved-key hint are gone. `select()` in
-`frontend/src/lib/modelSetup.svelte.ts` resets every route on a tile change.
-Switching back to the saved provider should bring back what was saved
-(address, model; the key stays on the server, its hint shows again). Write
-the failing test first (Vitest, `make web-test`). Do this before the card
-checks in Next 2.
-
-### 2. Card text and cache checks, every card type and tested provider
+### 1. Card text and cache checks, every card type and tested provider
 
 One set of real-model runs answers both, so each is paid for once: the
 [`card-text-check`](../.agents/skills/card-text-check/SKILL.md) runs that
@@ -165,7 +154,7 @@ Progress:
   in Spain); Gemini flash-lite gives "embarazada" an "embarrassed" sense
   (2 of 3); Claude Haiku writes more than 3 senses for "por" and "ya" and
   their translations don't match; a rare invalid JSON (1 in 144).
-- Next, after Next 1, a new session each, by the skill's current rules (30
+- Next, a new session each, by the skill's current rules (30
   items, main test provider only; the other three providers not now):
   1. English → English: re-check, its item set grown to 30.
   2. Chinese → English (a Chinese speaker learning English,
@@ -175,7 +164,7 @@ Progress:
   `japanese` word prompt, and the phrase and sentence prompts. English →
   English could take the inflected-form rule.
 
-### 3. Monolingual cards: release
+### 2. Monolingual cards: release
 
 English → English word and phrase cards (beta,
 [#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
@@ -214,7 +203,7 @@ definition. Follow-ups done 2026-11-30:
   rule gives that one framing.
 
 READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
-the release. It waits for the card text checks in Next 2, at least on the
+the release. It waits for the card text checks in Next 1, at least on the
 language cards (word, phrase, sentence); decided 2026-11-30.
 
 ## Small follow-ups
@@ -354,6 +343,14 @@ code keeps content and presentation apart where it costs little.
 ## Shipped
 
 Newest first. Each entry keeps the decisions later work relies on.
+
+### Settings keeps a saved provider across tile switches (2026-11-30)
+
+Settings → model: picking another provider's tile and then the saved one
+again brings back what was saved (every route's provider and model, a custom
+endpoint's address; the key stays on the server and its hint shows again).
+Before, `select()` in `modelSetup.svelte.ts` reset every route on any tile
+change. Unsaved edits on a tile are still dropped when switching away.
 
 ### Frontend review follow-ups (1.3.3, 2026-11-29)
 
