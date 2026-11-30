@@ -149,10 +149,29 @@ Progress:
   hooks null; Gemini flash-lite sometimes invents an origin. The prompt grew
   from about 1.3k to 2.2k tokens; completion is unchanged (350–460 tokens,
   Haiku about 560).
-- Next: the same prompt is shared with French, Spanish and German targets
-  (untested); then the `chinese`, `japanese`, `korean` word prompts, which
-  share the definition-plus-translation structure, and the phrase and
-  sentence prompts. English → English could take the inflected-form rule.
+- [x] The same prompt with a Japanese speaker learning English (2026-11-30).
+  Item set `english-japanese-native.json` adds katakana false friends
+  (`false_friend`, screened by the script) and words that split in Japanese
+  (wear, rice, brother); a kana screen catches Japanese fields written in
+  Chinese (none were). Fixed: false friends were never explained (0 of 21
+  cards; mansion never mentioned マンション) and claim was translated
+  クレーム; now the confusions put a false friend first and keep it out of
+  `native_text`. DeepSeek (opencode.ai profile, whole set, 3 runs per
+  wording) caught 10–12 of 15; on mansion, claim, smart Gemini 8/8 (from
+  5/9), Claude Haiku 7/9 (from 0/9). Chinese-speaker cards unchanged.
+- Left, accepted for now: OpenAI still leaves false friends out (1/9; its
+  confusions are often empty); no model knows the held-out コンセント
+  (consent) or カンニング (cunning); DeepSeek sometimes writes a filler
+  loanword confusion ("ヘジテート is hardly used"); claim keeps
+  「請求、クレーム」 in its insurance sense, with the confusion beside it;
+  one Gemini answer of 15 came back empty (`bad_output`). Stricter wordings
+  cut the filler but also the real false friends (7–8 of 15).
+- Next, one session each: a Spanish speaker learning English (the same
+  prompt with a Latin-script native language); then an English speaker
+  learning Chinese (the `chinese` word prompt). Korean is skipped for now.
+  Later: French, Spanish and German targets (the same prompt, untested), the
+  `japanese` word prompt, and the phrase and sentence prompts. English →
+  English could take the inflected-form rule.
 
 ## Small follow-ups
 

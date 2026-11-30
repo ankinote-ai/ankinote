@@ -27,7 +27,8 @@ an example.
 ## Run
 
 Text only: pictures, audio and Anki stay off. The key comes from `.env`
-(`uv run --env-file .env …`); ask the user if it's missing.
+(`uv run --env-file .env …`), or `--profile <name>` uses a text provider the
+user saved on the web Settings page; ask the user if neither has one.
 
 1. Copy the prompt files you will change into a scratch baseline directory,
    as `<kind>/<file under prompts/>`, before editing them.

@@ -12,6 +12,9 @@ Run from the repo root with the key in the environment, e.g.:
         --items .agents/skills/card-text-check/assets/english-monolingual.json \
         --pair English:English --baseline <dir> --out <dir>
 
+or with ``--profile <name>`` instead of the key in the environment: a text
+provider saved in settings.json (web Settings page), routed as the app does.
+
 ``--baseline`` mirrors ``<kind>/<prompt file>`` under ``collections/<kind>/prompts``,
 e.g. ``<dir>/word/monolingual/english.md``; files it doesn't have are read
 from the source tree. The metrics are rough screens, not verdicts: read the
@@ -34,6 +37,8 @@ from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language
 from ankinote.services import ai
 from ankinote.services.ai import LiteLLMTextService
+from ankinote.services.provider_factory import build_text_service
+from ankinote.settings import load_settings, route_profiles
 
 # CEFR levels of English words, from the CEFR-J Wordlist 1.5 (A1–B2; Tono
 # Laboratory, TUFS, http://www.cefr-j.org/) and the Octanove Vocabulary Profile
@@ -232,6 +237,20 @@ def screened(words_: list[str], head: str, cefr: dict[str, str]) -> tuple[list, 
 
 
 CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+KANA = re.compile(r"[\u3040-\u30ff]")
+
+
+def _in_native(field: str, text: str, native: Language) -> bool:
+    """Whether ``text`` looks written in ``native`` (a CJK language).
+
+    Japanese sentences always have kana; one without is likely Chinese. A
+    translation (``native_text``) may be kanji alone, so it isn't held to it.
+    """
+    if not CJK.search(text):
+        return False
+    if native is Language.JAPANESE and field != "native_text" and len(text) > 8:
+        return bool(KANA.search(text))
+    return True
 
 
 def native_checks(card: dict, native: Language | None) -> dict:
@@ -262,7 +281,9 @@ def native_checks(card: dict, native: Language | None) -> dict:
             f"confusion{i}": c for i, c in enumerate(card.get("confusions") or [])
         }
         fields["memory"] = hook
-        not_native = [k for k, v in fields.items() if v and not CJK.search(v)]
+        not_native = [
+            k for k, v in fields.items() if v and not _in_native(k, v, native)
+        ]
     return {
         # A Latin-script target's definition written in the (CJK) native language.
         "target_native": cjk_native and bool(CJK.search(core.get("target_text") or "")),
@@ -312,6 +333,11 @@ def check(
         "longest_sense": max((len(words(s)) for s in senses), default=0),
         "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
     } | native_checks(card, native)
+    if friend := item.get("false_friend"):
+        result["friend_missed"] = not any(
+            friend in c for c in card.get("confusions") or []
+        )
+        result["friend_translated"] = friend in card["core_meaning"]["native_text"]
     if cefr is not None:
         main, unlisted = screened(words(" ".join(senses) + " " + hint), head, cefr)
         other, unlisted_rest = screened(words(" ".join(rest)), head, cefr)
@@ -338,7 +364,7 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
         "native_language": native,
         "target_language": target,
         "text_model": args.model,
-        "text_service": LiteLLMTextService(),
+        "text_service": args.text_service(),
         "tts_service": None,
     }
     word_c = WordCollection(None, **shared, image_service=None)
@@ -369,6 +395,28 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     return list(await asyncio.gather(*(one(item) for item in items)))
 
 
+def summarize_native(rows: list[dict], checks: list[dict]) -> None:
+    """The bilingual screens of one group."""
+    print(
+        f"{'':19}target_native={sum(c['target_native'] for c in checks)} "
+        f"misaligned={sum(c['misaligned'] for c in checks)} "
+        f"not_native={sum(bool(c['not_native']) for c in checks)} "
+        f"hook_null={sum(c['hook_null'] for c in checks)}"
+    )
+    friends = [r for r in rows if r.get("false_friend") and r.get("checks")]
+    if friends:
+        # Per item: one false friend is enough in any of its records.
+        print(
+            f"{'':19}false friends: missed="
+            f"{sum(all(c['friend_missed'] for c in r['checks']) for r in friends)}"
+            f"/{len(friends)} as translation="
+            f"{sum(any(c['friend_translated'] for c in r['checks']) for r in friends)}"
+        )
+    seen = Counter(re.sub(r"\d", "", k) for c in checks for k in c["not_native"])
+    if seen:
+        print(f"{'':19}not_native: {dict(seen)}")
+
+
 def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
@@ -387,17 +435,7 @@ def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
             f"ipa_mixed={sum(c['ipa_mixed'] for c in checks)}"
         )
         if checks and "misaligned" in checks[0]:
-            print(
-                f"{'':19}target_native={sum(c['target_native'] for c in checks)} "
-                f"misaligned={sum(c['misaligned'] for c in checks)} "
-                f"not_native={sum(bool(c['not_native']) for c in checks)} "
-                f"hook_null={sum(c['hook_null'] for c in checks)}"
-            )
-            seen = Counter(
-                re.sub(r"\d", "", k) for c in checks for k in c["not_native"]
-            )
-            if seen:
-                print(f"{'':19}not_native: {dict(seen)}")
+            summarize_native(rows, checks)
         for key in ("above_b1", "above_b1_rest", "leaks"):
             seen = Counter(w for c in checks for w in set(c[key]))
             if seen:
@@ -461,9 +499,23 @@ async def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--runs", type=int, default=3)
-    parser.add_argument("--model", default="gemini/gemini-3.5-flash-lite")
+    parser.add_argument(
+        "--profile", help="text provider saved in settings.json; default: env keys"
+    )
+    parser.add_argument(
+        "--model", help="default: the profile's model, or gemini-3.5-flash-lite"
+    )
     parser.add_argument("--concurrency", type=int, default=6)
     args = parser.parse_args()
+    args.text_service = LiteLLMTextService
+    if args.profile:
+        profiles = route_profiles(load_settings(), "text")
+        if args.profile not in profiles:
+            parser.error(f"no text profile {args.profile!r}; saved: {sorted(profiles)}")
+        profile = profiles[args.profile]
+        args.model = args.model or profile.model
+        args.text_service = lambda: build_text_service(profile)
+    args.model = args.model or "gemini/gemini-3.5-flash-lite"
 
     logger.remove()
     usage: list[dict] = []

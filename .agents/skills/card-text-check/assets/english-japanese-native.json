@@ -1,0 +1,33 @@
+{
+  "about": "English word cards for a Japanese speaker (word/prompts/latin_alphabet.md). 'test': the core of english-chinese-native.json (polysemy, several parts of speech, function words, irregular and regular inflected forms, a British spelling, two context items) plus Japanese traps: katakana false friends (mansion, claim, smart, naive, tension; `false_friend` is the loanword the confusions should explain and the translation must not use), one English word for several Japanese ones (wear, rice, brother). 'holdout': never quoted in a prompt, two of them false friends (consent, cunning), to catch changes tuned to the test set.",
+  "items": [
+    {"kind": "word", "text": "get", "group": "test"},
+    {"kind": "word", "text": "light", "group": "test"},
+    {"kind": "word", "text": "lie", "group": "test"},
+    {"kind": "word", "text": "awkward", "group": "test"},
+    {"kind": "word", "text": "actually", "group": "test"},
+    {"kind": "word", "text": "though", "group": "test"},
+    {"kind": "word", "text": "went", "group": "test"},
+    {"kind": "word", "text": "mice", "group": "test"},
+    {"kind": "word", "text": "stopped", "group": "test"},
+    {"kind": "word", "text": "colour", "group": "test"},
+    {"kind": "word", "text": "mansion", "false_friend": "マンション", "group": "test"},
+    {"kind": "word", "text": "claim", "false_friend": "クレーム", "group": "test"},
+    {"kind": "word", "text": "smart", "false_friend": "スマート", "group": "test"},
+    {"kind": "word", "text": "naive", "false_friend": "ナイーブ", "group": "test"},
+    {"kind": "word", "text": "tension", "false_friend": "テンション", "group": "test"},
+    {"kind": "word", "text": "wear", "group": "test"},
+    {"kind": "word", "text": "rice", "group": "test"},
+    {"kind": "word", "text": "brother", "group": "test"},
+    {"kind": "word", "text": "fine", "context": "I got fined for parking outside the station.", "group": "test"},
+    {"kind": "word", "text": "bank", "context": "We had a picnic on the river bank.", "group": "test"},
+    {"kind": "word", "text": "hesitate", "group": "holdout"},
+    {"kind": "word", "text": "negotiate", "group": "holdout"},
+    {"kind": "word", "text": "kettle", "group": "holdout"},
+    {"kind": "word", "text": "quite", "group": "holdout"},
+    {"kind": "word", "text": "children", "group": "holdout"},
+    {"kind": "word", "text": "happier", "group": "holdout"},
+    {"kind": "word", "text": "consent", "false_friend": "コンセント", "group": "holdout"},
+    {"kind": "word", "text": "cunning", "false_friend": "カンニング", "group": "holdout"}
+  ]
+}
