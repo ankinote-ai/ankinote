@@ -243,7 +243,27 @@ Progress:
      (was "go" 0/3) but calls it `other`; Gemini drops the British-spelling
      note; hooks null on OpenAI 20 of 32, Gemini 15, Haiku 7. Completion
      per card: OpenAI 240, Gemini 275, DeepSeek 305, Haiku 435.
-  3. Chinese → English: the last round again, after step 1.
+  3. [x] Chinese → English: the last round again, after step 1
+     (2026-11-30), prompts unchanged. DeepSeek 30 × 3, 109 cards: no
+     errors; colour → color 3/3, present keeps its gift sense 3/3, went,
+     mice, children, cheaper, stopped, happier as before; 88% of prompt
+     tokens cached, 414 completion tokens per card. Against the last round
+     before step 1: color's definition uses "color" in 2 of 6 cards (was 0;
+     the self-reference rule is already in the prompt); light "is not
+     bright" 1 of 3 (was 2); hooks null 37 of 109 (was 36 of 106); a
+     "mouse" verb record once; "present" three records once, as before.
+     Other providers, 30 × 1 each, no errors, color 1/1 on all. Gemini
+     flash-lite: went → go (corrected to the dictionary form), mice → mouse,
+     children → child; made-up hooks (kettle's "-tle" suffix, ladder from
+     lead, actually from action); privacy with British IPA; awkward
+     "awkwarder". OpenAI: "stopped" an adjective card; Chinese fields that
+     explain instead of translate ("躺在某个表面上"); hooks null 26 of 35, or
+     a grammar note. Claude Haiku: went now a "went" card (was go), children
+     kept (was child), mice → mouse; "got fined" in context made a noun
+     card; since and present three records; ladder's British "ladder in
+     stockings" sense. Completion per card: OpenAI 315, Gemini 370,
+     DeepSeek 415, Haiku 635. Accepted: nothing here was new on the main
+     provider beyond noise.
   4. Japanese → English: full check (`english-japanese-native.json`, 28
      items, grown to 30).
   5. Spanish → English (a Spanish speaker learning English): full check, a
