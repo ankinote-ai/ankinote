@@ -100,14 +100,20 @@ One set of real-model runs answers both, so each is paid for once: the
 judge the card prompts also record prompt, cached and completion tokens per
 card (the `Text usage` log, printed per variant).
 
-- Card types: the bilingual word, phrase and sentence prompts, with one item
-  set per prompt family (`latin_alphabet`, `japanese`, `chinese`,
-  `korean`), and STEM. Sentence and STEM cards need their own checks in the
-  script.
-- Providers: Gemini (the default) and, with `--model`, OpenAI
-  (`gpt-6-luna`), DeepSeek (`deepseek-flash`) and Claude Haiku
-  (`claude-haiku-5-5`); 3 runs each. Compare card text and errors (JSON,
-  contract slips) with Gemini's.
+- Card types: the bilingual word, phrase and sentence prompts, with one
+  30-item set per language pair, and STEM. Sentence and STEM cards need
+  their own checks in the script.
+- Providers (since 2026-11-30; the procedure is in the skill): the 30 items
+  run only on the main test provider (a DeepSeek profile) until they are
+  nearly done; then a fixed 10 of them (`cross`) run on Gemini
+  (`gemini-3.5-flash-lite`), OpenAI (`gpt-6-luna`) and Claude Haiku
+  (`claude-haiku-5-5`); 3 runs each.
+- Decided 2026-11-30: one word prompt per target language
+  (`word/prompts/english.md`, `spanish.md`), so tuning one never changes
+  another's cards; French and German share the generic `latin_alphabet.md`
+  until their turn. Phrase and sentence prompts are still shared by
+  family; split them the same way when their check comes, if their
+  problems differ by language (sentence prompts may not need it).
 - Measured 2026-11-30 on the English → English set: OpenAI and DeepSeek
   cache the system prompt with no marker (80–93% of prompt tokens).
   Claude caches only marked prompts (0 of 45 calls before), so the app now
@@ -141,8 +147,11 @@ Progress:
   collocations) failed the card. Both are read now. An answer that still
   can't be read shows `bad_output`, which tells the user to regenerate.
 - DeepSeek word cards send `thinking: disabled` and get no
-  `reasoning_content` back (checked on the wire, 2026-11-30); DeepSeek
-  reports no reasoning-token count, so a 0 there proves nothing.
+  `reasoning_content` back (checked on the wire, 2026-11-30). Routers in
+  front of DeepSeek differ: opencode.ai honours only `thinking`, commandcode
+  only `reasoning_effort: "off"`, each ignoring the other's field, so a
+  DeepSeek model on a custom endpoint now gets both; a router that rejects
+  `reasoning_effort` is asked again without it.
 - Left, accepted for now: Claude Haiku still makes "went" a "go" card (other
   irregular forms work) and writes about half its confusions in English;
   Gemini leaves "lied" out of "lie"; OpenAI leaves about half its memory
@@ -166,10 +175,31 @@ Progress:
   「請求、クレーム」 in its insurance sense, with the confusion beside it;
   one Gemini answer of 15 came back empty (`bad_output`). Stricter wordings
   cut the filler but also the real false friends (7–8 of 15).
-- Next, one session each: a Spanish speaker learning English (the same
-  prompt with a Latin-script native language); then an English speaker
-  learning Chinese (the `chinese` word prompt). Korean is skipped for now.
-  Later: French, Spanish and German targets (the same prompt, untested), the
+- [x] Spanish word cards for an English speaker (2026-11-30), its own
+  prompt `spanish.md`. Decided: Latin American Spanish (more speakers; the
+  Google voice is now `es-US`, which also serves Mexico; release notes must
+  say Spanish audio changed from Spain's accent), IPA phonemic with /s/;
+  every verb form other than the infinitive keeps its own card ("forma de
+  hablar (ellos, imperfecto)"), plurals and feminines go back to the
+  dictionary form; nouns give their gender. Fixed (DeepSeek, 3 runs): the
+  Spanish definition written in English (53 of 111 cards), confusions and
+  memory hooks written in Spanish (80 of 111, now 13, all confusions),
+  English cards written in Chinese (3 of 40), Spain's /θ/, missing gender,
+  vosotros, rare second records ("quedar" as a noun), regular verbs called
+  irregular. The user message now names each field's language for every
+  bilingual word card (Chinese and Japanese natives checked: no change).
+  Code: `input_issues` as an array item of its own failed 1 card in ~120.
+- Left, accepted for now: some confusions still in Spanish (DeepSeek about
+  1 card in 8, OpenAI more); the IPA sometimes [β ð ɣ] instead of /b d ɡ/;
+  wrong regional claims the model believes ("constipado" means constipated
+  in Spain); Gemini flash-lite gives "embarazada" an "embarrassed" sense
+  (2 of 3); Claude Haiku writes more than 3 senses for "por" and "ya" and
+  their translations don't match; a rare invalid JSON (1 in 144).
+- Next, a new session each:
+  1. English → English and Chinese → English on the main test provider,
+     each item set grown to 30 (the other three providers not now).
+  2. An English speaker learning Chinese (the `chinese` word prompt).
+  Korean is skipped for now. Later: French and German targets, the
   `japanese` word prompt, and the phrase and sentence prompts. English →
   English could take the inflected-form rule.
 

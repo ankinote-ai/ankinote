@@ -240,6 +240,47 @@ async def test_word_generator_accepts_records_wrapped_with_input_issues():
 
 
 @pytest.mark.asyncio
+async def test_word_generator_accepts_input_issues_as_last_array_item():
+    """DeepSeek may put ``input_issues`` in an array item of its own after the records."""
+    text_service = FakeTextService(
+        [
+            """
+            [
+              {
+                "lemma": "heat",
+                "part_of_speech": "noun",
+                "pronunciation": null,
+                "difficulty": "A2",
+                "morphology": null,
+                "core_meaning": {"target_text": "warmth", "native_text": "热", "is_visualizable": false},
+                "examples": [{"sentence": "The heat.", "translation": "热。", "highlights": ["heat"]}],
+                "collocations": [],
+                "confusions": [],
+                "etymology_or_memory": null
+              },
+              {"input_issues": [{"kind": "corrected", "note": "拼错了", "correction": "heat", "parts": []}]}
+            ]
+            """
+        ]
+    )
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=text_service,
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+
+    models = await generator.generate_word_data(
+        "haet",
+        Language.ENGLISH,
+        Language.CHINESE_S,
+    )
+
+    assert [m.lemma for m in models] == ["heat"]
+    assert [i.correction for i in models[0].input_issues] == ["heat"]
+
+
+@pytest.mark.asyncio
 async def test_word_generator_keeps_the_first_items_of_an_overlong_list():
     """One collocation too many (Claude Haiku) must not lose the whole card."""
     text_service = FakeTextService(

@@ -1,5 +1,5 @@
 {
-  "about": "English word cards for a Chinese(Simplified) speaker (word/prompts/latin_alphabet.md). 'test': basic polysemous words, several parts of speech, stress shift, uncountable and irregular forms, words with no single Chinese equivalent, a function word, a concrete noun, a rare word with a real origin story, irregular (went, mice) and regular (cheaper, stopped) inflected forms, a British-spelled input, two context items. 'holdout': never quoted in a prompt, to catch changes tuned to the test set.",
+  "about": "English word cards for a Chinese(Simplified) speaker (word/prompts/english.md). 'test': basic polysemous words, several parts of speech, stress shift, uncountable and irregular forms, words with no single Chinese equivalent, a function word, a concrete noun, a rare word with a real origin story, irregular (went, mice) and regular (cheaper, stopped) inflected forms, a British-spelled input, two context items. 'holdout': never quoted in a prompt, to catch changes tuned to the test set.",
   "items": [
     {"kind": "word", "text": "get", "group": "test"},
     {"kind": "word", "text": "light", "group": "test"},

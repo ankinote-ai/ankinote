@@ -45,10 +45,12 @@ class WordMediaFiles:
     gaps: list[MediaGap] = field(default_factory=list)
 
 
+# One prompt per target language, so tuning one never changes another's
+# cards; French and German share a generic one until they are checked.
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
-    Language.ENGLISH: "latin_alphabet.md",
+    Language.ENGLISH: "english.md",
     Language.FRENCH: "latin_alphabet.md",
-    Language.SPANISH: "latin_alphabet.md",
+    Language.SPANISH: "spanish.md",
     Language.GERMAN: "latin_alphabet.md",
     Language.JAPANESE: "japanese.md",
     Language.CHINESE_S: "chinese.md",
@@ -91,9 +93,19 @@ def _records(loaded: object) -> list[object]:
 
     The prompt asks for a JSON array, but models also return a bare record,
     or (DeepSeek) an object holding the records under some key with
-    ``input_issues`` beside them; that ``input_issues`` belongs to the first
-    record.
+    ``input_issues`` beside them, or the array with ``input_issues`` as an
+    item of its own after the records; that ``input_issues`` belongs to the
+    first record.
     """
+    if isinstance(loaded, list):
+        only_issues = lambda item: (
+            isinstance(item, dict) and set(item) == {"input_issues"}
+        )
+        issues = [item for item in loaded if only_issues(item)]
+        records = [item for item in loaded if not only_issues(item)]
+        if issues and records and isinstance(records[0], dict):
+            records[0] = {"input_issues": issues[0]["input_issues"], **records[0]}
+        return cast(list[object], records)
     if not isinstance(loaded, dict):
         return cast(list[object], loaded)
     wrapped = [
@@ -186,7 +198,19 @@ async def generate_word_data(
         context_rules = "monolingual/context.md"
     else:
         prompt = _load_prompt_template(target_language)
-        card_language = f"Native language: {native_language.value}"
+        # Each field's language, named next to the answer: without it models
+        # keep writing the confusions and memory hook in the target language
+        # once the definition is in it (DeepSeek, English speakers learning
+        # Spanish: two thirds of them).
+        native, target = native_language.value, target_language.value
+        card_language = (
+            f"Native language: {native}\n"
+            f"Write in {native}, the language the learner reads explanations "
+            "in, even when they are about target-language words: native_text, "
+            "example translations, confusions, etymology_or_memory, "
+            "input_issues notes.\n"
+            f"Write in {target}: target_text, example sentences, collocations."
+        )
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (

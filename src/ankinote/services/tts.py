@@ -20,7 +20,7 @@ TTS_LANG_CODES: dict[Language, str] = {
     Language.CHINESE_S: "cmn-CN",
     Language.CHINESE_T: "cmn-TW",
     Language.FRENCH: "fr-FR",
-    Language.SPANISH: "es-ES",
+    Language.SPANISH: "es-US",  # Latin American: Google has no es-MX voices of its own
     Language.GERMAN: "de-DE",
     Language.KOREAN: "ko-KR",
 }

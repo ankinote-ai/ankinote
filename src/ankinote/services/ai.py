@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from typing import Literal, Protocol, cast, get_args
 
 import httpx
-from litellm import ModelResponse, acompletion, aimage_generation
+from litellm import BadRequestError, ModelResponse, acompletion, aimage_generation
 from loguru import logger
 
 from ankinote.utils.img import resize_to_max_edge
@@ -198,7 +198,14 @@ class LiteLLMTextService:
         if "deepseek" in lowered:
             # DeepSeek honours the OpenAI-format ``thinking`` field, not
             # ``reasoning_effort`` (OpenAI rejects that field instead).
-            return {"extra_body": {"thinking": {"type": "disabled"}}}
+            off: dict[str, object] = {"thinking": {"type": "disabled"}}
+            if self._force_openai_route:
+                # Routers in front of DeepSeek disagree (2026-11-30):
+                # opencode.ai honours only ``thinking``, commandcode only
+                # ``reasoning_effort: "off"``; each ignores the other's field.
+                # A router that rejects "off" is asked again without it.
+                off["reasoning_effort"] = "off"
+            return {"extra_body": off}
         if self._force_openai_route:
             # A custom endpoint keeps its default, since a local server may
             # reject an unknown ``reasoning_effort`` value.
@@ -247,11 +254,7 @@ class LiteLLMTextService:
 
         try:
             async with asyncio.timeout(timeout):
-                # ``stream=False``: a full response, never a stream wrapper.
-                response = cast(
-                    ModelResponse,
-                    await acompletion(**completion_kwargs),  # type: ignore[arg-type]
-                )
+                response = await _complete_without_rejected_effort(completion_kwargs)
         except TimeoutError as exc:
             raise GenerationTimeoutError("Card content generation", timeout) from exc
         _log_usage(model, response)
@@ -259,6 +262,35 @@ class LiteLLMTextService:
         if not isinstance(content, str):
             raise RuntimeError("AI returned non-string content")  # noqa: TRY004
         return content
+
+
+async def _complete_without_rejected_effort(
+    completion_kwargs: dict[str, object],
+) -> ModelResponse:
+    """``acompletion``, asked once more without a ``reasoning_effort`` the
+    provider rejected.
+
+    Only the ``reasoning_effort`` we add to ``extra_body`` for a router (see
+    ``_thinking_kwargs``) is dropped; any other bad request is raised as is.
+    """
+    try:
+        # ``stream=False``: a full response, never a stream wrapper.
+        return cast(ModelResponse, await acompletion(**completion_kwargs))  # type: ignore[arg-type]
+    except BadRequestError as exc:
+        extra = completion_kwargs.get("extra_body")
+        if not (
+            isinstance(extra, dict)
+            and "reasoning_effort" in extra
+            # The message rarely names the field; the error body's ``param`` does.
+            and "reasoning_effort" in f"{exc} {getattr(exc, 'body', '')}"
+        ):
+            raise
+        logger.info("Provider rejected reasoning_effort; asking again without it")
+        extra = {k: v for k, v in extra.items() if k != "reasoning_effort"}
+        return cast(
+            ModelResponse,
+            await acompletion(**(completion_kwargs | {"extra_body": extra})),  # type: ignore[arg-type]
+        )
 
 
 def _log_usage(model: str, response: object) -> None:

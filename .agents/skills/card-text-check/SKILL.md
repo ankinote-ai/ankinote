@@ -11,51 +11,70 @@ by reading the prompt.
 
 ## Item set
 
-Each card kind and language pair being checked has a JSON file in
+Each card kind and language pair being checked (a target language with one
+native language, or a monolingual target) has a JSON file in
 [`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "verb"?,
-"group"}]}`; `verb: true` marks a phrase used as a verb, whose definitions
-should start with "to"):
+"expect_lemma"?, "false_friend"?, "cross"?, "group"}]}`; `verb: true` marks a
+phrase used as a verb, whose definitions should start with "to";
+`expect_lemma` is the lemma the first card should have; `false_friend` is a
+look-alike the confusions should explain and the translation must not use).
+
+A set has 30 items, as different from each other as possible: spread over
+difficulty (A1 to C1) and parts of speech (nouns, verbs, adjectives, adverbs,
+function words), each testing something the others don't. Within the 30:
 
 - `test`: items that exercise the known problems (the requester's words, the
   hard cases), plus one or two with a `context` sentence.
-- `holdout`: a few items never quoted in any prompt. A change that helps
+- `holdout`: about 8 items never quoted in any prompt. A change that helps
   `test` but not `holdout` is tuned to the test set.
+- `cross: true`: 10 items, from both groups and covering the set's main
+  traps, for the other providers (see Run). Chosen once, when the set is
+  first finished on the main provider; then fixed, so runs stay comparable.
 
 Never put a test item, or an answer the model gave for one, into a prompt as
 an example.
 
 ## Run
 
-Text only: pictures, audio and Anki stay off. The key comes from `.env`
-(`uv run --env-file .env …`), or `--profile <name>` uses a text provider the
-user saved on the web Settings page; ask the user if neither has one.
+Text only: pictures, audio and Anki stay off.
 
 1. Copy the prompt files you will change into a scratch baseline directory,
    as `<kind>/<file under prompts/>`, before editing them.
 2. Edit the prompts.
 3. Run [`scripts/compare_prompts.py`](scripts/compare_prompts.py) with
-   `--baseline`, at least 3 runs per variant (one run is noise), with the
-   default text model the app recommends unless the user names another.
-   Each variant also prints its token usage (prompt, cached, cache written,
-   completion, reasoning).
+   `--baseline`, at least 3 runs per variant (one run is noise), on the main
+   test provider only: the text profile the user named for tuning, saved on
+   the web Settings page (`--profile <name>`); ask the user if none was
+   named. Each variant also prints its token usage (prompt, cached, cache
+   written, completion, reasoning; a `reasoning` above 0 means thinking was
+   not switched off).
 4. Read the cards in `--out`, not just the metrics: they are rough screens
-   (word-family leaks, style, verb "to", sense count, mixed IPA, and for
-   English words above B1 by the CEFR-J and Octanove lists) and miss wrong
-   meanings, invented etymologies, odd hints and bad examples. The CEFR lists
-   download on first use to `~/.cache/ankinote-card-text-check/`; never
-   commit them (CEFR-J grants use with citation, not redistribution). Words
-   in neither list are printed as `unlisted` for a look by eye.
+   (word-family leaks, style, verb "to", sense count, mixed IPA, field
+   language, false friends, expected lemma, for Spanish /θ/, gender and
+   regional notes, and for English words above B1 by the CEFR-J and Octanove
+   lists) and miss wrong meanings, invented etymologies, odd hints and bad
+   examples. The CEFR lists download on first use to
+   `~/.cache/ankinote-card-text-check/`; never commit them (CEFR-J grants use
+   with citation, not redistribution). Words in neither list are printed as
+   `unlisted` for a look by eye.
 5. Any `errors` count is a regression to fix first: run the failing item
    alone several times against both prompts, and look at the raw answer
-   (generation logs it at DEBUG). Instructions inside the JSON schema of a
-   prompt have broken the model's JSON before.
+   (kept in the output as `raw` for a failed item). Instructions inside the
+   JSON schema of a prompt have broken the model's JSON before.
+6. Only once the 30 items are nearly done on the main provider (see Done),
+   run the `cross` items (`--cross`) on `gemini/gemini-3.5-flash-lite`,
+   `openai/gpt-6-luna` and `anthropic/claude-haiku-5-5` (`--model`, keys from
+   `.env` via `uv run --env-file .env …`), 3 runs each, and compare them with
+   the main provider's cards. Never tune on these providers before the main
+   one is done.
 
 The script covers word and phrase cards. Another card kind needs its own
 `senses_of`/`check` in the script and its own item set.
 
 ## Done
 
-Report a before/after table per group, the remaining problems with examples
-from the cards, and where the output files are. Stop when `holdout` is no
-worse than baseline and the remaining problems are listed; the user decides
-whether to tune further.
+The main provider is nearly done when it has no `errors`, `holdout` is no
+worse than baseline, and the remaining problems are listed with examples
+from the cards. Report a before/after table per group, the remaining
+problems, the other providers' results on the `cross` items, and where the
+output files are; the user decides whether to tune further.

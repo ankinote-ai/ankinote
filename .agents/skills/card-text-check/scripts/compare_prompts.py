@@ -23,6 +23,7 @@ cards too.
 
 import argparse
 import asyncio
+import contextvars
 import json
 import re
 from collections import Counter
@@ -191,7 +192,8 @@ real_read_prompt = common.read_prompt
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"[a-z']+", text.lower())
+    # Letters of any Latin-script language ("canción", not "canci" + "n").
+    return re.findall(r"[a-z\u00e0-\u024f]+(?:'[a-z\u00e0-\u024f]+)*", text.lower())
 
 
 def leaks(headword: str, text: str) -> list[str]:
@@ -253,11 +255,51 @@ def _in_native(field: str, text: str, native: Language) -> bool:
     return True
 
 
-def native_checks(card: dict, native: Language | None) -> dict:
+# Words only one of the two languages uses, to tell English from Spanish text
+# ("a", "o" and "no" are both, so they're left out).
+STOPWORDS = {
+    Language.ENGLISH: {
+        "the", "to", "of", "and", "or", "something", "someone", "is", "that",
+        "with", "for", "in", "on", "which", "when", "it", "you", "used", "means",
+    },
+    Language.SPANISH: {
+        "el", "la", "los", "las", "un", "una", "de", "que", "y", "algo",
+        "alguien", "en", "con", "para", "por", "del", "al", "se", "es", "lo",
+    },
+}  # fmt: skip
+
+
+# Vosotros forms and a few words said mostly in Spain (Latin America:
+# carro, computadora, jugo, celular, manejar, tomar).
+SPAIN_ONLY = (
+    r"\bvosotr[oa]s\b|\bos\b|\b\w+(?:áis|éis)\b|\bcoche|\bordenador|\bzumo"
+    r"|\bmóvil|\bconduc[ie]r|\bcog(?:e|er|es|ió|í|emos|en|ido)\b|\bvale\b"
+)
+
+
+REGIONS = (
+    r"\b(Spain|Spanish-speaking countr|Latin Americ|Mexic|Argentin|Chile|Peru|"
+    r"Colombia|Caribbean|Central Americ|España|Latinoam|Méxic)"
+)
+
+
+def written_in(text: str) -> Language | None:
+    """English or Spanish, whichever has more of its own small words; else None."""
+    counts = Counter()
+    for w in words(text):
+        for language, stop in STOPWORDS.items():
+            counts[language] += w in stop
+    counts[Language.SPANISH] += len(re.findall(r"[áéíóúñ¿¡]", text.lower()))
+    (top, n), *rest = counts.most_common() or [(None, 0)]
+    return top if n and (not rest or n > rest[0][1]) else None
+
+
+def native_checks(card: dict, native: Language | None, target: Language) -> dict:
     """Bilingual cards: sense alignment, and native-language fields in that language.
 
-    The script test only works for natives written in CJK; for others only
-    the alignment is checked.
+    The script test works for natives written in CJK, and for an English and
+    Spanish pair by their small words (a rough guess: confusions quote words
+    of the other language); for others only the alignment is checked.
     """
     if native is None:
         return {}
@@ -269,24 +311,38 @@ def native_checks(card: dict, native: Language | None) -> dict:
         Language.JAPANESE,
         Language.KOREAN,
     }
+    latin_pair = {native, target} <= set(STOPWORDS)
     hook = card.get("etymology_or_memory")
+    fields = {"native_text": core.get("native_text")}
+    fields |= {
+        f"translation{i}": e.get("translation")
+        for i, e in enumerate(card.get("examples", []))
+    }
+    fields |= {f"confusion{i}": c for i, c in enumerate(card.get("confusions") or [])}
+    fields["memory"] = hook
+    fields |= {
+        f"issue_note{i}": issue.get("note")
+        for i, issue in enumerate(card.get("input_issues") or [])
+    }
     not_native = []
     if cjk_native:
-        fields = {"native_text": core.get("native_text")}
-        fields |= {
-            f"translation{i}": e.get("translation")
-            for i, e in enumerate(card.get("examples", []))
-        }
-        fields |= {
-            f"confusion{i}": c for i, c in enumerate(card.get("confusions") or [])
-        }
-        fields["memory"] = hook
         not_native = [
             k for k, v in fields.items() if v and not _in_native(k, v, native)
         ]
+    elif latin_pair:
+        # Spanish where English is wanted, or Chinese (DeepSeek, from the
+        # prompt's Chinese examples).
+        not_native = [
+            k
+            for k, v in fields.items()
+            if v and (written_in(v) is target or CJK.search(v))
+        ]
+    target_text = core.get("target_text") or ""
     return {
-        # A Latin-script target's definition written in the (CJK) native language.
-        "target_native": cjk_native and bool(CJK.search(core.get("target_text") or "")),
+        # The target-language definition written in the native language.
+        "target_native": bool(CJK.search(target_text))
+        if cjk_native
+        else latin_pair and written_in(target_text) is native,
         "misaligned": len(split(core.get("target_text")))
         != len(split(core.get("native_text"))),
         "not_native": not_native,
@@ -300,6 +356,7 @@ def check(
     item: dict,
     cefr: dict[str, str] | None,
     native: Language | None = None,
+    target: Language = Language.ENGLISH,
 ) -> dict:
     head = card["lemma"] if kind == "word" else card["phrase"]
     senses = senses_of(kind, card)
@@ -327,17 +384,47 @@ def check(
         "unlisted": [],
         "style_bad": any(s[:1].isupper() or s.endswith(".") for s in senses),
         "verb_no_to": sum(not s.startswith("to ") for s in senses)
-        if verb and not base
+        if verb and not base and target is Language.ENGLISH
         else 0,
         "senses": len(senses),
         "longest_sense": max((len(words(s)) for s in senses), default=0),
         "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
-    } | native_checks(card, native)
+    } | native_checks(card, native, target)
+    if target is Language.SPANISH:
+        # Cards use Latin American Spanish (the voice is es-US): /s/ for z
+        # and c before e or i, never Spain's /θ/, and no vosotros or words
+        # mostly said in Spain in the examples and collocations.
+        spanish = " ".join(
+            [e["sentence"] for e in card.get("examples", [])]
+            + (card.get("collocations") or [])
+        ).lower()
+        result |= {
+            "ipa_theta": "θ" in ipa,
+            # Confusions naming a country or region (the prompt allows two cases).
+            "regional": any(
+                re.search(REGIONS, c) for c in card.get("confusions") or []
+            ),
+            # Between slashes the IPA is phonemic: /b d ɡ/, not [β ð ɣ].
+            "ipa_allophone": bool(re.search("[βðɣ]", ipa)),
+            "spain_only": re.findall(SPAIN_ONLY, spanish),
+            "gender_missing": card.get("part_of_speech") == "noun"
+            and not re.search(
+                r"masc|fem|\b[mf]\.|\b(el|la)\b",
+                (card.get("morphology") or "").lower(),
+            ),
+        }
     if friend := item.get("false_friend"):
-        result["friend_missed"] = not any(
-            friend in c for c in card.get("confusions") or []
+        # A whole word for Latin script ("carpeta" holds "carpet").
+        pattern = re.compile(
+            rf"\b{re.escape(friend)}\b" if friend.isascii() else re.escape(friend),
+            re.IGNORECASE,
         )
-        result["friend_translated"] = friend in card["core_meaning"]["native_text"]
+        result["friend_missed"] = not any(
+            pattern.search(c) for c in card.get("confusions") or []
+        )
+        result["friend_translated"] = bool(
+            pattern.search(card["core_meaning"]["native_text"])
+        )
     if cefr is not None:
         main, unlisted = screened(words(" ".join(senses) + " " + hint), head, cefr)
         other, unlisted_rest = screened(words(" ".join(rest)), head, cefr)
@@ -375,19 +462,18 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
         out = {**item}
         async with sem:
             collection = word_c if kind == "word" else phrase_c
+            raw: list[str] = []
+            RAW_ANSWERS.set(raw)
             try:
                 cards = await collection.generate_cards(text, context=context)
             except Exception as exc:
-                return {**out, "error": str(exc)[:300]}
-        dumped = [
-            c.model.model_dump(exclude={"input_issues"}, exclude_none=True)
-            for c in cards
-        ]
+                return {**out, "error": str(exc)[:300], "raw": raw}
+        dumped = [c.model.model_dump(exclude_none=True) for c in cards]
         return {
             **out,
             "cards": dumped,
             "checks": [
-                check(kind, c, item, cefr, None if native is target else native)
+                check(kind, c, item, cefr, None if native is target else native, target)
                 for c in dumped
             ],
         }
@@ -415,6 +501,15 @@ def summarize_native(rows: list[dict], checks: list[dict]) -> None:
     seen = Counter(re.sub(r"\d", "", k) for c in checks for k in c["not_native"])
     if seen:
         print(f"{'':19}not_native: {dict(seen)}")
+    if "ipa_theta" in checks[0]:
+        print(
+            f"{'':19}ipa_theta={sum(c['ipa_theta'] for c in checks)} "
+            f"ipa_allophone={sum(c['ipa_allophone'] for c in checks)} "
+            f"regional={sum(c['regional'] for c in checks)} "
+            f"spain_only={sum(bool(c['spain_only']) for c in checks)} "
+            f"{dict(Counter(w for c in checks for w in c['spain_only']))} "
+            f"gender_missing={sum(c['gender_missing'] for c in checks)}"
+        )
 
 
 def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
@@ -436,6 +531,18 @@ def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
         )
         if checks and "misaligned" in checks[0]:
             summarize_native(rows, checks)
+        # Items with an ``expect_lemma``: the first card's lemma, when it's another.
+        expected = [r for r in rows if r.get("expect_lemma") and r.get("cards")]
+        if expected:
+            wrong = Counter(
+                f"{r['text']}→{r['cards'][0]['lemma']}"
+                for r in expected
+                if r["cards"][0]["lemma"] != r["expect_lemma"]
+            )
+            print(
+                f"{'':19}lemma_wrong={sum(wrong.values())}/{len(expected)}"
+                + (f" {dict(wrong)}" if wrong else "")
+            )
         for key in ("above_b1", "above_b1_rest", "leaks"):
             seen = Counter(w for c in checks for w in set(c[key]))
             if seen:
@@ -462,6 +569,11 @@ def summarize(name: str, results: list[dict], usage: list[dict]) -> None:
 
 
 real_acompletion = ai.acompletion
+# The model's answers for the item being generated, kept in the output when
+# the card fails so the answer's shape can be seen.
+RAW_ANSWERS: contextvars.ContextVar[list[str] | None] = contextvars.ContextVar(
+    "raw_answers", default=None
+)
 
 
 def _count(obj: object, name: str) -> int:
@@ -473,6 +585,8 @@ def recording_acompletion(usage: list[dict]):
 
     async def call(**kwargs):
         response = await real_acompletion(**kwargs)
+        if (raw := RAW_ANSWERS.get()) is not None:
+            raw.append(response.choices[0].message.content or "")
         u = getattr(response, "usage", None)
         prompt_details = getattr(u, "prompt_tokens_details", None)
         completion_details = getattr(u, "completion_tokens_details", None)
@@ -506,6 +620,11 @@ async def main() -> None:
         "--model", help="default: the profile's model, or gemini-3.5-flash-lite"
     )
     parser.add_argument("--concurrency", type=int, default=6)
+    parser.add_argument(
+        "--cross",
+        action="store_true",
+        help="only the items marked cross: the fixed subset for other providers",
+    )
     args = parser.parse_args()
     args.text_service = LiteLLMTextService
     if args.profile:
@@ -525,6 +644,8 @@ async def main() -> None:
     # English helps a bilingual card too, though there it is only a hint.
     cefr = load_cefr() if target is Language.ENGLISH else None
     items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
+    if args.cross:
+        items = [item for item in items if item.get("cross")]
     args.out.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(args.concurrency)
     variants = [("baseline", baseline_reader(args.baseline))] if args.baseline else []

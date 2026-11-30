@@ -66,6 +66,8 @@ _ANTHROPIC_REPLY = {
 class _Recorder:
     url: str
     bodies: list[dict[str, Any]] = field(default_factory=list)
+    # Answer 400 to a body with ``reasoning_effort``, as a strict router does.
+    reject_reasoning_effort: bool = False
 
     @property
     def body(self) -> dict[str, Any]:
@@ -81,7 +83,25 @@ def provider_server() -> Iterator[_Recorder]:
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             length = int(self.headers.get("Content-Length", "0"))
-            recorder.bodies.append(json.loads(self.rfile.read(length)))
+            body = json.loads(self.rfile.read(length))
+            recorder.bodies.append(body)
+            if recorder.reject_reasoning_effort and "reasoning_effort" in body:
+                payload = json.dumps(
+                    {
+                        "error": {
+                            "message": "Invalid option: expected one of "
+                            '"low"|"medium"|"high"',
+                            "type": "invalid_request_error",
+                            "param": "reasoning_effort",
+                        }
+                    }
+                ).encode()
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+                return
             if "generateContent" in self.path:
                 reply = _GEMINI_REPLY
             elif self.path.endswith("/messages"):
@@ -263,6 +283,47 @@ async def test_custom_endpoint_gets_no_thinking_field_when_off(
 
     assert "reasoning_effort" not in body
     assert "thinking" not in body
+
+
+@pytest.mark.asyncio
+async def test_deepseek_behind_a_custom_endpoint_gets_both_off_switches(
+    provider_server: _Recorder,
+) -> None:
+    # Routers disagree on DeepSeek's off switch: opencode.ai honours only
+    # ``thinking``, commandcode only ``reasoning_effort: "off"``; each ignores
+    # the other's field, so both are sent.
+    body = await _send(
+        provider_server,
+        "deepseek/deepseek-v4.1-flash",
+        DISABLE_REASONING,
+        force_openai_route=True,
+    )
+
+    assert body["model"] == "deepseek/deepseek-v4.1-flash"
+    assert body["thinking"] == {"type": "disabled"}
+    assert body["reasoning_effort"] == "off"
+
+
+@pytest.mark.asyncio
+async def test_router_rejecting_reasoning_effort_off_is_asked_again_without_it(
+    provider_server: _Recorder,
+) -> None:
+    provider_server.reject_reasoning_effort = True
+    service = LiteLLMTextService(
+        api_base=provider_server.url, api_key="test-key", force_openai_route=True
+    )
+
+    answer = await service.generate_text(
+        model="deepseek/deepseek-v4.1-flash",
+        messages=[{"role": "user", "content": "hello"}],
+        reasoning_effort=DISABLE_REASONING,
+    )
+
+    assert answer == "ok"
+    first, retry = provider_server.bodies
+    assert first["reasoning_effort"] == "off"
+    assert "reasoning_effort" not in retry
+    assert retry["thinking"] == {"type": "disabled"}
 
 
 async def _send_with_system(server: _Recorder, model: str) -> dict[str, Any]:

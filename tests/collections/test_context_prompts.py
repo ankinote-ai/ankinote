@@ -88,7 +88,7 @@ async def _phrase(
 
 @pytest.mark.parametrize(
     ("target", "prompt_file"),
-    [(Language.ENGLISH, "latin_alphabet.md"), (Language.CHINESE_S, "chinese.md")],
+    [(Language.ENGLISH, "english.md"), (Language.CHINESE_S, "chinese.md")],
 )
 async def test_word_prompt_without_context_is_unchanged(target, prompt_file):
     system, user = await _word(target=target)
@@ -100,6 +100,11 @@ async def test_word_prompt_without_context_is_unchanged(target, prompt_file):
         "Word: bank\n"
         f"Target language: {target.value}\n"
         "Native language: Chinese(Simplified)\n"
+        "Write in Chinese(Simplified), the language the learner reads "
+        "explanations in, even when they are about target-language words: "
+        "native_text, example translations, confusions, etymology_or_memory, "
+        "input_issues notes.\n"
+        f"Write in {target.value}: target_text, example sentences, collocations.\n"
         "Goal: Create concise Anki cards optimized for recognition, recall, and spelling."
     )
 
