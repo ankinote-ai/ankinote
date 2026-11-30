@@ -12,7 +12,9 @@ by reading the prompt.
 ## Item set
 
 Each card kind and language pair being checked has a JSON file in
-[`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "group"}]}`):
+[`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "verb"?,
+"group"}]}`; `verb: true` marks a phrase used as a verb, whose definitions
+should start with "to"):
 
 - `test`: items that exercise the known problems (the requester's words, the
   hard cases), plus one or two with a `context` sentence.
@@ -34,9 +36,12 @@ Text only: pictures, audio and Anki stay off. The key comes from `.env`
    `--baseline`, at least 3 runs per variant (one run is noise), with the
    default text model the app recommends unless the user names another.
 4. Read the cards in `--out`, not just the metrics: they are rough screens
-   (word-family leaks, a hand-made above-B1 word list for English, style,
-   sense count, mixed IPA) and miss wrong meanings, odd hints and bad
-   examples.
+   (word-family leaks, style, verb "to", sense count, mixed IPA, and for
+   English words above B1 by the CEFR-J and Octanove lists) and miss wrong
+   meanings, invented etymologies, odd hints and bad examples. The CEFR lists
+   download on first use to `~/.cache/ankinote-card-text-check/`; never
+   commit them (CEFR-J grants use with citation, not redistribution). Words
+   in neither list are printed as `unlisted` for a look by eye.
 5. Any `errors` count is a regression to fix first: run the failing item
    alone several times against both prompts, and look at the raw answer
    (generation logs it at DEBUG). Instructions inside the JSON schema of a

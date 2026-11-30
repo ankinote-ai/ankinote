@@ -46,6 +46,7 @@ Goal: generate compact learning data for Anki cards optimized for recognition an
 | `confusions` | 0–2 items about near-synonyms or common misuse. |
 | `etymology_or_memory` | When present, in simple English: an origin, an image, or a link to an easier word. |
 | `associations` | 0–5 items; near-synonyms, contrastive pairs, or common alternatives. |
-- Write each definition starting with a lower-case letter (unless it starts with a name) and without a full stop at the end, e.g. "to leave a bus, train, or plane".
+- Write each definition starting with a lower-case letter (unless it starts with a name) and without a full stop at the end, e.g. "to leave a bus, train, or plane". When the phrase is used as a verb, its definition always starts with "to".
 - Prefer concise, learner-friendly wording over dictionary-style detail.
-- Before answering, read every definition, supporting meaning, and `production_hint` again and replace any word above B1 (such as those listed above) with easier words.
+- Words made from an easy word are often harder than it, such as adverbs in -ly and nouns in -ness or -ity; say them with the easy word instead, e.g. "being careful" rather than "carefulness".
+- Before answering, read all the English text you wrote again (not only the definitions) and replace any word above B1 (such as those listed above) with easier words. Only the queried phrase and the phrases it is compared with are exempt.

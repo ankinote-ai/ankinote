@@ -60,14 +60,23 @@ The prompts were tuned with the
 test set plus held-out items (3 runs per prompt version,
 `gemini-3.5-flash-lite`). Fixed: word-family leaks, inconsistent definition
 style and IPA, near-duplicate senses, phrase recall hints that repeated the
-definition. Still open, each checked the same way:
+definition. Follow-ups done 2026-11-30:
 
-- [ ] "impression" and "personality" still reach `come across` (second
-  sense, and the context card); name them with simpler ways to say them.
-- [ ] Occasional words above B1 in other cards ("exactness", "originally").
-- [ ] Verb definitions sometimes start with "to", sometimes not; pick one.
-- [ ] The above-B1 screen is a hand-made word list; a real CEFR list (e.g.
-  English Vocabulary Profile levels) would make it a measurement.
+- [x] The above-B1 screen uses the CEFR-J and Octanove lists instead of a
+  hand-made one. By them "impression" (B1) and "personality" (A2) in
+  `come across` are fine; the hand list had them wrong. CEFR-J rates some
+  words lower than other lists ("appropriate" A2), so it is a lenient screen.
+- [x] Verb definitions (words and verb phrases) always start with "to".
+- [x] The above-B1 re-read covers examples, confusions and memory hooks, not
+  only definitions. Last run: no above-B1 words in definitions or hints, 3 in
+  the other fields over 45 cards (13 before; "temporarily", "originally").
+  Naming those fields one by one in the rule broke the JSON (a stray `}` or
+  `[`, 4 of 24 runs of one phrase); the rule says "all the English text".
+
+Still open:
+
+- [ ] Memory hooks sometimes invent etymologies ("borrow" from "row",
+  "postpone" from a post in the ground). No metric catches it; read cards.
 
 Then release, with README updates.
 
@@ -98,6 +107,26 @@ The wire and unit tests prove the requests are right, not how models behave.
 - How often `input_issues` over- or under-reports: false alarms on valid
   variants or colloquial sentences. Tighten the per-kind
   `prompts/input_issues.md` as needed.
+
+### Token usage statistics
+
+Approach to be decided (added 2026-11-30): what to count (per card, per
+batch, per provider), where to show it (web app, CLI `--json`, logs), and
+whether to estimate cost. What exists: every text call logs `Text usage:
+model=… prompt=… cached=… completion=…` at DEBUG (`services/ai.py`), and
+LiteLLM maps each provider's cached-token count into it.
+
+Prompt caching, measured 2026-11-30: cards are made one request per item,
+the fixed system prompt first and the item last, so batches share a prefix.
+On `gemini-3.5-flash-lite` nothing is cached at our prompt size (about 1.5k
+tokens; 0 of 45 calls), while a 4.6k-token prompt had 2,031 tokens cached
+from the second call. A card's output is small next to its prompt (English
+→ English and bilingual word or phrase: 1.3–1.7k prompt, 240–380 completion
+tokens), so the repeated system prompt is most of the tokens. Options, none
+chosen: several items per request (per-item results, retries and
+`input_issues` get harder, and quality must be re-checked), Gemini's
+explicit context caching (has its own minimum size and storage price), or
+shorter prompts. OpenAI and DeepSeek caching are unmeasured.
 
 ### Rendering polish
 

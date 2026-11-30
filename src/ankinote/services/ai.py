@@ -9,6 +9,7 @@ from typing import Literal, Protocol, cast, get_args
 
 import httpx
 from litellm import ModelResponse, acompletion, aimage_generation
+from loguru import logger
 
 from ankinote.utils.img import resize_to_max_edge
 
@@ -222,10 +223,32 @@ class LiteLLMTextService:
                 )
         except TimeoutError as exc:
             raise GenerationTimeoutError("Card content generation", timeout) from exc
+        _log_usage(model, response)
         content = response.choices[0].message.content  # pyright: ignore[reportAttributeAccessIssue]
         if not isinstance(content, str):
             raise RuntimeError("AI returned non-string content")  # noqa: TRY004
         return content
+
+
+def _log_usage(model: str, response: object) -> None:
+    """Log a text call's token counts, including prompt tokens served from cache.
+
+    ``cached`` is what the provider's prompt cache served (LiteLLM maps
+    Gemini's and DeepSeek's counts to ``prompt_tokens_details`` too); it shows
+    whether the shared system prompt of a batch is billed at the cached rate.
+    """
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return
+    details = getattr(usage, "prompt_tokens_details", None)
+    cached = getattr(details, "cached_tokens", None) or 0
+    logger.debug(
+        "Text usage: model={} prompt={} cached={} completion={}",
+        model,
+        getattr(usage, "prompt_tokens", None),
+        cached,
+        getattr(usage, "completion_tokens", None),
+    )
 
 
 class LiteLLMImageService:

@@ -480,3 +480,60 @@ async def test_a_call_that_thinks_gets_longer_than_one_that_does_not(
 
     assert completion.await_args.kwargs["timeout"] == seconds
     assert THINKING_TEXT_TIMEOUT_SECONDS > TEXT_GENERATION_TIMEOUT_SECONDS
+
+
+@pytest.mark.asyncio
+async def test_litellm_text_service_logs_token_usage_with_cached_tokens(
+    mocker: MockerFixture,
+):
+    from loguru import logger
+
+    mocker.patch(
+        "ankinote.services.ai.acompletion",
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))],
+            usage=SimpleNamespace(
+                prompt_tokens=1300,
+                completion_tokens=900,
+                prompt_tokens_details=SimpleNamespace(cached_tokens=1024),
+            ),
+        ),
+    )
+    lines: list[str] = []
+    sink = logger.add(lines.append, level="DEBUG", format="{message}")
+    try:
+        await LiteLLMTextService().generate_text(
+            model="gemini/gemini-3.5-flash-lite",
+            messages=[{"role": "user", "content": "hello"}],
+        )
+    finally:
+        logger.remove(sink)
+
+    usage = [line for line in lines if "Text usage" in line]
+    assert len(usage) == 1
+    assert "prompt=1300" in usage[0]
+    assert "cached=1024" in usage[0]
+    assert "completion=900" in usage[0]
+
+
+@pytest.mark.asyncio
+async def test_litellm_text_service_tolerates_missing_usage(
+    mocker: MockerFixture,
+):
+    mocker.patch(
+        "ankinote.services.ai.acompletion",
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="{}"))],
+            usage=SimpleNamespace(
+                prompt_tokens=10, completion_tokens=5, prompt_tokens_details=None
+            ),
+        ),
+    )
+
+    assert (
+        await LiteLLMTextService().generate_text(
+            model="openai/gpt-6-luna",
+            messages=[{"role": "user", "content": "hello"}],
+        )
+        == "{}"
+    )

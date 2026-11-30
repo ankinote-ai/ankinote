@@ -6,15 +6,15 @@
     {"kind": "word", "text": "ambiguous", "group": "test"},
     {"kind": "word", "text": "borrow", "group": "test"},
     {"kind": "word", "text": "achieve", "group": "test"},
-    {"kind": "phrase", "text": "come across", "group": "test"},
-    {"kind": "phrase", "text": "run out of", "group": "test"},
-    {"kind": "phrase", "text": "get along with", "group": "test"},
+    {"kind": "phrase", "text": "come across", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "run out of", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "get along with", "verb": true, "group": "test"},
     {"kind": "word", "text": "borrow", "context": "Can I borrow your pen for a minute?", "group": "test"},
-    {"kind": "phrase", "text": "come across", "context": "She comes across as a bit shy at first.", "group": "test"},
+    {"kind": "phrase", "text": "come across", "verb": true, "context": "She comes across as a bit shy at first.", "group": "test"},
     {"kind": "word", "text": "meticulous", "group": "holdout"},
     {"kind": "word", "text": "postpone", "group": "holdout"},
     {"kind": "word", "text": "reliable", "group": "holdout"},
-    {"kind": "phrase", "text": "put up with", "group": "holdout"},
-    {"kind": "phrase", "text": "look forward to", "group": "holdout"}
+    {"kind": "phrase", "text": "put up with", "verb": true, "group": "holdout"},
+    {"kind": "phrase", "text": "look forward to", "verb": true, "group": "holdout"}
   ]
 }

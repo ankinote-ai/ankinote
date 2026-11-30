@@ -21,8 +21,10 @@ import argparse
 import asyncio
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
+import httpx
 from loguru import logger
 
 from ankinote.collections import common
@@ -31,31 +33,151 @@ from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language, is_monolingual
 from ankinote.services.ai import LiteLLMTextService
 
-# Common English words above CEFR B1 seen in English → English output; a
-# hand-made screen, not an English Vocabulary Profile lookup.
-ENGLISH_ABOVE_B1 = {
-    "supply",
-    "impression",
-    "doubt",
-    "temporarily",
-    "temporary",
-    "obtain",
-    "require",
-    "occur",
-    "appropriate",
-    "individual",
-    "uncertain",
-    "hesitant",
-    "precise",
-    "consistently",
-    "exactness",
-    "originally",
-    "personality",
-    "tolerate",
-    "anticipate",
-    "acquire",
-    "particular",
+# CEFR levels of English words, from the CEFR-J Wordlist 1.5 (A1–B2; Tono
+# Laboratory, TUFS, http://www.cefr-j.org/) and the Octanove Vocabulary Profile
+# C1/C2 1.0 (CC BY-SA 4.0, http://www.octanove.com/), via
+# github.com/openlanguageprofiles/olp-en-cefrj. Downloaded on first use into a
+# cache outside the repo, never committed: CEFR-J allows use with citation but
+# grants no redistribution.
+CEFR_SOURCE = (
+    "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/"
+)
+CEFR_FILES = (
+    "cefrj-vocabulary-profile-1.5.csv",
+    "octanove-vocabulary-profile-c1c2-1.0.csv",
+)
+CEFR_CACHE = Path.home() / ".cache" / "ankinote-card-text-check"
+ABOVE_B1 = {"B2", "C1", "C2"}
+# Where CEFR-J's level is clearly off for learners in general (Oxford 3000:
+# "friendly" A1). Add a word only with a second list that disagrees.
+CEFR_OVERRIDES = {"friendly": "A1"}
+
+
+def load_cefr() -> dict[str, str]:
+    """Each listed word's lowest level over all its parts of speech.
+
+    The lowest level keeps the screen lenient: a word flagged above B1 is
+    above B1 in every part of speech the lists give it.
+    """
+    levels: dict[str, str] = {}
+    CEFR_CACHE.mkdir(parents=True, exist_ok=True)
+    for name in CEFR_FILES:
+        path = CEFR_CACHE / name
+        if not path.is_file():
+            response = httpx.get(CEFR_SOURCE + name, follow_redirects=True)
+            response.raise_for_status()
+            path.write_bytes(response.content)
+        for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+            headword, _pos, level = line.split(",")[:3]
+            for form in headword.lower().split("/"):
+                form = form.strip()
+                if form and (form not in levels or level < levels[form]):
+                    levels[form] = level
+    return levels | CEFR_OVERRIDES
+
+
+IRREGULAR = {
+    "found": "find",
+    "came": "come",
+    "ran": "run",
+    "meant": "mean",
+    "knew": "know",
+    "known": "know",
+    "understood": "understand",
+    "went": "go",
+    "gone": "go",
+    "gave": "give",
+    "given": "give",
+    "took": "take",
+    "taken": "take",
+    "made": "make",
+    "said": "say",
+    "got": "get",
+    "thought": "think",
+    "told": "tell",
+    "felt": "feel",
+    "left": "leave",
+    "kept": "keep",
+    "brought": "bring",
+    "bought": "buy",
+    "began": "begin",
+    "begun": "begin",
+    "saw": "see",
+    "seen": "see",
+    "spent": "spend",
+    "sent": "send",
+    "built": "build",
+    "lost": "lose",
+    "paid": "pay",
+    "held": "hold",
+    "stood": "stand",
+    "met": "meet",
+    "ate": "eat",
+    "eaten": "eat",
+    "wrote": "write",
+    "written": "write",
+    "chose": "choose",
+    "chosen": "choose",
+    "broke": "break",
+    "broken": "break",
+    "fell": "fall",
+    "fallen": "fall",
+    "did": "do",
+    "done": "do",
+    "had": "have",
+    "was": "be",
+    "were": "be",
+    "been": "be",
+    "lent": "lend",
+    "won": "win",
+    "sold": "sell",
 }
+INFLECTIONS = (
+    ("ies", "y"),
+    ("ied", "y"),
+    ("ier", "y"),
+    ("iest", "y"),
+    ("es", ""),
+    ("s", ""),
+    ("ed", ""),
+    ("ed", "e"),
+    ("d", ""),
+    ("ing", ""),
+    ("ing", "e"),
+    ("er", ""),
+    ("er", "e"),
+    ("est", ""),
+    ("est", "e"),
+)
+
+
+def _stems(word: str, suffixes) -> list[str]:
+    forms = []
+    for suffix, repl in suffixes:
+        if word.endswith(suffix) and len(word) - len(suffix) >= 2:
+            stem = word[: len(word) - len(suffix)] + repl
+            forms.append(stem)
+            if repl == "" and len(stem) > 2 and stem[-1] == stem[-2]:
+                forms.append(stem[:-1])  # stopped -> stop
+    return forms
+
+
+def level_of(word: str, cefr: dict[str, str]) -> str | None:
+    """A word's level: the lowest of the word and what it is inflected from.
+
+    "means" counts as "mean" and "found" as "find". A derived "-ly" adverb
+    is looked up as its adjective only when the lists don't give the adverb
+    itself ("originally" is B2 though "original" is A2).
+    """
+    forms = [word, *_stems(word, INFLECTIONS)]
+    if word in IRREGULAR:
+        forms.append(IRREGULAR[word])
+    found = [cefr[form] for form in forms if form in cefr]
+    if not found:
+        found = [cefr[f] for f in _stems(word, (("ily", "y"), ("ly", ""))) if f in cefr]
+    return min(found, default=None)
+
+
 FUNCTION_WORDS = {"of", "with", "to", "up", "a", "the", "for", "on", "in", "at"}
 
 real_read_prompt = common.read_prompt
@@ -92,23 +214,55 @@ def senses_of(kind: str, card: dict) -> list[str]:
     return senses
 
 
-def check(kind: str, card: dict, english_mono: bool) -> dict:
+def screened(words_: list[str], head: str, cefr: dict[str, str]) -> tuple[list, list]:
+    """(above-B1 words, words in neither list), the headword's family left out."""
+    family = set(leaks(head, " ".join(words_)))
+    above, unlisted = set(), set()
+    for w in (w.strip("'") for w in words_):
+        if w in family or w in FUNCTION_WORDS or len(w) < 3:
+            continue
+        level = level_of(w, cefr)
+        if level is None:
+            unlisted.add(w)
+        elif level in ABOVE_B1:
+            above.add(w)
+    return sorted(above), sorted(unlisted)
+
+
+def check(kind: str, card: dict, item: dict, cefr: dict[str, str] | None) -> dict:
     head = card["lemma"] if kind == "word" else card["phrase"]
     senses = senses_of(kind, card)
     hint = card.get("production_hint") or ""
     ipa = (card.get("pronunciation") or "").strip("/")
-    return {
+    context = (item.get("context") or "").strip()
+    rest = [e["sentence"] for e in card.get("examples", []) if e["sentence"] != context]
+    rest += card.get("confusions") or []
+    rest.append(card.get("etymology_or_memory") or "")
+    verb = (
+        card.get("part_of_speech") in {"verb", "phrasal verb"}
+        if kind == "word"
+        else bool(item.get("verb"))
+    )
+    result = {
         "leaks": leaks(head, " ".join(senses)) + leaks(head, hint),
-        "above_b1": sorted(
-            {w for w in words(" ".join(senses) + " " + hint) if w in ENGLISH_ABOVE_B1}
-        )
-        if english_mono
-        else [],
+        "above_b1": [],
+        "above_b1_rest": [],
+        "unlisted": [],
         "style_bad": any(s[:1].isupper() or s.endswith(".") for s in senses),
+        "verb_no_to": sum(not s.startswith("to ") for s in senses) if verb else 0,
         "senses": len(senses),
         "longest_sense": max((len(words(s)) for s in senses), default=0),
-        "ipa_mixed": english_mono and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
+        "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
     }
+    if cefr is not None:
+        main, unlisted = screened(words(" ".join(senses) + " " + hint), head, cefr)
+        other, unlisted_rest = screened(words(" ".join(rest)), head, cefr)
+        result |= {
+            "above_b1": main,
+            "above_b1_rest": other,
+            "unlisted": sorted(set(unlisted) | set(unlisted_rest)),
+        }
+    return result
 
 
 def baseline_reader(base: Path):
@@ -121,7 +275,7 @@ def baseline_reader(base: Path):
     return read
 
 
-async def run_once(args, native, target, items, sem) -> list[dict]:
+async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     shared = {
         "native_language": native,
         "target_language": target,
@@ -131,7 +285,6 @@ async def run_once(args, native, target, items, sem) -> list[dict]:
     }
     word_c = WordCollection(None, **shared, image_service=None)
     phrase_c = PhraseCollection(None, **shared)
-    english_mono = is_monolingual(native, target) and target is Language.ENGLISH
 
     async def one(item: dict) -> dict:
         kind, text, context = item["kind"], item["text"], item.get("context")
@@ -149,13 +302,13 @@ async def run_once(args, native, target, items, sem) -> list[dict]:
         return {
             **out,
             "cards": dumped,
-            "checks": [check(kind, c, english_mono) for c in dumped],
+            "checks": [check(kind, c, item, cefr) for c in dumped],
         }
 
     return list(await asyncio.gather(*(one(item) for item in items)))
 
 
-def summarize(name: str, results: list[dict]) -> None:
+def summarize(name: str, results: list[dict], usage: list[tuple[int, int]]) -> None:
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
         checks = [c for r in rows for c in r.get("checks", [])]
@@ -165,17 +318,38 @@ def summarize(name: str, results: list[dict]) -> None:
             f"errors={sum('error' in r for r in rows)} "
             f"leaks={sum(bool(c['leaks']) for c in checks)} "
             f"above_b1={sum(bool(c['above_b1']) for c in checks)} "
+            f"above_b1_rest={sum(bool(c['above_b1_rest']) for c in checks)} "
             f"style_bad={sum(c['style_bad'] for c in checks)} "
+            f"verb_no_to={sum(c['verb_no_to'] for c in checks)} "
             f"senses_avg={sum(c['senses'] for c in checks) / n:.2f} "
             f"longest_sense_avg={sum(c['longest_sense'] for c in checks) / n:.1f} "
             f"ipa_mixed={sum(c['ipa_mixed'] for c in checks)}"
         )
-        flagged = sorted({w for c in checks for w in c["above_b1"] + c["leaks"]})
-        if flagged:
-            print(f"{'':19}flagged words: {flagged}")
+        for key in ("above_b1", "above_b1_rest", "leaks"):
+            seen = Counter(w for c in checks for w in set(c[key]))
+            if seen:
+                print(f"{'':19}{key}: {dict(seen.most_common())}")
         for r in rows:
             if "error" in r:
                 print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
+    unlisted = Counter(
+        w for r in results for c in r.get("checks", []) for w in c["unlisted"]
+    )
+    if unlisted:
+        print(
+            f"{name:9} unlisted (in no CEFR list; check by eye): {dict(unlisted.most_common(20))}"
+        )
+    if usage:
+        prompt = sum(p for p, _ in usage)
+        cached = sum(c for _, c in usage)
+        hits = sum(c > 0 for _, c in usage)
+        print(
+            f"{name:9} usage    calls={len(usage)} prompt_tokens={prompt} "
+            f"cached={cached} ({cached / max(1, prompt):.0%}) calls_with_cache={hits}"
+        )
+
+
+USAGE_LINE = re.compile(r"Text usage: .* prompt=(\d+) cached=(\d+)")
 
 
 async def main() -> None:
@@ -192,25 +366,37 @@ async def main() -> None:
     args = parser.parse_args()
 
     logger.remove()
+    usage: list[tuple[int, int]] = []
+
+    def collect(message) -> None:
+        if m := USAGE_LINE.search(str(message)):
+            usage.append((int(m[1]), int(m[2])))
+
+    logger.add(collect, level="DEBUG", format="{message}")
     native, target = (Language(part) for part in args.pair.split(":"))
+    english_mono = is_monolingual(native, target) and target is Language.ENGLISH
+    cefr = load_cefr() if english_mono else None
     items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
     args.out.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(args.concurrency)
     variants = [("baseline", baseline_reader(args.baseline))] if args.baseline else []
     variants.append(("new", real_read_prompt))
     results: dict[str, list[dict]] = {}
+    usage_of: dict[str, list[tuple[int, int]]] = {}
     for name, reader in variants:
         common.read_prompt = reader
         results[name] = []
+        usage.clear()
         for run in range(args.runs):
-            got = await run_once(args, native, target, items, sem)
+            got = await run_once(args, native, target, items, sem, cefr)
             (args.out / f"{name}-{run}.json").write_text(
                 json.dumps(got, ensure_ascii=False, indent=1), encoding="utf-8"
             )
             results[name] += got
+        usage_of[name] = list(usage)
     common.read_prompt = real_read_prompt
     for name, got in results.items():
-        summarize(name, got)
+        summarize(name, got, usage_of[name])
 
 
 if __name__ == "__main__":
