@@ -109,6 +109,31 @@ InputIssues = Annotated[list[InputIssue], BeforeValidator(_valid_issues)]
 """A language model's ``input_issues``: lenient, never stored on the note."""
 
 
+def _item_text(item: object) -> object:
+    """An object item as text: its ``phrase``, else its strings joined."""
+    if not isinstance(item, dict):
+        return item
+    fields = cast(dict[str, Any], item)
+    if isinstance(fields.get("phrase"), str):
+        return fields["phrase"]
+    texts = [v for v in fields.values() if isinstance(v, str) and v]
+    return ": ".join(texts) if texts else item
+
+
+def _item_texts(value: object) -> object:
+    if not isinstance(value, list):
+        return value
+    return [_item_text(item) for item in cast(list[Any], value)]
+
+
+Texts = Annotated[list[str], BeforeValidator(_item_texts)]
+"""A list of strings, where a model may wrap an item in an object.
+
+Gemini flash-lite sometimes answers ``{"phrase": …, "translation": …}`` for
+a collocation, or ``{"item": …, "note": …}`` for a confusion.
+"""
+
+
 def only_kinds(
     issues: list[InputIssue], kinds: frozenset[IssueKind]
 ) -> list[InputIssue]:

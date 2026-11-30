@@ -183,11 +183,46 @@ Progress:
   "ambiguous", and twice a "take off" sense without "to". Completion per card:
   OpenAI 250 tokens, Gemini 300, DeepSeek 300, Haiku 460. English → English
   is done.
+- [x] Chinese → English re-check (2026-11-30), word cards, item set grown
+  from 26 to 30 (borrow, since, ubiquitous; furniture in holdout). Rounds
+  changed: DeepSeek 30 × 2 first (60 cards), 30 × 3 last (90), the other
+  three providers 30 × 1 each; no `cross` subset. Decided: English cards are
+  American English (spelling, words, IPA); a British spelling typed gets the
+  American spelling's card ("colour" → color, 3/3), the difference only in
+  `confusions`. Fixed in `english.md` (shared by every native language
+  learning English; only the Chinese set was run): "present" lost its gift
+  sense (1 of 2 cards; now 3/3) since the second record could push out the
+  most common part of speech; confusions that made no sense or were filler
+  (stop is not shop, happy is not "hapy", hesitate is not refuse); an
+  invented origin (though "from that"); hooks that only repeated the forms.
+  Last run, 106 cards: no errors, no definition using the word itself (was
+  1), senses that don't match their translations 4 (was 7 in 71), holdout as
+  before. Hooks are null more often (36 of 106, was 9 of 71): some real
+  origins are gone (stop, bank, quite), accepted.
+- Left, accepted for now: actually "is not currently" in every card, with
+  "currently looks like actually" in 2 of 3; "present" once has three
+  records (adjective first) and once puts the gift noun's stress on the
+  second syllable; light "means light, not bright" (2 of 3, wrong); color
+  "comes from the same root as cover" (1 of 3, made up), though "from that"
+  once more; a few filler confusions (hesitation is a noun; a lie is not a
+  lay); color's second sense is skin color (2 of 3).
+- Other providers, 30 × 1 each: color 3/3 on all. Gemini flash-lite: 2
+  errors, list items as objects (`{"phrase": …}` collocations, `{"item": …,
+  "note": …}` confusions), now read as text on word cards; "children" →
+  child; "present" three records. OpenAI (`gpt-6-luna`): shortest cards,
+  most hooks null (22 of 27), a "mouse" verb record, the British spelling
+  note in the hook instead of `confusions`. Claude Haiku: "went" → go, mice
+  → mouse, children → child (as before); up to 5 senses (get, quite); made-up
+  hooks (quite "has one more t than quiet"). Completion per card: OpenAI 320
+  tokens, Gemini 400, DeepSeek 410, Haiku 590.
 - Next, a new session each, by the skill's current rules (30
-  items, main test provider only; the other three providers not now):
-  1. Chinese → English (a Chinese speaker learning English,
-     `english-chinese-native.json`): re-check, its item set grown to 30.
-  2. An English speaker learning Chinese (the `chinese` word prompt).
+  items; main test provider 30 × 2 first, 30 × 3 last; then the other three
+  providers 30 × 1 each):
+  1. An English speaker learning Chinese (the `chinese` word prompt).
+  2. English → English: the same American English rule as the bilingual
+     `english.md` word prompt (American spelling and words everywhere; a
+     British spelling typed gets the American spelling's card; American and
+     British differences only in `confusions`).
   Korean is skipped for now. Later: French and German targets, the
   `japanese` word prompt, and the phrase and sentence prompts.
 
@@ -304,6 +339,17 @@ Designed or discussed; built only once users ask.
   half-typed ones, and the preview's Fix and Rewrite with AI already cover a
   model's mistakes. The fix-latex route would need to accept form contents,
   not only a draft id.
+- **British English and Spain's Spanish** (2026-11-30): today "English" means
+  American English and "Spanish" Latin American Spanish, in text and audio
+  (README says so). If asked for, add each as a target language of its own,
+  like Chinese (Simplified) and (Traditional), not as a prompt parameter:
+  prompt, voice (en-GB, es-ES), IPA and spelling are all keyed on the target
+  language already, while a parameter would have to pass through settings,
+  CLI, web and jsonl. The saved `English` and `Spanish` keep their meaning,
+  so nothing migrates; older installs must still read a settings file with
+  the new value (compatibility rules). British English can share
+  `english.md` with only its American English paragraph swapped; Spain's
+  Spanish needs its own prompt (vosotros, /θ/, regional words).
 - **Per-field rewrite / simplify buttons** on STEM cards: only if users keep
   wanting to change one field rather than the whole card.
 - **Extra instructions per card type** (2026-11-25): one text box per type

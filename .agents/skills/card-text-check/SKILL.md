@@ -14,7 +14,7 @@ by reading the prompt.
 Each card kind and language pair being checked (a target language with one
 native language, or a monolingual target) has a JSON file in
 [`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "verb"?,
-"expect_lemma"?, "false_friend"?, "cross"?, "group"}]}`; `verb: true` marks a
+"expect_lemma"?, "false_friend"?, "group"}]}`; `verb: true` marks a
 phrase used as a verb, whose definitions should start with "to";
 `expect_lemma` is the lemma the first card should have; `false_friend` is a
 look-alike the confusions should explain and the translation must not use).
@@ -27,9 +27,9 @@ function words), each testing something the others don't. Within the 30:
   hard cases), plus one or two with a `context` sentence.
 - `holdout`: about 8 items never quoted in any prompt. A change that helps
   `test` but not `holdout` is tuned to the test set.
-- `cross: true`: 10 items, from both groups and covering the set's main
-  traps, for the other providers (see Run). Chosen once, when the set is
-  first finished on the main provider; then fixed, so runs stay comparable.
+
+Older sets still carry `cross: true` marks (and the script a `--cross`
+filter) from an earlier rule; the other providers now run every item.
 
 Never put a test item, or an answer the model gave for one, into a prompt as
 an example.
@@ -60,30 +60,29 @@ Text only: pictures, audio and Anki stay off.
    alone several times against both prompts, and look at the raw answer
    (kept in the output as `raw` for a failed item). Instructions inside the
    JSON schema of a prompt have broken the model's JSON before.
-6. Only once the 30 items are nearly done on the main provider (see Done),
-   run the `cross` items (`--cross`) on `gemini/gemini-3.5-flash-lite`,
-   `openai/gpt-6-luna` and `anthropic/claude-haiku-5-5` (`--model`, keys from
-   `.env` via `uv run --env-file .env …`), 3 runs each, and compare them with
-   the main provider's cards. Never tune on these providers before the main
-   one is done.
+6. Only once the main provider is nearly done (see Done), run every item
+   once on each of `gemini/gemini-3.5-flash-lite`, `openai/gpt-6-luna` and
+   `anthropic/claude-haiku-5-5` (`--model`, keys from `.env` via
+   `uv run --env-file .env …`) and compare them with the main provider's
+   final cards. Never tune on these providers before the main one is done.
 
 ### Rounds
 
 Kept small to save tokens (since 2026-11-30; change it if problems slip
-through). The script filters only `--cross`; for any other subset, write an
-items file of the same format to scratch.
+through). For a subset, write an items file of the same format to scratch.
 
-1. First round, prompts unchanged, no `--baseline`: every item once, plus a
-   second run of about 15 items (all of `holdout` and the trickiest `test`
-   items). Report what you found and fix nothing yet; the user decides. These
-   cards are the baseline for the later rounds.
+1. First round, prompts unchanged, no `--baseline`: every item twice
+   (`--runs 2`). Report what you found and fix nothing yet; the user decides.
+   These cards are the baseline for the later rounds.
 2. Fix rounds: only the items that failed or had content problems in the
    previous round, 3 runs each (one run can't tell a fix from luck), plus 3–4
    items that were fine, some of them `holdout`, once each to catch a fix
    that breaks other cards. Compare with the first round's saved cards
    instead of re-running the old prompts; re-run a sentinel that looks off.
 3. Once the problems are fixed or accepted with a reason and there are no
-   `errors`: every item three times, compared with the first round.
+   `errors`: every item three times, compared with the first round. Then
+   the other providers (Run, step 6). For 30 items that is 60 cards in the
+   first round, 90 in the last, and 90 on the other providers.
 
 The script covers word and phrase cards. Another card kind needs its own
 `senses_of`/`check` in the script and its own item set.
@@ -93,5 +92,5 @@ The script covers word and phrase cards. Another card kind needs its own
 The main provider is nearly done when it has no `errors`, `holdout` is no
 worse than baseline, and the remaining problems are listed with examples
 from the cards. Report a before/after table per group, the remaining
-problems, the other providers' results on the `cross` items, and where the
+problems, the other providers' results, and where the
 output files are; the user decides whether to tune further.

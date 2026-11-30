@@ -11,7 +11,12 @@ from ankinote.collections.word.collection import (
     WordCollection,
 )
 from ankinote.collections.word.generator import WordMediaFiles, build_image_prompt
-from ankinote.collections.word.models import Example, Sense, WordModel
+from ankinote.collections.word.models import (
+    Example,
+    MonolingualWordModel,
+    Sense,
+    WordModel,
+)
 from ankinote.consts import Language
 from ankinote.services.ai import ImageGenerationService, TextGenerationService
 from ankinote.services.anki import (
@@ -210,6 +215,46 @@ def test_word_model_accepts_japanese_ruby_schema():
 
     assert model.lemma == "招き猫"
     assert model.core_meaning.target_text.startswith("<招:まね>")
+
+
+def test_word_model_reads_list_items_given_as_objects():
+    # Gemini flash-lite sometimes wraps each collocation or confusion in an
+    # object (2 answers in 30), which failed the whole card.
+    model = WordModel.model_validate(
+        {
+            "lemma": "fine",
+            "part_of_speech": "verb",
+            "difficulty": "B1",
+            "core_meaning": {
+                "target_text": "to make someone pay money as a punishment",
+                "native_text": "罚款",
+            },
+            "examples": [{"sentence": "I got fined.", "translation": "我被罚款了。"}],
+            "collocations": [
+                {"phrase": "get fined", "translation": "被罚款"},
+                "be fined for",
+            ],
+            "confusions": [{"item": "find 与 fine", "note": "find 是找到"}],
+        }
+    )
+
+    assert model.collocations == ["get fined", "be fined for"]
+    assert model.confusions == ["find 与 fine: find 是找到"]
+
+
+def test_monolingual_word_model_reads_collocations_given_as_objects():
+    model = MonolingualWordModel.model_validate(
+        {
+            "lemma": "fine",
+            "part_of_speech": "verb",
+            "difficulty": "B1",
+            "core_meaning": {"definition": "to make someone pay money"},
+            "examples": [{"sentence": "I got fined."}],
+            "collocations": [{"phrase": "get fined"}],
+        }
+    )
+
+    assert model.collocations == ["get fined"]
 
 
 def test_build_image_prompt_uses_scene_without_lemma_or_text_words():
