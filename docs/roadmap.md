@@ -154,15 +154,32 @@ Progress:
   in Spain); Gemini flash-lite gives "embarazada" an "embarrassed" sense
   (2 of 3); Claude Haiku writes more than 3 senses for "por" and "ya" and
   their translations don't match; a rare invalid JSON (1 in 144).
+- [x] English → English re-check (2026-11-30), word and phrase cards, its
+  item set grown from 15 to 30 (A1–A2 words, function words, inflected and
+  British-spelled input, non-verb phrases, a word and a phrase in context).
+  Run in the skill's new rounds (first round 45 cards, judged only; fix rounds
+  on the failing items; full run at the end), DeepSeek only. Fixed: an
+  irregular form ("went") got a card for itself one time and for "go" the
+  next; the monolingual prompt now has the bilingual inflected-form rule
+  ("the past tense of go: …", go – went – gone; "happier" makes a "happy"
+  card). Full run, 60 cards: no errors, holdout as before. Code: DeepSeek
+  sometimes leaves out a string's closing quote before the comma
+  (`"pronunciation": "/wɛnt/,`, 3 cards in 90); the answer is now read with
+  the quote put back, for every card type.
+- Left, accepted for now: definitions of A1 words that use the word itself
+  in another part of speech ("colour": to put colour on something; "run": a
+  run of good luck), since learners at that level use bilingual cards;
+  occasional near-duplicate senses; a few words above B1 outside the
+  definitions; one of two "take off" cards gives the plane sense without
+  "to"; "taught" is called only "the past tense of teach" (its morphology
+  shows teach – taught – taught); "a piece of cake" is "not used for food".
 - Next, a new session each, by the skill's current rules (30
   items, main test provider only; the other three providers not now):
-  1. English → English: re-check, its item set grown to 30.
-  2. Chinese → English (a Chinese speaker learning English,
+  1. Chinese → English (a Chinese speaker learning English,
      `english-chinese-native.json`): re-check, its item set grown to 30.
-  3. An English speaker learning Chinese (the `chinese` word prompt).
+  2. An English speaker learning Chinese (the `chinese` word prompt).
   Korean is skipped for now. Later: French and German targets, the
-  `japanese` word prompt, and the phrase and sentence prompts. English →
-  English could take the inflected-form rule.
+  `japanese` word prompt, and the phrase and sentence prompts.
 
 ### 2. Monolingual cards: release
 

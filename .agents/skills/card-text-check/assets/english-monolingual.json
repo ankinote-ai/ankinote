@@ -1,5 +1,5 @@
 {
-  "about": "English → English word and phrase cards. 'test': the set from issue #4. 'holdout': never quoted in a prompt, to catch changes tuned to the test set.",
+  "about": "English → English word and phrase cards. 'test': the set from issue #4, plus items added 2026-11-30 for what it didn't cover (A1–A2 words, nouns, adverbs, function words, inflected and British-spelled input, a word in context, non-verb phrases, a phrase in a less common sense). 'holdout': never quoted in a prompt, to catch changes tuned to the test set.",
   "items": [
     {"kind": "word", "text": "ubiquitous", "group": "test"},
     {"kind": "word", "text": "reluctant", "group": "test"},
@@ -11,10 +11,25 @@
     {"kind": "phrase", "text": "get along with", "verb": true, "group": "test"},
     {"kind": "word", "text": "borrow", "context": "Can I borrow your pen for a minute?", "group": "test"},
     {"kind": "phrase", "text": "come across", "verb": true, "context": "She comes across as a bit shy at first.", "group": "test"},
+    {"kind": "word", "text": "run", "group": "test"},
+    {"kind": "word", "text": "went", "group": "test"},
+    {"kind": "word", "text": "happier", "expect_lemma": "happy", "group": "test"},
+    {"kind": "word", "text": "although", "group": "test"},
+    {"kind": "word", "text": "actually", "group": "test"},
+    {"kind": "word", "text": "colour", "group": "test"},
+    {"kind": "word", "text": "sensible", "group": "test"},
+    {"kind": "word", "text": "spring", "context": "The old mattress has a broken spring that sticks into my back.", "group": "test"},
+    {"kind": "phrase", "text": "on the other hand", "group": "test"},
+    {"kind": "phrase", "text": "in charge of", "group": "test"},
+    {"kind": "phrase", "text": "take off", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "make up", "verb": true, "context": "They had a big fight, but they made up the next day.", "group": "test"},
     {"kind": "word", "text": "meticulous", "group": "holdout"},
     {"kind": "word", "text": "postpone", "group": "holdout"},
     {"kind": "word", "text": "reliable", "group": "holdout"},
     {"kind": "phrase", "text": "put up with", "verb": true, "group": "holdout"},
-    {"kind": "phrase", "text": "look forward to", "verb": true, "group": "holdout"}
+    {"kind": "phrase", "text": "look forward to", "verb": true, "group": "holdout"},
+    {"kind": "word", "text": "light", "group": "holdout"},
+    {"kind": "word", "text": "furniture", "group": "holdout"},
+    {"kind": "phrase", "text": "a piece of cake", "group": "holdout"}
   ]
 }

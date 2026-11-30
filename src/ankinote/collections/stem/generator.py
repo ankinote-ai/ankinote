@@ -10,6 +10,7 @@ from typing import cast
 
 from loguru import logger
 
+from ankinote.collections.common import loads_model_json
 from ankinote.services.ai import (
     ImageGenerationService,
     TextGenerationService,
@@ -51,7 +52,7 @@ def _loads(content: str) -> object:
     fixed = _ESCAPE_OR_LONE.sub(
         lambda m: m.group(0) if len(m.group(0)) > 1 else "\\\\", content
     )
-    return json.loads(fixed)
+    return loads_model_json(fixed)
 
 
 def _strip_json_fences(content: str) -> str:

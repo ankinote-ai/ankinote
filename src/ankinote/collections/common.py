@@ -2,6 +2,7 @@
 
 import asyncio
 import functools
+import json
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -370,6 +371,33 @@ def with_context(
         return system_prompt, user_message
     text = read_prompt(package, rules)
     return f"{system_prompt}\n\n{text}", f"{user_message}\nContext: {context}"
+
+
+# A line holding `"key": "value,` whose string never closes: the closing quote
+# left out before the comma (DeepSeek, e.g. `"pronunciation": "/wɛnt/,`).
+_UNCLOSED_STRING_LINE = re.compile(
+    r'^(\s*"[^"\n]*"\s*:\s*"[^"\n]*),[ \t]*$', re.MULTILINE
+)
+
+
+def loads_model_json(text: str) -> object:
+    """``json.loads`` for a model's answer that forgives a string missing its quote.
+
+    Valid JSON is parsed as is. Only when that fails is a closing quote put
+    before the comma of each line whose string runs to the line end; JSON
+    strings can't hold a raw newline, so no such line is valid. Anything still
+    broken raises the first error.
+    """
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        repaired = _UNCLOSED_STRING_LINE.sub(r'\1",', text)
+        if repaired == text:
+            raise
+        try:
+            return json.loads(repaired)
+        except json.JSONDecodeError:
+            raise exc from None
 
 
 _ANGLED_PHONETIC_PATTERN = re.compile(r"<([^:>]+):([^>]+)>")  # <汉:hàn>

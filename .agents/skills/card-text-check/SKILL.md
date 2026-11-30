@@ -41,13 +41,12 @@ Text only: pictures, audio and Anki stay off.
 1. Copy the prompt files you will change into a scratch baseline directory,
    as `<kind>/<file under prompts/>`, before editing them.
 2. Edit the prompts.
-3. Run [`scripts/compare_prompts.py`](scripts/compare_prompts.py) with
-   `--baseline`, at least 3 runs per variant (one run is noise), on the main
-   test provider only: the text profile the user named for tuning, saved on
-   the web Settings page (`--profile <name>`); ask the user if none was
-   named. Each variant also prints its token usage (prompt, cached, cache
-   written, completion, reasoning; a `reasoning` above 0 means thinking was
-   not switched off).
+3. Run [`scripts/compare_prompts.py`](scripts/compare_prompts.py) in the
+   rounds below, on the main test provider only: the text profile the user
+   named for tuning, saved on the web Settings page (`--profile <name>`);
+   ask the user if none was named. Each run also prints its token usage
+   (prompt, cached, cache written, completion, reasoning; a `reasoning`
+   above 0 means thinking was not switched off).
 4. Read the cards in `--out`, not just the metrics: they are rough screens
    (word-family leaks, style, verb "to", sense count, mixed IPA, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
@@ -67,6 +66,24 @@ Text only: pictures, audio and Anki stay off.
    `.env` via `uv run --env-file .env …`), 3 runs each, and compare them with
    the main provider's cards. Never tune on these providers before the main
    one is done.
+
+### Rounds
+
+Kept small to save tokens (since 2026-11-30; change it if problems slip
+through). The script filters only `--cross`; for any other subset, write an
+items file of the same format to scratch.
+
+1. First round, prompts unchanged, no `--baseline`: every item once, plus a
+   second run of about 15 items (all of `holdout` and the trickiest `test`
+   items). Report what you found and fix nothing yet; the user decides. These
+   cards are the baseline for the later rounds.
+2. Fix rounds: only the items that failed or had content problems in the
+   previous round, 3 runs each (one run can't tell a fix from luck), plus 3–4
+   items that were fine, some of them `holdout`, once each to catch a fix
+   that breaks other cards. Compare with the first round's saved cards
+   instead of re-running the old prompts; re-run a sentinel that looks off.
+3. Once the problems are fixed or accepted with a reason and there are no
+   `errors`: every item three times, compared with the first round.
 
 The script covers word and phrase cards. Another card kind needs its own
 `senses_of`/`check` in the script and its own item set.

@@ -8,6 +8,7 @@ from loguru import logger
 from ankinote.collections.common import (
     MediaGap,
     create_prompt_loader,
+    loads_model_json,
     synthesize_all,
     with_as_typed,
     with_context,
@@ -155,7 +156,7 @@ async def generate_phrase_data(
         logger.info(f"Raw AI response length: {len(content)} characters")
 
         try:
-            data = json.loads(_extract_json_payload(content))
+            data = loads_model_json(_extract_json_payload(content))
         except json.JSONDecodeError as e:
             logger.exception("Failed to parse JSON response")
             logger.debug(f"Response content: {content[:500]}...")

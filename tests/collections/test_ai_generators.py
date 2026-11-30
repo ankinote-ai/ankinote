@@ -108,6 +108,45 @@ async def test_word_generator_uses_unified_text_service():
 
 
 @pytest.mark.asyncio
+async def test_word_generator_closes_a_string_missing_its_quote():
+    # DeepSeek, 3 cards in 90: the IPA's closing quote left out before the comma.
+    text_service = FakeTextService(
+        [
+            """[
+              {
+                "lemma": "went",
+                "part_of_speech": "verb",
+                "pronunciation": "/wɛnt/,
+                "difficulty": "A1",
+                "morphology": "go – went – gone",
+                "core_meaning": {
+                  "definition": "the past tense of go: to move or travel to another place",
+                  "is_visualizable": false
+                },
+                "examples": [{"sentence": "We went home.", "highlights": ["went"]}],
+                "collocations": ["went home", "went out"],
+                "confusions": [],
+                "etymology_or_memory": null
+              }
+            ]"""
+        ]
+    )
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=text_service,
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+
+    models = await generator.generate_word_data(
+        "went", Language.ENGLISH, Language.ENGLISH, monolingual=True
+    )
+
+    assert models[0].pronunciation == "/wɛnt/"
+    assert models[0].difficulty == "A1"
+
+
+@pytest.mark.asyncio
 async def test_word_generator_accepts_fenced_json():
     text_service = FakeTextService(
         [
