@@ -320,7 +320,7 @@ Progress:
   the last round again for each native language learning English (Chinese,
   Japanese, Spanish; English → English has no note), then phrase and
   sentence cards, then the STEM check (reordered 2026-12-01, user: before
-  any target language comes back, and after Next 2 and 3), then target
+  any target language comes back, and after Next 2 and 4), then target
   languages added back one at a time,
   Japanese, Korean, Spanish and Chinese first, each for Chinese and English
   speakers only (Chinese for English speakers). German and French later.
@@ -588,7 +588,51 @@ release.
   for language cards because an agent covers it; in this flow it fits
   better).
 
-### 3. Monolingual cards: release
+### 3. Choose the top-level deck name
+
+Decided 2026-12-01 (user): the top-level deck is a setting, and its default
+matches the project name, `AnkiNote` instead of `AINote`. Cards go into
+`<root>::Words`, `::Phrases`, `::Sentences` and `::STEM`. Built 2026-12-01
+on branch `deck-root`, not released; Settings → Anki shows the field once
+the note types are listed (Anki takes writes), not in the wizard.
+
+- **Duplicates are found by note type, not by deck** (first step). A word,
+  phrase or sentence note is looked up by deck and its unique fields, so a
+  new root (or cards the learner moved into a deck of their own) would add
+  the same word again instead of updating it. The lookup becomes note type +
+  unique fields; the note types are only ours.
+- **One level only**: the name is trimmed, can't be empty, and `::` is
+  refused (no nesting under the learner's own decks; to discuss if someone
+  asks).
+- **Existing installs keep `AINote`**: `deck_root` in `settings.json`
+  (a new top-level key; older versions ignore it and keep it on save). A
+  `settings.json` without the key was written before it existed, so it reads
+  as `AINote`; no file (a new install) or a file this version saved gives
+  `AnkiNote`. Decided by the file rather than by asking Anki for an `AINote`
+  deck, so a draft can say where it will go without reaching Anki (a closed
+  Anki Desktop would stall generating). Known gap: an install that never had
+  a `settings.json` (env-only CLI from before 1.0) starts a new `AnkiNote`
+  deck; duplicates are still found by note type.
+- **Changing the name moves the whole namespace**: Built-in Anki renames
+  the old top-level deck, which takes every subdeck along (the learner's
+  own too), keeping deck ids, scheduling and deck options; AnkiWeb sees a
+  normal change, not a full sync. Checked on the pinned `anki`. The rename
+  happens before the setting is saved, so a failure leaves both as they
+  were. A name already taken by another deck is refused: Anki would quietly
+  rename to `Taken+` instead. A case-only change (`AINote` → `ainote`) is
+  allowed.
+- **Anki Desktop (AnkiConnect) only saves the setting**: AnkiConnect has no
+  deck rename (only moving cards one by one, which loses deck options), so
+  Settings asks the learner to rename the old deck in Anki, where subdecks
+  follow, before adding cards: a card saved first creates `<new>::Words`,
+  and Anki then renames the old deck to `<new>+`. The setting saves even
+  while Anki Desktop is closed; the hint is shown then too.
+- Unchanged: note type names (`AINote Word V2` and the rest). Renaming one
+  in Anki is a new type to us; the learner rarely sees them.
+- A cached older CLI still writes into `AINote::…` and recreates that deck;
+  the release notes say so.
+
+### 4. Monolingual cards: release
 
 English → English word and phrase cards (beta,
 [#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
@@ -737,6 +781,22 @@ Designed or discussed; built only once users ask.
   equal to a past default update as now and edited ones are left alone (with
   "a newer default exists" and a reset on the Note types page). The preview
   would then have to read the templates from Anki.
+- **Redraw a word card's picture** (2026-12-01, undecided): today an
+  unwanted picture can only go with Regenerate (R), which remakes the
+  whole card, text and audio included. Edit (E) has no picture field and
+  keeps the picture. The text model's English `image_prompt` reaches the
+  image model with the fixed style line in `word/prompts/image.md`; it is
+  kept on the draft only, not on the note, so this works only before the
+  draft is gone. Possible shape: the edit form shows the picture
+  description, and a changed one redraws only the picture in
+  `revise_card` (as changed examples get new audio), plus "another one"
+  with the same description, since image models vary run to run. STEM's
+  rewrite route already redraws when the diagram description changes. If
+  the edit route starts sending `image_prompt`, check the
+  [compatibility rules](plans/upgrade-compatibility.md#compatibility-rules).
+  Related, also open: simpler descriptions (nouns: one object, no setting;
+  verbs and adjectives keep a person or animal) and a more specific style
+  line, as the image models read "flat vector" differently.
 
 ## 2.0 candidate: custom card types
 

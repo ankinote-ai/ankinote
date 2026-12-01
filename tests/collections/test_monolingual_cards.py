@@ -167,7 +167,13 @@ class RecordingNotes:
     def __init__(self) -> None:
         self.added: list[dict[str, Any]] = []
 
-    async def find(self, deck_name: str, unique_fields: dict[str, str]) -> int | None:
+    async def find(
+        self,
+        deck_name: str,
+        unique_fields: dict[str, str],
+        *,
+        model_name: str | None = None,
+    ) -> int | None:
         return None
 
     async def add(
@@ -555,7 +561,7 @@ async def test_saving_a_monolingual_word_adds_a_word_note() -> None:
 
     assert saved.note_ids == [42]
     [note] = notes.added
-    assert (note["deck"], note["model"]) == ("AINote::Words", "AINote Word V2")
+    assert (note["deck"], note["model"]) == ("AnkiNote::Words", "AINote Word V2")
     assert set(note["fields"]) == {
         f.name for f in dataclasses.fields(word_models.WordNoteType)
     }
@@ -699,7 +705,7 @@ async def test_saving_a_monolingual_phrase_adds_a_phrase_note() -> None:
 
     assert saved.note_ids == [42]
     [note] = notes.added
-    assert (note["deck"], note["model"]) == ("AINote::Phrases", "AINote Phrase V2")
+    assert (note["deck"], note["model"]) == ("AnkiNote::Phrases", "AINote Phrase V2")
     assert "to find or meet something by chance" in note["fields"]["core_meaning"]
 
 

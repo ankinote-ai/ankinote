@@ -18,6 +18,7 @@ from ankinote.consts import (
     native_languages,
     offered_targets,
 )
+from ankinote.decks import deck_for
 from ankinote.services.ai import (
     DEFAULT_AI_SERVICE_CONFIG,
     DISABLE_REASONING,
@@ -240,6 +241,7 @@ def build_word_collection(
         client,
         native_language=options.native_language,
         target_language=options.target_language,
+        deck_name=deck_for(settings.deck_root, "word"),
         text_model=_resolve_text_model(options.llm_model, text_profile),
         text_service=build_text_service(text_profile),
         image_service=build_image_service(
@@ -265,6 +267,7 @@ def build_phrase_collection(
         client,
         native_language=options.native_language,
         target_language=options.target_language,
+        deck_name=deck_for(settings.deck_root, "phrase"),
         text_model=_resolve_text_model(options.llm_model, text_profile),
         text_service=build_text_service(text_profile),
         reasoning_effort=options.reasoning_effort,
@@ -285,6 +288,7 @@ def build_sentence_collection(
         client,
         native_language=options.native_language,
         target_language=options.target_language,
+        deck_name=deck_for(settings.deck_root, "sentence"),
         text_model=_resolve_text_model(options.llm_model, text_profile),
         text_service=build_text_service(text_profile),
         reasoning_effort=options.reasoning_effort,
@@ -313,6 +317,7 @@ def build_stem_collection(
     return StemCollection(
         client,
         card_type=options.card_type,
+        deck_name=deck_for(settings.deck_root, "stem"),
         text_model=_resolve_text_model(options.llm_model, text_profile),
         text_service=build_text_service(text_profile),
         image_service=image_service,

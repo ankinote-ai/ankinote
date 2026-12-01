@@ -27,8 +27,10 @@ from ankinote.collections.word import WordCollection
 from ankinote.collections.word.models import WordNoteType
 from ankinote.collections.word.templates import load_card_style as _word_style
 from ankinote.consts import Language
+from ankinote.decks import deck_for
 from ankinote.services.ai import LiteLLMTextService
 from ankinote.services.anki import AnkiCollectionClient
+from ankinote.settings import load_settings
 
 State = Literal["synced", "update", "missing"]
 
@@ -97,6 +99,7 @@ def build_specs(
     """
     theme = theme or current_theme()
     language = language or card_language()
+    root = load_settings().deck_root
 
     def sync_word(notetype_name: str, deck_name: str):
         async def _sync(client: AnkiCollectionClient) -> None:
@@ -134,6 +137,7 @@ def build_specs(
             collection = StemCollection(
                 client,
                 card_type=card_type,
+                deck_name=deck_for(root, "stem"),
                 text_model="",
                 text_service=LiteLLMTextService(),
             )
@@ -145,37 +149,39 @@ def build_specs(
         NoteTypeSpec(
             key="word",
             notetype_name="AINote Word V2",
-            deck_name="AINote::Words",
+            deck_name=deck_for(root, "word"),
             fields=_field_names(WordNoteType),
             card_templates=tuple(WordCollection.card_templates(language)),
             css=_word_style(theme),
-            sync=sync_word("AINote Word V2", "AINote::Words"),
+            sync=sync_word("AINote Word V2", deck_for(root, "word")),
         ),
         NoteTypeSpec(
             key="phrase",
             notetype_name="AINote Phrase V2",
-            deck_name="AINote::Phrases",
+            deck_name=deck_for(root, "phrase"),
             fields=_field_names(PhraseNoteType),
             card_templates=tuple(PhraseCollection.card_templates(language)),
             css=_phrase_style(theme),
-            sync=sync_language(PhraseCollection, "AINote Phrase V2", "AINote::Phrases"),
+            sync=sync_language(
+                PhraseCollection, "AINote Phrase V2", deck_for(root, "phrase")
+            ),
         ),
         NoteTypeSpec(
             key="sentence",
             notetype_name="AINote Sentence V2",
-            deck_name="AINote::Sentences",
+            deck_name=deck_for(root, "sentence"),
             fields=_field_names(SentenceNoteType),
             card_templates=tuple(SentenceCollection.card_templates(language)),
             css=_sentence_style(theme),
             sync=sync_language(
-                SentenceCollection, "AINote Sentence V2", "AINote::Sentences"
+                SentenceCollection, "AINote Sentence V2", deck_for(root, "sentence")
             ),
         ),
         *[
             NoteTypeSpec(
                 key=f"stem_{kind}",
                 notetype_name=note_type_name(kind),
-                deck_name="AINote::STEM",
+                deck_name=deck_for(root, "stem"),
                 fields=NOTE_FIELDS[kind],
                 card_templates=tuple(stem_card_templates(kind, language)),
                 css=_stem_style(theme),

@@ -249,6 +249,12 @@ export class AnkiSetup {
     if (this.noteTypes?.some((n) => n.state !== "synced")) await this.prepare();
   }
 
+  /** The top-level deck changed: show the decks the note types now use. */
+  async deckRootSaved(root: string) {
+    if (this.status) this.status = { ...this.status, deck_root: root };
+    await this.listNoteTypes();
+  }
+
   async prepare() {
     const blocked = !!this.sync?.full_sync_required;
     await this.run("types", "types", async () => {

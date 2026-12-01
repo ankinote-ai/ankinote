@@ -14,6 +14,7 @@ from loguru import logger
 
 from ankinote.card_theme import default_palette, palette_ids
 from ankinote.config import envs
+from ankinote.decks import DEFAULT_ROOT, LEGACY_ROOT, InvalidDeckRoot, clean_root
 from ankinote.model_presets import (
     CUSTOM_VENDOR,
     GOOGLE_TTS_VENDOR,
@@ -490,6 +491,9 @@ class Settings:
     # night modes; see ``card_theme``.
     card_theme_light: str = field(default_factory=default_palette)
     card_theme_dark: str = field(default_factory=default_palette)
+    # Top-level deck the cards go into (``decks``). A settings.json saved
+    # before this key existed reads as ``LEGACY_ROOT``.
+    deck_root: str = DEFAULT_ROOT
 
 
 def _get_config_dir() -> Path:
@@ -601,7 +605,19 @@ def _settings_from_current_shape(data: dict) -> Settings:
         or envs.ANKI_COLLECTION_PATH,
         card_theme_light=_palette(data.get("card_theme_light")),
         card_theme_dark=_palette(data.get("card_theme_dark")),
+        deck_root=_deck_root(data),
     )
+
+
+def _deck_root(data: dict) -> str:
+    """The saved top-level deck; a file from before the setting (or one
+    with an unusable name) belongs to an install whose cards are in
+    ``AINote``."""
+    value = data.get("deck_root")
+    try:
+        return clean_root(value) if isinstance(value, str) else LEGACY_ROOT
+    except InvalidDeckRoot:
+        return LEGACY_ROOT
 
 
 def _palette(value: object) -> str:
@@ -727,6 +743,7 @@ def _settings_from_legacy_shape(data: dict) -> Settings:
         anki_backend=_typed(data, "anki_backend", "") or envs.ANKI_BACKEND,
         anki_collection_path=_typed(data, "anki_collection_path", "")
         or envs.ANKI_COLLECTION_PATH,
+        deck_root=LEGACY_ROOT,
     )
 
 
@@ -863,6 +880,7 @@ def save_settings(settings: Settings) -> None:
         "anki_collection_path": settings.anki_collection_path,
         "card_theme_light": settings.card_theme_light,
         "card_theme_dark": settings.card_theme_dark,
+        "deck_root": settings.deck_root,
     }
     unknown = {k: v for k, v in on_disk.items() if k not in _LEGACY_KEYS}
     _write_private(path, json.dumps(_over(unknown, known), indent=2))

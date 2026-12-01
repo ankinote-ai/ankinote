@@ -51,7 +51,7 @@ class SentenceCollection:
         native_language: Language,
         target_language: Language,
         notetype_name: str = "AINote Sentence V2",
-        deck_name: str = "AINote::Sentences",
+        deck_name: str = "AnkiNote::Sentences",
         text_model: str,
         text_service: TextGenerationService,
         reasoning_effort: str | None = DISABLE_REASONING,
@@ -239,6 +239,7 @@ class SentenceCollection:
 
             note_id = await self._anki.notes.find(
                 deck_name=self.deck_name,
+                model_name=self.notetype_name,
                 unique_fields={"target_sentence": sentence_model.target_sentence},
             )
 

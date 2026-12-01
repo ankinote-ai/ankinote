@@ -95,6 +95,8 @@ class DummyNoteService:
         self,
         deck_name: str,
         unique_fields: dict[str, str],
+        *,
+        model_name: str | None = None,
     ) -> int | None:
         return None
 

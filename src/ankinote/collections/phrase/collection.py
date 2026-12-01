@@ -69,7 +69,7 @@ class PhraseCollection:
         native_language: Language,
         target_language: Language,
         notetype_name: str = "AINote Phrase V2",
-        deck_name: str = "AINote::Phrases",
+        deck_name: str = "AnkiNote::Phrases",
         text_model: str,
         text_service: TextGenerationService,
         reasoning_effort: str | None = DISABLE_REASONING,
@@ -302,6 +302,7 @@ class PhraseCollection:
 
             note_id = await self._anki.notes.find(
                 deck_name=self.deck_name,
+                model_name=self.notetype_name,
                 unique_fields={"phrase": phrase_model.phrase},
             )
 

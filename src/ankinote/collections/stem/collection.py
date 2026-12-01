@@ -85,7 +85,7 @@ class StemCollection:
         anki_client: AnkiCollectionClient | None,
         *,
         card_type: CardType | None = None,
-        deck_name: str = "AINote::STEM",
+        deck_name: str = "AnkiNote::STEM",
         text_model: str,
         text_service: TextGenerationService,
         image_service: ImageGenerationService | None = None,

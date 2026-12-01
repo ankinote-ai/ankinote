@@ -19,6 +19,7 @@ from loguru import logger
 from pydantic import BaseModel
 
 from ankinote.config import envs
+from ankinote.decks import InvalidDeckRoot, clean_root
 from ankinote.note_types import NoteTypeSpec, TypeStatus, build_specs, load_status
 from ankinote.services.anki import (
     AnkiCollectionClient,
@@ -26,6 +27,7 @@ from ankinote.services.anki import (
     AnkiTransportError,
 )
 from ankinote.services.anki_batch import anki_write_batch
+from ankinote.services.anki_direct import DeckNameTaken, DirectCollectionClient
 from ankinote.services.anki_factory import (
     COLLECTION_BACKEND,
     CONNECT_BACKEND,
@@ -74,6 +76,10 @@ class BackendIn(BaseModel):
 class LoginIn(BaseModel):
     email: str
     password: str
+
+
+class DeckRootIn(BaseModel):
+    name: str
 
 
 class FullSyncIn(BaseModel):
@@ -212,6 +218,7 @@ async def _status() -> dict:
         "busy": _full_sync_running(),
         "writable": service is None or not service.write_blocked,
         "local_cards": await _local_cards(runtime) if runtime else None,
+        "deck_root": load_settings().deck_root,
     }
 
 
@@ -291,6 +298,54 @@ async def put_backend(body: BackendIn) -> dict:
     if body.backend == CONNECT_BACKEND:
         await probe_anki_connect(envs.ANKI_CONNECT_URL)
     return await _status()
+
+
+@router.put("/deck-root")
+async def put_deck_root(body: DeckRootIn) -> dict:
+    """Change the top-level deck the cards go into.
+
+    Built-in Anki renames the old top-level deck first, which takes every
+    deck under it along (cards, scheduling and deck options stay); the
+    setting is saved only once that worked. AnkiConnect can't rename a deck,
+    so with Anki Desktop only the setting is saved, and ``rename_in_anki``
+    names the old deck the learner should rename in Anki (also when Anki
+    doesn't answer, as it may still be there).
+
+    :raises HTTPException: 422 ``empty`` / ``nested`` for an unusable name;
+        409 ``taken`` when another deck has the name.
+    """
+    try:
+        new = clean_root(body.name)
+    except InvalidDeckRoot as exc:
+        raise _fail(422, exc.reason) from exc
+    settings = load_settings()
+    old = settings.deck_root
+    moved = False
+    rename_in_anki = None
+    if new != old:
+        init_session()
+        try:
+            client = create_anki_client()
+            if isinstance(client, DirectCollectionClient):
+                moved = await client.rename_deck(old, new)
+            elif await _old_deck_may_exist(client, old):
+                rename_in_anki = old
+        except DeckNameTaken as exc:
+            raise _fail(409, "taken", new) from exc
+        except Exception as exc:
+            raise note_type_error(exc) from exc
+        settings.deck_root = new
+        save_settings(settings)
+    return {"deck_root": new, "moved": moved, "rename_in_anki": rename_in_anki}
+
+
+async def _old_deck_may_exist(client: AnkiCollectionClient, name: str) -> bool:
+    """Whether Anki Desktop has deck ``name``, or may have (it isn't answering)."""
+    try:
+        await probe_anki_connect(envs.ANKI_CONNECT_URL)
+    except HTTPException:
+        return True
+    return await client.decks.exists(name)
 
 
 @router.post("/login")

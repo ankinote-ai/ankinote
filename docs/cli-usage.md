@@ -119,9 +119,12 @@ ankinote stem batch --file problems.txt --type example
 
 STEM uses four independent note types: `AINote STEM Concept`, `AINote STEM
 Formula`, `AINote STEM Procedure`, and `AINote STEM Example`, all in the
-`AINote::STEM` deck. Each has its own fields and templates, with `front` first
+`<root>::STEM` deck. Each has its own fields and templates, with `front` first
 for duplicate detection and default sorting. Formula variables, solution steps,
 and images are stored in dedicated fields; tags use Anki's native tag store.
+The top-level deck `<root>` is set in the web app's Settings → Anki
+(`AnkiNote` for new installs, `AINote` for installs from before the setting);
+the CLI reads the same setting.
 
 `--type auto` (the default) first classifies the request, then generates with the
 selected type's schema and prompt. Choosing a type skips that extra AI request.

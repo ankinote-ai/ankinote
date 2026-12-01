@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import DeckRootField from "../../components/DeckRootField.svelte";
   import StepNav from "../../components/StepNav.svelte";
   import type { AnkiBackend, Direction } from "../../lib/api";
   import { AnkiSetup, type Failure } from "../../lib/ankiSetup.svelte";
@@ -365,6 +366,11 @@
         </div>
       {/if}
     </section>
+  {/if}
+
+  <!-- Once Anki takes writes, which is when the note types are listed. -->
+  {#if settings && setup.live && setup.noteTypes}
+    <DeckRootField {status} {builtin} onsaved={(root) => setup.deckRootSaved(root)} />
   {/if}
 {/if}
 

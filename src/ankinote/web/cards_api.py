@@ -54,6 +54,7 @@ from ankinote.collections.word import models as word_models
 from ankinote.collections.word import templates as word_templates
 from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language, is_monolingual, language_pair_error
+from ankinote.decks import deck_for
 from ankinote.model_routes import vision_support
 from ankinote.services import model_check
 from ankinote.services.ai import (
@@ -186,10 +187,12 @@ def _build(
     language cards always run with thinking off here.
     """
     text_service = text_service or LiteLLMTextService()
+    deck = deck_for(load_settings().deck_root, kind)
     if kind == "stem":
         return StemCollection(
             client,
             card_type=card_type,
+            deck_name=deck,
             text_model=text_model,
             text_service=text_service,
             image_service=image_service,
@@ -200,6 +203,7 @@ def _build(
             client,
             native_language=native,
             target_language=target,
+            deck_name=deck,
             text_model=text_model,
             text_service=text_service,
             image_service=image_service,
@@ -210,6 +214,7 @@ def _build(
         client,
         native_language=native,
         target_language=target,
+        deck_name=deck,
         text_model=text_model,
         text_service=text_service,
         tts_service=tts,

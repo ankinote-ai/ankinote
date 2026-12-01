@@ -74,7 +74,7 @@ class WordCollection:
         native_language: Language,
         target_language: Language,
         notetype_name: str = "AINote Word V2",
-        deck_name: str = "AINote::Words",
+        deck_name: str = "AnkiNote::Words",
         text_model: str,
         text_service: TextGenerationService,
         image_service: ImageGenerationService | None,
@@ -319,6 +319,7 @@ class WordCollection:
             note_data = self._convert_to_note_type(word_model, media_refs)
             note_id = await self._anki.notes.find(
                 deck_name=self.deck_name,
+                model_name=self.notetype_name,
                 unique_fields={
                     "lemma": word_model.lemma,
                     "part_of_speech": word_model.part_of_speech,

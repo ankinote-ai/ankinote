@@ -55,7 +55,7 @@ async def test_stem_sync_types(exists, selected):
             assert kwargs["fields"][0] == "front"
             assert kwargs["fields"] == list(NOTE_FIELDS[kind])
             assert "{{card_type}}" not in kwargs["templates"][0]["Front"]
-    decks.create.assert_awaited_once_with("AINote::STEM")
+    decks.create.assert_awaited_once_with("AnkiNote::STEM")
     # The card fonts go into the collection's media with the note types.
     stored = {call.args[0] for call in media.store_file.await_args_list}
     assert stored == set(font_files())

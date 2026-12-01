@@ -189,7 +189,7 @@ async def test_monolingual_word_draft(
     assert response.status_code == 200, response.text
     [note] = response.json()["notes"]
     assert (note["headword"], note["variant"]) == ("reluctant", "adjective")
-    assert (note["note_type"], note["deck"]) == ("AINote Word V2", "AINote::Words")
+    assert (note["note_type"], note["deck"]) == ("AINote Word V2", "AnkiNote::Words")
     assert [f["key"] for f in note["form"]] == WORD_FORM
     system = models["calls"][0][0]["content"]
     assert '"native_text"' not in system and '"translation"' not in system
@@ -221,7 +221,7 @@ async def test_a_monolingual_word_draft_is_edited_and_saved(
     assert "not happy to do something" in _card(edited.json(), "Recall")["front"]
     assert saved.status_code == 200, saved.text
     found = await create_anki_client().notes.find(
-        deck_name="AINote::Words",
+        deck_name="AnkiNote::Words",
         unique_fields={"lemma": "reluctant", "part_of_speech": "adjective"},
     )
     assert found == saved.json()["note_id"]

@@ -26,6 +26,10 @@ from ankinote.services.anki import (
 from ankinote.services.collection_runtime import CollectionRuntime
 
 
+class DeckNameTaken(Exception):
+    """Another deck already has the name a deck was to be renamed to."""
+
+
 def _escape_search(value: str) -> str:
     return (
         value.replace("\\", "\\\\")
@@ -38,9 +42,12 @@ def _escape_search(value: str) -> str:
 def _build_note_query(
     deck_name: str, unique_fields: dict[str, str], model_name: str | None
 ) -> str:
-    parts = [f'deck:"{_escape_search(deck_name)}"']
+    # A note type is ours alone, so it finds the note in any deck: the
+    # top-level deck can be renamed and learners move cards around.
     if model_name is not None:
-        parts.append(f'note:"{_escape_search(model_name)}"')
+        parts = [f'note:"{_escape_search(model_name)}"']
+    else:
+        parts = [f'deck:"{_escape_search(deck_name)}"']
     for field_name, value in unique_fields.items():
         parts.append(f'{field_name}:"{_escape_search(value)}"')
     return " ".join(parts)
@@ -356,3 +363,26 @@ class DirectCollectionClient:
     @property
     def media(self) -> AnkiMediaService:
         return self._media
+
+    async def rename_deck(self, old: str, new: str) -> bool:
+        """Rename deck ``old`` and, with it, every deck under it.
+
+        Deck ids stay, so cards, scheduling and deck options do too, and
+        AnkiWeb syncs it as a normal change. Returns ``False`` when there is
+        no ``old`` deck. A case-only change is allowed.
+
+        :raises DeckNameTaken: another deck is called ``new`` (Anki would
+            otherwise quietly rename to ``new+``).
+        """
+
+        def _rename(col: Any) -> bool:
+            deck = col.decks.by_name(old)
+            if deck is None:
+                return False
+            taken = col.decks.by_name(new)
+            if taken is not None and taken["id"] != deck["id"]:
+                raise DeckNameTaken(new)
+            col.decks.rename(deck, new)
+            return True
+
+        return await self._runtime.submit_write(_rename)
