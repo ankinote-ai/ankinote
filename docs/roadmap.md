@@ -65,12 +65,17 @@ don't define or extend card types (confirmed 2026-12-01).
 
 In this order (user, 2026-12-01):
 
-1. [ ] **STEM photo smoke test**: 3–4 pictures through example cards, whose
-   prompt changed in ce57d47 and shipped without a photo run. A full photo
-   round (printed, with a figure, a handwritten wrong answer, blurry) is
-   decided after it. Decided for it: where the learner went wrong becomes a
-   line of text on the card, to try; the photo is saved on the card, shrunk,
-   only when the problem needs its figure.
+1. [x] **STEM photo smoke test** (2026-12-01): 4 drawn pictures (printed
+   Chinese, a geometry figure, a handwritten wrong answer, blurry and
+   tilted), picture only, `auto` and `example` once each on
+   `api.commandcode.ai` (DeepSeek, reads pictures). All 8 read right and
+   solved right; `auto` chose `example` every time. Two gaps, both the
+   ideas already decided to try: the figure card says "如图" with no figure
+   on it, and the learner's wrong working is ignored. Next: 2–3 real phone
+   photos from the user, then decide the full photo round (printed, with a
+   figure, a handwritten wrong answer, blurry) and which to try first:
+   where the learner went wrong as a line of text on the card, or the
+   photo saved on the card, shrunk, only when the problem needs its figure.
 2. [ ] **Real-device screenshots**: the user makes cards with the released
    version and sends PNGs from AnkiDroid or AnkiMobile (status bar cropped,
    no personal deck names); compression is done here.
