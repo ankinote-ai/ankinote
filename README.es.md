@@ -59,6 +59,14 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-word.png" width="260" alt="Tarjeta de palabra en el móvil"><br><sub>Tarjeta de palabra en el móvil</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="De un texto en el móvil"><br><sub>De un texto en el móvil</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-stem.png" width="260" alt="Tarjeta STEM en el móvil"><br><sub>Tarjeta STEM en el móvil</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">

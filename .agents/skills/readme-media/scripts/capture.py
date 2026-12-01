@@ -4,10 +4,10 @@ Run against an isolated server (see ../SKILL.md), with the UI in English:
 
     uv run --with playwright python capture.py --base http://127.0.0.1:8931 --out OUT [targets...]
 
-Targets (default: all, in this order): wizard anki themes word stem reading gif.
+Targets (default: all, in this order): wizard anki themes word stem reading phone gif.
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
 other targets need; `word`, `stem` and `gif` each spend one real generation,
-`reading` one Sort call.
+`reading` one Sort call, `phone` two generations and a Sort call.
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
 """
@@ -157,6 +157,72 @@ async def reading(browser, base, out):
     await pg.close()
 
 
+async def phone_page(browser, base) -> Page:
+    """Generate on a phone: one column that scrolls, preview above the input."""
+    pg = await browser.new_page(
+        viewport={"width": 390, "height": 844},
+        device_scale_factor=3,
+        is_mobile=True,
+        has_touch=True,
+        color_scheme="light",
+    )
+    await pg.goto(base + "/")
+    await pg.wait_for_timeout(1500)
+    return pg
+
+
+async def phone_shot(pg: Page, out: Path):
+    # One phone screen from the top of the preview pane.
+    await pg.locator("[data-area=preview]").evaluate(
+        "el => el.scrollIntoView({block: 'start'})"
+    )
+    await pg.wait_for_timeout(800)
+    await pg.screenshot(path=str(out))
+
+
+async def phone(browser, base, out):
+    # Word card, Back side.
+    pg = await phone_page(browser, base)
+    await pg.get_by_role("radio", name="Word", exact=True).first.click()
+    # A phone gets a one-line input and an arrow button for words.
+    await pg.locator("label.prompt input:visible").fill(WORD)
+    await pg.locator("button.send:visible").click()
+    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(3000)
+    await pg.get_by_role("radio", name="Back", exact=True).click()
+    await pg.wait_for_timeout(3000)
+    await phone_shot(pg, out / "phone-word.png")
+    await pg.close()
+
+    # From text: the reader with its marks, the sorted list below it.
+    pg = await phone_page(browser, base)
+    await pg.get_by_role("radio", name="From text", exact=True).click()
+    box = pg.locator("textarea:visible").first
+    await box.fill(READING)
+    await box.press("Control+Enter")
+    words = pg.get_by_role("group", name="Words in the text")
+    for word in READING_MARKS:
+        await words.get_by_role("button", name=word, exact=True).click()
+    await pg.get_by_role("button", name="Sort", exact=False).first.click()
+    await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
+    await phone_shot(pg, out / "phone-text.png")
+    await pg.close()
+
+    # STEM problem card, Back side.
+    pg = await phone_page(browser, base)
+    await pg.get_by_role("radio", name="STEM", exact=True).first.click()
+    await pg.wait_for_timeout(500)
+    await pg.get_by_role("radio", name="Problem", exact=True).click()
+    await pg.locator("textarea:visible").first.fill(STEM)
+    await pg.locator("button.primary[type=submit]:visible").first.click()
+    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(3000)
+    await pg.get_by_role("radio", name="Back", exact=True).click()
+    await pg.wait_for_timeout(3000)
+    await phone_shot(pg, out / "phone-stem.png")
+    await pg.close()
+
+
 async def gif(browser, base, out):
     frames = out / "gif-frames"
     frames.mkdir(parents=True, exist_ok=True)
@@ -252,6 +318,7 @@ TARGETS = {
     "word": lambda b, base, out: showcase(b, base, out, "word"),
     "stem": lambda b, base, out: showcase(b, base, out, "stem"),
     "reading": reading,
+    "phone": phone,
     "gif": gif,
 }
 

@@ -59,6 +59,14 @@
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-word.png" width="260" alt="手機上的單字卡"><br><sub>手機上的單字卡</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="手機上的文本取詞"><br><sub>手機上的文本取詞</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-stem.png" width="260" alt="手機上的 STEM 卡片"><br><sub>手機上的 STEM 卡片</sub></td>
+  </tr>
+</table>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
