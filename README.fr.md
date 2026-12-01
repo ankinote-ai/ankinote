@@ -200,7 +200,10 @@ Les sous-paquets n'héritent pas du préréglage de leur parent ; dans Anki :
 
 1. Ouvrez les **Options** de `AnkiNote`, créez un préréglage et activez FSRS.
 2. Activez **Enfouir les nouvelles cartes sœurs** et **Enfouir les cartes sœurs à réviser**. Un mot donne trois cartes (reconnaissance, rappel, orthographe) ; les enfouir évite qu'une carte souffle la réponse de la suivante le même jour.
-3. Dans le menu à côté d'**Enregistrer**, choisissez **Sauvegarder pour tout les sous-paquets**.
+3. Réglez **Ordre de collecte des nouvelles cartes** sur **Ordre croissant**, pour que les nouvelles cartes arrivent dans l'ordre où vous les avez créées. Par défaut, **Paquet** les prend sous-paquet par sous-paquet, et `Words` passe en dernier.
+4. Dans le menu à côté d'**Enregistrer**, choisissez **Sauvegarder pour tout les sous-paquets**.
+
+Gardez le reste par défaut : **Rétention souhaitée** 0,90, **Étapes d'apprentissage** de moins d'un jour et 20 nouvelles cartes par jour. Un mot donne trois cartes : 20 cartes font environ sept nouveaux mots.
 
 Étudiez depuis `AnkiNote` : ses limites quotidiennes plafonnent le total des quatre sous-paquets.
 

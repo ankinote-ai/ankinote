@@ -200,7 +200,10 @@ Los submazos no heredan el preset de su mazo padre, así que en Anki:
 
 1. Abre **Opciones** en `AnkiNote`, crea un preset y activa FSRS.
 2. Activa **Enterrar tarjetas hermanas nuevas (de la nota) hasta el día siguiente** y **Enterrar tarjetas hermanas (de la nota)**. Una palabra genera tres tarjetas (reconocimiento, recuerdo, ortografía); enterrarlas evita que una te dé la respuesta de la siguiente el mismo día.
-3. Elige **Guardar para todos los submazos** en el menú junto a **Guardar**.
+3. Pon **Nuevo orden de recolección de tarjetas** en **Posición ascendente**, para que las tarjetas nuevas salgan en el orden en que las creaste. El valor por defecto, **Mazo**, las toma submazo por submazo y `Words` queda al final.
+4. Elige **Guardar para todos los submazos** en el menú junto a **Guardar**.
+
+Deja el resto por defecto: **Retención deseada** 0.90, **Pasos en la etapa de aprendizaje** de menos de un día y 20 tarjetas nuevas al día. Una palabra genera tres tarjetas, así que 20 tarjetas son unas siete palabras nuevas.
 
 Estudia desde `AnkiNote`: sus límites diarios marcan el total de los cuatro submazos.
 

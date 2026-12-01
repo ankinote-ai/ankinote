@@ -200,7 +200,10 @@ Subdecks don't inherit their parent's preset, so in Anki:
 
 1. Open **Options** on `AnkiNote`, create a preset, and turn on FSRS.
 2. Turn on **Bury new siblings** and **Bury review siblings**. A word makes three cards (recognition, recall, spelling); burying keeps one from giving away the next on the same day.
-3. Choose **Save to All Subdecks** from the dropdown next to **Save**.
+3. Set **New card gather order** to **Ascending position**, so new cards come in the order you made them. The default, **Deck**, takes them one subdeck at a time, and `Words` comes last.
+4. Choose **Save to All Subdecks** from the dropdown next to **Save**.
+
+Keep the other defaults: **Desired retention** 0.90, **Learning steps** under a day, and 20 new cards a day. A word makes three cards, so 20 cards is about seven new words.
 
 Study from `AnkiNote`: its daily limits cap all four subdecks together.
 
