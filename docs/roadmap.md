@@ -320,7 +320,7 @@ Progress:
   the last round again for each native language learning English (Chinese,
   Japanese, Spanish; English → English has no note), then phrase and
   sentence cards, then the STEM check (reordered 2026-12-01, user: before
-  any target language comes back, and after Next 2 and 3), then target
+  any target language comes back, and after Next 2 and 4), then target
   languages added back one at a time,
   Japanese, Korean, Spanish and Chinese first, each for Chinese and English
   speakers only (Chinese for English speakers). German and French later.
@@ -520,7 +520,44 @@ release.
   for language cards because an agent covers it; in this flow it fits
   better).
 
-### 3. Monolingual cards: release
+### 3. Choose the top-level deck name
+
+Decided 2026-12-01 (user): the top-level deck is a setting, and its default
+matches the project name, `AnkiNote` instead of `AINote`. Cards go into
+`<root>::Words`, `::Phrases`, `::Sentences` and `::STEM`.
+
+- **Duplicates are found by note type, not by deck** (first step). A word,
+  phrase or sentence note is looked up by deck and its unique fields, so a
+  new root (or cards the learner moved into a deck of their own) would add
+  the same word again instead of updating it. The lookup becomes note type +
+  unique fields; the note types are only ours.
+- **One level only**: the name is trimmed, can't be empty, and `::` is
+  refused (no nesting under the learner's own decks; to discuss if someone
+  asks).
+- **Existing installs keep `AINote`**: `deck_root` in `settings.json`
+  (a new top-level key, so older versions ignore it). While it is empty the
+  root is `AINote` if Anki has an `AINote` deck, else `AnkiNote`. The guess
+  is not written back: once a deck is made it gives the same answer every
+  time, and saving the loaded settings would also freeze env-derived values
+  such as `ANKI_BACKEND` into the file.
+- **Changing the name moves the whole namespace**: Built-in Anki renames
+  the old top-level deck, which takes every subdeck along (the learner's
+  own too), keeping deck ids, scheduling and deck options; AnkiWeb sees a
+  normal change, not a full sync. Checked on the pinned `anki`. The rename
+  happens before the setting is saved, so a failure leaves both as they
+  were. A name already taken by another deck is refused: Anki would quietly
+  rename to `Taken+` instead. A case-only change (`AINote` → `ainote`) is
+  allowed.
+- **Anki Desktop (AnkiConnect) only saves the setting**: AnkiConnect has no
+  deck rename (only moving cards one by one, which loses deck options), so
+  Settings asks the learner to rename the old deck in Anki, where subdecks
+  follow.
+- Unchanged: note type names (`AINote Word V2` and the rest). Renaming one
+  in Anki is a new type to us; the learner rarely sees them.
+- A cached older CLI still writes into `AINote::…` and recreates that deck;
+  the release notes say so.
+
+### 4. Monolingual cards: release
 
 English → English word and phrase cards (beta,
 [#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in
