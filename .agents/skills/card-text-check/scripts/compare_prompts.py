@@ -436,8 +436,6 @@ def _prose(card: dict) -> dict[str, str]:
     texts = {k: card[k] for k in STEM_PROSE if isinstance(card.get(k), str)}
     if card.get("steps"):
         texts["steps"] = "\n".join(card["steps"])
-    if card.get("image_description"):
-        texts["image_description"] = card["image_description"]
     for v in card.get("variables") or []:
         texts.setdefault("variables", "")
         texts["variables"] += v["description"] + "\n"
@@ -462,8 +460,15 @@ def check_stem(card: dict, item: dict) -> dict:
             wrong_language.append(name)
     tags = card.get("tags") or []
     every = "\n".join(prose.values())
+    front = card.get("front", "")
     return {
         "wrong_language": wrong_language,
+        # Diagram labels come out best in English (user, 2026-12-01).
+        "image_not_english": bool(CJK.search(card.get("image_description") or "")),
+        "front_bold": "**" in front,
+        "two_questions": len(re.findall(r"[?？]", front))
+        + bool(re.search(r"\band (what|how|why)\b", front))
+        > 1,
         # `$` used as a formula delimiter, not an amount.
         "dollar_math": bool(re.search(r"\$\$|\$[^$\d\s][^$\n]*\$", raw)),
         "unbalanced_math": raw.count("\\(") != raw.count("\\)")
@@ -723,7 +728,10 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
 
 
 def summarize_stem(name: str, results: list[dict]) -> None:
-    flags = ("dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted")
+    flags = (
+        "dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted",
+        "image_not_english", "front_bold", "two_questions",
+    )  # fmt: skip
     shapes = ("table", "list", "code", "bold")
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
@@ -847,6 +855,10 @@ async def main() -> None:
         action="store_true",
         help="only the items marked sentinel: a set's few typical items",
     )
+    parser.add_argument(
+        "--stem-thinking",
+        help="reasoning_effort for STEM cards (e.g. high); default: as the app sends",
+    )
     args = parser.parse_args()
     args.text_service = LiteLLMTextService
     # STEM thinks as the app does: medium, or the model's default on a custom endpoint.
@@ -860,6 +872,8 @@ async def main() -> None:
         args.text_service = lambda: build_text_service(profile)
         args.stem_effort = stem_reasoning_effort(None, profile)
     args.model = args.model or "gemini/gemini-3.5-flash-lite"
+    if args.stem_thinking:
+        args.stem_effort = args.stem_thinking
 
     logger.remove()
     ai.acompletion = recording_acompletion

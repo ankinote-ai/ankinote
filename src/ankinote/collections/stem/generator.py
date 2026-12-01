@@ -52,6 +52,20 @@ def _loads(content: str) -> object:
     return loads_model_json(fixed)
 
 
+def _without_empty_extras(data: dict[str, object], card_type: CardType) -> dict:
+    """``data`` less empty keys its type doesn't have.
+
+    Models sometimes add one (``"latex": ""`` on a concept card, an invented
+    ``…_placeholder: null``); one with content is still refused.
+    """
+    known = MODEL_TYPES[card_type].model_fields
+    return {
+        key: value
+        for key, value in data.items()
+        if key in known or value not in (None, "", [], {})
+    }
+
+
 def _strip_json_fences(content: str) -> str:
     """Strip markdown code fences (```json ... ```) from AI response."""
     content = content.strip()
@@ -229,7 +243,9 @@ async def generate_stem_data(
             logger.debug(f"Response content: {content[:500]}...")
             raise RuntimeError(f"AI returned invalid JSON: {e}") from e
 
-        stem_model = MODEL_TYPES[card_type].model_validate(data)
+        stem_model = MODEL_TYPES[card_type].model_validate(
+            _without_empty_extras(data, card_type)
+        )
         logger.success(f"Generated {stem_model.card_type} card for '{topic}'")
         return stem_model
 

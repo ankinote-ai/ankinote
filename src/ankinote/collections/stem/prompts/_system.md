@@ -1,11 +1,12 @@
 # Language
 
-Use the SAME language as the user's input for front, back_brief, back_detail, and image_description. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Never mix languages. Tags must always be in English regardless of input language.
+Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Never mix languages. Two exceptions, always in English whatever the input language: the tags, and image_description (labels in a generated diagram come out best in English).
 
 # Formatting
 
-Every text field except `latex` and the tags is Markdown, shown on the card as
-HTML. Use it where it makes the card clearer, plain sentences otherwise:
+Every text field except the tags is Markdown, shown on the card as HTML. Use
+it where it makes the card clearer, plain sentences otherwise. front is one
+plain line: no bold, lists or tables (formulas and `code` are fine).
 
 - A table to compare two or more things on two or more points.
 - A list for parallel items or ordered steps.
@@ -34,9 +35,11 @@ on the output side.
 
 # Image Description
 
-If a diagram, graph, or visual would significantly aid understanding of the concept,
-set `image_description` to a concise description of what to draw.
-Leave it `null` when text alone is sufficient.
+Ask for a diagram when the idea is spatial or visual, so a picture shows what
+the text can't: then set `image_description` to a concise description of what
+to draw. A diagram that would only repeat the text (words in boxes, a table or
+a list drawn as a picture, a formula) is not worth the learner's time: leave
+it `null`.
 
 Good candidates for images:
 - Geometric shapes, graphs, coordinate systems
@@ -56,5 +59,8 @@ or extra keys. Follow the selected card type even if the user's wording suggests
 another type. Keep fields concise and non-duplicative. Use the input language for
 all prose fields, including variables and steps. Tags remain English Title Case.
 Use empty strings/lists for inapplicable supporting content, never invent facts.
+Write only what you are sure is correct, and only what the card asks: leave out
+side remarks on related topics, history and applications, since each extra
+claim is one more that can be wrong.
 Escape all LaTeX backslashes twice in JSON. Use MathJax delimiters in prose,
 but return the formula's latex field without delimiters.

@@ -474,6 +474,23 @@ Progress:
     parse; no Markdown images (the diagram is its own field, sized by the
     card CSS) and no raw HTML. A field that is one paragraph is written
     without `<p>`, so an old front still finds its note.
+  - Decided (user, 2026-12-01, after the first concept round): cards stay
+    short (a concept's detail about 120 words or 250 Chinese characters);
+    no bold in front; a front may ask a follow-up question (not limited
+    unless the short back can't answer both); diagrams wait for
+    [STEM diagrams](#4-stem-diagrams).
+  - Concept cards, DeepSeek (commandcode, model-default thinking), first
+    round 10 × 2 → last 10 × 3: Markdown used (tables 0 → 13 of 20, then 7
+    of 29 once cards were short); detail about halved (English 1,200–1,500 →
+    370–660 characters, Chinese 400–650 → 160–320); wrong side claims (a
+    DP cause and effect, Le Chatelier's temperature reason) gone with the
+    "only what you are sure of" rule; bold fronts 9 → 0. `high` thinking
+    made no difference on the four items that had errors (3 runs each).
+    Code: a key the type lacks with an empty value (`"latex": ""`, an
+    invented `…_placeholder: null`, 2 cards in about 70) is dropped.
+  - Left, accepted for now: loose wording (modified duration "has no
+    unit", duration as "the tangent"); every card asks for a diagram (17–20
+    of 20, see STEM diagrams); some fronts ask a follow-up question.
 
 ### 2. Pick words from a text (web)
 
@@ -576,6 +593,15 @@ definition. Follow-ups done 2026-11-30:
 READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
 the release. It waits for the card text checks in Next 1, at least on the
 language cards (word, phrase, sentence); decided 2026-11-30.
+
+### 4. STEM diagrams
+
+After the STEM text checks (user, 2026-12-01); until then card checks make no
+pictures. To tune: when a card asks for a diagram (the text model decides,
+`image_description`), the image prompt (`stem/prompts/image.md`), size and
+style. `image_description` is English for every input language, since
+diagram labels in other languages often come out garbled; revisit it here or
+when someone opens an issue.
 
 ## Small follow-ups
 

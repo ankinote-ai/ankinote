@@ -201,6 +201,25 @@ async def test_explicit_type_rejects_wrong_type_response():
         await generator.generate("topic", card_type=CardType.EXAMPLE)
 
 
+@pytest.mark.parametrize(
+    "extra", [{"latex": ""}, {"image_description_placeholder": None}]
+)
+async def test_an_empty_key_the_type_lacks_is_dropped(extra):
+    answer = json.dumps({**json.loads(CARDS[0].model_dump_json()), **extra})
+    service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))
+    generator = StemGenerator(cast(TextGenerationService, service), "test")
+    card = await generator.generate("topic", card_type=CardType.CONCEPT)
+    assert card == CARDS[0]
+
+
+async def test_a_key_the_type_lacks_with_content_is_still_refused():
+    answer = json.dumps({**json.loads(CARDS[0].model_dump_json()), "latex": "E=mc^2"})
+    service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))
+    generator = StemGenerator(cast(TextGenerationService, service), "test")
+    with pytest.raises(ValidationError):
+        await generator.generate("topic", card_type=CardType.CONCEPT)
+
+
 async def test_same_front_is_scoped_to_note_type_for_insert_and_update():
     notes = SimpleNamespace(
         find=AsyncMock(side_effect=[None, 17]),
