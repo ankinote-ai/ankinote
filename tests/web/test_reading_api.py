@@ -50,14 +50,15 @@ async def test_sort_returns_the_items_to_learn(
     await _text_model(api)
     model["answer"] = json.dumps(
         {
-            "items": [
+            "marks": [
                 {
-                    "text": "talk someone into something",
-                    "kind": "phrase",
-                    "marks": [1, 2],
-                    "sentence": 1,
+                    "id": mark,
+                    "word": word,
+                    "base": word,
+                    "item": "talk someone into something",
                     "gloss": "说服某人做某事",
                 }
+                for mark, word in ((1, "talk"), (2, "into"))
             ]
         }
     )

@@ -633,23 +633,29 @@ release.
   runs each). No unreadable answer, word or phrase always right, glosses in
   Chinese. All four give "last" for "at the last minute" (fine: its usual
   meaning) and sometimes "rain" beside "rain cats and dogs".
-- **Open before the release, to decide**: an item holding the word tapped
-  fails on three providers, each for its own reason.
-  - Gemini writes every `base` as the word as written, so since 42474db its
-    bases are ignored and frames pass, every run: "going" → feel like doing
-    something, "seeing" → look forward to doing something, "getting" → be
-    used to doing something; "falling" → can't help doing something 2 of 3.
-  - Claude Haiku writes a `base` per word of the expression, not per mark
-    (`["look", "forward", "to"]` for two marks), so `_bases` drops them for
-    that item: the same frames, "can't help falling in love" 2 of 3 (the
-    prompt forbids it), "early" pulled into be used to.
-  - OpenAI's bases are right and the server frees the marks, but a freed
-    word has no gloss (staying, going, seeing; 2 of 3 runs) and "going"
-    becomes go, not go out.
-  - Possible fixes, none chosen: a check that doesn't need a usable `base`
-    (the marked word as written, or its stem, in the item's text; irregular
-    forms such as took → take after need care), `base` asked for per mark
-    more firmly, a gloss for a freed word.
+- An item holding the word tapped then failed on three providers, each for
+  its own reason: Gemini wrote every `base` as the word as written, so its
+  bases were ignored and frames passed ("going" → feel like doing
+  something, every run); Claude Haiku wrote a `base` per word of the
+  expression, so its items went unchecked, and on the `holdout` sentences
+  it gave items the next mark's id ("kept" → give up, "rid" → trip); OpenAI's
+  freed words had no gloss.
+- **Fixed the same day** (user: fix it before the release): the model
+  answers once per mark (`id`, the `word` as written, its `base`, the
+  `item`, a `gloss`); the server joins a sentence's marks with the same
+  item and sets word or phrase itself; an answer whose word isn't written
+  at its id moves to the nearest free mark written that way; an item that
+  holds the word as written keeps it ("broken" with base "break"). The
+  prompt says a word in an expression's `doing` slot gets its own item.
+  Checked with the
+  [`check_sort.py`](../.agents/skills/card-text-check/SKILL.md#sorting-marks-from-text)
+  set (15 `test` and 6 `holdout` sentences, 46 marks), 3 runs each:
+  DeepSeek, Gemini and OpenAI 138 of 138 (before: 135, 115, 128); Claude
+  Haiku 132 (before: 102). Left, accepted: Claude Haiku still puts some
+  `doing` words in a frame, so the server makes them the bare word with no
+  gloss (12 of 138; the gloss only shows in the list), and "going" in
+  "feel like going out" becomes go, not go out (also once on Gemini and
+  DeepSeek in earlier rounds).
 - **An item always holds the word tapped** (user, 2026-12-01: "going" in
   "I didn't feel like going out" came back as go out or as feel like doing
   something). The model writes each mark's dictionary form (`base`); an

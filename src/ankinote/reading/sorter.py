@@ -6,9 +6,10 @@ of in that sentence (a mark on "buying" in "nobody was buying it" gives the
 phrase "buy it"; marks on "talk" and "into" give one "talk someone into
 something"). The learner checks the list before any card is made.
 
-The answer is checked against the marks: an unknown id is dropped, a mark
-the model left out (or an item left without one) comes back as the word
-as written, so every mark is in exactly one item.
+The model answers once per mark, and the answers are checked against the
+marks: one for no free mark is dropped, a mark left without one comes back
+as the word as written, and marks of a sentence with the same item make one
+item, so every mark is in exactly one item.
 """
 
 import json
@@ -28,7 +29,7 @@ type ItemKind = Literal["word", "phrase"]
 
 
 class BadAnswer(RuntimeError):
-    """The model's answer can't be read as a list of items."""
+    """The model's answer can't be read as a list of answers per mark."""
 
 
 @dataclass(frozen=True)
@@ -55,15 +56,22 @@ class Item(BaseModel):
     sentence: int
     gloss: str = ""
 
-    @field_validator("kind", mode="before")
-    @classmethod
-    def _lower(cls, value: object) -> object:
-        return value.strip().lower() if isinstance(value, str) else value
 
-    @field_validator("gloss", mode="before")
+class Answer(BaseModel):
+    """The model's answer for one mark."""
+
+    id: int
+    word: str = ""
+    base: str = ""
+    item: str = Field(min_length=1)
+    gloss: str = ""
+
+    @field_validator("word", "base", "item", "gloss", mode="before")
     @classmethod
-    def _null_gloss(cls, value: object) -> object:
-        return "" if value is None else value
+    def _text(cls, value: object) -> object:
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
 
 
 def render(sentences: list[MarkedSentence]) -> str:
@@ -89,44 +97,56 @@ def _parsed(content: str) -> list[Any]:
         stripped = stripped.rsplit("```", 1)[0]
     data = loads_model_json(stripped)
     if isinstance(data, dict):
-        data = cast(dict[str, Any], data).get("items", [])
+        data = cast(dict[str, Any], data).get("marks", [])
     if not isinstance(data, list):
-        raise BadAnswer(f"expected a list of items, got {type(data).__name__}")
+        raise BadAnswer(f"expected a list of marks, got {type(data).__name__}")
     return cast(list[Any], data)
 
 
-def _as_written(place: tuple[int, MarkedSentence, Mark]) -> str:
+type Place = tuple[int, MarkedSentence, Mark]
+
+
+def _as_written(place: Place) -> str:
     _, sentence, mark = place
     return sentence.text[mark.start : mark.end]
 
 
-def _bases(entry: Any, item: Item) -> dict[int, str]:
-    """Each of the item's marks with the dictionary form the model gave it.
+def _kind(text: str) -> ItemKind:
+    return "phrase" if len(text.split()) > 1 else "word"
 
-    Empty when the answer has no usable ``base`` (one string per mark).
+
+def _mark_of(answer: Answer, where: dict[int, Place], taken: set[int]) -> int | None:
+    """The free mark an answer is about: its id, unless its word says otherwise.
+
+    Models miscount ids (claude-haiku-5-5 gave the items of a sentence each
+    the next mark's id), so an answer whose word isn't written at its id goes
+    to the free mark written that way nearest its id.
     """
-    raw = entry.get("base") if isinstance(entry, dict) else None
-    if not isinstance(raw, list) or len(raw) != len(item.marks):
-        return {}
-    pairs = zip(item.marks, cast(list[Any], raw), strict=True)
-    return {m: b.strip() for m, b in pairs if isinstance(b, str) and b.strip()}
+    free = [m for m in where if m not in taken]
+    word = answer.word.casefold()
+    if not word:
+        return answer.id if answer.id in free else None
+    if answer.id in free and _as_written(where[answer.id]).casefold() == word:
+        return answer.id
+    same = [m for m in free if _as_written(where[m]).casefold() == word]
+    return min(same, key=lambda m: abs(m - answer.id)) if same else None
 
 
 def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
-    """The model's items, made to cover each mark exactly once.
+    """The model's answers as items to learn, each mark in exactly one.
 
-    A malformed item or an unknown mark id is dropped; a mark claimed twice
-    stays with the first item; an item left with no marks goes; a mark no
-    item covers becomes a word item of its own, as written.
+    Each answer names a mark (``id`` and the ``word`` written there), its
+    dictionary form (``base``), the ``item`` it belongs to and a ``gloss``.
+    A malformed answer, or one naming no free mark, is dropped; a mark no
+    answer covers becomes a word item of its own, as written. Marks of one
+    sentence with the same item make one item.
 
-    An item must hold the dictionary form (``base``) of each word it covers:
-    "look forward to doing something" for a mark on "seeing" is a frame
-    around the word, not its item. A mark whose base the text lacks leaves
-    the item and becomes that base word; the item keeps the marks it holds.
-    An answer whose every base is the word as written gave no dictionary
-    forms (gemini-3.5-flash-lite: "going" for "go out"), so its bases free
-    nothing. One expression given once per mark in a sentence comes back
-    together.
+    An item must hold the word marked, as written or in its dictionary form
+    ("broken" holds a mark on "broken" whose base is "break"): "look forward
+    to doing something" for a mark on "seeing" is a frame around the word,
+    not its item, so that mark becomes "see" (with no gloss). An answer
+    whose every base is the word as written gave no dictionary forms
+    (gemini-3.5-flash-lite: "going" for "go out"), so its bases free nothing.
     """
     where = {
         mark.id: (number, sentence, mark)
@@ -134,70 +154,64 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
         for mark in sentence.marks
     }
     order = {mark_id: i for i, mark_id in enumerate(where)}
-    parsed: list[tuple[Item, dict[int, str]]] = []
+    answers: list[tuple[int, Answer]] = []
+    taken: set[int] = set()
     for entry in raw:
         try:
-            item = Item.model_validate(entry)
+            answer = Answer.model_validate(entry)
         except ValidationError as exc:
-            logger.warning(f"Ignoring a malformed item {entry!r}: {exc}")
+            logger.warning(f"Ignoring a malformed answer {entry!r}: {exc}")
             continue
-        parsed.append((item, _bases(entry, item)))
-    if not _gives_dictionary_forms(parsed, where):
-        parsed = [(item, {}) for item, _ in parsed]
-    found: list[Item] = []
-    taken: set[int] = set()
-    for item, bases in parsed:
-        marks = [m for m in dict.fromkeys(item.marks) if m in where and m not in taken]
-        taken.update(marks)
-        found += _held_and_freed(item.model_copy(update={"marks": marks}), bases)
-    found += [
-        Item(text=_as_written(place), kind="word", marks=[mark_id], sentence=0)
-        for mark_id, place in where.items()
-        if mark_id not in taken
-    ]
+        mark_id = _mark_of(answer, where, taken)
+        if mark_id is None:
+            logger.warning(f"Ignoring an answer for no free mark: {entry!r}")
+            continue
+        if mark_id != answer.id:
+            logger.info(f"Answer for mark {answer.id} is mark {mark_id}'s")
+        taken.add(mark_id)
+        answers.append((mark_id, answer))
+    judge = any(
+        answer.base.casefold() != _as_written(where[m]).casefold()
+        for m, answer in answers
+        if answer.base
+    )
     items: list[Item] = []
-    for item in found:
-        # The sentence follows the marks, whatever number the model gave.
-        number = where[item.marks[0]][0]
-        same = next(
-            (
-                k
-                for k in items
-                if k.sentence == number and k.text.casefold() == item.text.casefold()
-            ),
-            None,
-        )
-        if same:
-            same.marks = sorted([*same.marks, *item.marks], key=order.__getitem__)
-        else:
-            items.append(item.model_copy(update={"sentence": number}))
+    for mark_id, answer in answers:
+        text, gloss = answer.item, answer.gloss
+        held = (answer.base, _as_written(where[mark_id]))
+        if (
+            judge
+            and answer.base
+            and not any(form.casefold() in text.casefold() for form in held)
+        ):
+            logger.info(f"{text!r} lacks the marked {answer.base!r}")
+            text, gloss = answer.base, ""
+        _add(items, text, mark_id, where[mark_id][0], gloss, order)
+    for mark_id, place in where.items():
+        if mark_id not in taken:
+            _add(items, _as_written(place), mark_id, place[0], "", order)
     return sorted(items, key=lambda item: order[item.marks[0]])
 
 
-def _gives_dictionary_forms(
-    parsed: list[tuple[Item, dict[int, str]]],
-    where: dict[int, tuple[int, MarkedSentence, Mark]],
-) -> bool:
-    """Whether some base differs from its word as written, so bases can judge items."""
-    return any(
-        base.casefold() != _as_written(where[m]).casefold()
-        for _, bases in parsed
-        for m, base in bases.items()
-        if m in where
+def _add(
+    items: list[Item],
+    text: str,
+    mark_id: int,
+    sentence: int,
+    gloss: str,
+    order: dict[int, int],
+) -> None:
+    """Add a mark's item, joining an item of its sentence with the same text."""
+    for item in items:
+        if item.sentence == sentence and item.text.casefold() == text.casefold():
+            item.marks = sorted([*item.marks, mark_id], key=order.__getitem__)
+            item.gloss = item.gloss or gloss
+            return
+    items.append(
+        Item(
+            text=text, kind=_kind(text), marks=[mark_id], sentence=sentence, gloss=gloss
+        )
     )
-
-
-def _held_and_freed(item: Item, bases: dict[int, str]) -> list[Item]:
-    """The item with the marks its text holds, and a base word for each other."""
-    text = item.text.casefold()
-    freed = [m for m in item.marks if m in bases and bases[m].casefold() not in text]
-    if freed:
-        logger.info(f"{item.text!r} lacks the marked {[bases[m] for m in freed]}")
-    held = [m for m in item.marks if m not in freed]
-    out = [item.model_copy(update={"marks": held})] if held else []
-    return out + [
-        Item(text=bases[m], kind="word", marks=[m], sentence=0) for m in freed
-    ]
 
 
 async def sort_marks(
@@ -210,7 +224,7 @@ async def sort_marks(
 ) -> list[Item]:
     """What to learn from the marks in ``sentences``, one item per card.
 
-    :raises BadAnswer: the model's answer isn't a JSON list of items.
+    :raises BadAnswer: the model's answer isn't a JSON list of answers per mark.
     """
     gloss = target if is_monolingual(native, target) else native
     gloss_line = f"Gloss language: {gloss.value}"

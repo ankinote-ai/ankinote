@@ -115,6 +115,21 @@ as Anki does. Read the facts, not only the screens.
 Another card kind needs its own `check` in the script and its own item
 set.
 
+### Sorting marks (From text)
+
+The reading sorter (`src/ankinote/reading/prompts/sort.md` and `settle` in
+`sorter.py`) has its own script,
+[`scripts/check_sort.py`](scripts/check_sort.py): one call per run sorts
+every sentence of
+[`assets/reading-sort-english-chinese.json`](assets/reading-sort-english-chinese.json)
+(marks with their accepted items as regexes; `test` sentences are mostly the
+prompt's own examples, `holdout` ones are not) and grades the item each mark
+lands in, the word/phrase kind and the gloss. Each run's raw answer is
+saved; read it when a mark lands wrong, since `settle` can hide or cause the
+error. Run 3 runs on each of the four tested providers after any change
+to either file; it is one call per run, so the main-provider-first order
+above doesn't apply.
+
 ## Done
 
 The main provider is nearly done when it has no `errors`, `holdout` is no

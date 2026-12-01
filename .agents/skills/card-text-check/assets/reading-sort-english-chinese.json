@@ -1,0 +1,69 @@
+{"sentences": [
+ {"group": "test", "text": "We'll figure it out tomorrow.", "marks": [
+   {"word": "figure", "accept": ["figure (it |something )?out"]}]},
+ {"group": "test", "text": "Nobody was buying it, so he changed his story.", "marks": [
+   {"word": "buying", "accept": ["buy it", "buy (something|that)"]}]},
+ {"group": "test", "text": "The manager tried to talk them into staying.", "marks": [
+   {"word": "talk", "accept": ["talk (someone )?into( doing)?( something)?"]},
+   {"word": "into", "accept": ["talk (someone )?into( doing)?( something)?"]},
+   {"word": "staying", "accept": ["stay"]}]},
+ {"group": "test", "text": "We need to cut costs before the end of the year.", "marks": [
+   {"word": "costs", "accept": ["cost"]}]},
+ {"group": "test", "text": "She handed in her notice and left the company.", "marks": [
+   {"word": "handed", "accept": ["hand in( something| one's notice| your notice| notice)?", "hand (something )?in"]},
+   {"word": "left", "accept": ["leave"]}]},
+ {"group": "test", "text": "I didn't feel like going out last night.", "marks": [
+   {"word": "feel", "accept": ["feel like( doing something| something)?"]},
+   {"word": "going", "accept": ["go out"]}]},
+ {"group": "test", "text": "I'm looking forward to seeing you again.", "marks": [
+   {"word": "looking", "accept": ["look forward to( doing something| something)?"]},
+   {"word": "seeing", "accept": ["see"]}]},
+ {"group": "test", "text": "Don't let me down this time.", "marks": [
+   {"word": "let", "accept": ["let (someone )?down"]},
+   {"word": "down", "accept": ["let (someone )?down"]}]},
+ {"group": "test", "text": "I can't help falling in love with this city.", "marks": [
+   {"word": "help", "accept": ["can't help( doing something| something)?"]},
+   {"word": "falling", "accept": ["fall in love( with (someone|something))?"]}]},
+ {"group": "test", "text": "He lent me his car, which was really kind.", "marks": [
+   {"word": "lent", "accept": ["lend"]},
+   {"word": "kind", "accept": ["kind"]}]},
+ {"group": "test", "text": "The children took after their mother.", "marks": [
+   {"word": "children", "accept": ["child"]},
+   {"word": "took", "accept": ["take after( someone)?"]}]},
+ {"group": "test", "text": "She ran into an old friend at the station.", "marks": [
+   {"word": "ran", "accept": ["run into( someone)?"]}]},
+ {"group": "test", "text": "It's raining cats and dogs, so let's stay in.", "marks": [
+   {"word": "raining", "accept": ["rain(ing)? cats and dogs"]},
+   {"word": "cats", "accept": ["rain(ing)? cats and dogs"]},
+   {"word": "dogs", "accept": ["rain(ing)? cats and dogs"]},
+   {"word": "stay", "accept": ["stay in"]}]},
+ {"group": "test", "text": "The plan fell through at the last minute.", "marks": [
+   {"word": "fell", "accept": ["fall through"]},
+   {"word": "last", "accept": ["(at )?the last minute", "last minute", "last-minute", "last"]}]},
+ {"group": "test", "text": "He is used to getting up early.", "marks": [
+   {"word": "used", "accept": ["(be )?used to( doing something| something)?", "get used to( doing something)?"]},
+   {"word": "getting", "accept": ["get up"]},
+   {"word": "early", "accept": ["early"]}]},
+ {"group": "holdout", "text": "She insisted on paying for dinner.", "marks": [
+   {"word": "insisted", "accept": ["insist on( doing something| something)?"]},
+   {"word": "paying", "accept": ["pay( for something)?"]}]},
+ {"group": "holdout", "text": "They ended up sleeping at the airport.", "marks": [
+   {"word": "ended", "accept": ["end up( doing something| somewhere)?"]},
+   {"word": "sleeping", "accept": ["sleep"]},
+   {"word": "airport", "accept": ["airport"]}]},
+ {"group": "holdout", "text": "I'm thinking of giving up sugar.", "marks": [
+   {"word": "thinking", "accept": ["think (of|about)( doing something| something)?"]},
+   {"word": "giving", "accept": ["give up( something| doing something)?", "give (something )?up"]}]},
+ {"group": "holdout", "text": "He kept on talking about his trip.", "marks": [
+   {"word": "kept", "accept": ["keep on( doing something)?", "keep( doing something)?"]},
+   {"word": "talking", "accept": ["talk( about something)?"]},
+   {"word": "trip", "accept": ["trip"]}]},
+ {"group": "holdout", "text": "We got rid of the broken chairs.", "marks": [
+   {"word": "rid", "accept": ["get rid of( something| someone)?", "rid"]},
+   {"word": "broken", "accept": ["broken", "break"]},
+   {"word": "chairs", "accept": ["chair"]}]},
+ {"group": "holdout", "text": "She burst out laughing when she saw it.", "marks": [
+   {"word": "burst", "accept": ["burst out( laughing| doing something)?"]},
+   {"word": "laughing", "accept": ["laugh", "burst out laughing"]},
+   {"word": "saw", "accept": ["see"]}]}
+]}
