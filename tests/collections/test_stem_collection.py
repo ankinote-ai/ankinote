@@ -212,6 +212,33 @@ async def test_an_empty_key_the_type_lacks_is_dropped(extra):
     assert card == CARDS[0]
 
 
+@pytest.mark.parametrize(
+    "written", [r"\(B_i\)", r"\[B_i\]", "$B_i$", "$$B_i$$", r" \( B_i \) "]
+)
+def test_a_formula_or_symbol_in_its_own_delimiters_is_unwrapped(written):
+    # The card wraps both itself; a model's own delimiters broke MathJax.
+    card = FormulaModel(
+        front="Bayes?",
+        tags=["Math", "Probability"],
+        latex=written,
+        meaning="Posterior.",
+        variables=[Variable(symbol=written, description="A hypothesis.")],
+    )
+    assert card.latex == "B_i"
+    assert card.variables[0].symbol == "B_i"
+
+
+def test_delimiters_inside_a_formula_are_kept():
+    latex = r"\begin{cases} a \\[4pt] b \end{cases}"
+    assert Variable(symbol=r"\(x\) and \(y\)", description="d").symbol == (
+        r"\(x\) and \(y\)"
+    )
+    card = FormulaModel(
+        front="Cases?", tags=["Math", "Algebra"], latex=latex, meaning="Two cases."
+    )
+    assert card.latex == latex
+
+
 async def test_a_key_the_type_lacks_with_content_is_still_refused():
     answer = json.dumps({**json.loads(CARDS[0].model_dump_json()), "latex": "E=mc^2"})
     service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))

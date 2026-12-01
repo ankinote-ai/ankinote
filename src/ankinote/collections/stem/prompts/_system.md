@@ -1,6 +1,6 @@
 # Language
 
-Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Never mix languages. Two exceptions, always in English whatever the input language: the tags, and image_description (labels in a generated diagram come out best in English).
+Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Chinese input that contains English terms, names or abbreviations is Chinese input. Never mix languages. Two exceptions, always in English whatever the input language: the tags, and image_description (labels in a generated diagram come out best in English).
 
 # Formatting
 

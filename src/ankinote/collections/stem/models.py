@@ -1,9 +1,16 @@
 """Independent STEM generation schemas and their Anki storage fields."""
 
+import re
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+)
 
 from ankinote.collections.editing import Form, Lines, Rows, Text
 
@@ -26,8 +33,28 @@ class CardContent(BaseModel):
     image_description: str | None = None
 
 
+# One formula wrapped whole in its own delimiters; inner ones (`\\[4pt]`) stay.
+_WRAPPED = re.compile(
+    r"\\\((?P<a>(?:(?!\\[()]).)*)\\\)"
+    r"|\\\[(?P<b>(?:(?!\\[\[\]]).)*)\\\]"
+    r"|\$\$(?P<c>[^$]*)\$\$|\$(?P<d>[^$]*)\$",
+    re.DOTALL,
+)
+
+
+def _unwrapped(latex: str) -> str:
+    """``latex`` without delimiters around it: the card adds its own."""
+    match = _WRAPPED.fullmatch(latex.strip())
+    if not match:
+        return latex
+    return next(group for group in match.groups() if group is not None).strip()
+
+
+type Latex = Annotated[str, AfterValidator(_unwrapped)]
+
+
 class Variable(BaseModel):
-    symbol: str
+    symbol: Latex
     description: str
 
 
@@ -39,7 +66,7 @@ class ConceptModel(CardContent):
 
 class FormulaModel(CardContent):
     card_type: Literal[CardType.FORMULA] = CardType.FORMULA
-    latex: str = Field(min_length=1)
+    latex: Annotated[Latex, Field(min_length=1)]
     meaning: str = Field(min_length=1)
     variables: list[Variable] = Field(default_factory=list)
     conditions: str = ""
