@@ -107,8 +107,9 @@ card should report) and STEM cards (`kind: "stem"`, `card_type`, `lang`
 `zh` or `en` for the language the card must be in; no `--pair`; 10 items
 per card type, `stem-<type>.json`; `--stem-thinking high` overrides the
 thinking level the app sends). STEM checks make no diagrams. STEM output
-keeps each card's rendered fields as `html`; read the facts, not only the
-screens.
+keeps each card's rendered fields as `html`;
+[`scripts/stem_cards_page.py`](scripts/stem_cards_page.py) shows the cards
+as Anki does. Read the facts, not only the screens.
 Another card kind needs its own `check` in the script and its own item
 set.
 

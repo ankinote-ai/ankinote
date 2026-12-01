@@ -499,6 +499,34 @@ Progress:
     DeepSeek in length, a table on Le Chatelier, 3 of 5 diagrams. So
     DeepSeek asks for diagrams far more often than the others. Concept
     cards are done.
+  - Lessons for formula, procedure and example cards, from the concept
+    check (delete once every STEM type is done):
+    - Item set before the first round: 10 items, about 6 Chinese (some
+      mixed with English terms) and 4 English, 3 `holdout`, 3 `sentinel`,
+      and one item that doesn't suit the type (a formula card for "TCP
+      三次握手"). Rounds ×2 first, ×3 last, no diagrams; other providers 5
+      items once.
+    - Rules for all four types go in `_system.md`; numbers and
+      type-specific rules in the type's own file. After a `_system.md`
+      change, run the concept sentinels once (`stem-concept.json
+      --sentinels --runs 1`). Never name another type's field in
+      `_system.md`: "except `latex`" made DeepSeek add `"latex": ""` to a
+      concept card.
+    - Give each long field a cap in words and Chinese characters, tables
+      and formulas included. Without one, English concept detail ran
+      1,200–1,500 characters; with it, half. A cap costs tables (13 of 20
+      → 7 of 29): accepted.
+    - Wrong facts sat in side remarks (contrasts, causes, history). The
+      `_system.md` rule "only what you are sure is correct, only what the
+      card asks" removed them; `high` thinking did not. Read the facts:
+      recompute every example answer, check each formula's conditions and
+      variables, and a procedure's step order.
+    - Markdown needs no coaxing (tables, lists, code, `\(…\)`; never `$`).
+      Read the rendered cards: `scripts/stem_cards_page.py` puts the
+      check's cards through the real templates into one page.
+    - Front: plain text, a follow-up question allowed (user).
+    - DeepSeek on commandcode thinks by default (the app sends no level
+      to a custom endpoint): about 500 reasoning tokens a card.
 
 ### 2. Pick words from a text (web)
 
