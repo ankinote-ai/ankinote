@@ -72,15 +72,27 @@ Decided 2026-12-01 (user): these steps first, in this order, **one per
 session**. 1.4.0 ships what Next 1–4 built (card text checks, From text,
 the top-level deck name, English → English beta).
 
-1. [ ] **Compatibility check** against the
+1. [x] **Compatibility check** against the
    [compatibility rules](plans/upgrade-compatibility.md#compatibility-rules),
-   on everything changed since v1.3.3: `settings.json` (`deck_root`, the
-   refused language pairs), note fields and templates (STEM prose fields
-   now Markdown shown as HTML), `--json` output and jsonl input, the `anki`
-   pin. Run it, not only read it: v1.3.3 and this version on one config, so
-   the older one reads and saves what the newer one wrote. The rules allow
-   breaking changes only in a major release; refusing German, French and
-   Korean pairs needs a decision here or in step 4.
+   on everything changed since v1.3.3 (done 2026-12-01; v1.3.3 from PyPI
+   and this version on one config). `settings.json`: v1.3.3's file reads
+   as `deck_root` `AINote`; v1.3.3 reads, saves and keeps a `deck_root`
+   the newer one wrote. A pair saved by v1.3.3 that is no longer offered
+   (Chinese → Japanese, German → English): the CLI exits 2 with the usage
+   error, web generation answers 409 `language_pair`, `/api/languages`
+   still returns the saved pair so the Languages page asks again, and
+   v1.3.3 still reads the file afterwards. Note types: fields and
+   templates unchanged except added CSS; the `anki` pin and `--json` /
+   jsonl keys unchanged (monolingual output is a new pair, not a changed
+   one). Found: (a) more is refused than German, French and Korean: every
+   target but English (English → Spanish, Chinese → Japanese and the rest);
+   (b) a STEM front with `<`, `&`, `a*b*c`, `__init__` or a leading `#` /
+   `1.` renders differently as Markdown, so an older note with such a front
+   isn't matched when the same front is made again (a second note, not an
+   update; accepted); (c) v1.3.3 finds notes by deck, the new one by note
+   type, so a cached older CLI after a deck rename neither finds the moved
+   cards nor writes into the renamed deck. Refusing pairs is a breaking
+   change in a minor release: decide in step 4.
 2. [ ] **`ankinote-cli` skill** (`src/ankinote/skills/ankinote-cli/`)
    matches the CLI since v1.3.3: the top-level deck name, the refused pairs'
    usage error, English → English, anything else the CLI changed.
@@ -89,12 +101,17 @@ the top-level deck name, English → English beta).
    open numbers (FSRS daily new cards, learning steps) and its stale
    `deck-root` line.
 4. [ ] **Release notes, "Before you upgrade"**: draft it, then go through
-   it with the user before releasing. Known: German, French and Korean
-   pairs refused (choose again); Spanish audio now Latin American, was
-   Spain's; OpenAI speech asks for the variety's accent; new installs file
-   cards under `AnkiNote`, older ones keep `AINote`; with Anki Desktop,
-   rename the old deck in Anki before changing the name; a cached older CLI
-   still writes into `AINote::…`; and whatever steps 1–3 find.
+   it with the user before releasing. Known: only English can be learned
+   now, explained in Chinese (Simplified, Traditional), Japanese, Spanish
+   or English; every other pair is refused (choose again), including
+   German, French and Korean as native languages; whether that ships in a
+   minor release (the rules say major) is decided here; Spanish audio now
+   Latin American, was Spain's (moot while Spanish isn't a target?); OpenAI
+   speech asks for the variety's accent; new installs file cards under
+   `AnkiNote`, older ones keep `AINote`; with Anki Desktop, rename the old
+   deck in Anki before changing the name; a cached older CLI still writes
+   into `AINote::…` and doesn't find cards moved to the renamed deck; and
+   whatever steps 2–3 find.
 5. [ ] `make release part=minor`.
 
 After the release: the STEM photo smoke test (3–4 pictures through example
