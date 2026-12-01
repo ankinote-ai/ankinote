@@ -6,6 +6,7 @@ from ankinote.consts import (
     LANGUAGE_PAIRS,
     MONOLINGUAL_TARGETS,
     NATIVE_NOTES,
+    SENTENCE_NOTES,
     TARGET_LANGUAGES,
     VARIETIES,
     Language,
@@ -15,6 +16,7 @@ from ankinote.consts import (
     native_languages,
     native_note_line,
     offered_targets,
+    sentence_note_line,
     target_language_line,
 )
 
@@ -198,6 +200,22 @@ def test_a_note_names_its_list_mark(native: Language, mark: str) -> None:
 
 def test_a_native_language_without_a_note_gets_no_line() -> None:
     assert native_note_line(Language.GERMAN) is None
+
+
+def test_every_bilingual_native_offered_has_a_sentence_note() -> None:
+    bilingual = {
+        native
+        for native, targets in LANGUAGE_PAIRS.items()
+        if any(target != native for target in targets)
+    }
+    assert bilingual <= set(SENTENCE_NOTES)
+
+
+def test_a_sentence_note_line_names_its_native_language() -> None:
+    line = sentence_note_line(Language.JAPANESE)
+    assert line is not None
+    assert line.startswith("Native-language note (Japanese): Japanese puts the verb")
+    assert sentence_note_line(Language.GERMAN) is None
 
 
 @pytest.mark.parametrize(

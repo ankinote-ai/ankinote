@@ -319,7 +319,9 @@ Progress:
 - Order after that (user, 2026-12-01): native-language notes (below), then
   the last round again for each native language learning English (Chinese,
   Japanese, Spanish; English → English has no note), then phrase and
-  sentence cards, then target languages added back one at a time,
+  sentence cards, then the STEM check (reordered 2026-12-01, user: before
+  any target language comes back, and after Next 2 and 3), then target
+  languages added back one at a time,
   Japanese, Korean, Spanish and Chinese first, each for Chinese and English
   speakers only (Chinese for English speakers). German and French later.
 - [x] Native-language notes and cross-language sentinels (decided and
@@ -400,8 +402,10 @@ Progress:
   "let alone" sense in every language → 0, definitions as capitalized
   sentences (59/60 → 0), translations written as explanations, hints
   giving the phrase away ("开头是 as", 6 → 0), hooks restating the meaning
-  (about half → none). go on holiday → go on vacation, reported as
-  `corrected` so the learner can keep the British phrase (user, 2026-12-01).
+  (about half → none). A British phrase keeps its card ("go on holiday",
+  9/9), the American one first in `confusions`, nothing reported (user,
+  2026-12-01, changed the same day from go on vacation + `corrected`; word
+  cards still get the American spelling).
 - Decided (user, 2026-12-01): **no false-friend rule on phrase cards**; word
   cards keep theirs. Few phrases have one (brush up on, at home, take out,
   in a pinch); asked for one, every wording made models invent them
@@ -418,12 +422,73 @@ Progress:
   with "really turns me on" (DeepSeek 3/3, OpenAI, Haiku); make up's
   "making up every morning"; Japanese "used to" as "to did …" (2/3); joined
   phrasal verbs sometimes highlighted per part ("ran", "out of").
-- Then sentence cards.
-- Later, to discuss: word cards with a context sentence (the sense met in a
-  text) deserve their own card-making flow in the web app, designed for
-  that case rather than the `[bracket]` syntax on the Generate page.
+- [x] English sentence cards for Chinese, Japanese and Spanish speakers
+  (2026-12-01). They stay a production card (front: the native-language
+  translation; back: the sentence as typed, audio, key phrases, notes):
+  saying the whole sentence from its translation helps speaking (user, from
+  their own practice). Built like the word cards (user): English got its
+  own sentence prompt (`sentence/prompts/english.md`), and each native
+  language a user-message line (`consts.SENTENCE_NOTES`: where its word
+  order and grammar differ from English, no examples). New item sets
+  `english-{chinese,japanese,spanish}-native-sentence.json` (30, 15, 15;
+  7 shared) and a sentence `check` in the script. First round → last
+  (DeepSeek 30 × 3 and 15 × 3 × 2, no errors):
+  - `notes`: from textbook restating ("lose 的过去式是 lost", "last Friday は
+    先週の金曜日") to the mistakes that native speaker makes saying it back,
+    word order first: because-first and because + so, there are, indirect
+    question order, by vs until, the negative-question answer (Japanese was
+    explained backwards once, now right on all providers), tener años,
+    desde hace + present perfect (2/2 missed → caught), people say.
+    Made-up American/British notes gone.
+  - `phrases`: dictionary forms and frames (be … years old, have known
+    someone since …) instead of single words, "two books", "my uncle".
+  - A British sentence stays as typed; one note gives the American words,
+    no `input_issues` (user). Still reported about 1 in 4 (DeepSeek and
+    Haiku): accepted, the card itself is unchanged.
+  - Other providers, every item once: no errors; Haiku writes the most
+    notes, OpenAI the fewest (no notes on 12 of 30 Chinese cards, missing
+    I don't think, although, actually); Haiku did not copy the Japanese
+    line's はい.
+  - Left, accepted (user): DeepSeek fills all 3 notes, the third often
+    weak or a made-up slip ("she was a sick", "the my mobile"); time and
+    place phrases ("near the station", "last night"); the Spanish
+    translation of the British sentence in Spain's words ("Dejé mi móvil
+    en el piso"; piso is "floor" in much of Latin America); Japanese
+    "フラット" for flat.
+- Decided (user, 2026-12-01): `user_notes` ("My notes") stays on all three
+  language note types. Generation never fills it and the user never used
+  it, but it is hidden while empty, and removing a field needs a migration
+  and a full AnkiWeb sync.
 
-### 2. Monolingual cards: release
+### 2. Pick words from a text (web)
+
+Decided 2026-12-01 (user's idea), after the sentence card check and, by
+the user's reorder the same day, before the monolingual release; replaces
+"a card-making flow of its own for word cards with a context sentence".
+
+- The user pastes a sentence, a paragraph, or half a sentence. The page
+  shows it as a row of word tiles; tapping a tile picks a word, picking
+  several (adjacent or not, "raise … up") picks a phrase. Each pick becomes
+  a word or phrase card (one tile a word, several a phrase; the user can
+  change it), made from that word and the sentence it stands in.
+- Nearly all frontend: word and phrase cards already take a context
+  sentence (`word/prompts/context.md`, the phrase one likewise), explain
+  only the sense used there, and put the sentence, exactly as written, as
+  the first example; parts joined with " … " work already. Only the
+  sentence holding the pick is sent as context, not the whole paragraph.
+  Splitting words and sentences: the browser's `Intl.Segmenter`, which also
+  covers Chinese and Japanese when those targets come back.
+- A separate input mode on the Generate page, no new note type (so no
+  compatibility work); the `[bracket]` syntax stays for typed lines.
+  Sentence cards stay a card type of their own.
+- Several picks from one text are generated together. Web only: the CLI
+  already takes one context per item (`batch --format jsonl`), so an agent
+  that reads the text picks the words itself.
+- Later, to discuss: a photo turned into the text (photo input was dropped
+  for language cards because an agent covers it; in this flow it fits
+  better).
+
+### 3. Monolingual cards: release
 
 English → English word and phrase cards (beta,
 [#4](https://github.com/ankinote-ai/ankinote/issues/4), asked for in

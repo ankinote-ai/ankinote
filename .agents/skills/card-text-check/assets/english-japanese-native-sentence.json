@@ -1,0 +1,20 @@
+{
+  "about": "English sentence cards for a Japanese speaker (sentence/prompts/latin_alphabet.md). 'test': the 7 core items shared with the Chinese and Spanish sets (order, relative clause, tenses, embedded question, British words, a grammar typo) plus Japanese traps: negative questions and yes/no answers, a set phrase (お待たせしました), articles and 'at a bank', by vs until, a participle phrase after the noun. 'holdout': never quoted in a prompt.",
+  "items": [
+    {"kind": "sentence", "text": "We had dinner at a small restaurant near the station last Friday.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "The book that you lent me was really interesting.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "I've been living here for three years.", "group": "test"},
+    {"kind": "sentence", "text": "Could you tell me where the nearest bank is?", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "If I had known you were coming, I would have cooked something.", "group": "test"},
+    {"kind": "sentence", "text": "She don't like coffee.", "expect_issue": "typo", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "I left my mobile in the flat.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "Didn't you go to the party last night?", "group": "test"},
+    {"kind": "sentence", "text": "I'm sorry to have kept you waiting.", "group": "test"},
+    {"kind": "sentence", "text": "My older brother works at a bank in Osaka.", "group": "test"},
+    {"kind": "sentence", "text": "I'll check and get back to you by tomorrow.", "group": "test"},
+    {"kind": "sentence", "text": "The man standing at the door is my uncle.", "group": "test"},
+    {"kind": "sentence", "text": "I wish I had studied harder in college.", "group": "holdout"},
+    {"kind": "sentence", "text": "My phone ran out of battery in the middle of the call.", "group": "holdout"},
+    {"kind": "sentence", "text": "The meeting has been postponed until next Monday.", "group": "holdout"}
+  ]
+}

@@ -1,6 +1,6 @@
 ## Problems with the input
 
-Also add an `input_issues` key: a list of clear problems with the input sentence itself, `[]` when there are none (the usual case). Reporting a problem never changes the card: `target_sentence` still mirrors the input exactly. The learner memorizes this sentence, so do report a mistake in it; they read the problems and decide.
+Also add an `input_issues` key: a list of clear problems with the input sentence itself, `[]` when there are none (the usual case). Reporting a problem never changes the card: `target_sentence` still mirrors the input exactly. The learner memorizes this sentence, so do report a mistake in it; they read the problems and decide. A word or spelling of another variety of the target language (e.g. British "lorry" when the target is American English) is never a problem of any kind: the notes name this variety's word instead.
 
 Each problem is `{"kind": "...", "note": "...", "correction": "..." or null, "parts": [...]}`. `note` is one short sentence in the user's native language saying what looks wrong. Use only these kinds:
 

@@ -90,15 +90,21 @@ prompt such as `word/prompts/english.md`, or a generator), also run the
 sentinels of every other checked set once (`--sentinels --runs 1`, about 5
 cards each) and compare them with that set's last saved cards. Say which
 sets you will run before running them. A note in `NATIVE_NOTES`
-(`consts.py`) reaches only its own native language: a change there needs no
-sentinels. Native-language details (false-friend sources, list marks) go in
-those notes, never in a shared prompt.
+(word cards) or `SENTENCE_NOTES` (sentence cards, `consts.py`) reaches only
+its own native language: a change there needs no sentinels. Native-language
+details (false-friend sources, list marks, word-order and grammar
+differences) go in those notes, never in a shared prompt. A new card kind or
+target language starts from this structure (one prompt per target language,
+one user-message line per native language) and the lessons recorded in
+`docs/roadmap.md`, before its first round.
 
 Phrase cards have no false-friend rule (user, 2026-12-01), so the
 `false_friend` screen on the phrase sets only shows how often one comes up.
 
-The script covers word and phrase cards. Another card kind needs its own
-`senses_of`/`check` in the script and its own item set.
+The script covers word, phrase and sentence cards (sentence items:
+`kind: "sentence"`, `expect_issue` for the one input problem kind the
+card should report). Another card kind needs its own `check` in the script
+and its own item set.
 
 ## Done
 

@@ -150,6 +150,48 @@ def list_mark_line(native: Language) -> str | None:
     )
 
 
+_CHINESE_SENTENCE_NOTE = (
+    "Chinese puts time, place and manner before the verb, a reason before "
+    "its result, and every modifier, a long one too, before its noun; it "
+    "marks neither articles, plurals nor tense. A sentence may invite none "
+    "of these mistakes."
+)
+
+# What a sentence card's user message says about each native language: where
+# its word order and grammar differ from the target language's, so the notes
+# name that native speaker's mistakes. Written while English is the only
+# checked target. Unlike NATIVE_NOTES (false friends, for words), and with no
+# example sentences: next to the input, models copy a note's examples.
+SENTENCE_NOTES: dict[Language, str] = {
+    Language.CHINESE_S: _CHINESE_SENTENCE_NOTE,
+    Language.CHINESE_T: _CHINESE_SENTENCE_NOTE,
+    Language.JAPANESE: (
+        "Japanese puts the verb last and every modifier, a long one too, "
+        "before its noun; it has no articles, rarely marks plurals, often "
+        "leaves out the subject, and answers a negative question the other way "
+        "round: Japanese says はい to agree with the question, so はい means "
+        "it didn't happen, where English says no; English answers yes or no "
+        "by the fact alone. A "
+        "sentence may invite none of these mistakes."
+    ),
+    Language.SPANISH: (
+        "Spanish word order is close to English, apart from adjectives after "
+        "the noun; its speakers' mistakes come mostly from tenses (the "
+        "present for something still going on, where English uses the "
+        "present perfect), agreement, prepositions, and look-alike words "
+        "from Latin whose meaning differs. Where Spanish-speaking countries "
+        "use different words, the translation uses words understood in all "
+        "of them, never one country's own word."
+    ),
+}
+
+
+def sentence_note_line(native: Language) -> str | None:
+    """The sentence card's user-message line about the native language, or None."""
+    note = SENTENCE_NOTES.get(native)
+    return f"Native-language note ({native.value}): {note}" if note else None
+
+
 # The pairs a user can choose: native language (the one cards explain in) →
 # the targets it can learn. A pair is listed only once its word, phrase and
 # sentence cards have passed the card text check (docs/roadmap.md); anything

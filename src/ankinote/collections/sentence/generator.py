@@ -12,7 +12,7 @@ from ankinote.collections.common import (
     synthesize_all,
     with_input_issues,
 )
-from ankinote.consts import Language, target_language_line
+from ankinote.consts import Language, sentence_note_line, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -33,7 +33,7 @@ class SentenceMediaFiles:
 
 
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
-    Language.ENGLISH: "latin_alphabet.md",
+    Language.ENGLISH: "english.md",
     Language.FRENCH: "latin_alphabet.md",
     Language.SPANISH: "latin_alphabet.md",
     Language.GERMAN: "latin_alphabet.md",
@@ -88,6 +88,8 @@ async def generate_sentence_data(
         f"{target_language_line(target_language)}\n"
         f"Native language: {native_language.value}"
     )
+    if note := sentence_note_line(native_language):
+        user_message += f"\n{note}"
 
     logger.info(
         f"Generating sentence data for '{target_sentence}' "

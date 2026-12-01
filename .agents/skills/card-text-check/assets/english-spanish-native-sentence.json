@@ -1,0 +1,20 @@
+{
+  "about": "English sentence cards for a Spanish speaker (sentence/prompts/latin_alphabet.md). 'test': the 7 core items shared with the Chinese and Japanese sets plus Spanish traps: false friends (embarrassed/embarazada, actually/actualmente; `false_friend` should not appear in the translation), age with 'be' (tener años), present perfect where Spanish uses the present (desde hace), plural 'people'. 'holdout': never quoted in a prompt.",
+  "items": [
+    {"kind": "sentence", "text": "We had dinner at a small restaurant near the station last Friday.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "The book that you lent me was really interesting.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "I've been living here for three years.", "group": "test"},
+    {"kind": "sentence", "text": "Could you tell me where the nearest bank is?", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "If I had known you were coming, I would have cooked something.", "group": "test"},
+    {"kind": "sentence", "text": "She don't like coffee.", "expect_issue": "typo", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "I left my mobile in the flat.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "I'm really embarrassed about what I said yesterday.", "false_friend": "embarazad", "group": "test"},
+    {"kind": "sentence", "text": "She is 25 years old.", "group": "test"},
+    {"kind": "sentence", "text": "I actually prefer tea.", "false_friend": "actualmente", "group": "test"},
+    {"kind": "sentence", "text": "We have known each other since we were kids.", "group": "test"},
+    {"kind": "sentence", "text": "People say that the food here is great.", "group": "test"},
+    {"kind": "sentence", "text": "I wish I had studied harder in college.", "group": "holdout"},
+    {"kind": "sentence", "text": "She asked me whether I had finished my homework.", "group": "holdout"},
+    {"kind": "sentence", "text": "Turn off the lights when you leave the room.", "group": "holdout"}
+  ]
+}

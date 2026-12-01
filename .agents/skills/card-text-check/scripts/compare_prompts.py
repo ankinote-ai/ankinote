@@ -1,4 +1,4 @@
-"""Generate word/phrase card text with a real model and compare two prompt versions.
+"""Generate word/phrase/sentence card text with a real model and compare two prompt versions.
 
 Text only: no pictures, no audio, no Anki. Each item is generated ``--runs``
 times with the prompts in the source tree ("new") and, with ``--baseline``,
@@ -33,6 +33,7 @@ from loguru import logger
 
 from ankinote.collections import common
 from ankinote.collections.phrase.collection import PhraseCollection
+from ankinote.collections.sentence.collection import SentenceCollection
 from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language
 from ankinote.services import ai
@@ -361,6 +362,60 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
     }
 
 
+def is_native(text: str, native: Language, target: Language) -> bool:
+    """Whether ``text`` looks written in the native language (see native_checks)."""
+    if native in {Language.CHINESE_S, Language.CHINESE_T, Language.KOREAN}:
+        return bool(CJK.search(text))
+    if native is Language.JAPANESE:
+        return bool(KANA.search(text)) or (len(text) <= 8 and bool(CJK.search(text)))
+    if {native, target} <= set(STOPWORDS):
+        return not CJK.search(text) and (
+            written_in(text) is not target or bool(STOPWORDS[native] & set(words(text)))
+        )
+    return True
+
+
+def check_sentence(card: dict, item: dict, native: Language, target: Language) -> dict:
+    """Screens for a sentence card: mirrored input, field language, phrase shape.
+
+    Notes and phrases may be empty; their count is shown, not judged. A
+    ``false_friend`` must not stand in the translation; ``expect_issue`` is
+    the one input problem kind the card should report (none when absent).
+    """
+    sentence = card["target_sentence"]
+    phrases = card.get("phrases") or []
+    notes = card.get("notes") or []
+    kinds = sorted({i["kind"] for i in card.get("input_issues") or []})
+    expected = [item["expect_issue"]] if item.get("expect_issue") else []
+    in_sentence = lambda p: p["phrase"].lower().rstrip(".") in sentence.lower()
+    result = {
+        "not_mirrored": sentence != item["text"],
+        "native_not_native": not is_native(card["native_sentence"], native, target),
+        "notes": len(notes),
+        "notes_not_native": sum(not is_native(n, native, target) for n in notes),
+        "notes_b1": sum("B1" in n or "B2" in n for n in notes),
+        "phrases": len(phrases),
+        "phrase_single_word": sum(len(words(p["phrase"])) < 2 for p in phrases),
+        # A phrase not found as written (a lemma such as "put off" for
+        # "putting off" counts here too: read those).
+        "phrase_not_in_sentence": sum(not in_sentence(p) for p in phrases),
+        # An example that repeats most of the sentence's words.
+        "example_copies": sum(
+            len(set(words(p["example"])) & set(words(sentence)))
+            >= 0.7 * len(set(words(sentence)))
+            for p in phrases
+        ),
+        "phrase_tr_not_native": sum(
+            not is_native(p["translation"], native, target) for p in phrases
+        ),
+        "issues": kinds,
+        "issue_wrong": kinds != expected,
+    }
+    if friend := item.get("false_friend"):
+        result["friend_translated"] = friend.lower() in card["native_sentence"].lower()
+    return result
+
+
 def check(
     kind: str,
     card: dict,
@@ -481,16 +536,20 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     }
     word_c = WordCollection(None, **shared, image_service=None)
     phrase_c = PhraseCollection(None, **shared)
+    sentence_c = SentenceCollection(None, **shared)
 
     async def one(item: dict) -> dict:
         kind, text, context = item["kind"], item["text"], item.get("context")
         out = {**item}
         async with sem:
-            collection = word_c if kind == "word" else phrase_c
             raw: list[str] = []
             RAW_ANSWERS.set(raw)
             try:
-                cards = await collection.generate_cards(text, context=context)
+                if kind == "sentence":
+                    cards = await sentence_c.generate_cards(text)
+                else:
+                    collection = word_c if kind == "word" else phrase_c
+                    cards = await collection.generate_cards(text, context=context)
             except Exception as exc:
                 return {**out, "error": str(exc)[:300], "raw": raw}
         dumped = [c.model.model_dump(exclude_none=True) for c in cards]
@@ -498,7 +557,11 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
             **out,
             "cards": dumped,
             "checks": [
-                check(kind, c, item, cefr, None if native is target else native, target)
+                check_sentence(c, item, native, target)
+                if kind == "sentence"
+                else check(
+                    kind, c, item, cefr, None if native is target else native, target
+                )
                 for c in dumped
             ],
         }
@@ -537,7 +600,46 @@ def summarize_native(rows: list[dict], checks: list[dict]) -> None:
         )
 
 
+def summarize_sentences(name: str, results: list[dict]) -> None:
+    counts = (
+        "not_mirrored", "native_not_native", "notes_not_native", "notes_b1",
+        "phrase_single_word", "phrase_not_in_sentence", "example_copies",
+        "phrase_tr_not_native", "issue_wrong",
+    )  # fmt: skip
+    for group in sorted({r.get("group", "test") for r in results}):
+        rows = [r for r in results if r.get("group", "test") == group]
+        checks = [c for r in rows for c in r.get("checks", [])]
+        n = max(1, len(checks))
+        print(
+            f"{name:9} {group:8} cards={len(checks):3} "
+            f"errors={sum('error' in r for r in rows)} "
+            f"notes_avg={sum(c['notes'] for c in checks) / n:.2f} "
+            f"phrases_avg={sum(c['phrases'] for c in checks) / n:.2f} "
+            + " ".join(f"{k}={sum(bool(c[k]) for c in checks)}" for k in counts)
+        )
+        wrong = Counter(
+            f"{r['text'][:30]}→{c['issues']}"
+            for r in rows
+            for c in r.get("checks", [])
+            if c["issue_wrong"]
+        )
+        if wrong:
+            print(f"{'':19}issue_wrong: {dict(wrong)}")
+        friends = [c for c in checks if "friend_translated" in c]
+        if friends:
+            print(
+                f"{'':19}false friend as translation="
+                f"{sum(c['friend_translated'] for c in friends)}/{len(friends)}"
+            )
+        for r in rows:
+            if "error" in r:
+                print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
+
+
 def summarize(name: str, results: list[dict]) -> None:
+    if results and results[0]["kind"] == "sentence":
+        summarize_sentences(name, results)
+        return
     for group in sorted({r.get("group", "test") for r in results}):
         rows = [r for r in results if r.get("group", "test") == group]
         checks = [c for r in rows for c in r.get("checks", [])]
@@ -638,8 +740,10 @@ async def main() -> None:
     native, target = (Language(part) for part in args.pair.split(":"))
     # English definitions are screened for any native language: simple
     # English helps a bilingual card too, though there it is only a hint.
-    cefr = load_cefr() if target is Language.ENGLISH else None
     items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
+    # Sentence cards have no definitions to screen.
+    sentences = all(item["kind"] == "sentence" for item in items)
+    cefr = load_cefr() if target is Language.ENGLISH and not sentences else None
     if args.sentinels:
         items = [item for item in items if item.get("sentinel")]
     args.out.mkdir(parents=True, exist_ok=True)

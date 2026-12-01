@@ -7,7 +7,7 @@
     {"kind": "phrase", "text": "make up", "verb": true, "group": "test"},
     {"kind": "phrase", "text": "used to", "group": "test"},
     {"kind": "phrase", "text": "pick up", "verb": true, "context": "Where did you pick up your English?", "group": "test"},
-    {"kind": "phrase", "text": "go on holiday", "verb": true, "expect_lemma": "go on vacation", "group": "test"},
+    {"kind": "phrase", "text": "go on holiday", "verb": true, "expect_lemma": "go on holiday", "group": "test"},
     {"kind": "phrase", "text": "look foward to", "verb": true, "expect_lemma": "look forward to", "group": "test"},
     {"kind": "phrase", "text": "brush up on", "verb": true, "false_friend": "ブラッシュアップ", "sentinel": true, "group": "test"},
     {"kind": "phrase", "text": "in a pinch", "false_friend": "ピンチ", "group": "test"},

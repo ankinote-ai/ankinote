@@ -9,7 +9,7 @@ from ankinote.collections.sentence.generator import SentenceGenerator
 from ankinote.collections.stem.generator import StemGenerator
 from ankinote.collections.stem.models import CardType
 from ankinote.collections.word.generator import WordGenerator
-from ankinote.consts import Language
+from ankinote.consts import Language, sentence_note_line
 from ankinote.services.ai import DISABLE_REASONING, TextMessage
 
 
@@ -426,6 +426,9 @@ async def test_sentence_generator_uses_unified_text_service():
     user_message = text_service.calls[0]["messages"][1]["content"]
     assert "Target sentence: This is a test." in user_message
     assert "Target language: English (US)\n" in user_message
+    assert user_message.endswith(sentence_note_line(Language.CHINESE_S))
+    system_prompt = text_service.calls[0]["messages"][0]["content"]
+    assert system_prompt.startswith("# English Sentence Anki Card Generation")
 
 
 @pytest.mark.asyncio

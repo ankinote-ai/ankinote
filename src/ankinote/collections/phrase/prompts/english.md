@@ -6,7 +6,7 @@ Goal: generate compact learning data for Anki cards for an English phrase (a phr
 
 Languages: `phrase`, `target_text`, example sentences, `usage_pattern`, and `associations` are in English. `native_text`, example translations, `production_hint`, `confusions`, and `etymology_or_memory` are written in the native language the user message names (`Native language:`), with any English words in them left untranslated and without quotation marks; never in English.
 
-English here is the variety the user message names in brackets after the language (e.g. `Target language: English (US)`: American English): every English string on the card uses its spelling, words, and usage. A phrase typed in another variety's spelling or wording gets the card for this variety's form when it has one (e.g. British "at the weekend" → "on the weekend" for American English), unless the user message says the spelling is as typed; say how the two differ in `confusions`, and report the change in `input_issues` as kind `"corrected"` with this variety's phrase as `correction`, though it is no misspelling, so the learner can keep the phrase as typed.
+English here is the variety the user message names in brackets after the language (e.g. `Target language: English (US)`: American English): every English string on the card uses its spelling, words, and usage. A phrase typed in another variety's spelling or wording (e.g. British "at the weekend" when the variety is American English) keeps its card: `phrase` and the examples use it as typed, and the first item in `confusions` gives this variety's phrase and says how the two differ. It is no mistake: never report it in `input_issues`.
 
 ```json
 {
