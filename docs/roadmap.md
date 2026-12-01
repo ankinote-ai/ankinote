@@ -459,6 +459,21 @@ Progress:
   language note types. Generation never fills it and the user never used
   it, but it is hidden while empty, and removing a field needs a migration
   and a full AnkiWeb sync.
+- [ ] STEM cards (started 2026-12-01), one card type at a time: concept,
+  then formula, procedure, example. Decided (user): 10 items per type
+  (subjects: statistics, math, finance, physics, chemistry, and computer
+  science: algorithms, networks, operating systems, machine learning),
+  about 6 Chinese and 4 English inputs, some Chinese mixed with English
+  terms, one item per type that doesn't fit the type. The rounds stay
+  ×2 first, ×3 last; the other providers run all 10. Rules shared by every
+  type go in `stem/prompts/_system.md`, not a new file.
+  - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
+    when a card is previewed or saved (markdown-it-py), so models can use
+    tables, lists, code blocks and line breaks. Formulas stay `\(…\)` and
+    `\[…\]` (no `$`: finance has amounts) and are kept out of the Markdown
+    parse; no Markdown images (the diagram is its own field, sized by the
+    card CSS) and no raw HTML. A field that is one paragraph is written
+    without `<p>`, so an old front still finds its note.
 
 ### 2. Pick words from a text (web)
 

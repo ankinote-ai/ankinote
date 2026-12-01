@@ -5,11 +5,11 @@ import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from importlib.resources import files
 from typing import cast
 
 from loguru import logger
 
+from ankinote.collections import common
 from ankinote.collections.common import loads_model_json
 from ankinote.services.ai import (
     ImageGenerationService,
@@ -19,23 +19,20 @@ from ankinote.services.ai import (
 
 from .models import MODEL_TYPES, CardType, StemCard
 
+_PACKAGE = "ankinote.collections.stem"
+
 
 def _load_system_prompt(card_type: CardType) -> str:
     """Load the system prompt for STEM card generation."""
-    prompts = files("ankinote.collections.stem.prompts")
-    common = prompts.joinpath("_system.md").read_text(encoding="utf-8")
-    specific = prompts.joinpath(f"{card_type}.md").read_text(encoding="utf-8")
+    shared = common.read_prompt(_PACKAGE, "_system.md")
+    specific = common.read_prompt(_PACKAGE, f"{card_type}.md")
     schema = json.dumps(MODEL_TYPES[card_type].model_json_schema())
-    return f"{common}\n\n{specific}\n\nReturn JSON matching this schema:\n{schema}"
+    return f"{shared}\n\n{specific}\n\nReturn JSON matching this schema:\n{schema}"
 
 
 def _load_image_prompt() -> str:
     """Load the image generation prompt template."""
-    return (
-        files("ankinote.collections.stem.prompts")
-        .joinpath("image.md")
-        .read_text(encoding="utf-8")
-    )
+    return common.read_prompt(_PACKAGE, "image.md")
 
 
 # A JSON escape (`\\`, `\n`, `\u00e9`...) or else a lone backslash.

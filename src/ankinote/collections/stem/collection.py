@@ -15,6 +15,7 @@ from ankinote.services.anki import AnkiCollectionClient
 from ankinote.services.anki_batch import anki_write_batch
 
 from .generator import LatexProblem, StemGenerator
+from .markup import escape_math, render, render_lines
 from .models import (
     NOTE_FIELDS,
     CardType,
@@ -304,7 +305,7 @@ class StemCollection:
             note_data = self._build_note_data(stem_model, image_filename)
             all_tags = anki_tags([*(tags or []), *stem_model.tags, "AI-generated"])
             return await self._upsert_note(
-                notetype_name, note_data, all_tags, stem_model.front
+                notetype_name, note_data, all_tags, note_data["front"]
             )
 
     # -- Drafts: generate, edit or rewrite, preview, then save -----------------
@@ -432,14 +433,14 @@ class StemCollection:
             ):
                 note_id = await self._anki.notes.find(
                     deck_name=self.deck_name,
-                    unique_fields={"front": replaces.model.front},
+                    unique_fields={"front": render(replaces.model.front)},
                     model_name=notetype_name,
                 )
                 if note_id is not None:
                     await self._anki.notes.update_fields(note_id, fields)
                     await self._anki.notes.update_tags(note_id, tags)
                     return note_id
-            return await self._upsert_note(notetype_name, fields, tags, model.front)
+            return await self._upsert_note(notetype_name, fields, tags, fields["front"])
 
     async def _resolve_image_bytes(
         self,
@@ -493,29 +494,32 @@ class StemCollection:
         stem_model: StemCard,
         image_filename: str | None,
     ) -> dict[str, str]:
-        """Render each structured value into its own Anki field."""
+        """Render each structured value into its own Anki field.
+
+        Prose is Markdown (see :mod:`.markup`); the formula is MathJax only.
+        """
         values = stem_model.model_dump()
         fields = {
-            name: str(values[name])
+            name: render(str(values[name]))
             for name in NOTE_FIELDS[stem_model.card_type]
-            if name not in {"image", "variables", "steps"}
+            if name not in {"image", "variables", "steps", "latex"}
         }
         if isinstance(stem_model, FormulaModel):
+            fields["latex"] = escape_math(stem_model.latex)
             rows = "".join(
-                f"<tr><td class='symbol-cell'>\\({v.symbol}\\)</td>"
-                + f"<td>{v.description}</td></tr>"
+                f"<tr><td class='symbol-cell'>\\({escape_math(v.symbol)}\\)</td>"
+                + f"<td>{render(v.description)}</td></tr>"
                 for v in stem_model.variables
             )
             fields["variables"] = (
                 f"<table class='symbol-table'>{rows}</table>" if rows else ""
             )
         if isinstance(stem_model, (ProcedureModel, ExampleModel)):
-            items = "".join(f"<li>{step}</li>" for step in stem_model.steps)
+            items = "".join(f"<li>{render(step)}</li>" for step in stem_model.steps)
             fields["steps"] = f"<ol class='step-list'>{items}</ol>"
         if isinstance(stem_model, ExampleModel):
             # One thinking step per line (see prompts/example.md).
-            lines = (line.strip() for line in stem_model.explanation.splitlines())
-            fields["explanation"] = "".join(f"<p>{line}</p>" for line in lines if line)
+            fields["explanation"] = render_lines(stem_model.explanation)
         fields["image"] = (
             f"<img src='{image_filename}' class='diagram'>" if image_filename else ""
         )

@@ -23,6 +23,7 @@ from ankinote.collections.stem.models import (
     ExampleModel,
     FormulaModel,
     ProcedureModel,
+    Variable,
 )
 from ankinote.collections.stem.templates import load_template
 from ankinote.services.ai import (
@@ -112,9 +113,31 @@ def test_example_explanation_shows_one_paragraph_per_thinking_step():
     )
     fields = _make_collection()._build_note_data(model, None)
     assert fields["explanation"] == (
-        "<p>What decides the count? The last move.</p>"
+        "<p>What decides the count? The last move.</p>\n"
         "<p>So what do I add? f(4) + f(3).</p>"
     )
+
+
+def test_prose_fields_are_markdown_and_keep_line_breaks():
+    model = CARDS[0].model_copy(
+        update={"back_detail": "**Why** it matters.\nA second line.\n\n- one\n- two"}
+    )
+    detail = _make_collection()._build_note_data(model, None)["back_detail"]
+    assert "<strong>Why</strong> it matters.<br>" in detail
+    assert "<li>one</li>" in detail
+
+
+def test_formula_text_is_escaped_for_html():
+    model = CARDS[1].model_copy(
+        update={
+            "latex": "a<b",
+            "variables": [Variable(symbol="x<0", description="a **negative** x")],
+        }
+    )
+    fields = _make_collection()._build_note_data(model, None)
+    assert fields["latex"] == "a&lt;b"
+    assert "\\(x&lt;0\\)" in fields["variables"]
+    assert "a <strong>negative</strong> x" in fields["variables"]
 
 
 def test_empty_explanation_stays_empty():
@@ -654,6 +677,16 @@ async def test_saving_again_after_the_front_changed_updates_the_same_note():
     assert anki.calls["add"] == []
     [(note_id, fields)] = anki.calls["update"]
     assert (note_id, fields["front"]) == (5, "Define entropy.")
+
+
+async def test_a_front_is_found_by_the_html_it_was_saved_as():
+    anki = _saving_anki({r"AINote STEM Concept|Is \(x&lt;y\)?": 5})
+    collection = _draft_collection("", anki=anki)
+    model = CARDS[0].model_copy(update={"front": r"Is \(x<y\)?"})
+
+    assert await collection.save_card(StemCardData(model=model, media=StemMedia())) == 5
+
+    assert anki.calls["add"] == []
 
 
 async def test_a_new_type_after_saving_makes_a_new_note():

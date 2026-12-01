@@ -1,0 +1,24 @@
+{
+ "items": [
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "置信区间", "group": "test", "sentinel": true,
+   "about": "Statistics; the common misreading (95% chance the parameter is in this interval) must not be the definition"},
+  {"kind": "stem", "card_type": "concept", "lang": "en", "text": "p-value", "group": "holdout",
+   "about": "Statistics; misreadings (probability the null is true)"},
+  {"kind": "stem", "card_type": "concept", "lang": "en", "text": "eigenvalue", "group": "test",
+   "about": "Math; a bare term"},
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "久期", "group": "test",
+   "about": "Finance; Macaulay vs modified duration kept apart; a comparison that suits a table"},
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "熵", "group": "test",
+   "about": "Physics; ambiguous (thermodynamic vs information entropy): pick one sense or say which"},
+  {"kind": "stem", "card_type": "concept", "lang": "en", "text": "Le Chatelier's principle", "group": "holdout",
+   "about": "Chemistry"},
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "动态规划的最优子结构", "group": "test",
+   "about": "Algorithms; Chinese phrase"},
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "TCP 的 cwnd", "group": "test", "sentinel": true,
+   "about": "Networks; Chinese mixed with an English abbreviation: the card stays Chinese"},
+  {"kind": "stem", "card_type": "concept", "lang": "en", "text": "virtual memory", "group": "holdout",
+   "about": "Operating systems"},
+  {"kind": "stem", "card_type": "concept", "lang": "zh", "text": "Transformer 为什么要除以 √d_k", "group": "test", "sentinel": true,
+   "about": "Machine learning; a question with a formula, mixed language: LaTeX and the language rule"}
+ ]
+}

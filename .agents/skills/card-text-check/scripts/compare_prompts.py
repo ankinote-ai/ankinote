@@ -1,4 +1,4 @@
-"""Generate word/phrase/sentence card text with a real model and compare two prompt versions.
+"""Generate word/phrase/sentence/STEM card text with a real model and compare two prompt versions.
 
 Text only: no pictures, no audio, no Anki. Each item is generated ``--runs``
 times with the prompts in the source tree ("new") and, with ``--baseline``,
@@ -34,11 +34,17 @@ from loguru import logger
 from ankinote.collections import common
 from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.sentence.collection import SentenceCollection
+from ankinote.collections.stem.collection import StemCollection
+from ankinote.collections.stem.models import CardType
 from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language
 from ankinote.services import ai
 from ankinote.services.ai import LiteLLMTextService
-from ankinote.services.provider_factory import build_text_service
+from ankinote.services.provider_factory import (
+    STEM_THINKING,
+    build_text_service,
+    stem_reasoning_effort,
+)
 from ankinote.settings import load_settings, route_profiles
 
 # CEFR levels of English words, from the CEFR-J Wordlist 1.5 (A1–B2; Tono
@@ -416,6 +422,67 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
     return result
 
 
+STEM_PROSE = (
+    "front", "back_brief", "back_detail", "meaning", "conditions", "derivation",
+    "summary", "answer", "explanation",
+)  # fmt: skip
+MATH = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.DOTALL)
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
+LATIN = re.compile(r"[A-Za-z]")
+
+
+def _prose(card: dict) -> dict[str, str]:
+    """The card's prose fields (steps joined), formulas and code taken out."""
+    texts = {k: card[k] for k in STEM_PROSE if isinstance(card.get(k), str)}
+    if card.get("steps"):
+        texts["steps"] = "\n".join(card["steps"])
+    if card.get("image_description"):
+        texts["image_description"] = card["image_description"]
+    for v in card.get("variables") or []:
+        texts.setdefault("variables", "")
+        texts["variables"] += v["description"] + "\n"
+    return {k: CODE.sub(" ", MATH.sub(" ", t)) for k, t in texts.items()}
+
+
+def check_stem(card: dict, item: dict) -> dict:
+    """Screens for one STEM card. ``item["lang"]`` is the input's language."""
+    prose = _prose(card)
+    raw = "\n".join(
+        v if isinstance(v, str) else "\n".join(v)
+        for k, v in card.items()
+        if k in (*STEM_PROSE, "steps") and v
+    )
+    wrong_language = []
+    for name, text in prose.items():
+        cjk = len(CJK.findall(text))
+        latin = len(LATIN.findall(text))
+        if item["lang"] == "zh" and text.strip() and cjk < 0.3 * (cjk + latin):
+            wrong_language.append(name)
+        if item["lang"] == "en" and cjk:
+            wrong_language.append(name)
+    tags = card.get("tags") or []
+    every = "\n".join(prose.values())
+    return {
+        "wrong_language": wrong_language,
+        # `$` used as a formula delimiter, not an amount.
+        "dollar_math": bool(re.search(r"\$\$|\$[^$\d\s][^$\n]*\$", raw)),
+        "unbalanced_math": raw.count("\\(") != raw.count("\\)")
+        or raw.count("\\[") != raw.count("\\]"),
+        "raw_html": sorted(set(re.findall(r"</?([a-zA-Z]+)[^>]*>", every))),
+        "md_image": "![" in raw,
+        "tags_bad": not 2 <= len(tags) <= 4
+        or any(w[:1].islower() for t in tags for w in t.split()),
+        "image_wanted": bool(card.get("image_description")),
+        "table": bool(re.search(r"^\s*\|.*\|\s*$", raw, re.MULTILINE)),
+        "list": bool(re.search(r"^\s*([-*+]|\d+[.)])\s", raw, re.MULTILINE)),
+        "code": "`" in raw,
+        "bold": "**" in raw,
+        "newlines": raw.count("\n"),
+        "brief_len": len(card.get("back_brief") or card.get("summary") or ""),
+        "detail_len": len(card.get("back_detail") or card.get("derivation") or ""),
+    }
+
+
 def check(
     kind: str,
     card: dict,
@@ -538,6 +605,23 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     phrase_c = PhraseCollection(None, **shared)
     sentence_c = SentenceCollection(None, **shared)
 
+    async def stem(item: dict) -> dict:
+        collection = StemCollection(
+            None,
+            card_type=CardType(item["card_type"]),
+            text_model=args.model,
+            text_service=shared["text_service"],
+            reasoning_effort=args.stem_effort,
+        )
+        model = await collection.generate_model(item["text"])
+        card = model.model_dump(mode="json", exclude_none=True)
+        return {
+            **item,
+            "cards": [card],
+            "html": collection._build_note_data(model, None),
+            "checks": [check_stem(card, item)],
+        }
+
     async def one(item: dict) -> dict:
         kind, text, context = item["kind"], item["text"], item.get("context")
         out = {**item}
@@ -545,6 +629,8 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
             raw: list[str] = []
             RAW_ANSWERS.set(raw)
             try:
+                if kind == "stem":
+                    return await stem(item)
                 if kind == "sentence":
                     cards = await sentence_c.generate_cards(text)
                 else:
@@ -636,6 +722,43 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
                 print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
 
 
+def summarize_stem(name: str, results: list[dict]) -> None:
+    flags = ("dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted")
+    shapes = ("table", "list", "code", "bold")
+    for group in sorted({r.get("group", "test") for r in results}):
+        rows = [r for r in results if r.get("group", "test") == group]
+        checks = [c for r in rows for c in r.get("checks", [])]
+        n = max(1, len(checks))
+        print(
+            f"{name:9} {group:8} cards={len(checks):3} "
+            f"errors={sum('error' in r for r in rows)} "
+            f"wrong_language={sum(bool(c['wrong_language']) for c in checks)} "
+            f"raw_html={sum(bool(c['raw_html']) for c in checks)} "
+            + " ".join(f"{k}={sum(c[k] for c in checks)}" for k in flags)
+        )
+        print(
+            f"{'':19}markdown: "
+            + " ".join(f"{k}={sum(c[k] for c in checks)}" for k in shapes)
+            + f" with_newlines={sum(c['newlines'] > 0 for c in checks)}"
+            f" brief_avg={sum(c['brief_len'] for c in checks) / n:.0f}"
+            f" detail_avg={sum(c['detail_len'] for c in checks) / n:.0f}"
+        )
+        wrong = Counter(
+            f"{r['text']}:{f}"
+            for r in rows
+            for c in r.get("checks", [])
+            for f in c["wrong_language"]
+        )
+        if wrong:
+            print(f"{'':19}wrong_language: {dict(wrong)}")
+        tags = Counter(t for c in checks for t in c["raw_html"])
+        if tags:
+            print(f"{'':19}raw_html: {dict(tags)}")
+        for r in rows:
+            if "error" in r:
+                print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
+
+
 def summarize(name: str, results: list[dict]) -> None:
     if results and results[0]["kind"] == "sentence":
         summarize_sentences(name, results)
@@ -707,7 +830,7 @@ async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--items", type=Path, required=True)
     parser.add_argument(
-        "--pair", required=True, help="native:target, e.g. English:English"
+        "--pair", help="native:target, e.g. English:English (not for STEM items)"
     )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
@@ -726,6 +849,8 @@ async def main() -> None:
     )
     args = parser.parse_args()
     args.text_service = LiteLLMTextService
+    # STEM thinks as the app does: medium, or the model's default on a custom endpoint.
+    args.stem_effort = STEM_THINKING
     if args.profile:
         profiles = route_profiles(load_settings(), "text")
         if args.profile not in profiles:
@@ -733,16 +858,22 @@ async def main() -> None:
         profile = profiles[args.profile]
         args.model = args.model or profile.model
         args.text_service = lambda: build_text_service(profile)
+        args.stem_effort = stem_reasoning_effort(None, profile)
     args.model = args.model or "gemini/gemini-3.5-flash-lite"
 
     logger.remove()
     ai.acompletion = recording_acompletion
-    native, target = (Language(part) for part in args.pair.split(":"))
+    items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
+    stem = all(item["kind"] == "stem" for item in items)
+    if not (args.pair or stem):
+        parser.error("--pair is required for language cards")
+    native, target = (
+        Language(part) for part in (args.pair or "English:English").split(":")
+    )
     # English definitions are screened for any native language: simple
     # English helps a bilingual card too, though there it is only a hint.
-    items = json.loads(args.items.read_text(encoding="utf-8"))["items"]
-    # Sentence cards have no definitions to screen.
-    sentences = all(item["kind"] == "sentence" for item in items)
+    # Sentence and STEM cards have no definitions to screen.
+    sentences = all(item["kind"] in ("sentence", "stem") for item in items)
     cefr = load_cefr() if target is Language.ENGLISH and not sentences else None
     if args.sentinels:
         items = [item for item in items if item.get("sentinel")]
@@ -762,7 +893,7 @@ async def main() -> None:
             results[name] += got
     common.read_prompt = real_read_prompt
     for name, got in results.items():
-        summarize(name, got)
+        (summarize_stem if stem else summarize)(name, got)
 
 
 if __name__ == "__main__":

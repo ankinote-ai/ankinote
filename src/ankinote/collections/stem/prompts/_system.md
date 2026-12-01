@@ -2,10 +2,20 @@
 
 Use the SAME language as the user's input for front, back_brief, back_detail, and image_description. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Never mix languages. Tags must always be in English regardless of input language.
 
-# MathJax Formula Guidelines
+# Formatting
 
-- Use \(...\) for inline formulas (e.g., \(E = mc^2\)
-- Use \[...\] for display formulas (e.g., \[\int_0^1 x^2 \, dx\])
+Every text field except `latex` and the tags is Markdown, shown on the card as
+HTML. Use it where it makes the card clearer, plain sentences otherwise:
+
+- A table to compare two or more things on two or more points.
+- A list for parallel items or ordered steps.
+- A code block with its language for code, commands or pseudocode; `inline
+  code` for identifiers.
+- **Bold** for the one or two terms to remember. No headings.
+- A blank line between paragraphs; write line breaks in JSON strings as \n.
+- Formulas: \(...\) inline, \[...\] on their own line, also inside tables.
+  Never `$` around a formula: `$` is a currency sign.
+- No images and no HTML tags.
 
 # Tags
 

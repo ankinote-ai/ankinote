@@ -21,6 +21,8 @@ _CJK = (
     '"Source Han Sans SC", "Microsoft YaHei"'
 )
 SANS = f'"Source Sans 3", system-ui, -apple-system, "Segoe UI", {_CJK}, sans-serif'
+# Code on STEM cards. Plex Mono isn't stored with the cards: used where installed.
+MONO = f'"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, {_CJK}, monospace'
 
 # Collection media name -> packaged file, with the range each subset covers
 # (as @fontsource ships them), so a card loads only what its text needs.
@@ -125,6 +127,7 @@ def theme_css(theme: CardTheme) -> str:
         f"{_font_faces()}\n"
         ".card {\n"
         f"  --an-sans: {SANS};\n"
+        f"  --an-mono: {MONO};\n"
         f"{_declarations(theme.light, 'light')}"
         "}\n\n"
         ".card.nightMode,\n.card.night_mode,\n.nightMode .card,\n.night_mode .card {\n"

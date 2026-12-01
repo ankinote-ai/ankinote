@@ -103,8 +103,12 @@ Phrase cards have no false-friend rule (user, 2026-12-01), so the
 
 The script covers word, phrase and sentence cards (sentence items:
 `kind: "sentence"`, `expect_issue` for the one input problem kind the
-card should report). Another card kind needs its own `check` in the script
-and its own item set.
+card should report) and STEM cards (`kind: "stem"`, `card_type`, `lang`
+`zh` or `en` for the language the card must be in; no `--pair`; 10 items
+per card type, `stem-<type>.json`). STEM output keeps each card's
+rendered fields as `html`; read the facts, not only the screens.
+Another card kind needs its own `check` in the script and its own item
+set.
 
 ## Done
 
