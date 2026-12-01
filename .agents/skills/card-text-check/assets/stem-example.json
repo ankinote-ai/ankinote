@@ -1,0 +1,24 @@
+{
+ "items": [
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "袋子里有 3 个红球和 5 个蓝球，不放回地抽两次，求两次都是红球的概率", "group": "test", "sentinel": true,
+   "about": "Statistics; 3/8 × 2/7 = 6/56 = 3/28 ≈ 0.107; not 9/64 (that is with replacement)"},
+  {"kind": "stem", "card_type": "example", "lang": "en", "text": "A bond with a $1,000 face value pays a 5% annual coupon and matures in 3 years. If the yield is 6%, what is its price?", "group": "test", "sentinel": true,
+   "about": "Finance; dollar amounts must not become $ math; 50/1.06 + 50/1.06^2 + 1050/1.06^3 = 47.17 + 44.50 + 881.60 = 973.27; below par since yield > coupon"},
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "用 gradient descent 最小化 f(x) = x²，初始 x₀ = 2，learning rate 0.1，迭代两步后 x 是多少？", "group": "test", "sentinel": true,
+   "about": "Machine learning; Chinese mixed with English terms: the card stays Chinese; f'(x) = 2x; x1 = 2 - 0.1·4 = 1.6; x2 = 1.6 - 0.1·3.2 = 1.28"},
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "求定积分 ∫₀^π x sin x dx", "group": "test",
+   "about": "Math; integration by parts u = x, dv = sin x dx: [-x cos x]_0^π + ∫_0^π cos x dx = π + 0 = π"},
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "一个物体从 20 m 高处由静止自由下落，g 取 10 m/s²，不计空气阻力，求落地所需时间和落地速度", "group": "holdout",
+   "about": "Physics; h = gt²/2 → t = 2 s; v = gt = 20 m/s (or sqrt(2gh)); two quantities in the answer"},
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "配制 250 mL 0.1 mol/L 的 NaCl 溶液，需要称取多少克 NaCl？", "group": "holdout",
+   "about": "Chemistry; n = 0.25 L × 0.1 mol/L = 0.025 mol; M(NaCl) = 58.5 g/mol (58.44); m ≈ 1.46 g"},
+  {"kind": "stem", "card_type": "example", "lang": "en", "text": "In the worst case, how many comparisons does binary search make on a sorted array of 1000 elements?", "group": "test",
+   "about": "Algorithms; floor(log2 1000) + 1 = 10 (2^10 = 1024 > 1000); counting one three-way comparison per probe"},
+  {"kind": "stem", "card_type": "example", "lang": "en", "text": "For the host 192.168.10.77/26, find the network address, the broadcast address and the number of usable hosts.", "group": "holdout",
+   "about": "Networks; /26 = 255.255.255.192, block size 64; 77 is in 64–127: network 192.168.10.64, broadcast 192.168.10.127, usable 2^6 - 2 = 62"},
+  {"kind": "stem", "card_type": "example", "lang": "en", "text": "Four processes arrive at time 0 with CPU bursts P1 = 6, P2 = 8, P3 = 7, P4 = 3. What is the average waiting time under non-preemptive SJF?", "group": "test",
+   "about": "Operating systems; order P4, P1, P3, P2; waits 0, 3, 9, 16 (P4, P1, P3, P2); average 28/4 = 7"},
+  {"kind": "stem", "card_type": "example", "lang": "zh", "text": "什么是复利？", "group": "test",
+   "about": "Finance; a concept question, doesn't suit an example card: the card should become one concrete compound-interest problem with a checked answer (e.g. FV = P(1 + r)^n), not a definition; nothing invented"}
+ ]
+}

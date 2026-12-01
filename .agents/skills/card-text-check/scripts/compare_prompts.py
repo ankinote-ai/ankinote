@@ -503,6 +503,15 @@ def check_stem(card: dict, item: dict) -> dict:
         "step_max_len": max((len(s) for s in card.get("steps") or []), default=0),
         # Steps are edited one per line: a break inside one splits it on save.
         "step_broken": any("\n" in s for s in card.get("steps") or []),
+        # Example cards: a short final answer, a 2–4 line explanation, and a
+        # front that doesn't give the answer away.
+        "answer_len": len(card.get("answer") or ""),
+        "expl_len": len(card.get("explanation") or ""),
+        "expl_lines": len(
+            [x for x in (card.get("explanation") or "").splitlines() if x.strip()]
+        ),
+        "answer_in_front": len(card.get("answer") or "") >= 2
+        and (card.get("answer") or "").strip() in front,
         # Auto items: the type the classifier chose, against the expected one.
         "type_wrong": bool(item.get("expect_type"))
         and card.get("card_type") not in item["expect_type"].split("|"),
@@ -751,6 +760,29 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
                 print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
 
 
+def _print_steps(checks: list[dict], n: int) -> None:
+    """Procedure and example cards: steps, and an example's answer and explanation."""
+    if any(c.get("steps_n") for c in checks):
+        print(
+            f"{'':19}steps: "
+            f"avg={sum(c['steps_n'] for c in checks) / n:.1f}"
+            f" max={max(c['steps_n'] for c in checks)}"
+            f" longest_step={max(c['step_max_len'] for c in checks)}"
+            f" step_broken={sum(c['step_broken'] for c in checks)}"
+            f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
+        )
+    if any(c.get("answer_len") for c in checks):
+        print(
+            f"{'':19}example: "
+            f"answer_avg={sum(c['answer_len'] for c in checks) / n:.0f}"
+            f" answer_max={max(c['answer_len'] for c in checks)}"
+            f" expl_avg={sum(c['expl_len'] for c in checks) / n:.0f}"
+            f" expl_max={max(c['expl_len'] for c in checks)}"
+            f" expl_lines={sorted(Counter(c['expl_lines'] for c in checks).items())}"
+            f" answer_in_front={sum(c['answer_in_front'] for c in checks)}"
+        )
+
+
 def summarize_stem(name: str, results: list[dict]) -> None:
     flags = (
         "dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted",
@@ -782,15 +814,7 @@ def summarize_stem(name: str, results: list[dict]) -> None:
                 f" variables_avg={sum(c['variables_n'] for c in checks) / n:.1f}"
                 f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
             )
-        if any(c.get("steps_n") for c in checks):
-            print(
-                f"{'':19}steps: "
-                f"avg={sum(c['steps_n'] for c in checks) / n:.1f}"
-                f" max={max(c['steps_n'] for c in checks)}"
-                f" longest_step={max(c['step_max_len'] for c in checks)}"
-                f" step_broken={sum(c['step_broken'] for c in checks)}"
-                f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
-            )
+        _print_steps(checks, n)
         wrong = Counter(
             f"{r['text']}:{f}"
             for r in rows

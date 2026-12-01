@@ -532,7 +532,20 @@ Progress:
     Bare names went either allowed way ("Dijkstra 算法": procedure, Haiku
     concept; "久期": concept). No change needed; rerun the set when the
     classifier prompt in `stem/generator.py` changes.
-  - [ ] Example cards (`example.md`, new `stem-example.json`).
+  - [ ] Example cards (`example.md`, new `stem-example.json`), text round
+    first. A photo round (the script sends pictures; printed, figure,
+    handwritten wrong-answer and blurry photos) comes after; whether to
+    run it is decided then (user, 2026-12-01). For it, decided: where the
+    learner went wrong becomes a line of text on the card, to try (the
+    effect is unknown); the photo is saved on the card, shrunk, only when
+    the problem needs its figure, never only to show a wrong answer.
+    - First round, DeepSeek 10 × 2, old prompt: every answer right
+      (recomputed: bond 973.27, SJF 7, /26 subnet, ∫x sin x = π …); the
+      misfit "什么是复利？" became a compound-interest problem both times.
+      Too much text: steps that only check or repeat the answer (6 of 20),
+      an explanation that redoes the steps' numbers (avg 250–280
+      characters, max 465), fronts rewritten with bold (3 of 20) or a hint
+      at the method, answers with reasons or bold.
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
     when a card is previewed or saved (markdown-it-py), so models can use
     tables, lists, code blocks and line breaks. Formulas stay `\(…\)` and
