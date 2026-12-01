@@ -113,11 +113,23 @@ device type.
 | ≤ 600px | phone | queue as a horizontal chip strip on top, preview in the middle at the card's full height, input at the bottom with a send button; the page scrolls as a whole and sending returns to the top |
 
 The top bar holds the brand, workspaces (`1 Generate`, `2 Note types`,
-`3 Settings`, switchable with the number keys), connection status and the
-palette / mode / language switches. When a new release is out, an accent
+`3 Settings`, switchable with the number keys) and the palette / mode /
+language switches. The server's status shows only when the page can't reach
+it (an `--err` dot and line, rechecked when the window regains focus): the
+page comes from that server, so a standing "Connected" told nothing. In
+its place a line says where saved cards go (`lib/ankiBadge.ts`, linking to
+Settings → Anki): Built-in Anki always shows its last AnkiWeb sync ("3 minutes
+ago", muted), turning `--warn` or `--err` when the learner has to act (logged
+out, login expired, full-sync choice); Anki Desktop shows a line only when
+AnkiConnect doesn't answer. Rechecked every 30s while in view, every 3s during
+a sync, and on focus. On a phone either line takes a row of its own above the
+switches. When a new release is out, an accent
 `↑ 1.3.0` chip before the status links to Settings → About, which shows the
-upgrade command; it goes away once About has shown that version. Palette and mode chips name the current
-state. Language is a globe icon that opens a menu of interface languages,
+upgrade command; it goes away once About has shown that version. The
+palette chip shows three of the palette's own colours before its name, so it
+reads as a colour scheme; mode is an icon (half-filled circle for follow
+system, sun, moon) with the mode in its tooltip: a bare "Follow system" in
+the bar didn't say what it followed. Language is a globe icon that opens a menu of interface languages,
 each named in itself (`English`, `简体中文`, `Français`) with a check on the current one:
 a label in a language you can't read was misread as the current state.
 

@@ -4,6 +4,7 @@
   import { link, router } from "../lib/router.svelte";
   import { palettes, theme, type Mode } from "../lib/theme.svelte";
   import { update } from "../lib/update.svelte";
+  import AnkiBadge from "./AnkiBadge.svelte";
   import LanguageMenu from "./LanguageMenu.svelte";
 
   const workspaces: { n: number; path: string; key: MessageKey }[] = [
@@ -13,13 +14,18 @@
   ];
   const modes: Mode[] = ["system", "light", "dark"];
 
-  let online = $state<boolean | null>(null);
-  api.health().then(
-    () => (online = true),
-    () => (online = false),
-  );
+  /** Whether this page reaches the AnkiNote server; checked on load and whenever the page comes back into view. */
+  let online = $state(true);
+  function check() {
+    api.health().then(
+      () => (online = true),
+      () => (online = false),
+    );
+  }
+  check();
 
   const paletteName = $derived(palettes.find((p) => p.id === theme.palette)?.name ?? "");
+  const modeTitle = $derived(t("bar.modeTitle", { mode: t(`bar.mode.${theme.mode}`) }));
 
   /** A workspace's own page or one under it (/settings/anki). */
   function here(path: string): boolean {
@@ -35,7 +41,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydown={onKey} onfocus={check} />
 
 <header class="bar">
   <span class="logo">
@@ -68,20 +74,42 @@
         <span aria-hidden="true">↑</span> {update.status.latest}
       </a>
     {/if}
-    {#if online !== null}
-      <span class="status" class:off={!online}>
+    <!-- Said only when it fails: the page comes from that server, so "connected" told nothing. -->
+    {#if !online}
+      <span class="status" role="alert" title={t("bar.offlineTitle")}>
         <span aria-hidden="true">●</span>
-        <span class="status-text">{online ? t("bar.connected") : t("bar.offline")}</span>
+        {t("bar.offline")}
       </span>
+    {:else}
+      <AnkiBadge />
     {/if}
-    <button class="chip" onclick={() => theme.cyclePalette()} title={t("bar.palette", { name: paletteName })}>
+    <!-- Three of the palette's own colours say it's a colour scheme before the name does. -->
+    <button class="chip palette" onclick={() => theme.cyclePalette()} title={t("bar.palette", { name: paletteName })}>
+      <span class="dots" aria-hidden="true">
+        {#each ["accent", "accent2", "ok"] as role (role)}<span style="background: var(--{role})"></span>{/each}
+      </span>
       {paletteName}
     </button>
+    <!-- Light or dark as the usual sun / moon / half-moon, the name in its tooltip. -->
     <button
-      class="chip"
+      class="chip mode"
+      title={modeTitle}
+      aria-label={modeTitle}
       onclick={() => (theme.mode = modes[(modes.indexOf(theme.mode) + 1) % modes.length]!)}
     >
-      {t(`bar.mode.${theme.mode}`)}
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        {#if theme.mode === "light"}
+          <circle cx="8" cy="8" r="3" fill="currentColor" />
+          <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
+          </g>
+        {:else if theme.mode === "dark"}
+          <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5Z" fill="currentColor" />
+        {:else}
+          <circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 2.25a5.75 5.75 0 0 1 0 11.5Z" fill="currentColor" />
+        {/if}
+      </svg>
     </button>
     <LanguageMenu />
   </div>
@@ -149,16 +177,8 @@
   }
 
   .status {
-    color: var(--ok);
-    white-space: nowrap;
-  }
-
-  .status.off {
     color: var(--err);
-  }
-
-  .status-text {
-    color: var(--muted);
+    white-space: nowrap;
   }
 
   .chip {
@@ -177,6 +197,34 @@
     border-color: var(--accent);
   }
 
+  .palette {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dots {
+    display: inline-flex;
+  }
+
+  .dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--outer);
+  }
+
+  .dots span + span {
+    margin-left: -3px;
+  }
+
+  .mode {
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    padding: 4px;
+  }
+
   /* A new release: the one chip that is a link, in the accent colour. */
   .update {
     display: inline-flex;
@@ -188,8 +236,7 @@
   }
 
   @container app (max-width: 1000px) {
-    .brand,
-    .status-text {
+    .brand {
       display: none;
     }
   }
@@ -206,7 +253,17 @@
     }
 
     .right {
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 6px;
+    }
+
+    /* The server alert or the Anki line takes a line of its own, the switches stay together below it. */
+    .status,
+    .right > :global(.anki) {
+      flex-basis: 100%;
+      justify-content: flex-end;
+      text-align: right;
     }
   }
 </style>
