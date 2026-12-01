@@ -39,8 +39,11 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own A
 - **Works with Your Existing Anki** — Sends cards straight into Anki Desktop via AnkiConnect with no duplicate collection, or runs built-in Anki with AnkiWeb sync on a home server/NAS for mobile card creation.
 - **One-Key Setup Wizard** — Paste a single Gemini API key to configure text, image, and speech in 5 steps, or mix and match your preferred providers.
 - **4 Card Modes: Word, Phrase, Sentence & STEM**
-  - **Language Learning**: Definitions, natural examples, memory hooks, AI illustrations, and TTS audio for learning **English**, explained in Chinese (Simplified or Traditional), Japanese or Spanish, or in simple English (beta, word and phrase cards). Other languages come back one at a time once their cards have been checked. English cards follow American English, in text and in audio from Google Cloud TTS or OpenAI (Gemini speech picks its own accent).
+  - **Language Learning**: Definitions, natural examples, memory hooks, AI illustrations, and TTS audio for learning **English**, explained in Chinese (Simplified or Traditional), Japanese or Spanish, or in simple English (beta, word and phrase cards). Other languages come back one at a time once their cards have been checked.
   - **STEM & Problem Solving**: Type a question or **drop a photo of a problem** to generate a structured, step-by-step card with MathJax formulas and optional diagrams.
+- **Checked on Real Cards, Not Just Prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek and Claude, down to each one's cheapest model, and a language pair is offered only once its cards pass. Prompt caching keeps input costs down on OpenAI, DeepSeek and Claude.
+- **Written for Your Native Language** — Confusions and notes target the mistakes speakers of your language actually make: a Japanese speaker learning *claim* is warned it doesn't mean クレーム.
+- **One Thing per Card** — Short, sure cards that don't give the answer away, so each one is worth the reviews it costs. An irregular form like *went* gets its own card (go – went – gone).
 - **Live Preview, Inline Editing & AI Rewrite** — Flip front/back and Light/Dark before saving; edit any field inline, ask AI to rewrite a STEM explanation, or fix broken LaTeX in one click (with undo).
 - **Curated Card Themes** — **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** in Light and Dark modes, responsive on desktop and mobile Anki.
 - **CLI & AI Agent Ready** — Use the `ankinote` CLI from your terminal or let agents like Claude Code and Codex turn what you're reading into cards.
@@ -150,7 +153,15 @@ Run `ankinote` on its own for a menu in the terminal. The [CLI Usage Guide](docs
 
 ## 💡 Practical Workflows
 
-Beyond looking up single words, two workflows make day-to-day card making much faster:
+Beyond looking up single words, these workflows make day-to-day card making much faster:
+
+### Pick the words out of what you're reading
+
+Switch **Generate** to **From text** and paste a sentence or a whole paragraph. It becomes a reader: tap the words and phrases you don't know, then **Sort** turns your marks into a list, each in dictionary form with a short gloss in your language.
+
+- **The phrase you met, not just the word** — Tap "going" in *I didn't feel like going out* and the list gives "go out".
+- **Check by sentence** — Uncheck, edit, or switch an item between word and phrase, and add a sentence card for any sentence.
+- **Cards in context** — Each card is made with its sentence, so it covers only the sense used there.
 
 ### Learn a word in the sentence you met it
 
@@ -173,6 +184,26 @@ Snap a photo of a homework or exam problem, switch **Generate** to **STEM**, and
 - **How to find the method** — Highlights the clue in the problem that points to the solution strategy, not just the algebra.
 - **Check before saving** — Preview renders the math; tweak steps with **Edit fields** or repair broken formulas with **Fix with AI**. *(Requires a main model that accepts images, such as the recommended Gemini model.)*
 
+### Set up your decks for FSRS once
+
+AnkiNote files cards under one top-level deck, `AnkiNote` by default (older installs keep `AINote`; rename it in **Settings → Anki**):
+
+```text
+AnkiNote
+├── AnkiNote::Words
+├── AnkiNote::Phrases
+├── AnkiNote::Sentences
+└── AnkiNote::STEM
+```
+
+Subdecks don't inherit their parent's preset, so in Anki:
+
+1. Open **Options** on `AnkiNote`, create a preset, and turn on FSRS.
+2. Turn on **Bury new siblings** and **Bury review siblings**. A word makes three cards (recognition, recall, spelling); burying keeps one from giving away the next on the same day.
+3. Choose **Save to All Subdecks** from the dropdown next to **Save**.
+
+Study from `AnkiNote`: its daily limits cap all four subdecks together.
+
 ---
 
 ## 🤖 Supported Providers
@@ -182,6 +213,8 @@ Snap a photo of a homework or exam problem, switch **Generate** to **STEM**, and
 | **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, or any OpenAI-compatible endpoint (via `litellm`) |
 | **Image Generation** | Gemini, OpenAI (`gpt-image`), fal.ai |
 | **Text-to-Speech** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+
+English cards are American English. Audio from Google Cloud TTS and OpenAI speaks it too; Gemini speech picks its own accent.
 
 All API keys and settings stay on your machine, in `~/.config/ankinote/settings.json`.
 

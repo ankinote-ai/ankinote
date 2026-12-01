@@ -39,8 +39,11 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 - **Fonctionne avec votre Anki** — Envoie les cartes directement dans Anki Desktop via AnkiConnect sans collection en double, ou utilise l'Anki intégré avec synchro AnkiWeb sur serveur domestique/NAS pour créer des cartes depuis votre téléphone.
 - **Configuration en une seule clé** — Collez une clé Gemini dans l'assistant en 5 étapes pour configurer texte, images et voix, ou combinez vos fournisseurs préférés.
 - **4 modes de cartes : Mot, Expression, Phrase et STEM**
-  - **Apprentissage des langues** : Définitions, exemples authentiques, astuces mnémotechniques, illustrations IA et audio TTS pour apprendre l'**anglais**, expliqué en chinois (simplifié ou traditionnel), en japonais ou en espagnol, ou en anglais simple (bêta, cartes de mots et d'expressions). Les autres langues reviendront une à une, une fois leurs cartes vérifiées. Les cartes d'anglais suivent l'anglais américain, à l'écrit, et à l'audio avec Google Cloud TTS ou OpenAI (la voix Gemini choisit son propre accent).
+  - **Apprentissage des langues** : Définitions, exemples authentiques, astuces mnémotechniques, illustrations IA et audio TTS pour apprendre l'**anglais**, expliqué en chinois (simplifié ou traditionnel), en japonais ou en espagnol, ou en anglais simple (bêta, cartes de mots et d'expressions). Les autres langues reviendront une à une, une fois leurs cartes vérifiées.
   - **STEM & résolution de problèmes** : Saisissez un énoncé ou **déposez la photo d'un exercice** pour générer une carte pas à pas avec formules MathJax et schémas optionnels.
+- **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur des sorties réelles de Gemini, OpenAI, DeepSeek et Claude, jusqu'au modèle le moins cher de chacun, et une paire de langues n'est proposée qu'une fois ses cartes validées. Le cache de prompts réduit le coût en entrée sur OpenAI, DeepSeek et Claude.
+- **Écrit pour votre langue maternelle** — Les confusions et les notes visent les erreurs que font vraiment les locuteurs de votre langue : un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente ».
+- **Une seule chose par carte** — Des cartes courtes et sûres qui ne dévoilent pas la réponse, pour que chacune vaille les révisions qu'elle coûte. Une forme irrégulière comme *went* a sa propre carte (go – went – gone).
 - **Aperçu en direct, édition directe & réécriture IA** — Retournez recto/verso et basculez clair/sombre avant d'enregistrer ; modifiez chaque champ directement, faites réécrire une explication STEM par l'IA ou réparez le LaTeX cassé en un clic (avec annulation).
 - **Thèmes de cartes soignés** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** en modes clair et sombre, adaptés au bureau comme au mobile.
 - **Prêt pour la CLI et les agents IA** — Utilisez la CLI `ankinote` depuis le terminal ou laissez Claude Code, Codex ou tout autre agent transformer vos lectures en cartes.
@@ -150,7 +153,15 @@ Lancez `ankinote` seul pour ouvrir un menu dans le terminal. Le [Guide d'utilisa
 
 ## 💡 Flux de travail pratiques
 
-Au-delà de la recherche de mots isolés, deux méthodes accélèrent beaucoup la création de cartes au quotidien :
+Au-delà de la recherche de mots isolés, ces méthodes accélèrent beaucoup la création de cartes au quotidien :
+
+### Relever les mots de ce que vous lisez
+
+Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Il devient un lecteur : touchez les mots et expressions que vous ne connaissez pas, puis **Trier** transforme vos marques en liste, chacune à sa forme du dictionnaire avec une courte glose dans votre langue.
+
+- **L'expression rencontrée, pas seulement le mot** — Touchez « going » dans *I didn't feel like going out* et la liste donne « go out ».
+- **Vérifiez phrase par phrase** — Décochez, modifiez ou basculez un élément entre mot et expression, et ajoutez une carte de phrase pour n'importe quelle phrase.
+- **Des cartes en contexte** — Chaque carte est faite avec sa phrase, elle ne couvre donc que le sens employé là.
 
 ### Apprendre un mot dans la phrase où on l'a rencontré
 
@@ -173,6 +184,26 @@ Prenez en photo un exercice de devoir ou d'annale, passez **Générer** sur **ST
 - **Comment trouver la méthode** — Met en avant l'indice de l'énoncé qui mène à la stratégie de résolution, pas seulement le calcul.
 - **Vérifiez avant d'enregistrer** — L'aperçu affiche MathJax ; ajustez une étape avec **Modifier les champs** ou réparez les formules avec **Corriger avec l’IA**. *(Nécessite un modèle principal acceptant les images, comme le modèle Gemini recommandé.)*
 
+### Régler vos paquets pour FSRS une fois pour toutes
+
+AnkiNote range les cartes sous un paquet principal, `AnkiNote` par défaut (les installations plus anciennes gardent `AINote` ; renommez-le dans **Réglages → Anki**) :
+
+```text
+AnkiNote
+├── AnkiNote::Words
+├── AnkiNote::Phrases
+├── AnkiNote::Sentences
+└── AnkiNote::STEM
+```
+
+Les sous-paquets n'héritent pas du préréglage de leur parent ; dans Anki :
+
+1. Ouvrez les **Options** de `AnkiNote`, créez un préréglage et activez FSRS.
+2. Activez **Enfouir les nouvelles cartes sœurs** et **Enfouir les cartes sœurs à réviser**. Un mot donne trois cartes (reconnaissance, rappel, orthographe) ; les enfouir évite qu'une carte souffle la réponse de la suivante le même jour.
+3. Dans le menu à côté d'**Enregistrer**, choisissez **Sauvegarder pour tout les sous-paquets**.
+
+Étudiez depuis `AnkiNote` : ses limites quotidiennes plafonnent le total des quatre sous-paquets.
+
 ---
 
 ## 🤖 Fournisseurs pris en charge
@@ -182,6 +213,8 @@ Prenez en photo un exercice de devoir ou d'annale, passez **Générer** sur **ST
 | **Génération de texte** | Gemini, OpenAI, Claude, DeepSeek ou tout endpoint compatible OpenAI (via `litellm`) |
 | **Génération d'images** | Gemini, OpenAI (`gpt-image`), fal.ai |
 | **Synthèse vocale (TTS)** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+
+Les cartes d'anglais suivent l'anglais américain ; l'audio de Google Cloud TTS et d'OpenAI aussi, tandis que la voix Gemini choisit son propre accent.
 
 Toutes vos clés API et réglages restent sur votre machine, dans `~/.config/ankinote/settings.json`.
 

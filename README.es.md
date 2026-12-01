@@ -39,8 +39,11 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
 - **Funciona con el Anki que ya tienes** — Guarda tarjetas directamente en Anki de escritorio mediante AnkiConnect sin duplicar tu colección, o usa el Anki integrado con sincronización AnkiWeb en un servidor doméstico/NAS para crear tarjetas desde el móvil.
 - **Configuración con una sola clave** — Pega una clave de Gemini en el asistente de 5 pasos para configurar texto, imágenes y voz, o combina los proveedores que prefieras.
 - **4 modos de tarjeta: Palabra, Frase, Oración y STEM**
-  - **Aprendizaje de idiomas**: Definiciones, ejemplos reales, trucos de memoria, ilustraciones IA y audio TTS para aprender **inglés**, explicado en chino (simplificado o tradicional), japonés o español, o en inglés sencillo (beta, tarjetas de palabras y expresiones). Los demás idiomas vuelven uno a uno cuando sus tarjetas se hayan revisado. Las tarjetas de inglés siguen el inglés estadounidense, en texto, y en audio con Google Cloud TTS u OpenAI (la voz de Gemini elige su propio acento).
+  - **Aprendizaje de idiomas**: Definiciones, ejemplos reales, trucos de memoria, ilustraciones IA y audio TTS para aprender **inglés**, explicado en chino (simplificado o tradicional), japonés o español, o en inglés sencillo (beta, tarjetas de palabras y expresiones). Los demás idiomas vuelven uno a uno cuando sus tarjetas se hayan revisado.
   - **STEM y resolución de problemas**: Escribe un enunciado o **arrastra la foto de un problema** para generar una tarjeta paso a paso con fórmulas MathJax y diagramas opcionales.
+- **Revisado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se prueba con resultados reales de Gemini, OpenAI, DeepSeek y Claude, incluido el modelo más barato de cada uno, y un par de idiomas solo se ofrece cuando sus tarjetas pasan la revisión. La caché de prompts abarata la entrada en OpenAI, DeepSeek y Claude.
+- **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma: al aprender *actually*, la tarjeta te avisa de que no significa «actualmente».
+- **Una sola cosa por tarjeta** — Tarjetas breves y precisas que no revelan la respuesta, para que cada una valga los repasos que cuesta. Una forma irregular como *went* tiene su propia tarjeta (go – went – gone).
 - **Vista previa en vivo, edición directa y reescritura con IA** — Voltea anverso/reverso y alterna claro/oscuro antes de guardar; edita campos al vuelo, pide a la IA que reescriba una explicación STEM o corrige LaTeX roto en un clic (con deshacer).
 - **Temas visuales cuidados** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox** en modos claro y oscuro, adaptados a escritorio y móvil.
 - **Listo para CLI y agentes de IA** — Usa la CLI `ankinote` desde la terminal o deja que Claude Code, Codex u otros agentes conviertan tus lecturas en tarjetas.
@@ -150,7 +153,15 @@ Ejecuta `ankinote` solo para abrir un menú en la terminal. La [Guía de uso de 
 
 ## 💡 Flujos de trabajo prácticos
 
-Más allá de buscar palabras sueltas, dos flujos de trabajo agilizan mucho el estudio diario:
+Más allá de buscar palabras sueltas, estos flujos de trabajo agilizan mucho el estudio diario:
+
+### Saca las palabras de lo que estás leyendo
+
+Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Se convierte en un lector: toca las palabras y expresiones que no conoces y **Ordenar** convierte tus marcas en una lista, cada una en forma de diccionario con una glosa breve en tu idioma.
+
+- **La expresión que encontraste, no solo la palabra** — Toca "going" en *I didn't feel like going out* y la lista da "go out".
+- **Revisa por frase** — Desmarca, edita o cambia un elemento entre palabra y expresión, y añade una tarjeta de oración para cualquier frase.
+- **Tarjetas con contexto** — Cada tarjeta se crea con su frase, así que solo cubre el sentido usado allí.
 
 ### Aprende una palabra en la frase donde la encontraste
 
@@ -173,6 +184,26 @@ Haz una foto a un problema de deberes o examen, cambia **Generar** a **STEM** y 
 - **Cómo llegar al método** — Señala la pista del enunciado que orienta hacia la estrategia de resolución, no solo el álgebra.
 - **Revisa antes de guardar** — La vista previa muestra MathJax; ajusta pasos con **Editar campos** o repara fórmulas con **Corregir con IA**. *(Requiere un modelo principal que acepte imágenes, como el modelo Gemini recomendado.)*
 
+### Configura tus mazos para FSRS una sola vez
+
+AnkiNote guarda las tarjetas bajo un mazo principal, `AnkiNote` por defecto (las instalaciones anteriores conservan `AINote`; cámbialo en **Ajustes → Anki**):
+
+```text
+AnkiNote
+├── AnkiNote::Words
+├── AnkiNote::Phrases
+├── AnkiNote::Sentences
+└── AnkiNote::STEM
+```
+
+Los submazos no heredan el preset de su mazo padre, así que en Anki:
+
+1. Abre **Opciones** en `AnkiNote`, crea un preset y activa FSRS.
+2. Activa **Enterrar tarjetas hermanas nuevas (de la nota) hasta el día siguiente** y **Enterrar tarjetas hermanas (de la nota)**. Una palabra genera tres tarjetas (reconocimiento, recuerdo, ortografía); enterrarlas evita que una te dé la respuesta de la siguiente el mismo día.
+3. Elige **Guardar para todos los submazos** en el menú junto a **Guardar**.
+
+Estudia desde `AnkiNote`: sus límites diarios marcan el total de los cuatro submazos.
+
 ---
 
 ## 🤖 Proveedores compatibles
@@ -182,6 +213,8 @@ Haz una foto a un problema de deberes o examen, cambia **Generar** a **STEM** y 
 | **Generación de texto** | Gemini, OpenAI, Claude, DeepSeek o cualquier endpoint compatible con OpenAI (vía `litellm`) |
 | **Generación de imágenes** | Gemini, OpenAI (`gpt-image`), fal.ai |
 | **Texto a voz (TTS)** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+
+Las tarjetas de inglés siguen el inglés estadounidense; el audio de Google Cloud TTS y OpenAI también, mientras que la voz de Gemini elige su propio acento.
 
 Todas las claves y ajustes se quedan en tu equipo, en `~/.config/ankinote/settings.json`.
 
