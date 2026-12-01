@@ -34,7 +34,7 @@ READING = (
 # Words tapped in READING: both words of "going out", as the hint advises; one
 # word of "got around to" and "lost track of", which Sort fills in.
 READING_MARKS = ("going", "out", "around", "lent", "gripping", "track")
-DONE_JS ="() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
+DONE_JS = "() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
 GEN_TIMEOUT = 180_000
 GIF_FILTER = (
     "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
