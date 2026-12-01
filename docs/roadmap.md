@@ -15,6 +15,13 @@ here is a commitment to a date, framework, or API. Last reorganized
 
 ## Product principles
 
+**The goal: make every flashcard worth your time** (2026-12-01). Everything
+else here serves it, and it counts both sides of the time: making a card
+takes seconds, not formatting and copy-paste, and each card earns the
+reviews it will cost (short, sure, one thing to remember). A feature, prompt
+change or field that adds review time without helping the learner remember
+stays out.
+
 Positioning: a free, open, bring-your-own-key card maker for self-hosters and
 heavy Anki users, not a general-purpose toolkit. The fixed prompts and note
 types are the product.
