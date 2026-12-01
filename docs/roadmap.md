@@ -459,7 +459,7 @@ Progress:
   language note types. Generation never fills it and the user never used
   it, but it is hidden while empty, and removing a field needs a migration
   and a full AnkiWeb sync.
-- [ ] STEM cards (started 2026-12-01), one card type at a time: concept,
+- [ ] STEM cards (started 2026-12-01; concept done), one card type at a time: concept,
   then formula, procedure, example. Decided (user): 10 items per type
   (subjects: statistics, math, finance, physics, chemistry, and computer
   science: algorithms, networks, operating systems, machine learning),
@@ -491,6 +491,14 @@ Progress:
   - Left, accepted for now: loose wording (modified duration "has no
     unit", duration as "the tangent"); every card asks for a diagram (17–20
     of 20, see STEM diagrams); some fronts ask a follow-up question.
+  - Other providers, 5 items once (user: 5 are enough; 2026-12-01): no
+    errors, no wrong facts, right language, no bold fronts. OpenAI
+    (`gpt-6-luna`) writes the shortest cards (Chinese detail 70–110
+    characters, no tables) and asks for no diagram (0 of 5); Gemini
+    flash-lite short too, 2 of 5 diagrams; Claude Haiku closest to
+    DeepSeek in length, a table on Le Chatelier, 3 of 5 diagrams. So
+    DeepSeek asks for diagrams far more often than the others. Concept
+    cards are done.
 
 ### 2. Pick words from a text (web)
 
