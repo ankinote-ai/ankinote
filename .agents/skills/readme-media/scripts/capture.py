@@ -4,9 +4,10 @@ Run against an isolated server (see ../SKILL.md), with the UI in English:
 
     uv run --with playwright python capture.py --base http://127.0.0.1:8931 --out OUT [targets...]
 
-Targets (default: all, in this order): wizard anki themes word stem gif.
+Targets (default: all, in this order): wizard anki themes word stem reading gif.
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
-other targets need; `word`, `stem` and `gif` each spend one real generation.
+other targets need; `word`, `stem` and `gif` each spend one real generation,
+`reading` one Sort call.
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
 """
@@ -26,7 +27,13 @@ STEM = (
     "A ball is launched at 20 m/s at an angle of 30° above the horizontal. "
     "Ignoring air resistance (g = 10 m/s²), find the time of flight and the horizontal range."
 )
-DONE_JS = "() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
+READING = (
+    "I didn't feel like going out last night, so I stayed in and finally got around "
+    "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
+)
+# Words tapped in READING: one word of a phrase is enough, Sort fills in the rest.
+READING_MARKS = ("going", "around", "lent", "gripping", "track")
+DONE_JS ="() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
 GEN_TIMEOUT = 180_000
 GIF_FILTER = (
     "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
@@ -77,6 +84,9 @@ async def wizard(browser, base, out):
         "() => [...document.querySelectorAll('button')].some(b => b.textContent.trim()==='Next' && !b.disabled)",
         timeout=60_000,
     )
+    # The step saves the key on Next, not on the test.
+    await pg.get_by_role("button", name="Next", exact=True).click()
+    await pg.get_by_role("heading", name="Connect Anki").wait_for(timeout=15_000)
     await pg.close()
 
 
@@ -122,6 +132,27 @@ async def showcase(browser, base, out, kind):
         pg.locator(".preview").first,
         out / f"showcase-{'stem' if kind == 'stem' else 'word'}.png",
     )
+    await pg.close()
+
+
+async def reading(browser, base, out):
+    # From text: the reader with its marks and the sorted list beside it.
+    # Wide enough that the list sits next to the text; spends one Sort call.
+    pg = await page(browser, base, "/", width=1440, height=860)
+    await pg.get_by_role("radio", name="From text", exact=True).click()
+    box = pg.locator("textarea:visible").first
+    await box.fill(READING)
+    await box.press("Control+Enter")
+    words = pg.get_by_role("group", name="Words in the text")
+    for word in READING_MARKS:
+        await words.get_by_role("button", name=word, exact=True).click()
+    await pg.get_by_role("button", name="Sort", exact=False).first.click()
+    await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(800)
+    # Light up the first item's words in the text, as a pointer over it does.
+    await pg.locator("section.list li.item").first.hover()
+    await pg.wait_for_timeout(300)
+    await pg.screenshot(path=str(out / "from-text.png"))
     await pg.close()
 
 
@@ -219,6 +250,7 @@ TARGETS = {
     "themes": themes,
     "word": lambda b, base, out: showcase(b, base, out, "word"),
     "stem": lambda b, base, out: showcase(b, base, out, "stem"),
+    "reading": reading,
     "gif": gif,
 }
 

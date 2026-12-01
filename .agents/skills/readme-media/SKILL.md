@@ -13,6 +13,7 @@ produces every one of them; this file covers what the script can't do.
 | --- | --- |
 | `demo-hero.gif` | Generate: type a word, Ctrl+Enter, card front, Back, scroll, Front (960×600) |
 | `showcase-word.png`, `showcase-stem.png` | The `.preview` block on the Back side, whole card |
+| `from-text.png` | Generate → From text: marked words and the sorted list beside them (1440×860) |
 | `themes-light.png`, `themes-dark.png` | Settings → Appearance, the Palette fieldset |
 | `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1000; step 2 with Anki Desktop found, not yet connected |
 
@@ -21,17 +22,25 @@ produces every one of them; this file covers what the script can't do.
 Never point the capture at the user's own config or their compose stacks.
 
 1. A real generation needs a Gemini key with billing (for the pictures).
-   Ask the user to put it in a file; none lives in `settings.json` or `.env`.
-2. `make web-build`, then start the server in the background with
-   `XDG_CONFIG_HOME` and `XDG_DATA_HOME` pointing at fresh directories in the
-   scratchpad and a port other than 8765 (AnkiConnect's; something on this
-   machine already holds it), e.g. `uv run ankinote-web --port 8931`.
-   A fresh config opens the wizard in English, which the script's selectors
-   assume.
+   The repo's `.env` has one as `GEMINI_API_KEY`, but reading `.env` may be
+   denied: ask the user to copy it into a scratch key file with a `!`
+   command (`grep … | cut -d= -f2- > <key file>`), which keeps the key out of
+   the conversation.
+2. `make web-build`, then `uv build --wheel -o <scratch>/wheel` and run the
+   server from that wheel in a scratch directory:
+   `uv run --no-project --isolated --with <wheel> ankinote-web --port 8931`,
+   with `XDG_CONFIG_HOME` and `XDG_DATA_HOME` pointing at fresh scratch
+   directories (in a small script if the shell refuses `XDG_*` on the
+   command line). Not `uv run ankinote-web` from the checkout: `config.py`'s
+   `load_dotenv()` walks up from its own file and finds the repo's `.env`
+   (from a worktree too), whose `ANKI_BACKEND` and paths then leak into the
+   shots. Port 8765 is AnkiConnect's. A fresh config opens the wizard in
+   English, which the script's selectors assume; `/api/anki` should report
+   `"chosen": false`.
 3. `GEMINI_KEY_FILE=<key file> uv run --with playwright python
    .agents/skills/readme-media/scripts/capture.py --out <scratch dir>`.
-   Run `wizard` first (it saves and tests the key); pass target names to
-   redo only some images.
+   Run `wizard` first (it tests the key and saves it with Next); pass target
+   names to redo only some images.
 4. `anki` (step 2) needs AnkiConnect answering at the server's
    `ANKI_CONNECT_URL` (default `localhost:8765`). Unless the user's own Anki
    is there, run `uv run python .agents/skills/readme-media/scripts/fake_desktop.py
