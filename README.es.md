@@ -28,7 +28,7 @@
   <img src="docs/img/demo-hero.gif" width="860" alt="Demo de AnkiNote: escribe una palabra, genera la tarjeta y dale la vuelta">
 </p>
 
-Crear buenas tarjetas de Anki no debería llevar más tiempo que repasarlas. **AnkiNote** es un estudio de tarjetas Anki impulsado por IA que transforma una palabra, expresión, oración o problema STEM en una tarjeta completa y estilizada — con definiciones, ejemplos, reglas mnemotécnicas, ilustraciones y audio natural — y la guarda directamente en tu Anki.
+**Que cada tarjeta valga tu tiempo.** Crear una lleva segundos, y cada tarjeta compensa los repasos que te costará. **AnkiNote** es un estudio de tarjetas Anki impulsado por IA que transforma una palabra, expresión, oración o problema STEM en una tarjeta completa y estilizada — con definiciones, ejemplos, reglas mnemotécnicas, ilustraciones y audio natural — y la guarda directamente en tu Anki.
 
 Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave API, ejecútalo donde quieras y repasa desde tu móvil, tablet u ordenador.
 
@@ -174,19 +174,6 @@ Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Se c
 - **La expresión que encontraste, no solo la palabra** — Toca "track" en *I lost track of time* y la lista da "lose track of".
 - **Revisa por frase** — Desmarca, edita o cambia un elemento entre palabra y expresión, y añade una tarjeta de oración para cualquier frase.
 - **Tarjetas con contexto** — Cada tarjeta se crea con su frase, así que solo cubre el sentido usado allí.
-
-### Aprende una palabra en la frase donde la encontraste
-
-Pega una frase de un artículo o libro en **Generar** y pon entre corchetes la palabra (o cada parte de una expresión). Las líneas sin corchetes siguen siendo palabras sueltas, así que ambos pueden ir en el mismo lote:
-
-```text
-We sat on the [bank] of the river.
-I'll [pick] you [up] at six.
-```
-
-- **Un solo sentido, sin relleno** — Explica solo el significado usado en esa frase ("bank" como orilla, no todas las acepciones del diccionario).
-- **Tu frase queda como primer ejemplo** — Repasas la palabra palabra por palabra en el contexto donde la encontraste.
-- **Cualquier forma** — Marca la forma que viste (`walked`, `happier`); la tarjeta devuelve la forma de diccionario.
 
 ### Convierte un problema STEM que fallaste en una tarjeta
 

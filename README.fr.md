@@ -28,7 +28,7 @@
   <img src="docs/img/demo-hero.gif" width="860" alt="Démo d'AnkiNote : saisir un mot, générer la carte, la retourner">
 </p>
 
-Créer de bonnes cartes Anki ne devrait pas prendre plus de temps que de les réviser. **AnkiNote** est un studio de cartes Anki propulsé par l'IA qui transforme un mot, une expression, une phrase ou un problème STEM en une carte complète et soignée — avec définitions, exemples, moyens mnémotechniques, illustrations et audio naturel — puis l'enregistre directement dans votre Anki.
+**Que chaque carte vaille votre temps.** En créer une prend quelques secondes, et chaque carte mérite les révisions qu'elle vous coûtera. **AnkiNote** est un studio de cartes Anki propulsé par l'IA qui transforme un mot, une expression, une phrase ou un problème STEM en une carte complète et soignée — avec définitions, exemples, moyens mnémotechniques, illustrations et audio naturel — puis l'enregistre directement dans votre Anki.
 
 Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utilisez votre propre clé API, hébergez-le où vous voulez et révisez sur téléphone, tablette ou ordinateur.
 
@@ -174,19 +174,6 @@ Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe 
 - **L'expression rencontrée, pas seulement le mot** — Touchez « track » dans *I lost track of time* et la liste donne « lose track of ».
 - **Vérifiez phrase par phrase** — Décochez, modifiez ou basculez un élément entre mot et expression, et ajoutez une carte de phrase pour n'importe quelle phrase.
 - **Des cartes en contexte** — Chaque carte est faite avec sa phrase, elle ne couvre donc que le sens employé là.
-
-### Apprendre un mot dans la phrase où on l'a rencontré
-
-Collez une phrase d'un article ou d'un livre dans **Générer** et mettez le mot (ou chaque partie d'une expression) entre crochets. Les lignes sans crochets restent des mots simples, donc les deux peuvent être traités dans le même lot :
-
-```text
-We sat on the [bank] of the river.
-I'll [pick] you [up] at six.
-```
-
-- **Un seul sens, sans superflu** — N'explique que le sens employé dans la phrase (« bank » comme rive, pas toutes les entrées du dictionnaire).
-- **Votre phrase reste le premier exemple** — Vous révisez le mot mot pour mot dans le contexte où vous l'avez rencontré.
-- **N'importe quelle forme** — Marquez la forme vue (`walked`, `happier`) ; la carte donne la forme du dictionnaire.
 
 ### Faire une carte d'un exercice STEM raté
 

@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="AnkiNote demo: type a word, generate the card, flip to the back">
 </p>
 
-Making great Anki cards shouldn't take longer than reviewing them. **AnkiNote** is an AI-powered Anki card studio that turns a single word, phrase, sentence, or STEM problem into a complete, styled flashcard — with explanations, examples, memory hooks, custom illustrations, and native-sounding audio — and saves it straight into your Anki.
+**Make every flashcard worth your time.** Making one takes seconds, and each card earns the reviews it costs. **AnkiNote** is an AI-powered Anki card studio that turns a single word, phrase, sentence, or STEM problem into a complete, styled flashcard — with explanations, examples, memory hooks, custom illustrations, and native-sounding audio — and saves it straight into your Anki.
 
 No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own API key, run it anywhere, and review on your phone, tablet, or desktop.
 
@@ -174,19 +174,6 @@ Switch **Generate** to **From text** and paste a sentence or a whole paragraph. 
 - **The phrase you met, not just the word** — Tap "track" in *I lost track of time* and the list gives "lose track of".
 - **Check by sentence** — Uncheck, edit, or switch an item between word and phrase, and add a sentence card for any sentence.
 - **Cards in context** — Each card is made with its sentence, so it covers only the sense used there.
-
-### Learn a word in the sentence you met it
-
-Paste a sentence from an article or book into **Generate** and bracket the word (or each part of a phrase). Lines without brackets stay single words, so both can go in the same batch:
-
-```text
-We sat on the [bank] of the river.
-I'll [pick] you [up] at six.
-```
-
-- **One sense, no clutter** — Covers only the meaning used in that sentence ("bank" as a riverside, not every dictionary sense).
-- **Your sentence stays as the first example** — Review the word word-for-word in the context where you met it.
-- **Any form** — Bracket what you saw (`walked`, `happier`); the card gives the dictionary form.
 
 ### Turn a missed STEM problem into a card
 

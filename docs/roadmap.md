@@ -98,8 +98,9 @@ the top-level deck name, English → English beta).
 5. [ ] `make release part=minor`.
 
 After the release: the STEM photo smoke test (3–4 pictures through example
-cards, whose prompt changed in ce57d47; decided 2026-12-01, user) and the
-real-device screenshots.
+cards, whose prompt changed in ce57d47; decided 2026-12-01, user), the
+real-device screenshots, and a new README demo GIF (`docs/img/demo-hero.gif`
+still shows the old UI with the theme name on screen; 2026-12-01, user).
 
 ### 1. Card text checks, every card type and tested provider
 
