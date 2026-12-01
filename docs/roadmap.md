@@ -566,7 +566,7 @@ Progress:
     short (a concept's detail about 120 words or 250 Chinese characters);
     no bold in front; a front may ask a follow-up question (not limited
     unless the short back can't answer both); diagrams wait for
-    [STEM diagrams](#4-stem-diagrams).
+    [STEM diagrams](#5-stem-diagrams).
   - Concept cards, DeepSeek (commandcode, model-default thinking), first
     round 10 × 2 → last 10 × 3: Markdown used (tables 0 → 13 of 20, then 7
     of 29 once cards were short); detail about halved (English 1,200–1,500 →
@@ -626,8 +626,30 @@ release.
   phone it follows the text. Keys on the words: ← → move, Space marks,
   Ctrl+Enter sorts, then generates.
 - Sorting checked on DeepSeek (2 runs × 25 marks in 10 sentences, all
-  right, `hand in` rather than `hand in one's notice` accepted). Not yet
-  run on the other providers.
+  right, `hand in` rather than `hand in one's notice` accepted).
+- Sorting on every tested provider (2026-12-01; a new set of 15 sentences,
+  30 marks with their accepted items, a Chinese speaker): DeepSeek 56 of
+  60 (2 runs); OpenAI 80, Gemini flash-lite 74, Claude Haiku 73 of 90 (3
+  runs each). No unreadable answer, word or phrase always right, glosses in
+  Chinese. All four give "last" for "at the last minute" (fine: its usual
+  meaning) and sometimes "rain" beside "rain cats and dogs".
+- **Open before the release, to decide**: an item holding the word tapped
+  fails on three providers, each for its own reason.
+  - Gemini writes every `base` as the word as written, so since 42474db its
+    bases are ignored and frames pass, every run: "going" → feel like doing
+    something, "seeing" → look forward to doing something, "getting" → be
+    used to doing something; "falling" → can't help doing something 2 of 3.
+  - Claude Haiku writes a `base` per word of the expression, not per mark
+    (`["look", "forward", "to"]` for two marks), so `_bases` drops them for
+    that item: the same frames, "can't help falling in love" 2 of 3 (the
+    prompt forbids it), "early" pulled into be used to.
+  - OpenAI's bases are right and the server frees the marks, but a freed
+    word has no gloss (staying, going, seeing; 2 of 3 runs) and "going"
+    becomes go, not go out.
+  - Possible fixes, none chosen: a check that doesn't need a usable `base`
+    (the marked word as written, or its stem, in the item's text; irregular
+    forms such as took → take after need care), `base` asked for per mark
+    more firmly, a gloss for a freed word.
 - **An item always holds the word tapped** (user, 2026-12-01: "going" in
   "I didn't feel like going out" came back as go out or as feel like doing
   something). The model writes each mark's dictionary form (`base`); an
@@ -653,7 +675,7 @@ release.
 Decided 2026-12-01 (user): the top-level deck is a setting, and its default
 matches the project name, `AnkiNote` instead of `AINote`. Cards go into
 `<root>::Words`, `::Phrases`, `::Sentences` and `::STEM`. Built 2026-12-01
-on branch `deck-root`, not released; Settings → Anki shows the field once
+(merged into main, ad16e05), not released; Settings → Anki shows the field once
 the note types are listed (Anki takes writes), not in the wizard.
 
 - **Duplicates are found by note type, not by deck** (first step). A word,
@@ -732,9 +754,10 @@ definition. Follow-ups done 2026-11-30:
 
 READMEs (all six) mention English → English (beta) since 2026-11-30. Left:
 the release. It waits for the card text checks in Next 1, at least on the
-language cards (word, phrase, sentence); decided 2026-11-30.
+language cards (word, phrase, sentence); decided 2026-11-30. Those checks
+are done (2026-12-01), so it goes out with the next release.
 
-### 4. STEM diagrams
+### 5. STEM diagrams
 
 After the STEM text checks (user, 2026-12-01); until then card checks make no
 pictures. To tune: when a card asks for a diagram (the text model decides,
@@ -780,8 +803,10 @@ chosen: several items per request (per-item results, retries and
 `input_issues` get harder, and quality must be re-checked), Gemini's
 explicit context caching (has its own minimum size and storage price), or
 shorter prompts. DeepSeek caches at our size without being asked (second
-call: 1,408 of 1,619 prompt tokens). OpenAI is unmeasured; Claude Haiku 5.5
-caches from 512 tokens but only with `cache_control`, which we don't send.
+call: 1,408 of 1,619 prompt tokens), and so does OpenAI (80–93% of prompt
+tokens, measured later the same day). Claude Haiku 5.5 caches from 512
+tokens only with `cache_control`, which the app sends since d5bf632 (91% of
+prompt tokens over 45 calls).
 
 ### Rendering polish
 
