@@ -1,0 +1,24 @@
+{
+ "items": [
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "假设检验的一般步骤", "group": "test", "sentinel": true,
+   "about": "Statistics; H0/H1 and one- or two-sided first, alpha fixed before the data, statistic and its null distribution, p-value or rejection region, decide; not rejecting is not accepting H0"},
+  {"kind": "stem", "card_type": "procedure", "lang": "en", "text": "How do you run Dijkstra's algorithm?", "group": "test", "sentinel": true,
+   "about": "Algorithms; non-negative weights; dist(s)=0, others infinity; extract the minimum, finalize it, relax its edges; with a heap, skip stale entries"},
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "用 DCF 估值一家公司", "group": "test",
+   "about": "Finance; Chinese with an English abbreviation; forecast FCFF, discount at WACC (FCFE at cost of equity: the two must match), terminal value with g < WACC, EV minus net debt gives equity value"},
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "配平氧化还原方程式（化合价升降法）", "group": "test",
+   "about": "Chemistry; mark oxidation states, total increase = total decrease (least common multiple), then the other atoms; acidic: H+ and H2O, basic: OH- and H2O; check atoms and charge"},
+  {"kind": "stem", "card_type": "procedure", "lang": "en", "text": "How to find the eigenvalues and eigenvectors of a matrix", "group": "test",
+   "about": "Linear algebra; solve det(A - lambda I) = 0, then for each lambda the null space of A - lambda I; eigenvectors nonzero; square matrices only"},
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "用拉格朗日乘数法求条件极值", "group": "holdout",
+   "about": "Calculus; L = f - lambda g (or +), grad f = lambda grad g with g = 0, solve the system, compare f at the candidates; needs grad g != 0 at the point; gives candidates, not always extrema"},
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "K-means 聚类怎么做", "group": "test", "sentinel": true,
+   "about": "Machine learning; Chinese mixed with English terms: the card stays Chinese; choose k, initialize centroids (k-means++), assign to nearest, recompute means, repeat until assignments stop changing; local optimum, scale features"},
+  {"kind": "stem", "card_type": "procedure", "lang": "en", "text": "How does the operating system handle a page fault?", "group": "holdout",
+   "about": "Operating systems; trap to the kernel, check the address is valid (else segfault), find a free frame or evict one (write back if dirty), read the page from disk, update the page table, restart the faulting instruction"},
+  {"kind": "stem", "card_type": "procedure", "lang": "zh", "text": "伏安法测电阻", "group": "holdout",
+   "about": "Physics experiment; ammeter external connection for small R, internal for large R (compare with sqrt(RA RV)); rheostat at maximum before closing the switch; several readings, R from the U-I slope or average"},
+  {"kind": "stem", "card_type": "procedure", "lang": "en", "text": "What is a subnet mask?", "group": "test",
+   "about": "Networks; doesn't suit a procedure card: the nearest real method (AND the IP with the mask to get the network address), no invented steps"}
+ ]
+}

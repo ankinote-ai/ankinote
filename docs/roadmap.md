@@ -459,7 +459,7 @@ Progress:
   language note types. Generation never fills it and the user never used
   it, but it is hidden while empty, and removing a field needs a migration
   and a full AnkiWeb sync.
-- [ ] STEM cards (started 2026-12-01; concept done), one card type at a time: concept,
+- [ ] STEM cards (started 2026-12-01; concept, formula and procedure done), one card type at a time: concept,
   then formula, procedure, example. Decided (user): 10 items per type
   (subjects: statistics, math, finance, physics, chemistry, and computer
   science: algorithms, networks, operating systems, machine learning),
@@ -491,7 +491,35 @@ Progress:
     derivation, "n constant" on pV = nRT, 1 in 5–10 cards), `$` math 2 in
     about 70, one leaked self-check in the JSON and one `\tfrac` read as a
     tab (one-offs), diagrams asked on most cards.
-  - [ ] Procedure cards (`procedure.md`, new `stem-procedure.json`).
+  - [x] Procedure cards (`procedure.md`, new `stem-procedure.json`), done
+    2026-12-01. Kept (user asked whether the type is needed): a "how do I"
+    input forced into a concept card was turned into a "what" question 3
+    times in 5 (Gaussian elimination became "which three row operations"),
+    and deleting the type saves one prompt file, since the note type and
+    `--type procedure` stay. DeepSeek (commandcode), first round 10 × 2
+    against the old prompt → last 10 × 3: steps 6.4–7 a card, up to 9 and
+    316 characters each → at most 6, about 150 characters at most;
+    conditions 320 → 140 characters; a line break or nested list inside a
+    step (it splits into several steps when the card is edited, since steps
+    are edited one per line) 3 of 20 → 0 of 30; bold step labels 16 of 20
+    → 0. Fixed: summary repeating the steps (now the idea that makes the
+    method work); a "how does it work" front (page fault) got invented
+    conditions, wrong both times ("not for a page already in memory"),
+    now empty 3 of 3 while real methods keep theirs; DCF put the terminal
+    value before the WACC it uses (2 of 6), gone 3 of 3 with "a step comes
+    after every step whose result it uses". The misfit item ("What is a
+    subnet mask?") became the nearest real method, ANDing with the mask.
+    Other providers, 5 items once: no errors, no wrong facts, page fault
+    conditions empty on all; Gemini and OpenAI shortest (4–5 steps),
+    Claude Haiku once `2^n` without delimiters. Left, accepted: DCF once
+    added cash back on top of net debt and once left the terminal value out
+    of its EV formula; "H0 and H1 exhaustive" (1 of 3); the voltmeter-ammeter
+    card sometimes leaves the internal/external choice to conditions; an
+    empty last step (1 of 20, first round only); diagrams asked on 23 of
+    30 (others 1–2 of 5).
+  - [ ] Auto classification (user, 2026-12-01, after the procedure check):
+    does auto mode pick procedure for "how do I…" input, and the right type
+    in general.
   - [ ] Example cards (`example.md`, new `stem-example.json`).
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
     when a card is previewed or saved (markdown-it-py), so models can use
@@ -558,6 +586,11 @@ Progress:
       never did. Replay a code repair on every saved card (no tokens) to
       see it changes only what it should. A misfit item (TCP handshake as a
       formula) got the nearest real relation, no invented formula.
+    - From the procedure check: example cards' `steps` are edited one per
+      line too, so a step needs "no line breaks, no nested list" (DeepSeek
+      wrote them in 3 of 20). Caps on step count and step length carried
+      over well. Say what to write first and when a field is empty last
+      (conditions on a "how does it work" front).
 
 ### 2. Pick words from a text (web)
 

@@ -499,6 +499,10 @@ def check_stem(card: dict, item: dict) -> dict:
         ),
         "variables_n": len(card.get("variables") or []),
         "conditions_len": len(card.get("conditions") or ""),
+        "steps_n": len(card.get("steps") or []),
+        "step_max_len": max((len(s) for s in card.get("steps") or []), default=0),
+        # Steps are edited one per line: a break inside one splits it on save.
+        "step_broken": any("\n" in s for s in card.get("steps") or []),
     }
 
 
@@ -765,11 +769,20 @@ def summarize_stem(name: str, results: list[dict]) -> None:
             f" brief_avg={sum(c['brief_len'] for c in checks) / n:.0f}"
             f" detail_avg={sum(c['detail_len'] for c in checks) / n:.0f}"
         )
-        if any("latex_delimited" in c for c in checks):
+        if any(c["variables_n"] or c["latex_delimited"] for c in checks):
             print(
                 f"{'':19}formula: "
                 f"latex_delimited={sum(c['latex_delimited'] for c in checks)}"
                 f" variables_avg={sum(c['variables_n'] for c in checks) / n:.1f}"
+                f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
+            )
+        if any(c.get("steps_n") for c in checks):
+            print(
+                f"{'':19}steps: "
+                f"avg={sum(c['steps_n'] for c in checks) / n:.1f}"
+                f" max={max(c['steps_n'] for c in checks)}"
+                f" longest_step={max(c['step_max_len'] for c in checks)}"
+                f" step_broken={sum(c['step_broken'] for c in checks)}"
                 f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
             )
         wrong = Counter(
