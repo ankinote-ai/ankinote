@@ -704,6 +704,22 @@ Designed or discussed; built only once users ask.
   equal to a past default update as now and edited ones are left alone (with
   "a newer default exists" and a reset on the Note types page). The preview
   would then have to read the templates from Anki.
+- **Redraw a word card's picture** (2026-12-01, undecided): today an
+  unwanted picture can only go with Regenerate (R), which remakes the
+  whole card, text and audio included. Edit (E) has no picture field and
+  keeps the picture. The text model's English `image_prompt` reaches the
+  image model with the fixed style line in `word/prompts/image.md`; it is
+  kept on the draft only, not on the note, so this works only before the
+  draft is gone. Possible shape: the edit form shows the picture
+  description, and a changed one redraws only the picture in
+  `revise_card` (as changed examples get new audio), plus "another one"
+  with the same description, since image models vary run to run. STEM's
+  rewrite route already redraws when the diagram description changes. If
+  the edit route starts sending `image_prompt`, check the
+  [compatibility rules](plans/upgrade-compatibility.md#compatibility-rules).
+  Related, also open: simpler descriptions (nouns: one object, no setting;
+  verbs and adjectives keep a person or animal) and a more specific style
+  line, as the image models read "flat vector" differently.
 
 ## 2.0 candidate: custom card types
 
