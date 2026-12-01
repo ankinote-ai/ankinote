@@ -465,8 +465,15 @@ Progress:
   science: algorithms, networks, operating systems, machine learning),
   about 6 Chinese and 4 English inputs, some Chinese mixed with English
   terms, one item per type that doesn't fit the type. The rounds stay
-  ×2 first, ×3 last; the other providers run all 10. Rules shared by every
+  ×2 first, ×3 last; the other providers run 5 items once. Rules shared by every
   type go in `stem/prompts/_system.md`, not a new file.
+  Next three tasks (user, 2026-12-01), each in its own new session, text
+  only (no diagrams): every type keeps the shared Markdown rules in
+  `_system.md` and adds only its own rules to its file; start from the
+  lessons below.
+  - [ ] Formula cards (`formula.md`, new `stem-formula.json`).
+  - [ ] Procedure cards (`procedure.md`, new `stem-procedure.json`).
+  - [ ] Example cards (`example.md`, new `stem-example.json`).
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
     when a card is previewed or saved (markdown-it-py), so models can use
     tables, lists, code blocks and line breaks. Formulas stay `\(…\)` and
