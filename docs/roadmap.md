@@ -126,7 +126,7 @@ the top-level deck name, English → English beta).
    affected): Spanish audio now Latin American, OpenAI speech accents, a
    CLI an agent uses needing an upgrade before a rename, STEM fronts with
    Markdown characters making a second note.
-5. [ ] `make release part=minor`.
+5. [x] `make release part=minor` (v1.4.0 released 2026-12-01).
 
 After the release: the STEM photo smoke test (3–4 pictures through example
 cards, whose prompt changed in ce57d47; decided 2026-12-01, user), the
