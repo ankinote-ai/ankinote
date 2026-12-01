@@ -12,6 +12,12 @@
   `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, …) also works.
 - **Unknown profile**: the error lists the configured names; pick one of those.
 - **Missing note type or deck**: run `ankinote <kind> init`.
+- **Cards land in `AINote::…` after the user renamed the top-level deck**:
+  the `ankinote` you ran is older than that setting. Upgrade it
+  (`uv tool upgrade ankinote-ai`, or use `uvx --from ankinote-ai@latest`),
+  then run `ankinote skill install` again. With built-in Anki, the next save
+  of the same kind of card moves them into the renamed deck; with
+  AnkiConnect, the user moves them in Anki.
 - **No audio on cards**: speech isn't configured; the card is still saved. Point
   the user to the web app's Settings → Models.
 - **"Anki writes are blocked"**: built-in Anki hasn't finished its first sync,

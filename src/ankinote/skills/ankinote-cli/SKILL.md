@@ -80,6 +80,10 @@ Decisions that matter:
   `phrase` cards explained in simple English, with no translation;
   `sentence` refuses that pair (usage error) because sentence cards
   translate.
+- **Deck:** cards go into `<top-level>::Words`, `::Phrases`, `::Sentences`
+  or `::STEM`, created when missing. The top-level name comes from the web
+  app's Settings (`AnkiNote` on new installs, `AINote` on older ones); the
+  CLI has no option for it.
 - **Provider:** prefer `--profile <name>` (and `--image-profile` for
   `word`/`stem`) with a name from `profiles list`. `--llm` / `--image-model`
   override just the model.
@@ -172,7 +176,7 @@ there.
 | 0 | every item saved | the JSON document |
 | 1 | some items failed | the JSON document; read each `error` |
 | 1 | nothing ran (Anki unreachable, collection in use, bad setting) | empty; the error is on stderr |
-| 2 | usage error (no items, unknown option, missing file, a bad jsonl line) | empty; the error is on stderr |
+| 2 | usage error (no items, unknown option, missing file, a bad jsonl line, a language pair that isn't offered) | empty; the error is on stderr |
 
 To retry, rerun only the inputs whose `ok` is false. Never rerun the whole
 batch: language cards allow duplicates, so items that already succeeded

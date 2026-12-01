@@ -94,32 +94,58 @@ the top-level deck name, English → English beta).
    cards nor writes into the renamed deck (fixed, see Choose the top-level deck name).
    Refusing pairs is a breaking
    change in a minor release: decide in step 4.
-2. [ ] **`ankinote-cli` skill** (`src/ankinote/skills/ankinote-cli/`)
-   matches the CLI since v1.3.3: the top-level deck name, the refused pairs'
-   usage error, English → English, anything else the CLI changed.
-3. [ ] **`docs/highlights.md`** (an untracked draft of highlights and tips):
-   decide what goes into the READMEs now, what waits and what goes; its
-   open numbers (FSRS daily new cards, learning steps) and its stale
-   `deck-root` line.
+2. [x] **`ankinote-cli` skill** (`src/ankinote/skills/ankinote-cli/`)
+   matches the CLI since v1.3.3 (done 2026-12-01, each claim run against
+   the CLI). Languages, English → English and `sentence` refusing it were
+   already in. Added: where cards go (`<top-level>::Words` …, the name
+   from Settings, no CLI option); exit 2 for a pair that isn't offered
+   (given or saved); in troubleshooting, cards landing in `AINote::…` after
+   a rename mean an older `ankinote` (the skill is copied once, so it can
+   be newer than a `uv tool` install): upgrade it and reinstall the skill.
+   Nothing else in the CLI changed since v1.3.3.
+3. [x] **`docs/highlights.md`** (an untracked draft of highlights and tips;
+   done 2026-12-01, memo deleted). Already in all six READMEs (a552cd3 …
+   8444e0c): cheapest models checked + prompt caching, written for your
+   native language, one thing per card (irregular forms), From text, the
+   FSRS deck setup with its numbers decided (one preset, Ascending
+   position, 0.90, steps under a day, 20 new cards), the top-level deck
+   name, home server for adding words from a phone, STEM photo, agent CLI.
+   Waits: the real-device screenshots (After the release below). Goes: a
+   per-card cost figure (token stats are no longer measured) and the
+   thinking-off detail.
 4. [ ] **Release notes, "Before you upgrade"**: draft it, then go through
-   it with the user before releasing. Known: only English can be learned
-   now, explained in Chinese (Simplified, Traditional), Japanese, Spanish
-   or English; every other pair is refused (choose again), including
-   German, French and Korean as native languages; whether that ships in a
-   minor release (the rules say major) is decided here; Spanish audio now
-   Latin American, was Spain's (moot while Spanish isn't a target?); OpenAI
-   speech asks for the variety's accent; new installs file cards under
-   `AnkiNote`, older ones keep `AINote`; with Anki Desktop, rename the old
-   deck in Anki before changing the name; upgrade a CLI an agent uses before
-   renaming (an older one keeps adding into `AINote::…`, with duplicates;
-   Built-in Anki moves those cards back on the next save); and whatever
-   steps 2–3 find.
+   it with the user before releasing. Two items only (user, 2026-12-01):
+   only English can be learned now, explained in Chinese (Simplified,
+   Traditional), Japanese, Spanish or English; every other pair is refused
+   (choose again), including German, French and Korean as native
+   languages; whether that ships in a minor release (the rules say major)
+   is decided here. And the top-level deck name: new installs file cards
+   under `AnkiNote`, older ones keep `AINote`; with Anki Desktop, rename
+   the old deck in Anki before changing the name. Left out (few users
+   affected): Spanish audio now Latin American, OpenAI speech accents, a
+   CLI an agent uses needing an upgrade before a rename, STEM fronts with
+   Markdown characters making a second note.
 5. [ ] `make release part=minor`.
 
 After the release: the STEM photo smoke test (3–4 pictures through example
 cards, whose prompt changed in ce57d47; decided 2026-12-01, user), the
 real-device screenshots, and a new README demo GIF (`docs/img/demo-hero.gif`
 still shows the old UI with the theme name on screen; 2026-12-01, user).
+
+Real-device screenshots (agreed 2026-12-01): the user makes cards with the
+released version and sends PNGs from AnkiDroid or AnkiMobile, status bar
+cropped, no personal deck names; compression is done here.
+`docs/img/device-word-night.png` is a word card's back in night mode for
+`kaleidoscope` (the web shots' word). `docs/img/device-stem.png` is a STEM
+Problem card's back with formulas, for "A ball is launched at 20 m/s at an
+angle of 30° above the horizontal. Ignoring air resistance (g = 10 m/s²),
+find the time of flight and the horizontal range." (2 s, about 34.6 m;
+regenerate if the picture's numbers disagree, e.g. g = 9.8). In all six
+READMEs they replace, not add: the phone row becomes `device-word-night.png`
+· `phone-text.png` · `device-stem.png`, captioned "In AnkiDroid" / "In
+AnkiMobile" against "AnkiNote on a phone"; `phone-word.png` and
+`phone-stem.png` leave the READMEs. No tablet shot. If formulas, pictures or
+audio buttons render wrong on the device, fix that before adding the images.
 
 ### 1. Card text checks, every card type and tested provider
 
