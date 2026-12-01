@@ -1,7 +1,7 @@
 # Monolingual Cards: English → English (beta)
 
 Implementation contract for [#4](https://github.com/ankinote-ai/ankinote/issues/4).
-Status and open follow-ups are in the roadmap's [Next](../roadmap.md#next);
+Shipped in 1.4.0, see the [roadmap](../roadmap.md#140-2026-12-01);
 this file records the product decisions and pins the names and behaviour the
 acceptance tests check, so the code can be written without reading them.
 
@@ -262,5 +262,5 @@ Rendering a monolingual card:
   `production_hint`, definitions at B1 or below. Run with the
   [`card-text-check` skill](../../.agents/skills/card-text-check/SKILL.md)
   (item set `assets/english-monolingual.json`) after each prompt change;
-  results and open follow-ups are in the [roadmap](../roadmap.md#next).
-- README / roadmap updates once shipped.
+  results are in the [roadmap](../roadmap.md#english--english-cards-beta).
+- README / roadmap updates once shipped (done, 1.4.0).

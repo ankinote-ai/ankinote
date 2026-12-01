@@ -1,7 +1,9 @@
-# Custom Card Types (2.0 candidate)
+# Custom Card Types (dropped)
 
-Idea raised 2026-11-14; not scheduled. Summary and status in the
-[roadmap](../roadmap.md#20-candidate-custom-card-types).
+Idea raised 2026-11-14, dropped 2026-12-01: fixed card types are part of the
+product. Why: the roadmap's
+[Dropped or out of scope](../roadmap.md#dropped-or-out-of-scope). Kept as a
+record of what was considered.
 
 Users define their own card types — fields, templates, style — plus the
 instructions used to generate them, and AI helps write and tune them. This

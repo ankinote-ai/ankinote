@@ -108,9 +108,9 @@ _CHINESE_NOTE = (
 # What a word card's user message says about each native language: where its
 # speakers' false friends and mistakes come from, and its list mark. Shared
 # target-language prompts keep only general rules, so tuning one native
-# language's cards changes only its note (docs/roadmap.md, Next 1). Written
-# while English is the only checked target; a language with no note gets the
-# general rules and ', '. Not for monolingual cards: their learner's native
+# language's cards changes only its note (docs/roadmap.md, 1.4.0 card text
+# checks). Written while English is the only checked target; a language with
+# no note gets the general rules and ', '. Not for monolingual cards: their learner's native
 # language is unknown. Measured 2026-12-01: no examples (next to the queried
 # word, Claude Haiku wrote a note's example into most cards' confusions);
 # Japanese "most English words have none" (without it, models named a

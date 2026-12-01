@@ -47,6 +47,6 @@ in code that prompts and speech both read.
 ## Checks
 
 Prompt input changes, so English → English and Chinese → English word cards
-get their last round again, each in a session of its own (roadmap Next).
+get their last round again, each in a session of its own (done in 1.4.0).
 Phrase and sentence prompts get the rule here but are checked later, with
 phrase cards.
