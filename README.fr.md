@@ -45,7 +45,7 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 - **Écrit pour votre langue maternelle** — Les confusions et les notes visent les erreurs que font vraiment les locuteurs de votre langue : un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente ».
 - **Une seule chose par carte** — Des cartes courtes et sûres qui ne dévoilent pas la réponse, pour que chacune vaille les révisions qu'elle coûte. Une forme irrégulière comme *went* a sa propre carte (go – went – gone).
 - **Aperçu en direct, édition directe & réécriture IA** — Retournez recto/verso et basculez clair/sombre avant d'enregistrer ; modifiez chaque champ directement, faites réécrire une explication STEM par l'IA ou réparez le LaTeX cassé en un clic (avec annulation).
-- **Thèmes de cartes soignés** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** en modes clair et sombre, adaptés au bureau comme au mobile.
+- **Thèmes de cartes soignés** — **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** en modes clair et sombre, adaptés au bureau comme au mobile, mode nuit compris sur AnkiDroid et AnkiMobile.
 - **Prêt pour la CLI et les agents IA** — Utilisez la CLI `ankinote` depuis le terminal ou laissez Claude Code, Codex ou tout autre agent transformer vos lectures en cartes.
 
 ---

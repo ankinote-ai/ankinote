@@ -45,7 +45,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own A
 - **Written for Your Native Language** — Confusions and notes target the mistakes speakers of your language actually make: a Japanese speaker learning *claim* is warned it doesn't mean クレーム.
 - **One Thing per Card** — Short, sure cards that don't give the answer away, so each one is worth the reviews it costs. An irregular form like *went* gets its own card (go – went – gone).
 - **Live Preview, Inline Editing & AI Rewrite** — Flip front/back and Light/Dark before saving; edit any field inline, ask AI to rewrite a STEM explanation, or fix broken LaTeX in one click (with undo).
-- **Curated Card Themes** — **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** in Light and Dark modes, responsive on desktop and mobile Anki.
+- **Curated Card Themes** — **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** in Light and Dark modes, responsive on desktop and mobile Anki, night mode included on AnkiDroid and AnkiMobile.
 - **CLI & AI Agent Ready** — Use the `ankinote` CLI from your terminal or let agents like Claude Code and Codex turn what you're reading into cards.
 
 ---
