@@ -517,9 +517,14 @@ Progress:
     card sometimes leaves the internal/external choice to conditions; an
     empty last step (1 of 20, first round only); diagrams asked on 23 of
     30 (others 1–2 of 5).
-  - [ ] Auto classification (user, 2026-12-01, after the procedure check):
-    does auto mode pick procedure for "how do I…" input, and the right type
-    in general.
+  - [x] Auto classification (user, 2026-12-01, after the procedure check):
+    `stem-auto.json`, 21 inputs written as users type them (what / why /
+    how-to questions, bare names, "the process of …", concrete problems
+    that name a method). DeepSeek ×2, the other three providers ×1: 105
+    classifications, none wrong; how-to input is procedure on every model.
+    Bare names went either allowed way ("Dijkstra 算法": procedure, Haiku
+    concept; "久期": concept). No change needed; rerun the set when the
+    classifier prompt in `stem/generator.py` changes.
   - [ ] Example cards (`example.md`, new `stem-example.json`).
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
     when a card is previewed or saved (markdown-it-py), so models can use

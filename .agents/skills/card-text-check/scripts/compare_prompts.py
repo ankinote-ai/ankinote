@@ -503,6 +503,9 @@ def check_stem(card: dict, item: dict) -> dict:
         "step_max_len": max((len(s) for s in card.get("steps") or []), default=0),
         # Steps are edited one per line: a break inside one splits it on save.
         "step_broken": any("\n" in s for s in card.get("steps") or []),
+        # Auto items: the type the classifier chose, against the expected one.
+        "type_wrong": bool(item.get("expect_type"))
+        and card.get("card_type") not in item["expect_type"].split("|"),
     }
 
 
@@ -631,7 +634,10 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
     async def stem(item: dict) -> dict:
         collection = StemCollection(
             None,
-            card_type=CardType(item["card_type"]),
+            # "auto": the app classifies first, as the web app's Auto does.
+            card_type=None
+            if item["card_type"] == "auto"
+            else CardType(item["card_type"]),
             text_model=args.model,
             text_service=shared["text_service"],
             reasoning_effort=args.stem_effort,
@@ -793,6 +799,18 @@ def summarize_stem(name: str, results: list[dict]) -> None:
         )
         if wrong:
             print(f"{'':19}wrong_language: {dict(wrong)}")
+        typed = [r for r in rows if r.get("expect_type")]
+        if typed:
+            got = Counter(
+                f"{r['text']} → {card['card_type']} (want {r['expect_type']})"
+                for r, c in ((r, c) for r in typed for c in r.get("checks", []))
+                if c["type_wrong"]
+                for card in r["cards"][:1]
+            )
+            n_typed = sum(len(r.get("checks", [])) for r in typed)
+            print(f"{'':19}type_wrong={sum(got.values())}/{n_typed}")
+            for line, k in got.items():
+                print(f"{'':21}{line} ×{k}")
         tags = Counter(t for c in checks for t in c["raw_html"])
         if tags:
             print(f"{'':19}raw_html: {dict(tags)}")

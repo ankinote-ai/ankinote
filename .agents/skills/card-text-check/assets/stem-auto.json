@@ -1,0 +1,25 @@
+{
+ "items": [
+  {"kind": "stem", "card_type": "auto", "expect_type": "concept", "lang": "zh", "text": "什么是过拟合", "group": "test", "about": "a what-is question"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "concept", "lang": "en", "text": "What is a p-value?", "group": "test", "about": "a what-is question"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "concept|formula", "lang": "zh", "text": "久期", "group": "test", "about": "a bare term with a well-known formula: either type"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "concept", "lang": "en", "text": "Why does TCP use a three-way handshake?", "group": "test", "about": "a why question about a process"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "concept", "lang": "zh", "text": "进程和线程的区别", "group": "test", "about": "a comparison"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "formula", "lang": "zh", "text": "贝叶斯定理", "group": "test", "about": "a bare law name"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "formula", "lang": "en", "text": "Black-Scholes formula", "group": "test", "about": "a named formula"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "formula", "lang": "zh", "text": "理想气体状态方程", "group": "test", "about": "a named equation"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "formula", "lang": "en", "text": "What is the formula for compound interest?", "group": "test", "about": "a what-is question asking for a formula"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "formula", "lang": "zh", "text": "softmax 的梯度", "group": "test", "about": "a derived result, Chinese mixed with English"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure", "lang": "zh", "text": "怎么做假设检验", "group": "test", "about": "a how-to question"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure", "lang": "en", "text": "How do I balance a redox equation?", "group": "test", "about": "a how-to question"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure|concept", "lang": "zh", "text": "Dijkstra 算法", "group": "test", "about": "a bare algorithm name: either type"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure", "lang": "en", "text": "Steps to value a company with DCF", "group": "test", "about": "asks for steps"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure", "lang": "zh", "text": "TCP 三次握手的过程", "group": "test", "about": "how a process runs"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "procedure", "lang": "zh", "text": "如何求矩阵的特征值", "group": "test", "about": "a how-to question"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "example", "lang": "zh", "text": "掷两枚骰子，点数之和为 7 的概率是多少？", "group": "test", "about": "a concrete problem"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "example", "lang": "en", "text": "A bond with face value 1,000 pays a 5% annual coupon for 3 years. Find its price at a 6% yield.", "group": "test", "about": "a concrete problem with numbers"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "example", "lang": "zh", "text": "求 f(x)=x^3-3x 在 [-2,2] 上的最大值", "group": "test", "about": "a concrete problem"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "example", "lang": "en", "text": "Find the eigenvalues of the matrix [[2,1],[1,2]]", "group": "test", "about": "a concrete problem that names a method"},
+  {"kind": "stem", "card_type": "auto", "expect_type": "example", "lang": "zh", "text": "用 Dijkstra 求从 A 到 E 的最短路径：A-B 4，A-C 2，C-B 1，B-E 3，C-E 7", "group": "test", "about": "a concrete problem that names an algorithm"}
+ ]
+}

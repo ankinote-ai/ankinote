@@ -106,7 +106,9 @@ The script covers word, phrase and sentence cards (sentence items:
 card should report) and STEM cards (`kind: "stem"`, `card_type`, `lang`
 `zh` or `en` for the language the card must be in; no `--pair`; 10 items
 per card type, `stem-<type>.json`; `--stem-thinking high` overrides the
-thinking level the app sends). STEM checks make no diagrams. STEM output
+thinking level the app sends; `card_type: "auto"` with `expect_type`,
+alternatives joined by `|`, runs the app's classifier first, as in
+`stem-auto.json`). STEM checks make no diagrams. STEM output
 keeps each card's rendered fields as `html`;
 [`scripts/stem_cards_page.py`](scripts/stem_cards_page.py) shows the cards
 as Anki does. Read the facts, not only the screens.
