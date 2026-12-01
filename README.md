@@ -159,7 +159,11 @@ Beyond looking up single words, these workflows make day-to-day card making much
 
 Switch **Generate** to **From text** and paste a sentence or a whole paragraph. It becomes a reader: tap the words and phrases you don't know, then **Sort** turns your marks into a list, each in dictionary form with a short gloss in your language.
 
-- **The phrase you met, not just the word** — Tap "going" in *I didn't feel like going out* and the list gives "go out".
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="From text: words marked in a pasted paragraph, and the list Sort made from them">
+</p>
+
+- **The phrase you met, not just the word** — Tap "track" in *I lost track of time* and the list gives "lose track of".
 - **Check by sentence** — Uncheck, edit, or switch an item between word and phrase, and add a sentence card for any sentence.
 - **Cards in context** — Each card is made with its sentence, so it covers only the sense used there.
 

@@ -31,8 +31,9 @@ READING = (
     "I didn't feel like going out last night, so I stayed in and finally got around "
     "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
 )
-# Words tapped in READING: one word of a phrase is enough, Sort fills in the rest.
-READING_MARKS = ("going", "around", "lent", "gripping", "track")
+# Words tapped in READING: both words of "going out", as the hint advises; one
+# word of "got around to" and "lost track of", which Sort fills in.
+READING_MARKS = ("going", "out", "around", "lent", "gripping", "track")
 DONE_JS ="() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
 GEN_TIMEOUT = 180_000
 GIF_FILTER = (

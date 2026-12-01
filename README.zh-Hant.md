@@ -159,7 +159,11 @@ ankinote word batch --file words.txt --rpm 30
 
 在「生成」頁面切到 **文本取詞**，貼上一句話或一整段文章，它會變成一個閱讀器：點選不認識的單字和片語，再點 **整理**，這些標記就會變成一份清單，每項是字典原形加一句母語短釋義。
 
-- **你遇到的片語，而不只是那個字** — 在 *I didn't feel like going out* 裡點 "going"，清單給出的是 "go out"。
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文本取詞：在貼上的段落裡標記生字，以及整理出的清單">
+</p>
+
+- **你遇到的片語，而不只是那個字** — 在 *I lost track of time* 裡點 "track"，清單給出的是 "lose track of"。
 - **逐句核對** — 可以取消勾選、修改，或在單字和片語之間切換，也可以替任一句加一張句子卡片。
 - **帶著語境製卡** — 每張卡片都帶著原句生成，只講這句話裡用到的義項。
 

@@ -159,7 +159,11 @@ ankinote word batch --file words.txt --rpm 30
 
 在「生成」页面切到 **文本取词**，贴入一句话或一整段文章，它会变成一个阅读器：点选不认识的单词和短语，再点 **整理**，这些标记就会变成一份清单，每项是词典形式加一句母语短释义。
 
-- **你遇到的短语，而不只是那个词** — 在 *I didn't feel like going out* 里点 "going"，清单给出的是 "go out"。
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文本取词：在贴入的段落里标记生词，以及整理出的清单">
+</p>
+
+- **你遇到的短语，而不只是那个词** — 在 *I lost track of time* 里点 "track"，清单给出的是 "lose track of"。
 - **按句子核对** — 可以取消勾选、修改，或在单词和短语之间切换，也可以为任意一句加一张句子卡。
 - **带着语境做卡** — 每张卡都带着原句生成，只讲这句话里用到的义项。
 

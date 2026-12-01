@@ -159,7 +159,11 @@ Más allá de buscar palabras sueltas, estos flujos de trabajo agilizan mucho el
 
 Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Se convierte en un lector: toca las palabras y expresiones que no conoces y **Ordenar** convierte tus marcas en una lista, cada una en forma de diccionario con una glosa breve en tu idioma.
 
-- **La expresión que encontraste, no solo la palabra** — Toca "going" en *I didn't feel like going out* y la lista da "go out".
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="De un texto: palabras marcadas en un párrafo pegado y la lista que Ordenar hizo con ellas">
+</p>
+
+- **La expresión que encontraste, no solo la palabra** — Toca "track" en *I lost track of time* y la lista da "lose track of".
 - **Revisa por frase** — Desmarca, edita o cambia un elemento entre palabra y expresión, y añade una tarjeta de oración para cualquier frase.
 - **Tarjetas con contexto** — Cada tarjeta se crea con su frase, así que solo cubre el sentido usado allí.
 

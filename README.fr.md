@@ -159,7 +159,11 @@ Au-delà de la recherche de mots isolés, ces méthodes accélèrent beaucoup la
 
 Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Il devient un lecteur : touchez les mots et expressions que vous ne connaissez pas, puis **Trier** transforme vos marques en liste, chacune à sa forme du dictionnaire avec une courte glose dans votre langue.
 
-- **L'expression rencontrée, pas seulement le mot** — Touchez « going » dans *I didn't feel like going out* et la liste donne « go out ».
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="D’un texte : mots marqués dans un paragraphe collé et la liste que Trier en a tirée">
+</p>
+
+- **L'expression rencontrée, pas seulement le mot** — Touchez « track » dans *I lost track of time* et la liste donne « lose track of ».
 - **Vérifiez phrase par phrase** — Décochez, modifiez ou basculez un élément entre mot et expression, et ajoutez une carte de phrase pour n'importe quelle phrase.
 - **Des cartes en contexte** — Chaque carte est faite avec sa phrase, elle ne couvre donc que le sens employé là.
 
