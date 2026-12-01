@@ -466,18 +466,15 @@ Progress:
   language note types. Generation never fills it and the user never used
   it, but it is hidden while empty, and removing a field needs a migration
   and a full AnkiWeb sync.
-- [ ] STEM cards (started 2026-12-01; concept, formula and procedure done), one card type at a time: concept,
+- [x] STEM cards, text (done 2026-12-01; the photo round below is open), one card type at a time: concept,
   then formula, procedure, example. Decided (user): 10 items per type
   (subjects: statistics, math, finance, physics, chemistry, and computer
   science: algorithms, networks, operating systems, machine learning),
   about 6 Chinese and 4 English inputs, some Chinese mixed with English
   terms, one item per type that doesn't fit the type. The rounds stay
   ×2 first, ×3 last; the other providers run 5 items once. Rules shared by every
-  type go in `stem/prompts/_system.md`, not a new file.
-  Next three tasks (user, 2026-12-01), each in its own new session, text
-  only (no diagrams): every type keeps the shared Markdown rules in
-  `_system.md` and adds only its own rules to its file; start from the
-  lessons below.
+  type go in `stem/prompts/_system.md`, not a new file; each type's own
+  rules and caps go in its file. Read the facts: recompute every answer.
   - [x] Formula cards (`formula.md`, new `stem-formula.json`), done
     2026-12-01. DeepSeek (commandcode), first round 10 × 2 → last 10 × 3,
     with the concept caps carried over before round 1: every formula,
@@ -532,20 +529,32 @@ Progress:
     Bare names went either allowed way ("Dijkstra 算法": procedure, Haiku
     concept; "久期": concept). No change needed; rerun the set when the
     classifier prompt in `stem/generator.py` changes.
-  - [ ] Example cards (`example.md`, new `stem-example.json`), text round
-    first. A photo round (the script sends pictures; printed, figure,
-    handwritten wrong-answer and blurry photos) comes after; whether to
-    run it is decided then (user, 2026-12-01). For it, decided: where the
-    learner went wrong becomes a line of text on the card, to try (the
-    effect is unknown); the photo is saved on the card, shrunk, only when
-    the problem needs its figure, never only to show a wrong answer.
-    - First round, DeepSeek 10 × 2, old prompt: every answer right
-      (recomputed: bond 973.27, SJF 7, /26 subnet, ∫x sin x = π …); the
-      misfit "什么是复利？" became a compound-interest problem both times.
-      Too much text: steps that only check or repeat the answer (6 of 20),
-      an explanation that redoes the steps' numbers (avg 250–280
-      characters, max 465), fronts rewritten with bold (3 of 20) or a hint
-      at the method, answers with reasons or bold.
+  - [x] Example cards, text (`example.md`, new `stem-example.json`), done
+    2026-12-01. DeepSeek (commandcode), first round 10 × 2 against the old
+    prompt → last 10 × 3; every answer recomputed. First round: all right,
+    but too much text. Fixed: steps that only check or repeat the answer 6
+    of 20 → 1 of 30; an explanation redoing the steps' numbers (about half,
+    250–280 characters, max 465) → none, 160–170 (it now gives the cue and
+    the key choice, 2–3 lines, capped); bold fronts 3 of 20 → 0, a front
+    hinting at the method (binary search) → 0, `$1,000` kept as written;
+    answers with reasons or bold 4 of 20 → 0 (about 10 characters). The
+    misfit "什么是复利？" became one compound-interest problem every time
+    (first round: three questions on one card). "each one short line" made
+    the binary search steps loose 3 of 3 ("after k comparisons at most 2^k
+    remain"); without "short", 1 of 3. Other providers, 5 items once: every
+    answer right, no errors; OpenAI shortest and the most rigorous binary
+    search (2^k − 1); Haiku made its own smaller compound-interest problem
+    (1,000 元, 2 years: right). Left, accepted: one wrong answer in 30
+    (∫₀^π x sin x = "π + 0 = 2"; 0 of 5 when rerun, 1 of 12 overall);
+    loose binary search reasoning with a right answer (Gemini too); one
+    explanation written on one line; diagrams asked on 9 of 30.
+  - [ ] Example cards from a photo. Whether to run this round is decided
+    later (user, 2026-12-01): the script would send pictures (printed,
+    with a figure, a handwritten wrong answer, blurry). Decided for it:
+    where the learner went wrong becomes a line of text on the card, to
+    try (the effect is unknown); the photo is saved on the card, shrunk,
+    only when the problem needs its figure, never only to show a wrong
+    answer.
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
     when a card is previewed or saved (markdown-it-py), so models can use
     tables, lists, code blocks and line breaks. Formulas stay `\(…\)` and
@@ -578,44 +587,6 @@ Progress:
     DeepSeek in length, a table on Le Chatelier, 3 of 5 diagrams. So
     DeepSeek asks for diagrams far more often than the others. Concept
     cards are done.
-  - Lessons for formula, procedure and example cards, from the concept
-    check (delete once every STEM type is done):
-    - Item set before the first round: 10 items, about 6 Chinese (some
-      mixed with English terms) and 4 English, 3 `holdout`, 3 `sentinel`,
-      and one item that doesn't suit the type (a formula card for "TCP
-      三次握手"). Rounds ×2 first, ×3 last, no diagrams; other providers 5
-      items once.
-    - Rules for all four types go in `_system.md`; numbers and
-      type-specific rules in the type's own file. After a `_system.md`
-      change, run the concept sentinels once (`stem-concept.json
-      --sentinels --runs 1`). Never name another type's field in
-      `_system.md`: "except `latex`" made DeepSeek add `"latex": ""` to a
-      concept card.
-    - Give each long field a cap in words and Chinese characters, tables
-      and formulas included. Without one, English concept detail ran
-      1,200–1,500 characters; with it, half. A cap costs tables (13 of 20
-      → 7 of 29): accepted.
-    - Wrong facts sat in side remarks (contrasts, causes, history). The
-      `_system.md` rule "only what you are sure is correct, only what the
-      card asks" removed them; `high` thinking did not. Read the facts:
-      recompute every example answer, check each formula's conditions and
-      variables, and a procedure's step order.
-    - Markdown needs no coaxing (tables, lists, code, `\(…\)`; never `$`).
-      Read the rendered cards: `scripts/stem_cards_page.py` puts the
-      check's cards through the real templates into one page.
-    - Front: plain text, a follow-up question allowed (user).
-    - DeepSeek on commandcode thinks by default (the app sends no level
-      to a custom endpoint): about 500 reasoning tokens a card.
-    - From the formula check: read the other providers' cards for
-      rendering, not only facts; Gemini and Haiku broke formulas DeepSeek
-      never did. Replay a code repair on every saved card (no tokens) to
-      see it changes only what it should. A misfit item (TCP handshake as a
-      formula) got the nearest real relation, no invented formula.
-    - From the procedure check: example cards' `steps` are edited one per
-      line too, so a step needs "no line breaks, no nested list" (DeepSeek
-      wrote them in 3 of 20). Caps on step count and step length carried
-      over well. Say what to write first and when a field is empty last
-      (conditions on a "how does it work" front).
 
 ### 2. Pick words from a text (web)
 
