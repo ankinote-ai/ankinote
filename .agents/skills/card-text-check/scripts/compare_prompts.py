@@ -456,7 +456,8 @@ def check_stem(card: dict, item: dict) -> dict:
     for name, text in prose.items():
         cjk = len(CJK.findall(text))
         latin = len(LATIN.findall(text))
-        if item["lang"] == "zh" and text.strip() and cjk < 0.3 * (cjk + latin):
+        # A few Latin letters alone are units ("2 s，20 m/s"), not English.
+        if item["lang"] == "zh" and latin >= 10 and cjk < 0.3 * (cjk + latin):
             wrong_language.append(name)
         if item["lang"] == "en" and cjk:
             wrong_language.append(name)
