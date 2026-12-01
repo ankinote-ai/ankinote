@@ -128,6 +128,17 @@ export type AnkiStatus = {
   writable: boolean;
   /** Cards in ankinote's collection, only while a full-sync choice is pending. */
   local_cards: number | null;
+  /** The top-level deck cards go into (`<root>::Words` and the rest). */
+  deck_root: string;
+};
+
+/** A new top-level deck name, saved. */
+export type DeckRootSaved = {
+  deck_root: string;
+  /** Built-in Anki renamed the old deck, and everything under it. */
+  moved: boolean;
+  /** Anki Desktop: the old deck the learner should rename in Anki, if any. */
+  rename_in_anki: string | null;
 };
 
 /** How one of ankinote's note types stands in Anki. */
@@ -324,6 +335,8 @@ export const api = {
   ankiSync: () => request<AnkiStatus>("POST", "/api/anki/sync"),
   ankiFullSync: (direction: Direction) =>
     request<AnkiStatus>("POST", "/api/anki/full-sync", { direction }),
+  setDeckRoot: (name: string) =>
+    request<DeckRootSaved>("PUT", "/api/anki/deck-root", { name }),
   noteTypes: () => request<NoteTypeItem[]>("GET", "/api/anki/note-types"),
   prepareNoteTypes: () => request<NoteTypeItem[]>("POST", "/api/anki/note-types"),
   prepareNoteType: (key: string) => request<NoteTypeItem>("POST", `/api/anki/note-types/${key}`),

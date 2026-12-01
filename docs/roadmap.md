@@ -524,7 +524,9 @@ release.
 
 Decided 2026-12-01 (user): the top-level deck is a setting, and its default
 matches the project name, `AnkiNote` instead of `AINote`. Cards go into
-`<root>::Words`, `::Phrases`, `::Sentences` and `::STEM`.
+`<root>::Words`, `::Phrases`, `::Sentences` and `::STEM`. Built 2026-12-01
+on branch `deck-root`, not released; Settings → Anki shows the field once
+the note types are listed (Anki takes writes), not in the wizard.
 
 - **Duplicates are found by note type, not by deck** (first step). A word,
   phrase or sentence note is looked up by deck and its unique fields, so a
@@ -535,11 +537,14 @@ matches the project name, `AnkiNote` instead of `AINote`. Cards go into
   refused (no nesting under the learner's own decks; to discuss if someone
   asks).
 - **Existing installs keep `AINote`**: `deck_root` in `settings.json`
-  (a new top-level key, so older versions ignore it). While it is empty the
-  root is `AINote` if Anki has an `AINote` deck, else `AnkiNote`. The guess
-  is not written back: once a deck is made it gives the same answer every
-  time, and saving the loaded settings would also freeze env-derived values
-  such as `ANKI_BACKEND` into the file.
+  (a new top-level key; older versions ignore it and keep it on save). A
+  `settings.json` without the key was written before it existed, so it reads
+  as `AINote`; no file (a new install) or a file this version saved gives
+  `AnkiNote`. Decided by the file rather than by asking Anki for an `AINote`
+  deck, so a draft can say where it will go without reaching Anki (a closed
+  Anki Desktop would stall generating). Known gap: an install that never had
+  a `settings.json` (env-only CLI from before 1.0) starts a new `AnkiNote`
+  deck; duplicates are still found by note type.
 - **Changing the name moves the whole namespace**: Built-in Anki renames
   the old top-level deck, which takes every subdeck along (the learner's
   own too), keeping deck ids, scheduling and deck options; AnkiWeb sees a
@@ -551,7 +556,9 @@ matches the project name, `AnkiNote` instead of `AINote`. Cards go into
 - **Anki Desktop (AnkiConnect) only saves the setting**: AnkiConnect has no
   deck rename (only moving cards one by one, which loses deck options), so
   Settings asks the learner to rename the old deck in Anki, where subdecks
-  follow.
+  follow, before adding cards: a card saved first creates `<new>::Words`,
+  and Anki then renames the old deck to `<new>+`. The setting saves even
+  while Anki Desktop is closed; the hint is shown then too.
 - Unchanged: note type names (`AINote Word V2` and the rest). Renaming one
   in Anki is a new type to us; the learner rarely sees them.
 - A cached older CLI still writes into `AINote::…` and recreates that deck;

@@ -24,6 +24,7 @@ function status(over: Partial<AnkiStatus> = {}): AnkiStatus {
     builtin_available: true,
     connect_url: "http://127.0.0.1:8765",
     collection_path: "/data/collection.anki2",
+    deck_root: "AnkiNote",
     open: true,
     open_error: null,
     account: "me@example.com",
