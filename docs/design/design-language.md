@@ -149,6 +149,24 @@ shows the template's name instead of a one-option switch. Keys: `Ctrl+S` saves t
 field), `R` regenerates, `↑`/`↓` select. The queue is per browser tab: a
 reload starts a new session.
 
+**Text** input (2026-12-01): a fifth chip, between Sentence and STEM.
+The pasted text opens in the preview pane as a reader (sans 18px, line
+height 2.1, at most 66ch: a page, not a form); the input pane shrinks to
+the text's first lines (body size, so the English stays readable) with Edit text and New text. Marking is the one
+bold element, a marker pass: a stretch of marked words is one band
+(`--accent` tint over a 2px `--accent` underline, cloned across line
+wraps); words already made keep a dotted `--ok` underline. Sorted items
+list under the text (beside it once the pane is 900px wide) as a tree:
+each sentence is a row whose checkbox is its sentence card (a mono
+"Sentence" tag), its items hang off a 2px `--border` rule below it. An
+item reads as text (17px, the field shows only on hover or focus), with a
+mono Word / Phrase tag, the gloss at 15px, and its source words in the
+same marker band; pointing at an item lights its words in the text.
+Sort and Generate sit in a bar at the bottom of the pane, like Save under
+a card; whichever is the next step is primary. Once cards exist, Text /
+Preview segments top the pane. The words are one tab stop: ← → move,
+Space marks, Ctrl+Enter takes the next step.
+
 Context sentences, built 2026-11-25: for Word and Phrase, a line with `[ ]`
 around the item is the sentence it was met in; there is no separate field.
 The placeholder and the hint under Generate say so. The queue row shows the

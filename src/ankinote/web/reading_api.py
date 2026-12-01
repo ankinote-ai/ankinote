@@ -1,0 +1,114 @@
+"""Sort the words marked in a text into the items to make cards for.
+
+The Generate page's text input sends the sentences that hold marks; the main
+model says what each mark should be learned as (``ankinote.reading``). The
+page shows the list for the learner to check, then makes word and phrase
+cards from it as usual (``/api/cards/{kind}`` with the sentence as context).
+"""
+
+import asyncio
+
+from fastapi import APIRouter
+from loguru import logger
+from pydantic import BaseModel, Field
+
+from ankinote.reading.sorter import BadAnswer, Mark, MarkedSentence, sort_marks
+from ankinote.services.provider_factory import build_text_service
+from ankinote.settings import active_profile, apply_env, load_settings
+from ankinote.web.cards_api import (
+    _CONTEXT_LIMIT,
+    _fail,
+    _generation_error,
+    _languages,
+)
+
+SORT_TIMEOUT_SECONDS = 90
+# One request's sentences and marks; a long article is picked a part at a time.
+_SENTENCE_LIMIT = 40
+_MARK_LIMIT = 60
+
+
+class MarkIn(BaseModel):
+    start: int = Field(ge=0, description="Where the word starts in its sentence.")
+    end: int = Field(gt=0, description="Where it ends (exclusive).")
+
+
+class SentenceIn(BaseModel):
+    text: str = Field(min_length=1, max_length=_CONTEXT_LIMIT)
+    marks: list[MarkIn] = Field(min_length=1, max_length=_MARK_LIMIT)
+
+
+class SortIn(BaseModel):
+    sentences: list[SentenceIn] = Field(min_length=1, max_length=_SENTENCE_LIMIT)
+
+
+def _marked(body: SortIn) -> list[MarkedSentence]:
+    """The request's sentences with each mark numbered from 1, in order.
+
+    :raises HTTPException: 422 ``bad_marks`` for a mark outside its sentence,
+        empty, or overlapping another; 422 ``too_many`` past ``_MARK_LIMIT``.
+    """
+    sentences, next_id = [], 1
+    for sentence in body.sentences:
+        marks, last_end = [], 0
+        for mark in sorted(sentence.marks, key=lambda m: m.start):
+            if mark.start < last_end or mark.end > len(sentence.text):
+                raise _fail(422, "bad_marks")
+            if not sentence.text[mark.start : mark.end].strip():
+                raise _fail(422, "bad_marks")
+            marks.append(Mark(next_id, mark.start, mark.end))
+            next_id, last_end = next_id + 1, mark.end
+        sentences.append(MarkedSentence(sentence.text, marks))
+    if next_id - 1 > _MARK_LIMIT:
+        raise _fail(422, "too_many", str(_MARK_LIMIT))
+    return sentences
+
+
+router = APIRouter(prefix="/api/reading")
+
+
+@router.post("/sort")
+async def sort(body: SortIn) -> dict:
+    """What to learn from the marks: one item per card to make.
+
+    Marks are numbered from 1 in the order sent (sentence by sentence, each
+    sentence's marks by position); each item lists the ids it covers, and
+    every mark is in exactly one item. ``sentence`` is the index of the
+    item's sentence in the request.
+    """
+    settings = load_settings()
+    apply_env(settings)
+    native, target = _languages("word", settings)
+    sentences = _marked(body)
+    text = active_profile(settings, "text")
+    if text is None:
+        raise _fail(409, "no_text_model")
+    try:
+        async with asyncio.timeout(SORT_TIMEOUT_SECONDS):
+            items = await sort_marks(
+                sentences,
+                target=target,
+                native=native,
+                text_service=build_text_service(text),
+                model=text.model,
+            )
+    except TimeoutError as exc:
+        raise _fail(504, "timeout") from exc
+    except BadAnswer as exc:
+        logger.warning("Sorting marks failed: {}", exc)
+        raise _fail(502, "bad_output", str(exc)[:300]) from exc
+    except Exception as exc:
+        logger.warning("Sorting marks failed: {}", exc)
+        raise _generation_error(exc, text.model) from exc
+    return {
+        "items": [
+            {
+                "text": item.text,
+                "kind": item.kind,
+                "marks": item.marks,
+                "sentence": item.sentence - 1,
+                "gloss": item.gloss,
+            }
+            for item in items
+        ]
+    }

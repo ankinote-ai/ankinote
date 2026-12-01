@@ -24,6 +24,7 @@ from ankinote.web import (
     card_theme_api,
     cards_api,
     note_types_api,
+    reading_api,
     settings_api,
     update_api,
 )
@@ -121,6 +122,7 @@ def create_app(
     app.include_router(settings_api.router)
     app.include_router(anki_api.router)
     app.include_router(cards_api.router)
+    app.include_router(reading_api.router)
     app.include_router(note_types_api.router)
     app.include_router(card_theme_api.router)
     app.include_router(update_api.router)

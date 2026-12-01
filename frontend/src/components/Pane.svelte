@@ -16,7 +16,7 @@
 </script>
 
 <!-- The focused pane (focus anywhere inside) gets the accent border. -->
-<section class="pane" class:fill style:grid-area={area} aria-label={title}>
+<section class="pane" class:fill style:grid-area={area} data-area={area} aria-label={title}>
   <h2 class="pane-title">{title}</h2>
   {@render children()}
 </section>

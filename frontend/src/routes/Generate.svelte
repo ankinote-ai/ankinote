@@ -4,6 +4,8 @@
   import CardPreview from "../components/CardPreview.svelte";
   import FieldEditor from "../components/FieldEditor.svelte";
   import Pane from "../components/Pane.svelte";
+  import Reader from "../components/Reader.svelte";
+  import TextInput from "../components/TextInput.svelte";
   import {
     KINDS,
     STEM_TYPES,
@@ -15,6 +17,7 @@
   import { takesContext, type BracketError } from "../lib/brackets";
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
+  import { picker } from "../lib/picker.svelte";
   import { PictureError, pictureIn, readPicture, type Picture } from "../lib/picture";
   import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
   import { gapText, syncText } from "../lib/messages";
@@ -29,6 +32,10 @@
   let queueList = $state<HTMLUListElement>();
   let fileInput = $state<HTMLInputElement>();
   let workEl = $state<HTMLDivElement>();
+  let textInput = $state<ReturnType<typeof TextInput>>();
+  let reader = $state<ReturnType<typeof Reader>>();
+  /** Text input: the big pane shows the text to mark, or a card's preview. */
+  let view = $state<"text" | "card">("text");
   /** STEM: the picture of the question, if one is attached. */
   let picture = $state<Picture | null>(null);
   let pictureError = $state("");
@@ -37,13 +44,20 @@
 
   /** Matches the CSS container query: a phone gets a single-line input. */
   const phone = $derived(width <= 600);
-  const stem = $derived(session.kind === "stem");
-  /** One line to type in; STEM is a whole question, so it keeps the big box. */
-  const compact = $derived(phone && !stem);
+  const fromText = $derived(session.fromText);
+  const stem = $derived(!fromText && session.kind === "stem");
+  /** One line to type in; STEM and a text keep the big box. */
+  const compact = $derived(phone && !stem && !fromText);
   /** A single-line input would drop the line breaks of several lines. */
   const oneLine = $derived(compact && !input.includes("\n"));
   const lines = $derived(
-    stem ? (input.trim() || picture ? 1 : 0) : input.split("\n").filter((line) => line.trim()).length,
+    fromText
+      ? Number(!!picker.text.trim())
+      : stem
+        ? input.trim() || picture
+          ? 1
+          : 0
+        : input.split("\n").filter((line) => line.trim()).length,
   );
   const canPicture = $derived(session.vision !== "no");
   const row = $derived(session.selected);
@@ -53,9 +67,15 @@
   const live = $derived(!!editing?.isLive);
   /** Too narrow for side by side: the form and the card are tabs. */
   const tabbed = $derived(width <= 760);
-  const pictures = $derived(session.kind === "word" || session.kind === "stem");
+  const pictures = $derived(fromText || session.kind === "word" || session.kind === "stem");
 
   const TABS = ["form", "preview"] as const;
+  /** The big pane shows the reader: the text input's text, words to mark. */
+  const reading = $derived(fromText && picker.reading && view === "text" && !editing);
+  /** Tabs between the reader and the cards made from it. */
+  const readingTabs = $derived(fromText && picker.reading && !editing && session.rows.length > 0);
+  /** The input chips: the card types, and words picked from a text before STEM. */
+  const INPUTS = [...KINDS.filter((k) => k !== "stem"), "text", "stem"] as const;
 
   let instruction = $state("");
   let rewriteType = $state<StemType | "">("");
@@ -116,7 +136,10 @@
   function submit() {
     let added = false;
     let kept = false;
-    if (stem) {
+    if (fromText) {
+      readText();
+      return;
+    } else if (stem) {
       added = session.addStem(input, picture ?? undefined);
       if (added) {
         input = "";
@@ -138,6 +161,31 @@
       workEl?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     } else {
       field?.focus();
+    }
+  }
+
+  /** Text input: put the text in the reader, to mark words in. */
+  function readText() {
+    if (!picker.read()) return;
+    view = "text";
+    if (phone) {
+      // The reader is the pane above the input: scroll up to it.
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      workEl?.querySelector("[data-area=preview]")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+    }
+    void tick().then(() => reader?.focus());
+  }
+
+  /** Text input: queue the checked items (and sentence cards) as cards. */
+  function generateFromText() {
+    const added = session.addPicks(picker.queue(!session.monolingual));
+    if (!added) return;
+    picker.sent();
+    if (phone) {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      workEl?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    } else {
+      void reader?.focus();
     }
   }
 
@@ -269,6 +317,8 @@
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey || inTextField(event.target)) return;
+    // The reader's words take their own keys; the card shortcuts wait for the preview.
+    if (reading) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!session.rows.length) return;
       event.preventDefault();
@@ -335,22 +385,29 @@
       }}
     >
       <div class="kinds" role="radiogroup" aria-label={t("generate.kind")}>
-        {#each KINDS as kind (kind)}
+        {#each INPUTS as kind (kind)}
+          {@const on = kind === "text" ? fromText : !fromText && session.kind === kind}
           <button
             type="button"
             role="radio"
-            aria-checked={session.kind === kind}
-            class:on={session.kind === kind}
+            aria-checked={on}
+            class:on
             disabled={kind === "sentence" && session.monolingual}
             aria-describedby={kind === "sentence" && session.monolingual ? "kind-note" : undefined}
-            onclick={() => {
-              session.kind = kind;
+            onclick={async () => {
+              session.fromText = kind === "text";
+              if (kind !== "text") session.kind = kind;
               bracketError = null;
               if (kind !== "stem") {
                 picture = null;
                 pictureError = "";
               }
-              field?.focus();
+              await tick();
+              if (kind === "text") {
+                view = "text";
+                if (picker.reading) void reader?.focus();
+                else textInput?.focus();
+              } else field?.focus();
             }}
           >
             {t(`generate.kind.${kind}`)}
@@ -361,6 +418,9 @@
         <p class="kind-note" id="kind-note">{t("generate.sentenceMonolingual")}</p>
       {/if}
 
+      {#if fromText}
+        <TextInput bind:this={textInput} onread={readText} />
+      {:else}
       <label class="prompt" class:stem ondragover={onDragOver} ondrop={onDrop}>
         <span class="mark" aria-hidden="true">&gt;</span>
         {#if oneLine}
@@ -394,6 +454,7 @@
           </button>
         {/if}
       </label>
+      {/if}
 
       {#if stem}
         <div class="attach">
@@ -466,10 +527,10 @@
               disabled={!session.imageAvailable}
               onchange={(e) => (session.image = e.currentTarget.checked)}
             />
-            {t(session.kind === "stem" ? "generate.diagram" : "generate.image")}
+            {t(stem ? "generate.diagram" : "generate.image")}
           </label>
         {/if}
-        {#if session.kind !== "stem"}
+        {#if !stem}
           <label>
             <input type="checkbox" bind:checked={session.audio} />
             {t("generate.audio")}
@@ -477,12 +538,12 @@
         {/if}
         {#if pictures && !session.imageAvailable}
           <span class="note off">{t("generate.imageOff")}</span>
-        {:else if session.kind === "stem" && session.image}
+        {:else if stem && session.image}
           <span class="note off">{t("generate.diagramHint")}</span>
         {/if}
       </div>
 
-      {#if session.kind === "stem"}
+      {#if stem}
         <div class="opts">
           <label title={t("generate.thinkingHint")}>
             {t("generate.thinking")}
@@ -497,20 +558,28 @@
         </div>
       {/if}
 
-      {#if !compact}
+      {#if !compact && !(fromText && picker.reading)}
         <div class="row">
           <button class="primary" type="submit" disabled={!lines}>
-            {lines > 1 ? t("generate.submitN", { n: lines }) : t("generate.submit")}
+            {#if fromText}
+              {t("reading.read")}
+            {:else}
+              {lines > 1 ? t("generate.submitN", { n: lines }) : t("generate.submit")}
+            {/if}
             {#if !phone}<kbd class="hint">Ctrl ↵</kbd>{/if}
           </button>
           <span class="note">
-            {t(stem ? "generate.stemHint" : "generate.lineHint")}
-            {#if takesContext(session.kind)}{t("generate.contextHint")}{/if}
+            {#if fromText}
+              {t("reading.readHint")}
+            {:else}
+              {t(stem ? "generate.stemHint" : "generate.lineHint")}
+              {#if takesContext(session.kind)}{t("generate.contextHint")}{/if}
+            {/if}
           </span>
         </div>
       {/if}
 
-      {#if bracketError && input.trim()}
+      {#if bracketError && input.trim() && !fromText}
         <p class="note off error" role="alert">{t("generate.bracketErr")}</p>
       {/if}
     </form>
@@ -530,7 +599,10 @@
               class:flagged={r.noticed}
               data-id={r.id}
               aria-current={r.id === session.selectedId ? "true" : undefined}
-              onclick={() => session.select(r)}
+              onclick={() => {
+                session.select(r);
+                view = "card";
+              }}
             >
               <span class="glyph" aria-hidden="true">
                 {#if r.state === "generating" || r.state === "saving"}
@@ -562,7 +634,20 @@
   </Pane>
   {/if}
 
-  <Pane title={previewTitle()} area="preview" fill>
+  <Pane title={reading ? t("reading.title") : previewTitle()} area="preview" fill>
+    {#if readingTabs}
+      <div class="view segments" role="tablist" aria-label={t("reading.views")}>
+        <button role="tab" aria-selected={reading} class:on={reading} onclick={() => (view = "text")}>
+          {t("reading.tab")}
+        </button>
+        <button role="tab" aria-selected={!reading} class:on={!reading} onclick={() => (view = "card")}>
+          {t("generate.preview")}
+        </button>
+      </div>
+    {/if}
+    {#if reading}
+      <Reader bind:this={reader} keys={!phone} sentenceCards={!session.monolingual} ongenerate={generateFromText} />
+    {:else}
     <div class="stage" class:split={live}>
       {#if !row}
         <p class="empty">{t("generate.previewEmpty")}</p>
@@ -773,6 +858,7 @@
         </div>
       </div>
     {/if}
+    {/if}
   </Pane>
 </div>
 
@@ -798,17 +884,19 @@
   .kinds {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 2px;
     padding: 3px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--outer);
   }
 
+  /* Widths follow the labels, so a longer one ("文本取词") stays on one line. */
   .kinds button {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 36px;
-    padding: 0 10px;
+    white-space: nowrap;
+    padding: 0 6px;
     border: 0;
     border-radius: 6px;
     background: none;
@@ -1444,6 +1532,11 @@
 
   .paused {
     color: var(--warn);
+  }
+
+  .view {
+    align-self: flex-start;
+    margin: -4px 0 12px;
   }
 
   .segments {

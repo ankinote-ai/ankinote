@@ -17,6 +17,9 @@
  * A misspelled word or phrase is made as the correction instead; the row
  * says so and can be made again as typed, but isn't held back.
  *
+ * Words and phrases can also be picked from a pasted text instead
+ * (`picker.svelte.ts`): one row per pick, with its sentence as context.
+ *
  * The session lives at module level, so switching workspaces keeps it; a
  * reload starts a new one (drafts are in the server's memory anyway).
  */
@@ -220,6 +223,7 @@ export class Row {
 
 type Stored = {
   kind: Kind;
+  fromText: boolean;
   image: boolean;
   audio: boolean;
   stemType: StemType | "auto";
@@ -238,6 +242,8 @@ class Session {
   rows = $state<Row[]>([]);
   selectedId = $state<string | null>(null);
   kind = $state<Kind>(stored().kind ?? "word");
+  /** The input is a text to pick words and phrases from (`picker.svelte.ts`), not lines. */
+  fromText = $state(stored().fromText ?? false);
   image = $state(stored().image ?? true);
   audio = $state(stored().audio ?? true);
   /** STEM: the type new rows ask for; "auto" lets the model choose. */
@@ -271,6 +277,7 @@ class Session {
       $effect(() => {
         const value: Stored = {
           kind: this.kind,
+          fromText: this.fromText,
           image: this.image,
           audio: this.audio,
           stemType: this.stemType,
@@ -334,12 +341,29 @@ class Session {
         error ??= parsed.error;
       }
     }
-    if (!rows.length) return { added: 0, kept, error };
+    this.#queue(rows);
+    return { added: rows.length, kept, error };
+  }
+
+  /** Queue one row per word or phrase picked from a text; the same pick twice once. */
+  addPicks(items: { kind: Kind; text: string; context?: string }[]): number {
+    const seen = new Set<string>();
+    const rows = items
+      .filter((item) => {
+        const key = JSON.stringify([item.kind, item.text, item.context]);
+        return !seen.has(key) && (seen.add(key), true);
+      })
+      .map((item) => new Row(item.kind, item.text, { context: item.context }));
+    this.#queue(rows);
+    return rows.length;
+  }
+
+  #queue(rows: Row[]) {
+    if (!rows.length) return;
     this.rows.push(...rows);
     // Follow the new input unless the user is looking at a finished card.
     if (!this.selected || !this.selected.saveable) this.selectedId = rows[0]!.id;
     this.#pump();
-    return { added: rows.length, kept, error };
   }
 
   /** Queue one STEM card: the whole text is one question, with its picture if any. */

@@ -1,3 +1,5 @@
+import type { SortedItem, SortRequest } from "./picks";
+
 export type Health = { status: "ok"; version: string; python: string; platform: string };
 
 export type InstallMethod = "docker" | "uv_tool" | "uvx" | "pip" | "unknown";
@@ -358,6 +360,9 @@ export const api = {
       text,
       ...options,
     }),
+  /** What to learn from the words marked in a text: one item per card (`picks.ts`). */
+  sortMarks: (sentences: SortRequest["sentences"]) =>
+    request<{ items: SortedItem[] }>("POST", "/api/reading/sort", { sentences }),
   editDraft: (id: string, values: FormValues) =>
     request<DraftNote>("PUT", `/api/cards/drafts/${id}/fields`, { values }),
   /** STEM: the cards with these edits, without applying them. */

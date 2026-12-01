@@ -465,25 +465,57 @@ Progress:
 Decided 2026-12-01 (user's idea), after the sentence card check and, by
 the user's reorder the same day, before the monolingual release; replaces
 "a card-making flow of its own for word cards with a context sentence".
+Built 2026-12-01, not yet released; README workflow copy waits for the
+release.
 
-- The user pastes a sentence, a paragraph, or half a sentence. The page
-  shows it as a row of word tiles; tapping a tile picks a word, picking
-  several (adjacent or not, "raise … up") picks a phrase. Each pick becomes
-  a word or phrase card (one tile a word, several a phrase; the user can
-  change it), made from that word and the sentence it stands in.
-- Nearly all frontend: word and phrase cards already take a context
-  sentence (`word/prompts/context.md`, the phrase one likewise), explain
-  only the sense used there, and put the sentence, exactly as written, as
-  the first example; parts joined with " … " work already. Only the
-  sentence holding the pick is sent as context, not the whole paragraph.
-  Splitting words and sentences: the browser's `Intl.Segmenter`, which also
-  covers Chinese and Japanese when those targets come back.
-- A separate input mode on the Generate page, no new note type (so no
-  compatibility work); the `[bracket]` syntax stays for typed lines.
-  Sentence cards stay a card type of their own.
-- Several picks from one text are generated together. Web only: the CLI
-  already takes one context per item (`batch --format jsonl`), so an agent
-  that reads the text picks the words itself.
+- A fifth input chip on the Generate page, **Text** (no new note type, so
+  no compatibility work; the `[bracket]` syntax stays for typed lines).
+  The pasted text opens in the big pane as a **reader**: set for reading,
+  each word tappable. The input pane keeps only the start of the text
+  (Edit text, New text), so the queue keeps its room.
+- **Tap the words you don't know; the main model sorts them** (user,
+  2026-12-01, after trying a first version where the learner built each
+  phrase and joined split ones with a "join" button: nobody worked out what
+  join was for, and "buying" alone made a "buy" card where "buy it" was
+  meant). One call per batch (`/api/reading/sort`,
+  `src/ankinote/reading/prompts/sort.md`) turns the marks into items: the
+  word, or the expression it is part of there, with its unmarked words
+  ("figure" → figure out, "buying" → buy it, "talk" + "into" → talk
+  someone into something; "costs" in "cut costs" stays cost), in
+  dictionary form, with a short gloss in the native language. The server
+  makes every mark land in exactly one item.
+- **The learner checks the list** before anything is generated, grouped by
+  sentence: uncheck, edit the text, switch word / phrase. Each sentence
+  holding marks also offers a **sentence card**, checked by default (user,
+  2026-12-01); none for a monolingual pair, none for a sentence over 300
+  characters. Marks changed after sorting: "sort again" (edits on an item
+  sorted the same way are kept).
+- Each item is made with only its sentence as context, like a bracketed
+  line, so the card prompts are unchanged. Words already made keep a dotted
+  underline; the text and marks survive switching workspaces. The big pane
+  switches between the text and a card's preview (tabs once cards exist).
+- Layout: on a wide pane the list sits beside the text; on a tablet and a
+  phone it follows the text. Keys on the words: ← → move, Space marks,
+  Ctrl+Enter sorts, then generates.
+- Sorting checked on DeepSeek (2 runs × 25 marks in 10 sentences, all
+  right, `hand in` rather than `hand in one's notice` accepted). Not yet
+  run on the other providers.
+- **An item always holds the word tapped** (user, 2026-12-01: "going" in
+  "I didn't feel like going out" came back as go out or as feel like doing
+  something). The model writes each mark's dictionary form (`base`); an
+  item whose text lacks it is a frame around the word, and the server turns
+  that mark into the word itself ("seeing" in "looking forward to seeing"
+  → see). So "going" → go out, "feel" → feel like doing something. The hint
+  asks for the whole phrase when possible; one of its words still works.
+  Checked on DeepSeek, 3 runs × 12 slot-filler marks, the 10 earlier
+  sentences unchanged.
+- Words and sentences: the browser's `Intl.Segmenter`, which also covers
+  Chinese and Japanese when those targets come back. It breaks sentences
+  after abbreviations ("Dr. Smith"); a break is undone before a lower-case
+  word or after a short capitalised word or a single letter, which can join
+  two real sentences (only a longer context).
+- Web only: the CLI already takes one context per item (`batch --format
+  jsonl`), so an agent that reads the text picks the words itself.
 - Later, to discuss: a photo turned into the text (photo input was dropped
   for language cards because an agent covers it; in this flow it fits
   better).
