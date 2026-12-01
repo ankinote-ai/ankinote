@@ -113,8 +113,9 @@ the top-level deck name, English → English beta).
    Waits: the real-device screenshots (After the release below). Goes: a
    per-card cost figure (token stats are no longer measured) and the
    thinking-off detail.
-4. [ ] **Release notes, "Before you upgrade"**: draft it, then go through
-   it with the user before releasing. Two items only (user, 2026-12-01):
+4. [x] **Release notes, "Before you upgrade"**: draft it, then go through
+   it with the user before releasing (done 2026-12-01, confirmed by the
+   user; applied with `gh release edit` after step 5). Two items only (user, 2026-12-01):
    only English can be learned now, explained in Chinese (Simplified,
    Traditional), Japanese, Spanish or English; every other pair is refused
    (choose again), including German, French and Korean as native
