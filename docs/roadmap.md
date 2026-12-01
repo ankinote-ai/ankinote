@@ -118,8 +118,8 @@ the top-level deck name, English → English beta).
    only English can be learned now, explained in Chinese (Simplified,
    Traditional), Japanese, Spanish or English; every other pair is refused
    (choose again), including German, French and Korean as native
-   languages; whether that ships in a minor release (the rules say major)
-   is decided here. And the top-level deck name: new installs file cards
+   languages; it ships as 1.4.0, a minor release, although the rules say
+   major (user, 2026-12-01). And the top-level deck name: new installs file cards
    under `AnkiNote`, older ones keep `AINote`; with Anki Desktop, rename
    the old deck in Anki before changing the name. Left out (few users
    affected): Spanish audio now Latin American, OpenAI speech accents, a
