@@ -132,6 +132,20 @@ class CollectionClientContract:
         # find still resolves by the unchanged field
         assert await client.notes.find("D", {"Front": "hello"}) == note_id
 
+    async def test_find_by_model_looks_in_every_deck(
+        self, client: AnkiCollectionClient
+    ) -> None:
+        await client.models.create("T", _FIELDS, _TEMPLATES)
+        await client.models.create("U", _FIELDS, _TEMPLATES)
+        note_id = await client.notes.add(
+            "Old::Words", "T", {"Front": "hi", "Back": "1"}
+        )
+        await client.notes.add("New::Words", "U", {"Front": "hi", "Back": "2"})
+
+        found = await client.notes.find("New::Words", {"Front": "hi"}, model_name="T")
+
+        assert found == note_id
+
     async def test_note_add_unknown_model_raises(
         self, client: AnkiCollectionClient
     ) -> None:

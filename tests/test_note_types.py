@@ -53,4 +53,4 @@ async def test_sentence_note_type_sync_uses_only_sentence_dependencies(
 
     assert "image_service" not in captured_kwargs
     assert captured_kwargs["notetype_name"] == "AINote Sentence V2"
-    assert captured_kwargs["deck_name"] == "AINote::Sentences"
+    assert captured_kwargs["deck_name"] == "AnkiNote::Sentences"

@@ -155,7 +155,7 @@ async def test_generate_returns_a_preview_of_every_card(
     [note] = response.json()["notes"]
     assert models["prompts"][0].startswith("Word: moon\n")
     assert (note["kind"], note["headword"], note["variant"]) == ("word", "moon", "noun")
-    assert note["deck"] == "AINote::Words"
+    assert note["deck"] == "AnkiNote::Words"
     assert note["gaps"] == []
     assert [c["name"] for c in note["cards"]] == ["Recognition", "Recall", "Spelling"]
     recognition = note["cards"][0]
@@ -268,12 +268,12 @@ async def test_save_writes_the_note_and_saving_again_updates_it(
 
     assert first.status_code == 200, first.text
     saved = first.json()
-    assert saved["deck"] == "AINote::Words"
+    assert saved["deck"] == "AnkiNote::Words"
     assert saved["sync"]["state"] == "idle"
     assert again.json()["note_id"] == saved["note_id"]
     client = create_anki_client()
     found = await client.notes.find(
-        deck_name="AINote::Words",
+        deck_name="AnkiNote::Words",
         unique_fields={"lemma": "moon", "part_of_speech": "noun"},
     )
     assert found == saved["note_id"]
@@ -307,7 +307,7 @@ async def test_unknown_draft_is_gone(api: httpx.AsyncClient) -> None:
             "phrase",
             TAKE_OFF,
             "take off",
-            "AINote::Phrases",
+            "AnkiNote::Phrases",
             ["Recognition", "Recall"],
             b"mp3:take off",
         ),
@@ -315,7 +315,7 @@ async def test_unknown_draft_is_gone(api: httpx.AsyncClient) -> None:
             "sentence",
             OVERSLEPT,
             "I overslept this morning.",
-            "AINote::Sentences",
+            "AnkiNote::Sentences",
             ["Production"],
             b"mp3:I overslept this morning.",
         ),
@@ -773,7 +773,10 @@ async def test_a_stem_card_previews_its_type_with_math_tags_and_diagram(
         "Newton's second law?",
         "formula",
     )
-    assert (note["note_type"], note["deck"]) == ("AINote STEM Formula", "AINote::STEM")
+    assert (note["note_type"], note["deck"]) == (
+        "AINote STEM Formula",
+        "AnkiNote::STEM",
+    )
     assert note["gaps"] == [] and note["can_undo"] is False
     [card] = note["cards"]
     assert card["name"] == "Card 1"
@@ -1115,7 +1118,7 @@ async def test_a_saved_stem_card_with_a_new_front_updates_the_same_note(
     again = await api.post(f"{url}/save")
 
     assert edited.status_code == 200, edited.text
-    assert first["deck"] == "AINote::STEM"
+    assert first["deck"] == "AnkiNote::STEM"
     assert again.json()["note_id"] == first["note_id"]
     runtime = get_shared_runtime()
     assert runtime is not None

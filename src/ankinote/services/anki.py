@@ -178,7 +178,7 @@ class AnkiNoteService(Protocol):
         *,
         model_name: str | None = None,
     ) -> int | None:
-        """Find a note by deck and unique fields."""
+        """Find a note by unique fields: by note type when given, else by deck."""
         ...
 
     async def add(
@@ -669,7 +669,7 @@ class NoteClient:
         """Query for a note ID based on unique field values.
 
         Args:
-            deck_name: Name of the deck to search within
+            deck_name: Deck to search when no ``model_name`` is given
             unique_fields: Dictionary of field names and their unique values
 
         Returns:
@@ -693,9 +693,12 @@ class NoteClient:
                 .replace("_", "\\_")
             )
 
-        query_parts = [f'deck:"{escape(deck_name)}"']
+        # With a note type the deck doesn't narrow the search (see
+        # ``anki_direct._build_note_query``).
         if model_name is not None:
-            query_parts.append(f'note:"{escape(model_name)}"')
+            query_parts = [f'note:"{escape(model_name)}"']
+        else:
+            query_parts = [f'deck:"{escape(deck_name)}"']
         for field_, value in unique_fields.items():
             query_parts.append(f'{field_}:"{escape(value)}"')
         query_str = " ".join(query_parts)

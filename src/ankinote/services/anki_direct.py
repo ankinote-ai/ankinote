@@ -38,9 +38,12 @@ def _escape_search(value: str) -> str:
 def _build_note_query(
     deck_name: str, unique_fields: dict[str, str], model_name: str | None
 ) -> str:
-    parts = [f'deck:"{_escape_search(deck_name)}"']
+    # A note type is ours alone, so it finds the note in any deck: the
+    # top-level deck can be renamed and learners move cards around.
     if model_name is not None:
-        parts.append(f'note:"{_escape_search(model_name)}"')
+        parts = [f'note:"{_escape_search(model_name)}"']
+    else:
+        parts = [f'deck:"{_escape_search(deck_name)}"']
     for field_name, value in unique_fields.items():
         parts.append(f'{field_name}:"{_escape_search(value)}"')
     return " ".join(parts)
