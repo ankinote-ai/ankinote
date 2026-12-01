@@ -120,6 +120,42 @@ def test_settle_keeps_the_marks_a_frame_holds_and_frees_the_rest() -> None:
     ]
 
 
+NIGHT = MarkedSentence(
+    "I didn't feel like going out last night, so I finally got around to "
+    "the novel my sister had lent me.",
+    [Mark(10, 19, 24), Mark(11, 58, 64), Mark(12, 92, 96)],
+)
+
+
+def test_settle_keeps_items_when_no_base_is_a_dictionary_form() -> None:
+    """gemini-3.5-flash-lite copies each marked word into ``base`` as written.
+
+    Its items are right ("go out" for "going", "lend" for "lent"); such bases
+    can't tell a frame from an item, so they don't free a mark.
+    """
+
+    def one(base: str, text: str, kind: str, mark: int, gloss: str) -> dict:
+        return {
+            "base": [base],
+            "text": text,
+            "kind": kind,
+            "marks": [mark],
+            "sentence": 1,
+            "gloss": gloss,
+        }
+
+    raw = [
+        one("going", "go out", "phrase", 10, "外出"),
+        one("around", "get around to something", "phrase", 11, "终于有时间做某事"),
+        one("lent", "lend", "word", 12, "借给"),
+    ]
+    assert [(i.text, i.marks, i.gloss) for i in settle(raw, [NIGHT])] == [
+        ("go out", [10], "外出"),
+        ("get around to something", [11], "终于有时间做某事"),
+        ("lend", [12], "借给"),
+    ]
+
+
 def test_settle_merges_one_expression_given_once_per_mark() -> None:
     def one(base: str, text: str, mark: int) -> dict:
         return {

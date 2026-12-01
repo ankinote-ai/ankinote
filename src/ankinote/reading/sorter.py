@@ -123,7 +123,10 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
     "look forward to doing something" for a mark on "seeing" is a frame
     around the word, not its item. A mark whose base the text lacks leaves
     the item and becomes that base word; the item keeps the marks it holds.
-    One expression given once per mark in a sentence comes back together.
+    An answer whose every base is the word as written gave no dictionary
+    forms (gemini-3.5-flash-lite: "going" for "go out"), so its bases free
+    nothing. One expression given once per mark in a sentence comes back
+    together.
     """
     where = {
         mark.id: (number, sentence, mark)
@@ -131,19 +134,22 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
         for mark in sentence.marks
     }
     order = {mark_id: i for i, mark_id in enumerate(where)}
-    found: list[Item] = []
-    taken: set[int] = set()
+    parsed: list[tuple[Item, dict[int, str]]] = []
     for entry in raw:
         try:
             item = Item.model_validate(entry)
         except ValidationError as exc:
             logger.warning(f"Ignoring a malformed item {entry!r}: {exc}")
             continue
+        parsed.append((item, _bases(entry, item)))
+    if not _gives_dictionary_forms(parsed, where):
+        parsed = [(item, {}) for item, _ in parsed]
+    found: list[Item] = []
+    taken: set[int] = set()
+    for item, bases in parsed:
         marks = [m for m in dict.fromkeys(item.marks) if m in where and m not in taken]
         taken.update(marks)
-        found += _held_and_freed(
-            item.model_copy(update={"marks": marks}), _bases(entry, item)
-        )
+        found += _held_and_freed(item.model_copy(update={"marks": marks}), bases)
     found += [
         Item(text=_as_written(place), kind="word", marks=[mark_id], sentence=0)
         for mark_id, place in where.items()
@@ -166,6 +172,19 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
         else:
             items.append(item.model_copy(update={"sentence": number}))
     return sorted(items, key=lambda item: order[item.marks[0]])
+
+
+def _gives_dictionary_forms(
+    parsed: list[tuple[Item, dict[int, str]]],
+    where: dict[int, tuple[int, MarkedSentence, Mark]],
+) -> bool:
+    """Whether some base differs from its word as written, so bases can judge items."""
+    return any(
+        base.casefold() != _as_written(where[m]).casefold()
+        for _, bases in parsed
+        for m, base in bases.items()
+        if m in where
+    )
 
 
 def _held_and_freed(item: Item, bases: dict[int, str]) -> list[Item]:
