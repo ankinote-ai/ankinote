@@ -72,4 +72,26 @@ describe("Generate session", () => {
     expect(api.generate.mock.calls[0]![2].replaces).toBeUndefined();
     expect(api.generate.mock.calls[1]![2].replaces).toBe("d1");
   });
+
+  it("asks for no audio when Settings has no speech model", async () => {
+    api.settings.mockResolvedValue({
+      needs_setup: false,
+      ui_language: "zh-CN",
+      defaults: { native_language: "zh-CN", target_language: "en-US", generate_image: false },
+      anki_backend: "collection",
+      anki_collection_path: "",
+      models: { text: null, image: null, speech: null },
+    });
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    session.kind = "phrase";
+    session.audio = true;
+    await session.load();
+
+    session.add("give up");
+    await settle();
+
+    expect(session.audioAvailable).toBe(false);
+    expect(api.generate.mock.calls[0]![2].audio).toBe(false);
+    expect(session.rows[0]!.asked.audio).toBe(false);
+  });
 });

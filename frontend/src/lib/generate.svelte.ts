@@ -257,6 +257,8 @@ class Session {
   );
   /** False when no image model is set up: the switch is off and disabled. */
   imageAvailable = $state(true);
+  /** False when no speech model is set up: the switch is off and disabled. */
+  audioAvailable = $state(true);
   /** Whether the main model can read a picture; "unknown" may be tried. */
   vision = $state<"yes" | "no" | "unknown">("unknown");
   /** The saved pair explains the target in itself (English → English): no sentence cards. */
@@ -294,12 +296,14 @@ class Session {
 
   /**
    * Learn which media can be made; the switches follow it. Runs each time the
-   * page opens, since Settings may have added or removed the image model.
+   * page opens, since Settings may have added or removed the image or speech
+   * model. Only Settings counts: a key in the environment doesn't.
    */
   async load() {
     try {
       const settings = await api.settings();
       this.imageAvailable = settings.models.image !== null;
+      this.audioAvailable = settings.models.speech !== null;
       this.vision = settings.models.text?.vision || "unknown";
       if (!this.#settingsLoaded && stored().image === undefined) {
         this.image = settings.defaults.generate_image;
@@ -577,7 +581,7 @@ class Session {
     const pictures = row.kind === "word" || row.kind === "stem";
     const options = {
       image: pictures && this.image && this.imageAvailable,
-      audio: this.audio,
+      audio: this.audio && this.audioAvailable,
       card_type: row.cardType,
       thinking: row.thinking,
       reference_image: row.picture && { data: row.picture.data, mime: row.picture.mime },

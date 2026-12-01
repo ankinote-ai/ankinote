@@ -44,6 +44,8 @@
   "generate.image": "Bilder",
   "generate.imageOff": "Es ist kein Bildmodell eingerichtet.",
   "generate.audio": "Audio",
+  "generate.audioOff": "Es ist kein Sprachmodell eingerichtet.",
+  "generate.mediaOff": "Es ist weder ein Bild- noch ein Sprachmodell eingerichtet.",
   "generate.submit": "Erzeugen",
   "generate.submitN": "{n} Karten erzeugen",
   "generate.lineHint": "Eins pro Zeile; mehrere auf einmal sind möglich.",

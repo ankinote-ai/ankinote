@@ -44,6 +44,8 @@
   "generate.image": "Pictures",
   "generate.imageOff": "No image model is set up.",
   "generate.audio": "Audio",
+  "generate.audioOff": "No speech model is set up.",
+  "generate.mediaOff": "No image or speech model is set up.",
   "generate.submit": "Generate",
   "generate.submitN": "Generate {n} cards",
   "generate.lineHint": "One per line; add several at once.",

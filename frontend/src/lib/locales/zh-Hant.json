@@ -44,6 +44,8 @@
   "generate.image": "圖片",
   "generate.imageOff": "尚未設定圖片模型。",
   "generate.audio": "音訊",
+  "generate.audioOff": "尚未設定語音模型。",
+  "generate.mediaOff": "尚未設定圖片和語音模型。",
   "generate.submit": "生成",
   "generate.submitN": "生成 {n} 張卡片",
   "generate.lineHint": "每行一個，可一次加入多個。",

@@ -84,9 +84,13 @@ the default palette there and regenerate. The name is always written
   "源自拉丁语 luna（月亮）" share proportions and weight. Its x-height is lower
   than Plex's, hence the 16px UI body. A replacement must pass the same IPA
   check.
-- UI body 16px / 1.5; labels and notes 14px. Card body 16px / 1.6. Pane titles, status and keys
+- UI body 16px / 1.5; labels and notes 14px. Card body 16px / 1.6. Pane titles and keys
   13px mono (12px for `kbd`). Card headword 40–48px sans semibold. Sentence
   case everywhere; no all-caps labels.
+- Top bar: workspaces 15px mono, its status line and switches 14px mono,
+  every control 36px tall. At 13px / 32px the main navigation read smaller
+  than the Settings list below it, CJK labels most of all (Plex Mono has no
+  CJK, so they fall back to a sans that looks smaller at the same size).
 
 ## Shape and spacing
 
@@ -154,8 +158,10 @@ queue row (`○` waiting, spinner with seconds, `●` ready, `✓` saved, `✗`
 failed); two rows generate at a time and nothing reaches Anki until Save.
 "Save N ready" saves the rest of a batch. Pictures and Audio switches sit
 under the input (kept in the browser); a switch turned off leaves that
-media out without a "No image" note, and Pictures is disabled when no image
-model is set up; only word cards have pictures, so the switch shows for
+media out without a "No image" note. Pictures is disabled when Settings has
+no image model, Audio when it has no speech model: only what Settings shows
+counts, never a key in the environment (`GOOGLE_TTS_KEY` is the CLI's
+fallback). Only word cards have pictures, so the switch shows for
 Word only. A note type with one card template (Sentence: Production)
 shows the template's name instead of a one-option switch. Keys: `Ctrl+S` saves the selected row (also from the text
 field), `R` regenerates, `↑`/`↓` select. The queue is per browser tab: a

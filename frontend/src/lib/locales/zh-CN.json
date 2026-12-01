@@ -44,6 +44,8 @@
   "generate.image": "配图",
   "generate.imageOff": "还没有设置图片模型。",
   "generate.audio": "发音",
+  "generate.audioOff": "还没有设置语音模型。",
+  "generate.mediaOff": "还没有设置图片和语音模型。",
   "generate.submit": "生成",
   "generate.submitN": "生成 {n} 张卡片",
   "generate.lineHint": "一行一个，可以一次输入多个。",

@@ -70,7 +70,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 32px;
+    min-height: 36px;
     color: var(--muted);
     text-decoration: none;
     white-space: nowrap;

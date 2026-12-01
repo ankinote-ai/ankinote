@@ -44,6 +44,8 @@
   "generate.image": "Imágenes",
   "generate.imageOff": "No hay ningún modelo de imágenes configurado.",
   "generate.audio": "Audio",
+  "generate.audioOff": "No hay ningún modelo de voz configurado.",
+  "generate.mediaOff": "No hay ningún modelo de imágenes ni de voz configurado.",
   "generate.submit": "Generar",
   "generate.submitN": "Generar {n} tarjetas",
   "generate.lineHint": "Una por línea; puedes añadir varias a la vez.",

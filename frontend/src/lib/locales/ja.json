@@ -44,6 +44,8 @@
   "generate.image": "画像",
   "generate.imageOff": "画像モデルが設定されていません。",
   "generate.audio": "音声",
+  "generate.audioOff": "音声モデルが設定されていません。",
+  "generate.mediaOff": "画像モデルも音声モデルも設定されていません。",
   "generate.submit": "生成",
   "generate.submitN": "{n} 枚のカードを生成",
   "generate.lineHint": "1行に1つ。まとめて追加できます。",

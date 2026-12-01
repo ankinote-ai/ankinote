@@ -46,7 +46,7 @@
 <header class="bar">
   <span class="logo">
     <!-- The mark (scripts/brand.py): the card's front and back as two tiles. -->
-    <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
       <rect x="3.25" y="5.25" width="10.5" height="21.5" rx="2.75" fill="none" stroke="var(--fg)" stroke-width="2.5" />
       <rect x="6" y="10" width="5" height="2.5" rx="1.25" fill="var(--fg)" />
       <rect x="18" y="4" width="12" height="24" rx="3.5" fill="var(--accent)" />
@@ -97,7 +97,7 @@
       aria-label={modeTitle}
       onclick={() => (theme.mode = modes[(modes.indexOf(theme.mode) + 1) % modes.length]!)}
     >
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
         {#if theme.mode === "light"}
           <circle cx="8" cy="8" r="3" fill="currentColor" />
           <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -120,10 +120,10 @@
     display: flex;
     align-items: center;
     gap: 8px 16px;
-    padding: 8px 14px;
+    padding: 10px 14px;
     min-width: 0;
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 14px;
     color: var(--muted);
   }
 
@@ -138,6 +138,7 @@
   }
 
   .brand {
+    font-size: 15px;
     font-weight: 500;
     color: var(--fg);
   }
@@ -151,9 +152,10 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 32px;
-    padding: 5px 10px;
+    min-height: 36px;
+    padding: 6px 12px;
     border-radius: 6px;
+    font-size: 15px;
     color: var(--muted);
     text-decoration: none;
     white-space: nowrap;
@@ -182,13 +184,13 @@
   }
 
   .chip {
-    min-height: 32px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 4px 12px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: none;
     font-family: var(--mono);
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
     cursor: pointer;
   }
@@ -221,7 +223,7 @@
   .mode {
     display: inline-grid;
     place-items: center;
-    min-width: 32px;
+    min-width: 36px;
     padding: 4px;
   }
 

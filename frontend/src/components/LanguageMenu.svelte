@@ -68,7 +68,7 @@
     onclick={() => (open ? hide(false) : show())}
     onkeydown={onButtonKey}
   >
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
       <g fill="none" stroke="currentColor" stroke-width="1.3">
         <circle cx="8" cy="8" r="6.25" />
         <path d="M1.75 8h12.5M8 1.75c-1.8 1.7-2.7 3.8-2.7 6.25s.9 4.55 2.7 6.25c1.8-1.7 2.7-3.8 2.7-6.25S9.8 3.45 8 1.75Z" />
@@ -105,8 +105,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 32px;
-    min-height: 32px;
+    min-width: 36px;
+    min-height: 36px;
     padding: 4px 7px;
     border: 1px solid var(--border);
     border-radius: 6px;

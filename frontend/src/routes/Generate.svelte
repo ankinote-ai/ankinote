@@ -531,13 +531,22 @@
           </label>
         {/if}
         {#if !stem}
-          <label>
-            <input type="checkbox" bind:checked={session.audio} />
+          <label title={session.audioAvailable ? "" : t("generate.audioOff")}>
+            <input
+              type="checkbox"
+              checked={session.audio && session.audioAvailable}
+              disabled={!session.audioAvailable}
+              onchange={(e) => (session.audio = e.currentTarget.checked)}
+            />
             {t("generate.audio")}
           </label>
         {/if}
-        {#if pictures && !session.imageAvailable}
+        {#if pictures && !session.imageAvailable && !stem && !session.audioAvailable}
+          <span class="note off">{t("generate.mediaOff")}</span>
+        {:else if pictures && !session.imageAvailable}
           <span class="note off">{t("generate.imageOff")}</span>
+        {:else if !stem && !session.audioAvailable}
+          <span class="note off">{t("generate.audioOff")}</span>
         {:else if stem && session.image}
           <span class="note off">{t("generate.diagramHint")}</span>
         {/if}

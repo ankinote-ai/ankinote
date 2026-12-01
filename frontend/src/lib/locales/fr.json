@@ -44,6 +44,8 @@
   "generate.image": "Images",
   "generate.imageOff": "Aucun modèle d’image n’est configuré.",
   "generate.audio": "Audio",
+  "generate.audioOff": "Aucun modèle vocal n’est configuré.",
+  "generate.mediaOff": "Aucun modèle d’image ni vocal n’est configuré.",
   "generate.submit": "Générer",
   "generate.submitN": "Générer {n} cartes",
   "generate.lineHint": "Un par ligne ; vous pouvez en ajouter plusieurs à la fois.",

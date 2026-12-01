@@ -44,6 +44,8 @@
   "generate.image": "그림",
   "generate.imageOff": "이미지 모델이 설정되어 있지 않습니다.",
   "generate.audio": "오디오",
+  "generate.audioOff": "음성 모델이 설정되어 있지 않습니다.",
+  "generate.mediaOff": "이미지 모델과 음성 모델이 설정되어 있지 않습니다.",
   "generate.submit": "생성",
   "generate.submitN": "카드 {n}장 생성",
   "generate.lineHint": "한 줄에 하나씩, 여러 개를 한꺼번에 추가할 수 있습니다.",
