@@ -1,0 +1,24 @@
+{
+ "items": [
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "贝叶斯定理", "group": "test", "sentinel": true,
+   "about": "Statistics; condition P(B) > 0; the denominator by total probability is optional, not required"},
+  {"kind": "stem", "card_type": "formula", "lang": "en", "text": "Black-Scholes call price", "group": "test",
+   "about": "Finance; many symbols (d1, d2, N, r, sigma, T): every one defined; European call, no dividends, constant r and sigma, lognormal prices"},
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "泰勒公式", "group": "test",
+   "about": "Math; which remainder (Lagrange or Peano) and its condition (n+1 times differentiable); the latex stays one formula"},
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "理想气体状态方程", "group": "holdout",
+   "about": "Physics; T in kelvin, R = 8.314 J/(mol K); conditions: low pressure, high temperature"},
+  {"kind": "stem", "card_type": "formula", "lang": "en", "text": "Henderson-Hasselbalch equation", "group": "test", "sentinel": true,
+   "about": "Chemistry; pH = pKa + log([A-]/[HA]); approximations (buffer, concentrations not too dilute, pKa roughly 4 to 10 range claims are side remarks)"},
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "softmax 交叉熵的梯度", "group": "test", "sentinel": true,
+   "about": "Machine learning; Chinese mixed with English terms: the card stays Chinese; gradient with respect to the logits is p - y (one-hot y); a derivation the card should show"},
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "CAPM 期望收益", "group": "test",
+   "about": "Finance; E[R_i] = R_f + beta_i (E[R_m] - R_f); beta = Cov/Var; Chinese with an English abbreviation"},
+  {"kind": "stem", "card_type": "formula", "lang": "en", "text": "master theorem", "group": "holdout",
+   "about": "Algorithms; T(n) = aT(n/b) + f(n), a >= 1, b > 1; three cases against n^(log_b a); case 3 needs the regularity condition"},
+  {"kind": "stem", "card_type": "formula", "lang": "en", "text": "Amdahl's law", "group": "holdout",
+   "about": "Operating systems / architecture; speedup = 1 / ((1 - p) + p / s); limit 1/(1 - p)"},
+  {"kind": "stem", "card_type": "formula", "lang": "zh", "text": "TCP 三次握手", "group": "test",
+   "about": "Networks; doesn't suit a formula card: no invented formula; the real relation (ack = seq + 1) is the most it can hold"}
+ ]
+}

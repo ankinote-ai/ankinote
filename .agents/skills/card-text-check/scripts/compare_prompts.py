@@ -428,6 +428,8 @@ STEM_PROSE = (
 )  # fmt: skip
 MATH = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.DOTALL)
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
+# A formula field opening with its own delimiter (`\\[4pt]` row spacing is fine).
+DELIMITED = re.compile(r"^\s*(\\\(|\\\[|\$)|(\\\)|\\\]|\$)\s*$")
 LATIN = re.compile(r"[A-Za-z]")
 
 
@@ -483,8 +485,20 @@ def check_stem(card: dict, item: dict) -> dict:
         "code": "`" in raw,
         "bold": "**" in raw,
         "newlines": raw.count("\n"),
-        "brief_len": len(card.get("back_brief") or card.get("summary") or ""),
+        "brief_len": len(
+            card.get("back_brief") or card.get("summary") or card.get("meaning") or ""
+        ),
         "detail_len": len(card.get("back_detail") or card.get("derivation") or ""),
+        # The app wraps latex in \[…\] and each symbol in \(…\): its own break them.
+        "latex_delimited": any(
+            DELIMITED.search(t)
+            for t in [
+                card.get("latex") or "",
+                *(v.get("symbol", "") for v in card.get("variables") or []),
+            ]
+        ),
+        "variables_n": len(card.get("variables") or []),
+        "conditions_len": len(card.get("conditions") or ""),
     }
 
 
@@ -751,6 +765,13 @@ def summarize_stem(name: str, results: list[dict]) -> None:
             f" brief_avg={sum(c['brief_len'] for c in checks) / n:.0f}"
             f" detail_avg={sum(c['detail_len'] for c in checks) / n:.0f}"
         )
+        if any("latex_delimited" in c for c in checks):
+            print(
+                f"{'':19}formula: "
+                f"latex_delimited={sum(c['latex_delimited'] for c in checks)}"
+                f" variables_avg={sum(c['variables_n'] for c in checks) / n:.1f}"
+                f" conditions_avg={sum(c['conditions_len'] for c in checks) / n:.0f}"
+            )
         wrong = Counter(
             f"{r['text']}:{f}"
             for r in rows
