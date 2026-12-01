@@ -86,10 +86,23 @@ def target_language_line(target: Language) -> str:
     return f"Target language: {variety_label(target) or target.value}"
 
 
+# How each native language joins close translations of one sense.
+LIST_MARKS: dict[Language, str] = {
+    Language.CHINESE_S: "、",
+    Language.CHINESE_T: "、",
+    Language.JAPANESE: "、",
+    Language.SPANISH: ", ",
+}
+
+
+def _list_mark(native: Language) -> str:
+    return f"List mark for close translations: '{LIST_MARKS[native]}'."
+
+
 _CHINESE_NOTE = (
     "Chinese borrows few words by sound, so a false friend is rare. Its "
     "speakers' mistakes come mostly from one Chinese word that covers two or "
-    "more target-language words. List mark for close translations: '、'."
+    f"more target-language words. {_list_mark(Language.CHINESE_S)}"
 )
 
 # What a word card's user message says about each native language: where its
@@ -108,12 +121,12 @@ NATIVE_NOTES: dict[Language, str] = {
     Language.CHINESE_T: _CHINESE_NOTE,
     Language.JAPANESE: (
         "Its false friends are mostly katakana loanwords whose meaning "
-        "changed in Japanese; most English words have none. List mark for "
-        "close translations: '、'."
+        "changed in Japanese; most English words have none. "
+        f"{_list_mark(Language.JAPANESE)}"
     ),
     Language.SPANISH: (
         "Its false friends are mostly look-alike words from Latin whose "
-        "meaning differs. List mark for close translations: ', '."
+        f"meaning differs. {_list_mark(Language.SPANISH)}"
     ),
 }
 
@@ -122,6 +135,19 @@ def native_note_line(native: Language) -> str | None:
     """The user-message line about the native language, or None without a note."""
     note = NATIVE_NOTES.get(native)
     return f"Native-language note ({native.value}): {note}" if note else None
+
+
+def list_mark_line(native: Language) -> str | None:
+    """The native-language line for phrase cards: the list mark alone.
+
+    Phrase cards keep no false-friend rule (user, 2026-12-01): few phrases
+    have one, and asked for one, models made them up ("calofriarse" for
+    call off), so the word notes' false-friend sentences stay off them.
+    """
+    mark = LIST_MARKS.get(native)
+    return (
+        f"Native-language note ({native.value}): {_list_mark(native)}" if mark else None
+    )
 
 
 # The pairs a user can choose: native language (the one cards explain in) →

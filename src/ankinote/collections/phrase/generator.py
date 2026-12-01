@@ -14,7 +14,7 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language, target_language_line
+from ankinote.consts import Language, list_mark_line, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -39,8 +39,11 @@ class PhraseMediaFiles:
     gaps: list[MediaGap] = field(default_factory=list)
 
 
+# One prompt per target language once it is checked, so tuning one never
+# changes another's cards; French, Spanish and German share a generic one
+# until their turn.
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
-    Language.ENGLISH: "latin_alphabet.md",
+    Language.ENGLISH: "english.md",
     Language.FRENCH: "latin_alphabet.md",
     Language.SPANISH: "latin_alphabet.md",
     Language.GERMAN: "latin_alphabet.md",
@@ -126,6 +129,8 @@ async def generate_phrase_data(
     else:
         prompt = _load_prompt_template(target_language)
         card_language = f"Native language: {native_language.value}"
+        if note := list_mark_line(native_language):
+            card_language += f"\n{note}"
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (

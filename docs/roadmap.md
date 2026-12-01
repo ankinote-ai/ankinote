@@ -388,8 +388,37 @@ Progress:
   ("get"), Gemini gave `core_meaning` as a list ("present") and twice put a
   stray `$` in the JSON of "fine" in context (Chinese and Japanese, the
   same place), a repeat worth a narrow repair if it recurs.
-- Then phrase cards (every check so far is word cards only), starting with
-  English phrases.
+- [x] English phrase cards for Chinese, Japanese and Spanish speakers
+  (2026-12-01). New item sets `english-{chinese,japanese,spanish}-native-phrase.json`
+  (30, 15, 15: phrasal verbs, idioms, fixed expressions, a British phrase,
+  a misspelling, context items, native traps). English got its own phrase
+  prompt (`phrase/prompts/english.md`, rewritten from `latin_alphabet.md`
+  with the word prompt's rules), and phrase cards send the native
+  language's list mark (`list_mark_line`), not the word notes. Fixed,
+  first round → last (DeepSeek 30 × 3 and 15 × 3 × 2, no errors): supporting
+  senses repeating the core (most idioms 2/2 → about 1 in 30), a wrong
+  "let alone" sense in every language → 0, definitions as capitalized
+  sentences (59/60 → 0), translations written as explanations, hints
+  giving the phrase away ("开头是 as", 6 → 0), hooks restating the meaning
+  (about half → none). go on holiday → go on vacation, reported as
+  `corrected` so the learner can keep the British phrase (user, 2026-12-01).
+- Decided (user, 2026-12-01): **no false-friend rule on phrase cards**; word
+  cards keep theirs. Few phrases have one (brush up on, at home, take out,
+  in a pinch); asked for one, every wording made models invent them
+  (プットオン "a golf term", calofriarse for call off, turno for turn
+  down), and the real ones cost three fix rounds. Confusions now name
+  English near-misses (call off / put off, in the end / at the end).
+- Other providers, every item once: no errors. Claude Haiku keeps "go on
+  holiday" (3/3, twice as `wrong_language`); Gemini writes "look forward to
+  something".
+- Left, accepted for now: hooks mostly null on DeepSeek (Chinese 61 of 90,
+  Spanish 44 of 45; real origins such as vacare went with the restating
+  ones), fewer null on Gemini and Haiku; call off keeps a rare "call off a
+  dog" sense (DeepSeek 9/9, Gemini, Haiku); turn on's "excite" sense comes
+  with "really turns me on" (DeepSeek 3/3, OpenAI, Haiku); make up's
+  "making up every morning"; Japanese "used to" as "to did …" (2/3); joined
+  phrasal verbs sometimes highlighted per part ("ran", "out of").
+- Then sentence cards.
 - Later, to discuss: word cards with a context sentence (the sense met in a
   text) deserve their own card-making flow in the web app, designed for
   that case rather than the `[bracket]` syntax on the Generate page.

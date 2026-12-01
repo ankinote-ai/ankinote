@@ -11,6 +11,7 @@ from ankinote.consts import (
     Language,
     is_monolingual,
     language_pair_error,
+    list_mark_line,
     native_languages,
     native_note_line,
     offered_targets,
@@ -197,3 +198,22 @@ def test_a_note_names_its_list_mark(native: Language, mark: str) -> None:
 
 def test_a_native_language_without_a_note_gets_no_line() -> None:
     assert native_note_line(Language.GERMAN) is None
+
+
+@pytest.mark.parametrize(
+    ("native", "mark"),
+    [
+        (Language.CHINESE_S, "'、'"),
+        (Language.JAPANESE, "'、'"),
+        (Language.SPANISH, "', '"),
+    ],
+)
+def test_the_list_mark_line_names_only_the_list_mark(
+    native: Language, mark: str
+) -> None:
+    # Phrase cards: the word notes' false-friend sentences stay off them.
+    assert list_mark_line(native) == (
+        f"Native-language note ({native.value}): "
+        f"List mark for close translations: {mark}."
+    )
+    assert list_mark_line(Language.GERMAN) is None

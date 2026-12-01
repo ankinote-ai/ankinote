@@ -1,0 +1,20 @@
+{
+  "about": "English phrase cards for a Japanese speaker (phrase/prompts/english.md). 'test': 8 core items shared with english-chinese-native-phrase.json, plus Japanese traps: phrases whose katakana loanword means something else (brush up on, in a pinch, at home; `false_friend` is the loanword the confusions should explain and the translation must not use) and one English phrase for several Japanese verbs (put on: 着る、履く、かぶる). 'holdout': never quoted in a prompt, one of them a false friend (take out).",
+  "items": [
+    {"kind": "phrase", "text": "give up", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "turn down", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "by the way", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "make up", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "used to", "group": "test"},
+    {"kind": "phrase", "text": "pick up", "verb": true, "context": "Where did you pick up your English?", "group": "test"},
+    {"kind": "phrase", "text": "go on holiday", "verb": true, "expect_lemma": "go on vacation", "group": "test"},
+    {"kind": "phrase", "text": "look foward to", "verb": true, "expect_lemma": "look forward to", "group": "test"},
+    {"kind": "phrase", "text": "brush up on", "verb": true, "false_friend": "ブラッシュアップ", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "in a pinch", "false_friend": "ピンチ", "group": "test"},
+    {"kind": "phrase", "text": "at home", "false_friend": "アットホーム", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "put on", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "call off", "verb": true, "group": "holdout"},
+    {"kind": "phrase", "text": "let alone", "group": "holdout"},
+    {"kind": "phrase", "text": "take out", "verb": true, "false_friend": "テイクアウト", "group": "holdout"}
+  ]
+}

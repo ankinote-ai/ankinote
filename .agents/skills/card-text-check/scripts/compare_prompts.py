@@ -210,6 +210,11 @@ def leaks(headword: str, text: str) -> list[str]:
     return found
 
 
+def headword(card: dict) -> str:
+    """A word card's lemma or a phrase card's phrase."""
+    return card["lemma"] if "lemma" in card else card["phrase"]
+
+
 def senses_of(kind: str, card: dict) -> list[str]:
     core = card["core_meaning"]
     text = core.get("definition") or core.get("target_text", "")
@@ -330,11 +335,18 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
         ]
     elif latin_pair:
         # Spanish where English is wanted, or Chinese (DeepSeek, from the
-        # prompt's Chinese examples).
+        # prompt's Chinese examples). A field with any of the native
+        # language's small words is taken as native: a native sentence that
+        # quotes several target-language phrases still counts as written in it.
+        native_words = STOPWORDS[native]
         not_native = [
             k
             for k, v in fields.items()
-            if v and (written_in(v) is target or CJK.search(v))
+            if v
+            and (
+                (written_in(v) is target and not native_words & set(words(v)))
+                or CJK.search(v)
+            )
         ]
     target_text = core.get("target_text") or ""
     return {
@@ -357,14 +369,17 @@ def check(
     native: Language | None = None,
     target: Language = Language.ENGLISH,
 ) -> dict:
-    head = card["lemma"] if kind == "word" else card["phrase"]
+    head = headword(card)
     senses = senses_of(kind, card)
     hint = card.get("production_hint") or ""
     ipa = (card.get("pronunciation") or "").strip("/")
     context = (item.get("context") or "").strip()
     rest = [e["sentence"] for e in card.get("examples", []) if e["sentence"] != context]
-    rest += card.get("confusions") or []
-    rest.append(card.get("etymology_or_memory") or "")
+    bilingual = native is not None
+    if not bilingual:
+        # On a bilingual card these are in the native language: not screened.
+        rest += card.get("confusions") or []
+        rest.append(card.get("etymology_or_memory") or "")
     verb = (
         card.get("part_of_speech") in {"verb", "phrasal verb"}
         if kind == "word"
@@ -382,12 +397,20 @@ def check(
         "above_b1_rest": [],
         "unlisted": [],
         "style_bad": any(s[:1].isupper() or s.endswith(".") for s in senses),
-        "verb_no_to": sum(not s.startswith("to ") for s in senses)
+        # Case is style_bad's business; here only the missing "to".
+        "verb_no_to": sum(not s.lower().startswith("to ") for s in senses)
         if verb and not base and target is Language.ENGLISH
         else 0,
         "senses": len(senses),
         "longest_sense": max((len(words(s)) for s in senses), default=0),
         "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
+        # Highlights not found as written in their sentence (a split phrasal
+        # verb needs one item per part: "turn" and "down" in "turn it down").
+        "highlight_missing": sum(
+            any(h not in e["sentence"] for h in e.get("highlights") or [])
+            or not e.get("highlights")
+            for e in card.get("examples", [])
+        ),
     } | native_checks(card, native, target)
     if target is Language.SPANISH:
         # Cards use Latin American Spanish (the voice is es-US): /s/ for z
@@ -425,7 +448,10 @@ def check(
             pattern.search(card["core_meaning"]["native_text"])
         )
     if cefr is not None:
-        main, unlisted = screened(words(" ".join(senses) + " " + hint), head, cefr)
+        screened_hint = "" if bilingual else hint
+        main, unlisted = screened(
+            words(" ".join(senses) + " " + screened_hint), head, cefr
+        )
         other, unlisted_rest = screened(words(" ".join(rest)), head, cefr)
         result |= {
             "above_b1": main,
@@ -526,7 +552,8 @@ def summarize(name: str, results: list[dict]) -> None:
             f"verb_no_to={sum(c['verb_no_to'] for c in checks)} "
             f"senses_avg={sum(c['senses'] for c in checks) / n:.2f} "
             f"longest_sense_avg={sum(c['longest_sense'] for c in checks) / n:.1f} "
-            f"ipa_mixed={sum(c['ipa_mixed'] for c in checks)}"
+            f"ipa_mixed={sum(c['ipa_mixed'] for c in checks)} "
+            f"highlight_missing={sum(c['highlight_missing'] for c in checks)}"
         )
         if checks and "misaligned" in checks[0]:
             summarize_native(rows, checks)
@@ -534,9 +561,9 @@ def summarize(name: str, results: list[dict]) -> None:
         expected = [r for r in rows if r.get("expect_lemma") and r.get("cards")]
         if expected:
             wrong = Counter(
-                f"{r['text']}→{r['cards'][0]['lemma']}"
+                f"{r['text']}→{headword(r['cards'][0])}"
                 for r in expected
-                if r["cards"][0]["lemma"] != r["expect_lemma"]
+                if headword(r["cards"][0]) != r["expect_lemma"]
             )
             print(
                 f"{'':19}lemma_wrong={sum(wrong.values())}/{len(expected)}"

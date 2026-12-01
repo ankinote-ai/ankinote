@@ -1,0 +1,20 @@
+{
+  "about": "English phrase cards for a Spanish speaker (phrase/prompts/english.md). 'test': 8 core items shared with english-chinese-native-phrase.json, plus Spanish traps: look-alike false friends (be embarrassed / embarazada, assist with / asistir), a calque (make a decision, not 'take'), and a near pair (in the end / at the end, both 'al final'). 'holdout': never quoted in a prompt, including an idiom Spanish says differently (pull someone's leg / tomar el pelo).",
+  "items": [
+    {"kind": "phrase", "text": "give up", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "turn down", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "by the way", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "make up", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "used to", "group": "test"},
+    {"kind": "phrase", "text": "pick up", "verb": true, "context": "Where did you pick up your English?", "group": "test"},
+    {"kind": "phrase", "text": "go on holiday", "verb": true, "expect_lemma": "go on vacation", "group": "test"},
+    {"kind": "phrase", "text": "look foward to", "verb": true, "expect_lemma": "look forward to", "group": "test"},
+    {"kind": "phrase", "text": "be embarrassed", "verb": true, "false_friend": "embarazada", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "assist with", "verb": true, "false_friend": "asistir", "group": "test"},
+    {"kind": "phrase", "text": "make a decision", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "in the end", "group": "test"},
+    {"kind": "phrase", "text": "call off", "verb": true, "group": "holdout"},
+    {"kind": "phrase", "text": "let alone", "group": "holdout"},
+    {"kind": "phrase", "text": "pull someone's leg", "verb": true, "group": "holdout"}
+  ]
+}

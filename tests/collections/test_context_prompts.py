@@ -13,7 +13,7 @@ from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.phrase.generator import PhraseGenerator
 from ankinote.collections.word.collection import WordCollection
 from ankinote.collections.word.generator import WordGenerator
-from ankinote.consts import Language, native_note_line
+from ankinote.consts import Language, list_mark_line, native_note_line
 from ankinote.services.ai import TextMessage
 
 WORD_JSON = """[{
@@ -129,7 +129,7 @@ async def test_word_prompt_without_context_is_unchanged(
     [
         (
             Language.ENGLISH,
-            "latin_alphabet.md",
+            "english.md",
             "Target language: English (US)",
         ),
         (
@@ -148,7 +148,8 @@ async def test_phrase_prompt_without_context_is_unchanged(
         "phrase", "input_issues.md"
     )
     assert user == (
-        f"Phrase: pick up\n{target_line}\nNative language: Chinese(Simplified)"
+        f"Phrase: pick up\n{target_line}\nNative language: Chinese(Simplified)\n"
+        f"{list_mark_line(Language.CHINESE_S)}"
     )
 
 

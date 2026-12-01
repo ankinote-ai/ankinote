@@ -16,7 +16,8 @@ native language, or a monolingual target) has a JSON file in
 [`assets/`](assets/) (`{"items": [{"kind", "text", "context"?, "verb"?,
 "expect_lemma"?, "false_friend"?, "sentinel"?, "group"}]}`; `verb: true`
 marks a phrase used as a verb, whose definitions should start with "to";
-`expect_lemma` is the lemma the first card should have; `false_friend` is a
+`expect_lemma` is the lemma (for a phrase, the phrase) the first card
+should have; `false_friend` is a
 look-alike the confusions should explain and the translation must not use;
 `sentinel: true` marks the set's 5 typical items, see Sentinels).
 
@@ -44,7 +45,8 @@ Text only: pictures, audio and Anki stay off.
    named for tuning, saved on the web Settings page (`--profile <name>`);
    ask the user if none was named.
 4. Read the cards in `--out`, not just the metrics: they are rough screens
-   (word-family leaks, style, verb "to", sense count, mixed IPA, field
+   (word-family leaks, style, verb "to", sense count, mixed IPA, highlights
+   missing from their sentence, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
    regional notes, and for English words above B1 by the CEFR-J and Octanove
    lists) and miss wrong meanings, invented etymologies, odd hints and bad
@@ -91,6 +93,9 @@ sets you will run before running them. A note in `NATIVE_NOTES`
 (`consts.py`) reaches only its own native language: a change there needs no
 sentinels. Native-language details (false-friend sources, list marks) go in
 those notes, never in a shared prompt.
+
+Phrase cards have no false-friend rule (user, 2026-12-01), so the
+`false_friend` screen on the phrase sets only shows how often one comes up.
 
 The script covers word and phrase cards. Another card kind needs its own
 `senses_of`/`check` in the script and its own item set.
