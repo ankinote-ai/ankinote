@@ -471,7 +471,32 @@ Progress:
   only (no diagrams): every type keeps the shared Markdown rules in
   `_system.md` and adds only its own rules to its file; start from the
   lessons below.
-  - [ ] Formula cards (`formula.md`, new `stem-formula.json`).
+  - [x] Formula cards (`formula.md`, new `stem-formula.json`), done
+    2026-12-01. DeepSeek (commandcode), first round 10 × 2 → last 10 × 3,
+    with the concept caps carried over before round 1: every formula,
+    condition and derivation checked right in the last round (Black–Scholes,
+    master theorem with its regularity condition, softmax p − y …). Fixed:
+    a symbol or formula in its own `\(…\)` (3 of 20, red source on the card)
+    is unwrapped in code; Chinese with English terms got an English card
+    (1 of 2 → 0 of 3, a `_system.md` line); a wrong side claim on
+    Black–Scholes ("both N(d) are exercise probabilities") gone 0 of 6;
+    `latex` holding only a theorem's setup (master theorem, all three
+    providers) gone 3 of 3 with "the result the front asks for". Other
+    providers, 5 items once: no wrong facts; Gemini doubled backslashes
+    (`\\sigma`, 2 of 5) and Claude Haiku one whole field, now halved in
+    code (see [STEM output repairs](#stem-output-repairs-a-smell)); Gemini
+    also writes formulas with no delimiters (left); OpenAI shortest, one
+    English card with Chinese variable notes. Left, accepted: loose side
+    claims (Peano "needs f⁽ⁿ⁾ continuous", HH "at 25 °C", a circular CAPM
+    derivation, "n constant" on pV = nRT, 1 in 5–10 cards), `$` math 2 in
+    about 70, one leaked self-check in the JSON and one `\tfrac` read as a
+    tab (one-offs), diagrams asked on most cards.
+  - [ ] STEM output format (proposed 2026-12-01, before procedure and
+    example so their checks need not be redone; user to confirm): first try
+    rewording "Escape all LaTeX backslashes twice in JSON" for every
+    provider; structured output only where it helps, since LiteLLM lists
+    no JSON-schema support for `deepseek-v4.1-flash`. Re-check concept and
+    formula on the four providers.
   - [ ] Procedure cards (`procedure.md`, new `stem-procedure.json`).
   - [ ] Example cards (`example.md`, new `stem-example.json`).
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
@@ -534,6 +559,11 @@ Progress:
     - Front: plain text, a follow-up question allowed (user).
     - DeepSeek on commandcode thinks by default (the app sends no level
       to a custom endpoint): about 500 reasoning tokens a card.
+    - From the formula check: read the other providers' cards for
+      rendering, not only facts; Gemini and Haiku broke formulas DeepSeek
+      never did. Replay a code repair on every saved card (no tokens) to
+      see it changes only what it should. A misfit item (TCP handshake as a
+      formula) got the nearest real relation, no invented formula.
 
 ### 2. Pick words from a text (web)
 
