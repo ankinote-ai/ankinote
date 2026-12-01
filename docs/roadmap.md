@@ -484,19 +484,13 @@ Progress:
     providers) gone 3 of 3 with "the result the front asks for". Other
     providers, 5 items once: no wrong facts; Gemini doubled backslashes
     (`\\sigma`, 2 of 5) and Claude Haiku one whole field, now halved in
-    code (see [STEM output repairs](#stem-output-repairs-a-smell)); Gemini
+    code (see [Structured output](#structured-output-research-first)); Gemini
     also writes formulas with no delimiters (left); OpenAI shortest, one
     English card with Chinese variable notes. Left, accepted: loose side
     claims (Peano "needs f⁽ⁿ⁾ continuous", HH "at 25 °C", a circular CAPM
     derivation, "n constant" on pV = nRT, 1 in 5–10 cards), `$` math 2 in
     about 70, one leaked self-check in the JSON and one `\tfrac` read as a
     tab (one-offs), diagrams asked on most cards.
-  - [ ] STEM output format (proposed 2026-12-01, before procedure and
-    example so their checks need not be redone; user to confirm): first try
-    rewording "Escape all LaTeX backslashes twice in JSON" for every
-    provider; structured output only where it helps, since LiteLLM lists
-    no JSON-schema support for `deepseek-v4.1-flash`. Re-check concept and
-    formula on the four providers.
   - [ ] Procedure cards (`procedure.md`, new `stem-procedure.json`).
   - [ ] Example cards (`example.md`, new `stem-example.json`).
   - Decided (user, 2026-12-01): prose fields are Markdown, turned into HTML
@@ -737,22 +731,6 @@ The wire and unit tests prove the requests are right, not how models behave.
   variants or colloquial sentences. Tighten the per-kind
   `prompts/input_issues.md` as needed.
 
-### STEM output repairs: a smell
-
-Noted 2026-12-01 (user: "this smells"). STEM answers now pass through four
-repairs that guess at a model's random slips: a lone backslash kept,
-an empty key the type lacks dropped, a formula's or symbol's own
-delimiters removed, and doubled backslashes in formulas halved (Gemini
-wrote `\\sigma` on 2 of 5 formula cards, Claude Haiku doubled one whole
-field). Each guess can someday rewrite a right answer. The likely root is
-that models escape JSON by hand: `_system.md` says "Escape all LaTeX
-backslashes twice in JSON", which Gemini and Haiku over-apply and DeepSeek
-sometimes misses. Better: each provider's structured output (JSON schema
-mode), so the API escapes, then drop that line and most repairs. Needs its
-own card check on the four tested providers; custom endpoints may lack it.
-Gemini also writes formulas with no delimiters in prose, which no repair
-can find.
-
 ### Token usage statistics
 
 Approach to be decided (added 2026-11-30): what to count (per card, per
@@ -784,6 +762,35 @@ caches from 512 tokens but only with `cache_control`, which we don't send.
 - Shared MathJax macro configuration for common notation.
 - Optional `common_mistakes` callout where appropriate, added to the relevant
   type's schema and template rather than a new card type.
+
+### Structured output (research first)
+
+Last in line (user, 2026-12-01): research, then decide whether to do it at
+all. Why it came up, under "STEM output repairs" below. To find out: which
+of the four tested providers honour a JSON schema through LiteLLM, and with
+what schema limits (OpenAI strict mode wants every field required, our
+models have defaults; Gemini and Anthropic accept only part of JSON
+Schema); how it behaves with thinking on; what custom endpoints do (LiteLLM
+lists no JSON-schema support for `deepseek-v4.1-flash`, the main test
+model); whether rewording the "escape twice" line alone does as well, for
+every provider. Any change needs the concept and formula checks re-run on
+the four providers.
+
+#### STEM output repairs: a smell
+
+Noted 2026-12-01 (user: "this smells"). STEM answers now pass through four
+repairs that guess at a model's random slips: a lone backslash kept,
+an empty key the type lacks dropped, a formula's or symbol's own
+delimiters removed, and doubled backslashes in formulas halved (Gemini
+wrote `\\sigma` on 2 of 5 formula cards, Claude Haiku doubled one whole
+field). Each guess can someday rewrite a right answer. The likely root is
+that models escape JSON by hand: `_system.md` says "Escape all LaTeX
+backslashes twice in JSON", which Gemini and Haiku over-apply and DeepSeek
+sometimes misses. Better: each provider's structured output (JSON schema
+mode), so the API escapes, then drop that line and most repairs. Needs its
+own card check on the four tested providers; custom endpoints may lack it.
+Gemini also writes formulas with no delimiters in prose, which no repair
+can find.
 
 ## Waiting for demand
 
