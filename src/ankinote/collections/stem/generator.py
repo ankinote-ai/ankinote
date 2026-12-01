@@ -52,6 +52,49 @@ def _loads(content: str) -> object:
     return loads_model_json(fixed)
 
 
+# In LaTeX `\\` before a letter is a line break then plain text, never meant:
+# Gemini writes `\\sigma` for `\sigma` (escaping twice once too often).
+_DOUBLED = re.compile(r"(?<!\\)\\\\(?=[A-Za-z])")
+_MATH = re.compile(r"\\\(.*?\\\)|\\\[.*?\\\]", re.DOTALL)
+# Only doubled math delimiters: the whole field was escaped once too often.
+_DOUBLED_OPEN = re.compile(r"(?<!\\)\\\\[(\[]")
+_SINGLE_OPEN = re.compile(r"(?<!\\)\\[(\[]")
+_CODE = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
+
+
+def _unescaped(latex: str) -> str:
+    return _DOUBLED.sub(r"\\", latex)
+
+
+def _halved(prose: str) -> str:
+    """``prose`` with each backslash pair outside code made one."""
+    parts = _CODE.split(prose)
+    codes = _CODE.findall(prose)
+    out = [parts[0].replace("\\\\", "\\")]
+    for code, part in zip(codes, parts[1:], strict=True):
+        out += [code, part.replace("\\\\", "\\")]
+    return "".join(out)
+
+
+def _single_escaped(data: object, key: str = "") -> object:
+    """``data`` with every formula's doubled command backslashes made single.
+
+    A formula field or symbol is all LaTeX; in prose only the parts between
+    math delimiters are, so code (``"\\n"``) keeps its backslashes.
+    """
+    if isinstance(data, dict):
+        return {k: _single_escaped(v, k) for k, v in data.items()}
+    if isinstance(data, list):
+        return [_single_escaped(v, key) for v in data]
+    if not isinstance(data, str):
+        return data
+    if key in ("latex", "symbol"):
+        return _unescaped(data)
+    if _DOUBLED_OPEN.search(data) and not _SINGLE_OPEN.search(data):
+        data = _halved(data)
+    return _MATH.sub(lambda m: _unescaped(m.group(0)), data)
+
+
 def _without_empty_extras(data: dict[str, object], card_type: CardType) -> dict:
     """``data`` less empty keys its type doesn't have.
 
@@ -244,7 +287,7 @@ async def generate_stem_data(
             raise RuntimeError(f"AI returned invalid JSON: {e}") from e
 
         stem_model = MODEL_TYPES[card_type].model_validate(
-            _without_empty_extras(data, card_type)
+            _single_escaped(_without_empty_extras(data, card_type))
         )
         logger.success(f"Generated {stem_model.card_type} card for '{topic}'")
         return stem_model

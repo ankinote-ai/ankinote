@@ -239,6 +239,50 @@ def test_delimiters_inside_a_formula_are_kept():
     assert card.latex == latex
 
 
+async def test_a_command_escaped_twice_in_a_formula_is_read_once():
+    # Gemini wrote `\\sigma` (a line break, then text) on 3 of 5 formula cards.
+    answer = json.dumps(
+        {
+            "front": "Black-Scholes?",
+            "tags": ["Finance", "Options"],
+            "latex": r"C = S_0 N(d_1) - K e^{-rT} N(d_2) \\[4pt] \\\Theta",
+            "meaning": r"Price with \(\\sigma\) and \[\\frac{a}{b}\]; see `\\n`.",
+            "variables": [{"symbol": r"\\sigma", "description": r"Vol \(\\sigma\)."}],
+            "conditions": "Code: ```\nprint('\\\\n')\n```",
+        }
+    )
+    service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))
+    generator = StemGenerator(cast(TextGenerationService, service), "test")
+    card = await generator.generate("topic", card_type=CardType.FORMULA)
+    assert isinstance(card, FormulaModel)
+    assert card.latex == r"C = S_0 N(d_1) - K e^{-rT} N(d_2) \\[4pt] \\\Theta"
+    assert card.meaning == r"Price with \(\sigma\) and \[\frac{a}{b}\]; see `\\n`."
+    assert card.variables[0].symbol == r"\sigma"
+    assert card.variables[0].description == r"Vol \(\sigma\)."
+    assert card.conditions == "Code: ```\nprint('\\\\n')\n```"
+
+
+async def test_prose_escaped_twice_throughout_is_read_once():
+    # Claude Haiku once doubled a whole field, delimiters included.
+    answer = json.dumps(
+        {
+            "front": "Master theorem?",
+            "tags": ["Computer Science", "Algorithms"],
+            "latex": "T(n)=aT(n/b)+f(n)",
+            "meaning": "Compare.",
+            "derivation": r"Compare \\(f(n)\\) with \\[n^{\\log_b a} \\\\[4pt]\\]"
+            + "\n```\nprint('\\\\n')\n```",
+        }
+    )
+    service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))
+    generator = StemGenerator(cast(TextGenerationService, service), "test")
+    card = await generator.generate("topic", card_type=CardType.FORMULA)
+    assert isinstance(card, FormulaModel)
+    assert card.derivation == (
+        r"Compare \(f(n)\) with \[n^{\log_b a} \\[4pt]\]" + "\n```\nprint('\\\\n')\n```"
+    )
+
+
 async def test_a_key_the_type_lacks_with_content_is_still_refused():
     answer = json.dumps({**json.loads(CARDS[0].model_dump_json()), "latex": "E=mc^2"})
     service = SimpleNamespace(generate_text=AsyncMock(return_value=answer))

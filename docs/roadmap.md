@@ -707,6 +707,22 @@ The wire and unit tests prove the requests are right, not how models behave.
   variants or colloquial sentences. Tighten the per-kind
   `prompts/input_issues.md` as needed.
 
+### STEM output repairs: a smell
+
+Noted 2026-12-01 (user: "this smells"). STEM answers now pass through four
+repairs that guess at a model's random slips: a lone backslash kept,
+an empty key the type lacks dropped, a formula's or symbol's own
+delimiters removed, and doubled backslashes in formulas halved (Gemini
+wrote `\\sigma` on 2 of 5 formula cards, Claude Haiku doubled one whole
+field). Each guess can someday rewrite a right answer. The likely root is
+that models escape JSON by hand: `_system.md` says "Escape all LaTeX
+backslashes twice in JSON", which Gemini and Haiku over-apply and DeepSeek
+sometimes misses. Better: each provider's structured output (JSON schema
+mode), so the API escapes, then drop that line and most repairs. Needs its
+own card check on the four tested providers; custom endpoints may lack it.
+Gemini also writes formulas with no delimiters in prose, which no repair
+can find.
+
 ### Token usage statistics
 
 Approach to be decided (added 2026-11-30): what to count (per card, per
