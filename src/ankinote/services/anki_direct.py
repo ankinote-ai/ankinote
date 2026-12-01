@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ankinote.decks import LEGACY_ROOT, stray_deck, subdecks
 from ankinote.services.anki import (
     AnkiDeckService,
     AnkiMediaService,
@@ -51,6 +52,35 @@ def _build_note_query(
     for field_name, value in unique_fields.items():
         parts.append(f'{field_name}:"{_escape_search(value)}"')
     return " ".join(parts)
+
+
+def _gather_strays(col: Any, deck_name: str) -> int:
+    """Move cards an older CLI added for ``deck_name`` into it.
+
+    Those versions add into ``AINote::<subdeck>`` even after the learner
+    renamed the top-level deck (:func:`decks.stray_deck`). Only our note types
+    move, so the learner's own notes there stay; a stray deck left empty and
+    without subdecks is removed, then ``AINote`` the same way. Only for
+    Built-in Anki: with Anki Desktop the learner renames the deck in Anki, and
+    until then ``AINote`` holds all their cards, not strays.
+
+    :returns: how many cards moved.
+    """
+    stray = stray_deck(deck_name)
+    stray_id = col.decks.id_for_name(stray) if stray else None
+    if stray is None or stray_id is None:
+        return 0
+    name = _escape_search(stray)
+    card_ids = col.find_cards(f'deck:"{name}" -deck:"{name}::*" "note:AINote *"')
+    if card_ids:
+        col.set_deck(card_ids, col.decks.id(deck_name))
+    for did in (stray_id, col.decks.id_for_name(LEGACY_ROOT)):
+        if did is None or col.decks.children(did):
+            break
+        if col.decks.card_count(did, include_subdecks=True):
+            break
+        col.decks.remove([did])
+    return len(card_ids)
 
 
 def _model_to_notemodel(model: dict[str, Any]) -> NoteModel:
@@ -242,7 +272,19 @@ class _DirectDeckService(AnkiDeckService):
         self._runtime = runtime
 
     async def create(self, deck_name: str) -> int:
-        return await self._runtime.submit_write(lambda col: col.decks.id(deck_name))
+        """Create the deck, or return its id, and gather its strays into it.
+
+        Every card save session starts here, so cards an older CLI added into
+        ``AINote::…`` after a rename move back on the next save
+        (:func:`_gather_strays`).
+        """
+
+        def _create(col: Any) -> int:
+            deck_id = col.decks.id(deck_name)
+            _gather_strays(col, deck_name)
+            return deck_id
+
+        return await self._runtime.submit_write(_create)
 
     async def exists(self, deck_name: str) -> bool:
         return await self._runtime.submit(
@@ -369,7 +411,8 @@ class DirectCollectionClient:
 
         Deck ids stay, so cards, scheduling and deck options do too, and
         AnkiWeb syncs it as a normal change. Returns ``False`` when there is
-        no ``old`` deck. A case-only change is allowed.
+        no ``old`` deck. A case-only change is allowed. Cards an older CLI
+        added into ``AINote::…`` move under ``new`` too (:func:`_gather_strays`).
 
         :raises DeckNameTaken: another deck is called ``new`` (Anki would
             otherwise quietly rename to ``new+``).
@@ -378,11 +421,16 @@ class DirectCollectionClient:
         def _rename(col: Any) -> bool:
             deck = col.decks.by_name(old)
             if deck is None:
-                return False
-            taken = col.decks.by_name(new)
-            if taken is not None and taken["id"] != deck["id"]:
-                raise DeckNameTaken(new)
-            col.decks.rename(deck, new)
-            return True
+                renamed = False
+            else:
+                taken = col.decks.by_name(new)
+                if taken is not None and taken["id"] != deck["id"]:
+                    raise DeckNameTaken(new)
+                col.decks.rename(deck, new)
+                renamed = True
+            # What an older CLI added into ``AINote::…`` goes along too.
+            for deck_name in subdecks(new):
+                _gather_strays(col, deck_name)
+            return renamed
 
         return await self._runtime.submit_write(_rename)

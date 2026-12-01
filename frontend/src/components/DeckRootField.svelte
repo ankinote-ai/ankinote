@@ -79,6 +79,9 @@
   </form>
   {#if nested}
     <p class="error" role="alert">{t("anki.deck.err.nested")}</p>
+  {:else if canSave}
+    <!-- Older CLIs ignore the setting and keep adding into AINote. -->
+    <p class="note">{t("anki.deck.cli")}</p>
   {/if}
   <p class="note">{t("anki.deck.note", { root: current })}</p>
   <p class="note">{builtin ? t("anki.deck.builtin", { root: current }) : t("anki.deck.desktop")}</p>

@@ -269,6 +269,7 @@
   "anki.deck.note": "Cards go into {root}::Words, ::Phrases, ::Sentences and ::STEM.",
   "anki.deck.builtin": "Renaming moves these decks, and any of your own under {root}, with their cards and reviews.",
   "anki.deck.desktop": "AnkiConnect can't rename decks: after saving, rename the deck in Anki yourself.",
+  "anki.deck.cli": "Does an agent use the ankinote CLI? Upgrade it first (uv tool upgrade ankinote-ai): versions before 1.4 keep adding cards to AINote.",
   "anki.deck.save": "Save",
   "anki.deck.saving": "Saving…",
   "anki.deck.err.empty": "Enter a name.",

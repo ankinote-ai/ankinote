@@ -269,6 +269,7 @@
   "anki.deck.note": "カードは {root}::Words、::Phrases、::Sentences、::STEM に入ります。",
   "anki.deck.builtin": "名前を変えると、これらのデッキと {root} の下にあるあなたのデッキが、カードと学習履歴ごと移ります。",
   "anki.deck.desktop": "AnkiConnect ではデッキの名前を変えられません。保存したあと、Anki でデッキの名前を変えてください。",
+  "anki.deck.cli": "エージェントが ankinote CLI を使っているなら、先に更新してください（uv tool upgrade ankinote-ai）。1.4 より前のバージョンは AINote にカードを追加し続けます。",
   "anki.deck.save": "保存",
   "anki.deck.saving": "保存中…",
   "anki.deck.err.empty": "名前を入力してください。",

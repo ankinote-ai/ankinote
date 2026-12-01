@@ -269,6 +269,7 @@
   "anki.deck.note": "Karten kommen in {root}::Words, ::Phrases, ::Sentences und ::STEM.",
   "anki.deck.builtin": "Umbenennen verschiebt diese Stapel und deine eigenen unter {root} mitsamt Karten und Wiederholungen.",
   "anki.deck.desktop": "AnkiConnect kann Stapel nicht umbenennen: Benenne den Stapel nach dem Speichern selbst in Anki um.",
+  "anki.deck.cli": "Nutzt ein Agent die ankinote-CLI? Aktualisiere sie zuerst (uv tool upgrade ankinote-ai): Versionen vor 1.4 legen Karten weiter in AINote an.",
   "anki.deck.save": "Speichern",
   "anki.deck.saving": "Wird gespeichert…",
   "anki.deck.err.empty": "Gib einen Namen ein.",

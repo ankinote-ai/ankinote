@@ -269,6 +269,7 @@
   "anki.deck.note": "Las tarjetas van a {root}::Words, ::Phrases, ::Sentences y ::STEM.",
   "anki.deck.builtin": "Al cambiar el nombre se mueven estos mazos, y los tuyos dentro de {root}, con sus tarjetas y repasos.",
   "anki.deck.desktop": "AnkiConnect no puede cambiar el nombre de un mazo: después de guardar, cámbialo tú en Anki.",
+  "anki.deck.cli": "¿Un agente usa la CLI de ankinote? Actualízala antes (uv tool upgrade ankinote-ai): las versiones anteriores a la 1.4 siguen añadiendo tarjetas a AINote.",
   "anki.deck.save": "Guardar",
   "anki.deck.saving": "Guardando…",
   "anki.deck.err.empty": "Escribe un nombre.",

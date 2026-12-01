@@ -269,6 +269,7 @@
   "anki.deck.note": "카드는 {root}::Words, ::Phrases, ::Sentences, ::STEM에 들어갑니다.",
   "anki.deck.builtin": "이름을 바꾸면 이 덱들과 {root} 아래에 직접 만든 덱이 카드와 학습 기록째로 함께 옮겨집니다.",
   "anki.deck.desktop": "AnkiConnect로는 덱 이름을 바꿀 수 없습니다. 저장한 뒤 Anki에서 직접 덱 이름을 바꾸세요.",
+  "anki.deck.cli": "에이전트가 ankinote CLI를 쓰고 있다면 먼저 업데이트하세요(uv tool upgrade ankinote-ai). 1.4 이전 버전은 계속 AINote에 카드를 추가합니다.",
   "anki.deck.save": "저장",
   "anki.deck.saving": "저장 중…",
   "anki.deck.err.empty": "이름을 입력하세요.",

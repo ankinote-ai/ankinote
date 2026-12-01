@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from ankinote.config import envs
+from ankinote.services.anki_direct import DirectCollectionClient
 from ankinote.services.anki_factory import get_shared_runtime
 from ankinote.services.collection_runtime import CollectionRuntime
 from ankinote.settings import load_settings, save_settings
@@ -159,3 +160,96 @@ async def test_anki_desktop_without_the_old_deck_asks_for_nothing(
 
     assert response.json()["rename_in_anki"] is None
     assert load_settings().deck_root == "Vocab"
+
+
+async def _add_note(deck: str, note_type: str) -> None:
+    """A note in ``deck``, as an older CLI (which only knows ``AINote``) adds it."""
+    runtime = get_shared_runtime()
+    assert runtime is not None
+
+    def add(col: Any) -> None:
+        note = col.new_note(col.models.by_name(note_type))
+        note.fields[0] = f"{note_type} in {deck}"
+        col.add_note(note, col.decks.id(deck))
+
+    await runtime.submit_write(add)
+
+
+async def _deck_of_each_note() -> dict[str, str]:
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    return await runtime.submit(
+        lambda col: {
+            col.get_note(col.get_card(cid).nid).fields[0]: col.decks.name(
+                col.get_card(cid).did
+            )
+            for cid in col.find_cards("")
+            if col.get_card(cid).ord == 0
+        }
+    )
+
+
+async def test_cards_an_older_cli_adds_after_a_rename_are_moved_back(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any]
+) -> None:
+    """An older CLI still adds into ``AINote::Words`` after the rename; the
+    next save session here moves them into the current root and drops the
+    emptied ``AINote`` decks."""
+    await _builtin_with_ainote_decks(api)
+    await api.put("/api/anki/deck-root", json={"name": "Vocab"})
+    await _add_note("AINote::Words", "AINote Word V2")
+    await _add_note("AINote::STEM", "AINote STEM Concept")
+
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    client = DirectCollectionClient(runtime)
+    await client.decks.create("Vocab::Words")
+    await client.decks.create("Vocab::STEM")
+
+    assert set((await _deck_of_each_note()).values()) == {"Vocab::Words", "Vocab::STEM"}
+    assert not any(d.startswith("AINote") for d in await _decks())
+
+
+async def test_a_rename_moves_back_what_an_older_cli_added_before(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any]
+) -> None:
+    await _builtin_with_ainote_decks(api)
+    await api.put("/api/anki/deck-root", json={"name": "Vocab"})
+    await _add_note("AINote::Phrases", "AINote Phrase V2")
+
+    response = await api.put("/api/anki/deck-root", json={"name": "Cards"})
+
+    assert response.status_code == 200, response.text
+    assert set((await _deck_of_each_note()).values()) == {"Cards::Phrases"}
+    assert not any(d.startswith("AINote") for d in await _decks())
+
+
+async def test_only_our_note_types_are_moved_back(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any]
+) -> None:
+    """The learner's own notes in an ``AINote`` deck stay, and so does the deck."""
+    await _builtin_with_ainote_decks(api)
+    await api.put("/api/anki/deck-root", json={"name": "Vocab"})
+    await _add_note("AINote::Words", "AINote Word V2")
+    await _add_note("AINote::Words", "Basic")
+
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    await DirectCollectionClient(runtime).decks.create("Vocab::Words")
+
+    decks = await _deck_of_each_note()
+    assert decks["AINote Word V2 in AINote::Words"] == "Vocab::Words"
+    assert decks["Basic in AINote::Words"] == "AINote::Words"
+
+
+async def test_the_ainote_root_itself_is_left_alone(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any]
+) -> None:
+    await _builtin_with_ainote_decks(api)
+    await _add_note("AINote::Words", "AINote Word V2")
+
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    await DirectCollectionClient(runtime).decks.create("ainote::Words")
+
+    assert set((await _deck_of_each_note()).values()) == {"AINote::Words"}

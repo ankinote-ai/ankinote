@@ -269,6 +269,7 @@
   "anki.deck.note": "卡片存入 {root}::Words、::Phrases、::Sentences 和 ::STEM。",
   "anki.deck.builtin": "改名会把这些牌组，连同你自己放在 {root} 下的牌组，一起移过去，卡片和复习记录都保留。",
   "anki.deck.desktop": "AnkiConnect 不能给牌组改名：保存后，请在 Anki 里自己改名。",
+  "anki.deck.cli": "如果有智能体在用 ankinote 命令行，请先升级它（uv tool upgrade ankinote-ai）：1.4 之前的版本会继续把卡片加进 AINote。",
   "anki.deck.save": "保存",
   "anki.deck.saving": "正在保存…",
   "anki.deck.err.empty": "请输入名称。",

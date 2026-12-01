@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ankinote.decks import InvalidDeckRoot, clean_root, deck_for
+from ankinote.decks import InvalidDeckRoot, clean_root, deck_for, stray_deck
 from ankinote.settings import load_settings, save_settings
 
 _SAVED_BEFORE_THE_SETTING = {
@@ -81,3 +81,18 @@ def test_an_unusable_deck_root_reads_as_ainote(tmp_path: Path, value: object) ->
     _write(tmp_path, {**_SAVED_BEFORE_THE_SETTING, "deck_root": value})
 
     assert load_settings().deck_root == "AINote"
+
+
+@pytest.mark.parametrize(
+    ("deck", "stray"),
+    [
+        ("Vocab::Words", "AINote::Words"),
+        ("AnkiNote::STEM", "AINote::STEM"),
+        ("AINote::Words", None),
+        ("ainote::Phrases", None),
+        ("Vocab::Mine", None),
+        ("Vocab", None),
+    ],
+)
+def test_an_older_cli_adds_into_ainote_subdecks(deck: str, stray: str | None) -> None:
+    assert stray_deck(deck) == stray

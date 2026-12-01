@@ -44,3 +44,23 @@ def clean_root(name: str) -> str:
 def deck_for(root: str, kind: DeckKind) -> str:
     """The deck ``kind`` cards go into under ``root``."""
     return f"{root}::{_SUBDECKS[kind]}"
+
+
+def stray_deck(deck_name: str) -> str | None:
+    """Where an older CLI puts the cards meant for ``deck_name``.
+
+    Versions before the setting always add into ``AINote::<subdeck>``, also
+    after the learner renamed the top-level deck. ``None`` when ``deck_name``
+    is not one of ours, or is already under ``AINote`` (in any case).
+    """
+    root, sep, sub = deck_name.partition("::")
+    if not sep or sub not in _SUBDECKS.values():
+        return None
+    if root.casefold() == LEGACY_ROOT.casefold():
+        return None
+    return f"{LEGACY_ROOT}::{sub}"
+
+
+def subdecks(root: str) -> list[str]:
+    """Every deck cards go into under ``root``."""
+    return [deck_for(root, kind) for kind in _SUBDECKS]

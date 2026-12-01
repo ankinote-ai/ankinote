@@ -91,7 +91,8 @@ the top-level deck name, English → English beta).
    isn't matched when the same front is made again (a second note, not an
    update; accepted); (c) v1.3.3 finds notes by deck, the new one by note
    type, so a cached older CLI after a deck rename neither finds the moved
-   cards nor writes into the renamed deck. Refusing pairs is a breaking
+   cards nor writes into the renamed deck (fixed, see Choose the top-level deck name).
+   Refusing pairs is a breaking
    change in a minor release: decide in step 4.
 2. [ ] **`ankinote-cli` skill** (`src/ankinote/skills/ankinote-cli/`)
    matches the CLI since v1.3.3: the top-level deck name, the refused pairs'
@@ -109,9 +110,10 @@ the top-level deck name, English → English beta).
    Latin American, was Spain's (moot while Spanish isn't a target?); OpenAI
    speech asks for the variety's accent; new installs file cards under
    `AnkiNote`, older ones keep `AINote`; with Anki Desktop, rename the old
-   deck in Anki before changing the name; a cached older CLI still writes
-   into `AINote::…` and doesn't find cards moved to the renamed deck; and
-   whatever steps 2–3 find.
+   deck in Anki before changing the name; upgrade a CLI an agent uses before
+   renaming (an older one keeps adding into `AINote::…`, with duplicates;
+   Built-in Anki moves those cards back on the next save); and whatever
+   steps 2–3 find.
 5. [ ] `make release part=minor`.
 
 After the release: the STEM photo smoke test (3–4 pictures through example
@@ -771,8 +773,18 @@ the note types are listed (Anki takes writes), not in the wizard.
   while Anki Desktop is closed; the hint is shown then too.
 - Unchanged: note type names (`AINote Word V2` and the rest). Renaming one
   in Anki is a new type to us; the learner rarely sees them.
-- A cached older CLI still writes into `AINote::…` and recreates that deck;
-  the release notes say so.
+- An older CLI (before 1.4) still writes into `AINote::…`, recreates that
+  deck and, finding notes by deck, adds duplicates (found in the 1.4.0
+  compatibility check). Decided 2026-12-01 (user): Settings shows, while a
+  new name is typed, to upgrade the CLI first (`uv tool upgrade
+  ankinote-ai`); Built-in Anki moves our note types' cards from
+  `AINote::<subdeck>` into the current root on every save session and on a
+  rename, and removes the `AINote` decks left empty. Not with Anki Desktop:
+  before the learner renames it there, `AINote` holds all their cards.
+  Duplicates already made stay (merging could lose scheduling). Known gap:
+  an install that never had a `settings.json` and also has an `AINote`
+  deck sees that deck's cards moved into `AnkiNote` (scheduling kept, deck
+  options not).
 
 ### 4. Monolingual cards: release
 

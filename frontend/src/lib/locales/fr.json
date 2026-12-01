@@ -269,6 +269,7 @@
   "anki.deck.note": "Les cartes vont dans {root}::Words, ::Phrases, ::Sentences et ::STEM.",
   "anki.deck.builtin": "Renommer déplace ces paquets, et les vôtres sous {root}, avec leurs cartes et leurs révisions.",
   "anki.deck.desktop": "AnkiConnect ne peut pas renommer un paquet : après l’enregistrement, renommez-le vous-même dans Anki.",
+  "anki.deck.cli": "Un agent utilise la CLI ankinote ? Mettez-la d’abord à jour (uv tool upgrade ankinote-ai) : les versions antérieures à 1.4 continuent d’ajouter les cartes dans AINote.",
   "anki.deck.save": "Enregistrer",
   "anki.deck.saving": "Enregistrement…",
   "anki.deck.err.empty": "Saisissez un nom.",
