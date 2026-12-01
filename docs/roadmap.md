@@ -66,6 +66,41 @@ types are the product.
 
 ## Next
 
+### Before releasing 1.4.0
+
+Decided 2026-12-01 (user): these steps first, in this order, **one per
+session**. 1.4.0 ships what Next 1–4 built (card text checks, From text,
+the top-level deck name, English → English beta).
+
+1. [ ] **Compatibility check** against the
+   [compatibility rules](plans/upgrade-compatibility.md#compatibility-rules),
+   on everything changed since v1.3.3: `settings.json` (`deck_root`, the
+   refused language pairs), note fields and templates (STEM prose fields
+   now Markdown shown as HTML), `--json` output and jsonl input, the `anki`
+   pin. Run it, not only read it: v1.3.3 and this version on one config, so
+   the older one reads and saves what the newer one wrote. The rules allow
+   breaking changes only in a major release; refusing German, French and
+   Korean pairs needs a decision here or in step 4.
+2. [ ] **`ankinote-cli` skill** (`src/ankinote/skills/ankinote-cli/`)
+   matches the CLI since v1.3.3: the top-level deck name, the refused pairs'
+   usage error, English → English, anything else the CLI changed.
+3. [ ] **`docs/highlights.md`** (an untracked draft of highlights and tips):
+   decide what goes into the READMEs now, what waits and what goes; its
+   open numbers (FSRS daily new cards, learning steps) and its stale
+   `deck-root` line.
+4. [ ] **Release notes, "Before you upgrade"**: draft it, then go through
+   it with the user before releasing. Known: German, French and Korean
+   pairs refused (choose again); Spanish audio now Latin American, was
+   Spain's; OpenAI speech asks for the variety's accent; new installs file
+   cards under `AnkiNote`, older ones keep `AINote`; with Anki Desktop,
+   rename the old deck in Anki before changing the name; a cached older CLI
+   still writes into `AINote::…`; and whatever steps 1–3 find.
+5. [ ] `make release part=minor`.
+
+After the release: the STEM photo smoke test (3–4 pictures through example
+cards, whose prompt changed in ce57d47; decided 2026-12-01, user) and the
+real-device screenshots.
+
 ### 1. Card text checks, every card type and tested provider
 
 Real-model runs of the
@@ -548,8 +583,9 @@ Progress:
     (∫₀^π x sin x = "π + 0 = 2"; 0 of 5 when rerun, 1 of 12 overall);
     loose binary search reasoning with a right answer (Gemini too); one
     explanation written on one line; diagrams asked on 9 of 30.
-  - [ ] Example cards from a photo. Whether to run this round is decided
-    later (user, 2026-12-01): the script would send pictures (printed,
+  - [ ] Example cards from a photo. A smoke test of 3–4 pictures comes
+    first, after 1.4.0 (see Before releasing 1.4.0). Whether to run the
+    full round is decided later (user, 2026-12-01): the script would send pictures (printed,
     with a figure, a handwritten wrong answer, blurry). Decided for it:
     where the learner went wrong becomes a line of text on the card, to
     try (the effect is unknown); the photo is saved on the card, shrunk,
