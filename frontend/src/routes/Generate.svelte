@@ -788,7 +788,7 @@
             {syncText(row.saved)}
           </p>
         {:else if note}
-          <p class="note">{t("generate.where", { deck: note.deck, type: note.note_type })}</p>
+          <p class="note">{t("generate.where", { deck: note.deck })}</p>
         {/if}
         <div class="buttons">
           {#if row.state !== "failed"}

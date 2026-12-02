@@ -124,7 +124,7 @@
             <p class="note">{syncText(card.saved)}</p>
           </div>
         {:else}
-          <p class="note where">{t("first.where", { deck: note.deck, type: note.note_type })}</p>
+          <p class="note where">{t("first.where", { deck: note.deck })}</p>
         {/if}
       {/if}
     </div>
