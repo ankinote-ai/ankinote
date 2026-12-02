@@ -68,6 +68,14 @@
   /** Too narrow for side by side: the form and the card are tabs. */
   const tabbed = $derived(width <= 760);
   const pictures = $derived(fromText || session.kind === "word" || session.kind === "stem");
+  /** Media this kind would have but Settings → Models has no model for. */
+  const mediaOff = $derived.by((): MessageKey | null => {
+    const noImage = pictures && !session.imageAvailable;
+    const noAudio = !stem && !session.audioAvailable;
+    if (noImage && noAudio) return "generate.mediaOff";
+    if (noImage) return "generate.imageOff";
+    return noAudio ? "generate.audioOff" : null;
+  });
 
   const TABS = ["form", "preview"] as const;
   /** The big pane shows the reader: the text input's text, words to mark. */
@@ -518,39 +526,16 @@
         </div>
       {/if}
 
-      <div class="opts">
-        {#if pictures}
-          <label title={session.imageAvailable ? "" : t("generate.imageOff")}>
-            <input
-              type="checkbox"
-              checked={session.image && session.imageAvailable}
-              disabled={!session.imageAvailable}
-              onchange={(e) => (session.image = e.currentTarget.checked)}
-            />
-            {t(stem ? "generate.diagram" : "generate.image")}
-          </label>
-        {/if}
-        {#if !stem}
-          <label title={session.audioAvailable ? "" : t("generate.audioOff")}>
-            <input
-              type="checkbox"
-              checked={session.audio && session.audioAvailable}
-              disabled={!session.audioAvailable}
-              onchange={(e) => (session.audio = e.currentTarget.checked)}
-            />
-            {t("generate.audio")}
-          </label>
-        {/if}
-        {#if pictures && !session.imageAvailable && !stem && !session.audioAvailable}
-          <span class="note off">{t("generate.mediaOff")}</span>
-        {:else if pictures && !session.imageAvailable}
-          <span class="note off">{t("generate.imageOff")}</span>
-        {:else if !stem && !session.audioAvailable}
-          <span class="note off">{t("generate.audioOff")}</span>
-        {:else if stem && session.image}
-          <span class="note off">{t("generate.diagramHint")}</span>
-        {/if}
-      </div>
+      {#if mediaOff}
+        <p class="note off">
+          {t(mediaOff)}
+          <a class="go" href="/settings/models" onclick={link}>
+            {t("settings.open", { section: t("settings.section.models") })}
+          </a>
+        </p>
+      {:else if stem}
+        <p class="note off">{t("generate.diagramHint")}</p>
+      {/if}
 
       {#if stem}
         <div class="opts">
@@ -1067,17 +1052,6 @@
     min-height: 36px;
     padding: 5px 10px;
     color: var(--fg);
-  }
-
-  .opts label:has(input:disabled) {
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-
-  .opts input {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--accent);
   }
 
   .note.off {

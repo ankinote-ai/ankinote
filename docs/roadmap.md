@@ -30,6 +30,11 @@ don't define or extend card types (confirmed 2026-12-01).
 - **Show the result before the install**: sample cards, GIF, translated READMEs.
 - **One key is enough**: a single Gemini or OpenAI key covers text, image,
   and audio; a text-only key still produces cards, without media.
+- **Media follows the models that are set up** (2026-12-02): with an image
+  or speech model set up, every card that can use a picture or audio gets
+  one; there are no per-generation switches. Switching pictures or audio off
+  happens once, in Settings → Models. An abstract word without a picture is
+  expected and isn't explained on the card.
 - **One recommended path per place** (since 2026-11-19):
   - *On the computer the user studies on* (the `uvx` install, the CLI an
     agent runs): AnkiConnect into Anki Desktop. It avoids a second

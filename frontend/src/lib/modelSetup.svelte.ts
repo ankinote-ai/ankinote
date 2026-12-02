@@ -1,8 +1,8 @@
 /**
  * State for "Connect an AI model": the user picks a main provider (Gemini is
- * recommended) whose one key serves every route it can; "Advanced" points any
- * route at another provider with its own key, or turns pictures and audio
- * off. Shared by the wizard and Settings → Models.
+ * recommended) whose one key serves every route it can, pictures and audio
+ * each switched on or off there; "Advanced" points any route at another
+ * provider with its own key. Shared by the wizard and Settings → Models.
  */
 import { t } from "./i18n.svelte";
 import {
@@ -75,6 +75,8 @@ export class ModelSetup {
   readonly customized = $derived(
     ROUTES.some((route) => {
       const r = this.routes[route];
+      // Pictures or audio switched off is a choice in the plan, not Advanced.
+      if (route !== "text" && r.provider === OFF) return false;
       // A custom main provider writes the cards; nothing else follows from it.
       if (this.main === CUSTOM && route === "text") return r.provider !== CUSTOM;
       const model = this.provider(this.main)?.models[route];
@@ -194,6 +196,17 @@ export class ModelSetup {
     const model = id === OFF ? "" : (this.provider(id)?.models[route] ?? "");
     this.routes[route] = { ...emptyRoute(), provider: id, model };
     void this.loadOptions(route);
+  }
+
+  /** Whether the plan offers to switch `route` on or off on the main key. */
+  canSwitch(route: Route): boolean {
+    const r = this.routes[route];
+    return route !== "text" && Boolean(this.mainProvider?.models[route]) && (r.provider === OFF || this.sameAsMain(route));
+  }
+
+  /** Make `route` with the main key, at its recommended model, or turn it off. */
+  useMain(route: Route, on: boolean) {
+    this.setRouteProvider(route, on ? this.main : OFF);
   }
 
   recommended(route: Route): string {

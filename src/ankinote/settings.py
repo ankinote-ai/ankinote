@@ -407,6 +407,10 @@ def image_provider_for(model: str) -> str:
 class DefaultsConfig:
     native_language: str = "Chinese(Simplified)"
     target_language: str = "English"
+    # Superseded by the image route: pictures are made whenever an image model
+    # is set up. A false here is read as that route turned off (see
+    # ``_no_pictures_is_image_off``) and saved as true; the key stays for
+    # older releases that read it.
     generate_image: bool = True
 
 
@@ -822,8 +826,18 @@ def load_settings() -> Settings:
         _set_aside(path)
         return _env_settings()
     if "text_providers" in data:
-        return follow_presets(_settings_from_current_shape(data))
-    return _settings_from_legacy_shape(data)
+        settings = follow_presets(_settings_from_current_shape(data))
+    else:
+        settings = _settings_from_legacy_shape(data)
+    return _no_pictures_is_image_off(settings)
+
+
+def _no_pictures_is_image_off(settings: Settings) -> Settings:
+    """Read the old "no pictures by default" as the image route turned off."""
+    if not settings.defaults.generate_image:
+        settings.active_image_provider = ""
+        settings.defaults.generate_image = True
+    return settings
 
 
 def _env_settings() -> Settings:

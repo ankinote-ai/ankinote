@@ -354,8 +354,6 @@ export const api = {
     kind: Kind,
     text: string,
     options: {
-      image?: boolean;
-      audio?: boolean;
       card_type?: StemType;
       /** STEM: a picture of the question. */
       reference_image?: { data: string; mime: string };

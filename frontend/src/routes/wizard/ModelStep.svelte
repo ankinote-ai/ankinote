@@ -208,7 +208,19 @@
       <ul>
         {#each ROUTES as route (route)}
           <li>
-            <span>{t(`model.route.${route}` as MessageKey)}</span>
+            <!-- Pictures and audio on the main key switch here; the rest line up. -->
+            {#if setup.canSwitch(route)}
+              <label class="route">
+                <input
+                  type="checkbox"
+                  checked={setup.sameAsMain(route)}
+                  onchange={(e) => setup.useMain(route, e.currentTarget.checked)}
+                />
+                {t(`model.route.${route}` as MessageKey)}
+              </label>
+            {:else}
+              <span class="route"><span class="box"></span>{t(`model.route.${route}` as MessageKey)}</span>
+            {/if}
             {#if setup.sameAsMain(route)}
               <span class="model">{displayModel(setup.routes[route].model)}</span>
             {:else}
@@ -424,9 +436,29 @@
 
   .plan li {
     display: grid;
-    grid-template-columns: 7em minmax(0, 1fr);
+    grid-template-columns: 9em minmax(0, 1fr);
     column-gap: 12px;
+    align-items: center;
     padding: 2px 0;
+  }
+
+  .plan .route {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .plan label.route {
+    cursor: pointer;
+  }
+
+  .plan .route input,
+  .plan .route .box {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
   }
 
   .plan .model {

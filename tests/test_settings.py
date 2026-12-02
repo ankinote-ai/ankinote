@@ -12,6 +12,7 @@ from ankinote.settings import (
     IMAGE_PROVIDERS,
     ProviderProfile,
     Settings,
+    active_profile,
     apply_env,
     default_collection_path,
     fetch_image_model_ids,
@@ -602,3 +603,47 @@ def test_an_unreadable_file_is_set_aside_not_overwritten(
     assert len(broken) == 1
     assert broken[0].read_text() == content
     assert json.loads(path.read_text())["text_providers"]
+
+
+def test_no_pictures_by_default_becomes_the_image_route_turned_off(
+    tmp_path, monkeypatch
+) -> None:
+    """``defaults.generate_image`` is gone from the pages: false turns pictures off."""
+    path = _write_settings(
+        tmp_path,
+        monkeypatch,
+        {
+            **_CURRENT,
+            "image_providers": {
+                "Gemini": {"vendor": "Gemini", "model": "gemini/x-image"}
+            },
+            "active_image_provider": "Gemini",
+            "defaults": {**_CURRENT["defaults"], "generate_image": False},
+        },
+    )
+
+    settings = load_settings()
+    save_settings(settings)
+
+    assert active_profile(settings, "image") is None
+    assert "Gemini" in settings.image_providers
+    saved = json.loads(path.read_text())
+    assert saved["active_image_provider"] == ""
+    assert saved["defaults"]["generate_image"] is True
+
+
+def test_pictures_on_by_default_keep_the_image_route(tmp_path, monkeypatch) -> None:
+    _write_settings(
+        tmp_path,
+        monkeypatch,
+        {
+            **_CURRENT,
+            "image_providers": {
+                "Gemini": {"vendor": "Gemini", "model": "gemini/x-image"}
+            },
+            "active_image_provider": "Gemini",
+            "defaults": {**_CURRENT["defaults"], "generate_image": True},
+        },
+    )
+
+    assert active_profile(load_settings(), "image") is not None

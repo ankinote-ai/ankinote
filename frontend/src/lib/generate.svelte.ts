@@ -224,8 +224,6 @@ export class Row {
 type Stored = {
   kind: Kind;
   fromText: boolean;
-  image: boolean;
-  audio: boolean;
   stemType: StemType | "auto";
   thinking: Thinking | "auto";
 };
@@ -244,8 +242,6 @@ class Session {
   kind = $state<Kind>(stored().kind ?? "word");
   /** The input is a text to pick words and phrases from (`picker.svelte.ts`), not lines. */
   fromText = $state(stored().fromText ?? false);
-  image = $state(stored().image ?? true);
-  audio = $state(stored().audio ?? true);
   /** STEM: the type new rows ask for; "auto" lets the model choose. */
   // Procedure isn't offered as a chip; a choice saved before that falls back to Auto.
   stemType = $state<StemType | "auto">(
@@ -255,9 +251,9 @@ class Session {
   thinking = $state<Thinking | "auto">(
     THINKING.includes(stored().thinking as Thinking) ? (stored().thinking as Thinking) : "auto",
   );
-  /** False when no image model is set up: the switch is off and disabled. */
+  /** Whether an image model is set up: pictures and diagrams come with it. */
   imageAvailable = $state(true);
-  /** False when no speech model is set up: the switch is off and disabled. */
+  /** Whether a speech model is set up: audio comes with it. */
   audioAvailable = $state(true);
   /** Whether the main model can read a picture; "unknown" may be tried. */
   vision = $state<"yes" | "no" | "unknown">("unknown");
@@ -268,7 +264,6 @@ class Session {
 
   #timer: ReturnType<typeof setInterval> | null = null;
   #saving: Promise<unknown> = Promise.resolve();
-  #settingsLoaded = false;
 
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
@@ -280,8 +275,6 @@ class Session {
         const value: Stored = {
           kind: this.kind,
           fromText: this.fromText,
-          image: this.image,
-          audio: this.audio,
           stemType: this.stemType,
           thinking: this.thinking,
         };
@@ -295,7 +288,7 @@ class Session {
   }
 
   /**
-   * Learn which media can be made; the switches follow it. Runs each time the
+   * Learn which media will be made. Runs each time the
    * page opens, since Settings may have added or removed the image or speech
    * model. Only Settings counts: a key in the environment doesn't.
    */
@@ -305,12 +298,8 @@ class Session {
       this.imageAvailable = settings.models.image !== null;
       this.audioAvailable = settings.models.speech !== null;
       this.vision = settings.models.text?.vision || "unknown";
-      if (!this.#settingsLoaded && stored().image === undefined) {
-        this.image = settings.defaults.generate_image;
-      }
-      this.#settingsLoaded = true;
     } catch {
-      // Keep the switches as they are; a failed request shows on the row.
+      // Keep what was known; a failed request shows on the row.
     }
     try {
       const languages = await api.languages();
@@ -579,9 +568,8 @@ class Session {
     row.startedAt = Date.now();
     row.saved = null;
     const pictures = row.kind === "word" || row.kind === "stem";
+    // Pictures and audio follow Settings → Models; the server decides.
     const options = {
-      image: pictures && this.image && this.imageAvailable,
-      audio: this.audio && this.audioAvailable,
       card_type: row.cardType,
       thinking: row.thinking,
       reference_image: row.picture && { data: row.picture.data, mime: row.picture.mime },
@@ -590,7 +578,10 @@ class Session {
       // Made again: a saved STEM card updates its note, even with a new front.
       replaces: row.kind === "stem" ? row.notes[0]?.id : undefined,
     };
-    row.asked = { image: options.image, audio: options.audio };
+    row.asked = {
+      image: pictures && this.imageAvailable,
+      audio: row.kind !== "stem" && this.audioAvailable,
+    };
     try {
       const made = await api.generate(row.kind, row.text, options);
       row.notes = made.notes;

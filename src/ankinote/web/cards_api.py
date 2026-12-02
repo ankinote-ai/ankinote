@@ -34,7 +34,6 @@ from ankinote.card_render import media_path, render_card
 from ankinote.card_theme import CardTheme, preview_css
 from ankinote.collections.common import (
     AudioUnavailable,
-    MediaGap,
     input_issues,
     strip_phonetic_annotations,
 )
@@ -297,12 +296,16 @@ class GenerateIn(BaseModel):
         default=None,
         description="STEM only: a picture of the question for the model to read.",
     )
-    image: bool | None = Field(
-        default=None,
-        description="Words and STEM. Omit to follow the saved default.",
+    image: bool = Field(
+        default=True,
+        description=(
+            "Words and STEM: pictures whenever an image model is set up. "
+            "False leaves them out."
+        ),
     )
     audio: bool = Field(
-        default=True, description="False leaves audio out, without a gap."
+        default=True,
+        description="Audio whenever a speech model is set up. False leaves it out.",
     )
     card_type: CardType | None = Field(
         default=None, description="STEM only. Omit to let the model choose."
@@ -484,15 +487,17 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
         raise _fail(409, "no_text_model")
     if picture is not None and vision_support(text) == "no":
         raise _fail(409, "no_vision", text.model)
-    want_image = kind in ("word", "stem") and (
-        settings.defaults.generate_image if body.image is None else body.image
+    # Media follows Settings → Models: a route that is off is off on purpose.
+    image = (
+        active_profile(settings, "image")
+        if kind in ("word", "stem") and body.image
+        else None
     )
-    image = active_profile(settings, "image") if want_image else None
-    # A STEM card says so itself, and only if it wanted a diagram.
-    gaps = (
-        [MediaGap("image", "not_set_up")]
-        if kind == "word" and want_image and image is None
-        else []
+    want_image = image is not None
+    tts = (
+        configured_speech_service(settings, target)
+        if body.audio and kind != "stem"
+        else None
     )
     collection = _build(
         kind,
@@ -504,9 +509,7 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
         image_service=build_image_service(image, image_size=settings.image_size)
         if image
         else None,
-        tts=configured_speech_service(settings, target)
-        if body.audio and kind != "stem"
-        else None,
+        tts=tts,
         card_type=card_type if kind == "stem" else None,
         reasoning_effort=stem_reasoning_effort(body.thinking, text)
         if kind == "stem"
@@ -540,11 +543,10 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     notes = []
     for card in cards:
         # Turned off on purpose: nothing to report.
-        off = {"audio"} if not body.audio else set()
+        off = {"audio"} if tts is None else set()
         if not want_image:
             off.add("image")
         card.media.gaps[:] = [g for g in card.media.gaps if g.kind not in off]
-        card.media.gaps[:0] = gaps
         draft = Draft(
             id=uuid.uuid4().hex,
             kind=kind,

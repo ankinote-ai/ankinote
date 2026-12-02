@@ -68,7 +68,6 @@ class SettingsPatch(BaseModel):
     ui_language: UiLanguage | None = None
     native_language: Language | None = None
     target_language: Language | None = None
-    generate_image: bool | None = None
 
 
 def _models(settings: Settings) -> dict:
@@ -155,8 +154,6 @@ async def patch_settings(patch: SettingsPatch) -> dict:
             )
         settings.defaults.native_language = native.value
         settings.defaults.target_language = target.value
-    if patch.generate_image is not None:
-        settings.defaults.generate_image = patch.generate_image
     if patch.ui_language is not None:
         settings.ui_language = patch.ui_language
     save_settings(settings)

@@ -101,3 +101,22 @@ describe("ModelSetup.select", () => {
     expect(setup.unchangedSave).toBe(false);
   });
 });
+
+describe("ModelSetup.useMain", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("turns pictures off and back on with the main key, as a plan choice", async () => {
+    const setup = await loaded(settings({ text: null, image: null, speech: null }));
+    setup.select("gemini");
+
+    setup.useMain("image", false);
+
+    expect(setup.routes.image.provider).toBe(OFF);
+    expect(setup.payload.image).toBeNull();
+    expect(setup.customized).toBe(false);
+
+    setup.useMain("image", true);
+
+    expect(setup.routes.image).toMatchObject({ provider: "gemini", model: "gemini-image" });
+  });
+});

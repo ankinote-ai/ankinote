@@ -73,25 +73,26 @@ describe("Generate session", () => {
     expect(api.generate.mock.calls[1]![2].replaces).toBe("d1");
   });
 
-  it("asks for no audio when Settings has no speech model", async () => {
+  it("leaves pictures and audio to Settings → Models", async () => {
     api.settings.mockResolvedValue({
       needs_setup: false,
       ui_language: "zh-CN",
-      defaults: { native_language: "zh-CN", target_language: "en-US", generate_image: false },
+      defaults: { native_language: "zh-CN", target_language: "en-US", generate_image: true },
       anki_backend: "collection",
       anki_collection_path: "",
-      models: { text: null, image: null, speech: null },
+      models: { text: null, image: { provider: "gemini" }, speech: null },
     });
     api.generate.mockResolvedValue({ notes: [note("d1")] });
-    session.kind = "phrase";
-    session.audio = true;
+    session.kind = "word";
     await session.load();
 
-    session.add("give up");
+    session.add("moon");
     await settle();
 
-    expect(session.audioAvailable).toBe(false);
-    expect(api.generate.mock.calls[0]![2].audio).toBe(false);
-    expect(session.rows[0]!.asked.audio).toBe(false);
+    const options = api.generate.mock.calls[0]![2];
+    expect(options).not.toHaveProperty("image");
+    expect(options).not.toHaveProperty("audio");
+    // The wait it shows: a picture is coming, audio isn't.
+    expect(session.rows[0]!.asked).toEqual({ image: true, audio: false });
   });
 });

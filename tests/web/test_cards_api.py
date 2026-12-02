@@ -179,19 +179,17 @@ async def test_preview_media_is_served_from_the_draft(
     assert (await api.get(prefix + "other.mp3")).status_code == 404
 
 
-async def test_missing_routes_make_a_card_without_media_and_say_so(
+async def test_a_route_turned_off_makes_a_card_without_that_media_or_a_gap(
     api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Pictures and audio follow Settings → Models: off there is off on purpose."""
     await _gemini(api, image=False)
     monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: None)
 
     response = await api.post("/api/cards/word", json={"text": "moon"})
 
     [note] = response.json()["notes"]
-    assert {(g["kind"], g["reason"]) for g in note["gaps"]} == {
-        ("image", "not_set_up"),
-        ("audio", "not_set_up"),
-    }
+    assert note["gaps"] == []
     assert "replay-button" not in note["cards"][0]["front"]
     assert "<img" not in note["cards"][0]["back"]
 
@@ -212,7 +210,7 @@ async def test_audio_needs_a_speech_route_even_with_a_tts_key_in_the_environment
     response = await api.post("/api/cards/word", json={"text": "moon"})
 
     [note] = response.json()["notes"]
-    assert ("audio", "not_set_up") in {(g["kind"], g["reason"]) for g in note["gaps"]}
+    assert note["gaps"] == []
     assert "replay-button" not in note["cards"][0]["front"]
 
 
@@ -362,7 +360,7 @@ async def test_phrase_and_sentence_preview_then_save(
     assert found == saved.json()["note_id"]
 
 
-async def test_sentence_without_speech_says_so_and_never_asks_for_images(
+async def test_sentence_without_speech_has_no_audio_and_never_asks_for_images(
     api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _gemini(api, image=False)
@@ -374,7 +372,7 @@ async def test_sentence_without_speech_says_so_and_never_asks_for_images(
     )
 
     [note] = response.json()["notes"]
-    assert note["gaps"] == [{"kind": "audio", "reason": "not_set_up", "detail": ""}]
+    assert note["gaps"] == []
     assert "replay-button" not in note["cards"][0]["back"]
 
 
@@ -849,17 +847,15 @@ async def test_thinking_is_one_of_the_known_levels(
     assert response.status_code == 422
 
 
-async def test_a_stem_diagram_says_when_it_cannot_be_drawn_unless_turned_off(
+async def test_a_stem_card_without_an_image_model_has_no_diagram_or_gap(
     api: httpx.AsyncClient, models: dict[str, Any]
 ) -> None:
     await _gemini(api, image=False)
 
-    missing = await _stem(api, models)
-    off = await _stem(api, models, image=False)
+    note = await _stem(api, models)
 
-    assert missing["gaps"] == [{"kind": "image", "reason": "not_set_up", "detail": ""}]
-    assert off["gaps"] == []
-    assert "<img" not in missing["cards"][0]["back"] + off["cards"][0]["back"]
+    assert note["gaps"] == []
+    assert "<img" not in note["cards"][0]["back"]
 
 
 async def test_a_stem_question_may_be_longer_than_a_word(
