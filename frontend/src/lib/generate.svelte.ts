@@ -1,9 +1,7 @@
 /**
  * The Generate workspace's session: every line of input becomes a queue
  * row that generates in the background (a few at a time), and the preview
- * follows the selected row. Nothing reaches Anki until a row is saved. A
- * word or phrase line may be the sentence it was met in, with the item
- * marked by brackets (`brackets.ts`).
+ * follows the selected row. Nothing reaches Anki until a row is saved.
  *
  * A ready or saved note can have its fields edited first (`Editing`);
  * applying an edit replaces the note's preview, and a saved row goes back
@@ -23,7 +21,6 @@
  * The session lives at module level, so switching workspaces keeps it; a
  * reload starts a new one (drafts are in the server's memory anyway).
  */
-import { parseLine, type BracketError } from "./brackets";
 import { isMonolingual } from "./languages";
 import type { Picture } from "./picture";
 import { randomId } from "./randomId";
@@ -312,30 +309,16 @@ class Session {
     }
   }
 
-  /**
-   * Queue one row per non-empty line. Returns how many were added, and the
-   * lines whose brackets couldn't be read, with the first such problem.
-   */
-  add(input: string): { added: number; kept: string[]; error: BracketError | null } {
+  /** Queue one row per non-empty line, as typed; returns how many were added. */
+  add(input: string): number {
     const seen = new Set<string>();
-    const lines = input
+    const rows = input
       .split("\n")
       .map((line) => line.trim())
-      .filter((line) => line && !seen.has(line) && (seen.add(line), true));
-    const kept: string[] = [];
-    let error: BracketError | null = null;
-    const rows: Row[] = [];
-    for (const line of lines) {
-      const parsed = parseLine(this.kind, line);
-      if (parsed.ok) {
-        rows.push(new Row(this.kind, parsed.item.text, { context: parsed.item.context }));
-      } else {
-        kept.push(line);
-        error ??= parsed.error;
-      }
-    }
+      .filter((line) => line && !seen.has(line) && (seen.add(line), true))
+      .map((line) => new Row(this.kind, line));
     this.#queue(rows);
-    return { added: rows.length, kept, error };
+    return rows.length;
   }
 
   /** Queue one row per word or phrase picked from a text; the same pick twice once. */

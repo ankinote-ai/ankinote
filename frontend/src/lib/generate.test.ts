@@ -73,6 +73,17 @@ describe("Generate session", () => {
     expect(api.generate.mock.calls[1]![2].replaces).toBe("d1");
   });
 
+  it("takes a word line as typed: brackets don't mark a sentence any more", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    session.kind = "word";
+
+    session.add("We sat on the [bank] of the river.");
+    await settle();
+
+    expect(api.generate.mock.calls[0]![1]).toBe("We sat on the [bank] of the river.");
+    expect(api.generate.mock.calls[0]![2].context).toBeUndefined();
+  });
+
   it("leaves pictures and audio to Settings → Models", async () => {
     api.settings.mockResolvedValue({
       needs_setup: false,

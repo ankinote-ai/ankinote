@@ -14,7 +14,6 @@
     type MathError,
     type StemType,
   } from "../lib/api";
-  import { takesContext, type BracketError } from "../lib/brackets";
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
   import { picker } from "../lib/picker.svelte";
@@ -39,8 +38,6 @@
   /** STEM: the picture of the question, if one is attached. */
   let picture = $state<Picture | null>(null);
   let pictureError = $state("");
-  /** Lines whose brackets couldn't be read stay in the box, with this. */
-  let bracketError = $state<BracketError | null>(null);
 
   /** Matches the CSS container query: a phone gets a single-line input. */
   const phone = $derived(width <= 600);
@@ -134,7 +131,6 @@
 
   function submit() {
     let added = false;
-    let kept = false;
     if (fromText) {
       readText();
       return;
@@ -146,13 +142,10 @@
         pictureError = "";
       }
     } else {
-      const result = session.add(input);
-      added = result.added > 0;
-      kept = result.kept.length > 0;
-      bracketError = result.error;
-      if (added || kept) input = result.kept.join("\n");
+      added = session.add(input) > 0;
+      if (added) input = "";
     }
-    if (added && !kept && phone) {
+    if (added && phone) {
       // The page scrolls on a phone: close the keyboard and go back to the
       // top, where the session strip shows the new card's progress.
       field?.blur();
@@ -396,7 +389,6 @@
             onclick={async () => {
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
-              bracketError = null;
               if (kind !== "stem") {
                 picture = null;
                 pictureError = "";
@@ -552,15 +544,11 @@
               {t("reading.readHint")}
             {:else}
               {t(stem ? "generate.stemHint" : "generate.lineHint")}
-              {#if takesContext(session.kind)}{t("generate.contextHint")}{/if}
             {/if}
           </span>
         </div>
       {/if}
 
-      {#if bracketError && input.trim() && !fromText}
-        <p class="note off error" role="alert">{t("generate.bracketErr")}</p>
-      {/if}
     </form>
   </Pane>
   {/if}

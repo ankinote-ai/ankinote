@@ -438,7 +438,8 @@ bind every release).
 A user photographs a page with words underlined and asks an AI agent to make
 cards; the agent calls `ankinote word batch …`. Built by the
 [plan](plans/cli-agent-tool.md): a context sentence per item (`--context`,
-`batch --format jsonl`; brackets on the Generate page), `--json` results with
+`batch --format jsonl`; on the Generate page, From text, which replaced
+marking the word with brackets on 2026-12-02), `--json` results with
 a non-zero exit on any failure, `--file -`, and the `ankinote-cli` agent
 skill (`ankinote skill install`).
 
