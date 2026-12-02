@@ -71,11 +71,9 @@ In this order (user, 2026-12-01):
    `api.commandcode.ai` (DeepSeek, reads pictures). All 8 read right and
    solved right; `auto` chose `example` every time. Two gaps, both the
    ideas already decided to try: the figure card says "如图" with no figure
-   on it, and the learner's wrong working is ignored. Next: 2–3 real phone
-   photos from the user, then decide the full photo round (printed, with a
-   figure, a handwritten wrong answer, blurry) and which to try first:
-   where the learner went wrong as a line of text on the card, or the
-   photo saved on the card, shrunk, only when the problem needs its figure.
+   on it, and the learner's wrong working is ignored. Real phone photos and
+   a full photo round: not doing (user, 2026-12-02); both gaps moved to
+   [Waiting for demand](#waiting-for-demand).
 2. [ ] **Real-device screenshots**: the user makes cards with the released
    version and sends PNGs from AnkiDroid or AnkiMobile (status bar cropped,
    no personal deck names); compression is done here.
@@ -170,6 +168,11 @@ Designed or discussed; built only once users ask.
   picture description (kept on the draft, not the note), a changed one
   redraws only the picture, plus "another one". Check the compatibility
   rules if the edit route starts sending `image_prompt`.
+- **STEM photo gaps** (2026-12-02, from the photo smoke test): a figure
+  problem's card says "如图" with no figure on it (idea: save the photo on
+  the card, shrunk, only when the problem needs its figure); a wrong answer
+  in the photo is ignored (idea: where the learner went wrong as a line of
+  text on the card).
 - **Per-field rewrite on STEM cards**: only if users keep wanting to change
   one field rather than the whole card.
 
