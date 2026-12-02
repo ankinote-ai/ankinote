@@ -67,15 +67,6 @@
   const live = $derived(!!editing?.isLive);
   /** Too narrow for side by side: the form and the card are tabs. */
   const tabbed = $derived(width <= 760);
-  const pictures = $derived(fromText || session.kind === "word" || session.kind === "stem");
-  /** Media this kind would have but Settings → Models has no model for. */
-  const mediaOff = $derived.by((): MessageKey | null => {
-    const noImage = pictures && !session.imageAvailable;
-    const noAudio = !stem && !session.audioAvailable;
-    if (noImage && noAudio) return "generate.mediaOff";
-    if (noImage) return "generate.imageOff";
-    return noAudio ? "generate.audioOff" : null;
-  });
 
   const TABS = ["form", "preview"] as const;
   /** The big pane shows the reader: the text input's text, words to mark. */
@@ -526,14 +517,8 @@
         </div>
       {/if}
 
-      {#if mediaOff}
-        <p class="note off">
-          {t(mediaOff)}
-          <a class="go" href="/settings/models" onclick={link}>
-            {t("settings.open", { section: t("settings.section.models") })}
-          </a>
-        </p>
-      {:else if stem}
+      <!-- Pictures and audio off is a choice made in Settings → Models: nothing to say here. -->
+      {#if stem && session.imageAvailable}
         <p class="note off">{t("generate.diagramHint")}</p>
       {/if}
 

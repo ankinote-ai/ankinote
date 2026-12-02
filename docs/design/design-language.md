@@ -149,23 +149,23 @@ a label in a language you can't read was misread as the current state.
   line, because batch input is multi-line); `1`–`3` switch workspaces when
   focus is not in a text field. On phone, `Enter` in the single-line input
   generates.
-- Missing capabilities degrade visibly, not silently: a card saved without
-  images says "No image: no image model is set up."
+- Missing capabilities degrade visibly, not silently: a picture or clip
+  that failed says so on the card. A route that is off is a choice made in
+  Settings → Models, where pictures and audio are recommended; Generate and
+  the cards say nothing about it.
 
 Generate page, built 2026-11-13: a Word / Phrase / Sentence segment tops
-the input (STEM added the same day, below), and each input line is a
-queue row (`○` waiting, spinner with seconds, `●` ready, `✓` saved, `✗`
-failed); two rows generate at a time and nothing reaches Anki until Save.
-"Save N ready" saves the rest of a batch. Pictures and Audio switches sit
-under the input (kept in the browser); a switch turned off leaves that
-media out without a "No image" note. Pictures is disabled when Settings has
-no image model, Audio when it has no speech model: only what Settings shows
-counts, never a key in the environment (`GOOGLE_TTS_KEY` is the CLI's
-fallback). Only word cards have pictures, so the switch shows for
-Word only. A note type with one card template (Sentence: Production)
-shows the template's name instead of a one-option switch. Keys: `Ctrl+S` saves the selected row (also from the text
-field), `R` regenerates, `↑`/`↓` select. The queue is per browser tab: a
-reload starts a new session.
+the input (STEM added the same day, below), and each input line is a queue
+row (`○` waiting, spinner with seconds, `●` ready, `✓` saved, `✗` failed);
+two rows generate at a time and nothing reaches Anki until Save. "Save N
+ready" saves the rest of a batch. Pictures and audio have no switches here
+(since 2026-12-02): a card gets them whenever Settings has an image or
+speech model; only what Settings shows counts, never a key in the
+environment (`GOOGLE_TTS_KEY` is the CLI's fallback). A note type with one
+card template (Sentence: Production) shows the template's name instead of
+a one-option switch. Keys: `Ctrl+S` saves the selected row (also from the
+text field), `R` regenerates, `↑`/`↓` select. The queue is per browser
+tab: a reload starts a new session.
 
 **Text** input (2026-12-01): a fifth chip, between Sentence and STEM.
 The pasted text opens in the preview pane as a reader (sans 18px, line
@@ -316,7 +316,11 @@ wide screen and the hint sits beside the button it explains.
    step explains how to get the key, that image generation needs billing
    turned on for the key's project (Gemini's free tier draws no images), and
    that no other APIs or permissions are needed; then the key field and the
-   model each route will use. "Test connection" lists text / image / audio,
+   model each route will use. In that list, pictures and audio on the main
+   key each have a checkbox; a route that is off reads "Off", and one note
+   under the list recommends pictures and audio ("cards with pictures and
+   audio are easier to remember"), adding where to set them up when the
+   main provider can't make them. "Test connection" lists text / image / audio,
    each with its model and "You can change models any time in Settings →
    Models." Text is checked with a real one-word request ("Works"); image and
    audio only against the provider's model list ("Available"), so testing

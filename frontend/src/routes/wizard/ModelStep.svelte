@@ -26,6 +26,14 @@
   const text = $derived(setup.routes.text);
   const savedHint = $derived(setup.savedKeyHint(setup.main, isCustom ? text.baseUrl.trim() : ""));
   const mainRoutes = $derived(ROUTES.filter((route) => setup.sameAsMain(route)));
+  /** Pictures and audio are optional but worth having: off, the plan recommends them, once. */
+  const offMedia = $derived((["image", "speech"] as const).filter((route) => setup.routes[route].provider === OFF));
+  const recommend = $derived.by((): MessageKey | null => {
+    if (offMedia.length === 2) return "model.recommend.both";
+    return offMedia.length ? (`model.recommend.${offMedia[0]}` as MessageKey) : null;
+  });
+  // The main key can't make them (a custom endpoint may: it's just not set up for them).
+  const elsewhereOnly = $derived(!isCustom && offMedia.some((route) => !main?.models[route]));
   // Gemini's key steps (AI Studio, billing for pictures) are its own; others get the generic ones.
   const isGemini = $derived(main?.id === "gemini");
 
@@ -44,14 +52,10 @@
     refreshOptions();
   }
 
-  /** A route not on the main key: off (and why), or the provider it uses instead. */
+  /** A route not on the main key: off, or the provider it uses instead. The note under the list says why it matters. */
   function elsewhere(route: (typeof ROUTES)[number]): { text: string; model: string } {
     const r = setup.routes[route];
-    if (r.provider === OFF) {
-      // A custom endpoint may well draw or speak: it's just not set up for it.
-      const unsupported = !isCustom && !main?.models[route];
-      return { text: unsupported ? t("model.plan.unsupported", { name: main?.label ?? "" }) : t("model.off"), model: "" };
-    }
+    if (r.provider === OFF) return { text: t("model.off"), model: "" };
     return { text: setup.label(r.provider), model: displayModel(r.model) };
   }
 
@@ -233,6 +237,12 @@
           </li>
         {/each}
       </ul>
+      {#if recommend}
+        <p class="note recommend">
+          {t(recommend)}
+          {#if elsewhereOnly}{t("model.plan.unsupported", { name: main?.label ?? "" })}{/if}
+        </p>
+      {/if}
     </div>
   {:else}
     <p class="note">{t("model.mainUnused")}</p>
@@ -459,6 +469,10 @@
     height: 16px;
     margin: 0;
     accent-color: var(--accent);
+  }
+
+  .plan .recommend {
+    margin-top: 6px;
   }
 
   .plan .model {
