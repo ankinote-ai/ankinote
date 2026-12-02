@@ -175,6 +175,19 @@ describe("Generate session", () => {
     expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d2"]]);
   });
 
+  it("discards a row brought back after a reload, and selects the next one", async () => {
+    api.keptDrafts.mockResolvedValue({ rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" })] });
+    await session.restore();
+    const [moon, sun] = session.rows;
+    expect(session.selectedId).toBe(moon!.id);
+
+    session.remove(moon!);
+
+    expect(session.rows).toEqual([sun]);
+    expect(session.selectedId).toBe(sun!.id);
+    expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
+  });
+
   it("discards the notes a regeneration replaced, once the new ones are made", async () => {
     api.generate.mockResolvedValueOnce({ notes: [note("d1")] });
     api.generate.mockResolvedValueOnce({ notes: [note("d2")] });

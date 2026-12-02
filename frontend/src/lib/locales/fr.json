@@ -82,6 +82,7 @@
   "generate.saveAgain": "Enregistrer à nouveau",
   "generate.saving": "Enregistrement…",
   "generate.regen": "Régénérer",
+  "generate.discard": "Supprimer",
   "generate.where": "Va dans le paquet {deck}.",
   "generate.saved": "Enregistrée dans le paquet {deck}.",
   "generate.err.no_text_model": "Aucun modèle principal n’est configuré. Connectez-en un dans Réglages → Modèles.",

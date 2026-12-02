@@ -82,6 +82,7 @@
   "generate.saveAgain": "Erneut speichern",
   "generate.saving": "Wird gespeichert …",
   "generate.regen": "Neu erzeugen",
+  "generate.discard": "Verwerfen",
   "generate.where": "Kommt in den Stapel {deck}.",
   "generate.saved": "Im Stapel {deck} gespeichert.",
   "generate.err.no_text_model": "Es ist kein Hauptmodell eingerichtet. Verbinde eines unter Einstellungen → Modelle.",

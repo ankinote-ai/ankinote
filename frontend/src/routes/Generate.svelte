@@ -318,6 +318,8 @@
       queueList?.querySelector<HTMLElement>(`[data-id="${session.selectedId}"]`)?.focus();
     } else if (event.key === "r" && row) {
       session.regenerate(row);
+    } else if (event.key === "Delete" && row && !row.busy) {
+      session.remove(row);
     } else if (event.key === "e" && row?.saveable && !row.editing) {
       event.preventDefault();
       session.edit(row);
@@ -822,6 +824,9 @@
               {t("undo")} <kbd class="hint">U</kbd>
             </button>
           {/if}
+          <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
+            {t("generate.discard")} <kbd class="hint">Del</kbd>
+          </button>
         </div>
       </div>
     {/if}

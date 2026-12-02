@@ -82,6 +82,7 @@
   "generate.saveAgain": "Guardar de nuevo",
   "generate.saving": "Guardando…",
   "generate.regen": "Regenerar",
+  "generate.discard": "Descartar",
   "generate.where": "Va al mazo {deck}.",
   "generate.saved": "Guardada en el mazo {deck}.",
   "generate.err.no_text_model": "No hay ningún modelo principal configurado. Conecta uno en Ajustes → Modelos.",

@@ -82,6 +82,7 @@
   "generate.saveAgain": "もう一度保存",
   "generate.saving": "保存中…",
   "generate.regen": "再生成",
+  "generate.discard": "破棄",
   "generate.where": "{deck} デッキに追加されます。",
   "generate.saved": "{deck} デッキに保存しました。",
   "generate.err.no_text_model": "メインモデルが設定されていません。設定 → モデルで接続してください。",

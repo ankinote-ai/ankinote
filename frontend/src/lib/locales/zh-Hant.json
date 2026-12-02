@@ -82,6 +82,7 @@
   "generate.saveAgain": "再次儲存",
   "generate.saving": "儲存中…",
   "generate.regen": "重新生成",
+  "generate.discard": "捨棄",
   "generate.where": "將存入 {deck} 牌組。",
   "generate.saved": "已儲存到 {deck} 牌組。",
   "generate.err.no_text_model": "尚未設定主模型。請到「設定 → 模型」連接一個。",

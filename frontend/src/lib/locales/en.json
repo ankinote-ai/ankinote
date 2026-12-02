@@ -82,6 +82,7 @@
   "generate.saveAgain": "Save again",
   "generate.saving": "Saving…",
   "generate.regen": "Regenerate",
+  "generate.discard": "Discard",
   "generate.where": "Goes to the {deck} deck.",
   "generate.saved": "Saved to the {deck} deck.",
   "generate.err.no_text_model": "No main model is set up. Connect one in Settings → Models.",
