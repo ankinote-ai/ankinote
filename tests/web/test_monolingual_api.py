@@ -13,7 +13,7 @@ from ankinote import consts
 from ankinote.consts import Language
 from ankinote.model_presets import PRESETS
 from ankinote.services.anki_factory import create_anki_client
-from ankinote.web import cards_api
+from ankinote.web import cards_api, drafts
 from tests.web.anki_fakes import builtin, login
 
 GEMINI = PRESETS["gemini"]
@@ -104,7 +104,6 @@ def models(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
     monkeypatch.setattr("ankinote.services.ai.acompletion", acompletion)
     monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: FakeSpeech())
-    monkeypatch.setattr(cards_api, "_drafts", type(cards_api._drafts)())
     return state
 
 
@@ -286,6 +285,21 @@ async def test_monolingual_phrase_draft(
     recall = _card(note, "Recall")
     assert "to have none left" in recall["front"]
     assert "run out of" not in recall["front"]
+
+
+async def test_monolingual_drafts_come_back_after_a_restart(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _setup(api)
+    word = (await api.post("/api/cards/word", json={"text": "reluctant"})).json()
+    models["answer"] = json.dumps(RUN_OUT_OF)
+    phrase = (await api.post("/api/cards/phrase", json={"text": "run out of"})).json()
+    drafts.store_at.cache_clear()
+
+    rows = (await api.get("/api/cards/drafts")).json()["rows"]
+
+    assert [r["notes"] for r in rows] == [word["notes"], phrase["notes"]]
+    assert [f["key"] for f in rows[0]["notes"][0]["form"]] == WORD_FORM
 
 
 async def test_sentence_cards_refuse_a_monolingual_pair(

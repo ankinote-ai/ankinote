@@ -143,6 +143,9 @@ These bind every release from now on; the roadmap and AGENTS.md link here.
   removal). Only an explicit update (Note types page, `init`) applies them.
 - `settings.json`: read leniently, keep unknown keys; a non-additive change
   needs a version key and a migration.
+- Unsaved drafts (`drafts/` beside `settings.json`, `web/drafts.py`): a
+  change an older release would misread bumps `VERSION`; a release leaves
+  drafts it can't read on disk and out of the list, never fails on them.
 - `anki` is pinned exactly; bump it only in a minor release, with a note
   that the collection may be upgraded and can't be opened by older
   releases afterwards.

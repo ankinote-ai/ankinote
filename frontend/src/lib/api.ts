@@ -260,6 +260,22 @@ export type DraftNote = {
 
 export type SavedNote = { note_id: number; deck: string; sync: SyncView | null };
 
+/**
+ * Notes the server kept unsaved across a reload or restart: what one
+ * generate request made, with what it asked for, to make the row again.
+ */
+export type KeptRow = {
+  kind: Kind;
+  text: string;
+  context: string | null;
+  as_typed: boolean;
+  card_type: StemType | null;
+  thinking: Thinking | null;
+  picture: { data: string; mime: "image/png" | "image/jpeg" | "image/webp" } | null;
+  issues: InputIssue[];
+  notes: DraftNote[];
+};
+
 /** A 422 from the server about one route's draft (unknown provider, missing key…). */
 export class DraftError extends Error {
   constructor(
@@ -387,4 +403,8 @@ export const api = {
     request<DraftNote>("POST", `/api/cards/drafts/${id}/fix-latex`, { errors: errors.slice(0, 20) }),
   undoDraft: (id: string) => request<DraftNote>("POST", `/api/cards/drafts/${id}/undo`),
   saveDraft: (id: string) => request<SavedNote>("POST", `/api/cards/drafts/${id}/save`),
+  /** The unsaved notes, oldest first: what the page had before a reload or restart. */
+  keptDrafts: () => request<{ rows: KeptRow[] }>("GET", "/api/cards/drafts"),
+  /** Drop a draft the page no longer shows; one already gone is fine. */
+  discardDraft: (id: string) => request<{ discarded: boolean }>("DELETE", `/api/cards/drafts/${id}`),
 };

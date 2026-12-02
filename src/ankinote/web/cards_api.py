@@ -1,9 +1,11 @@
 """Generate a card, preview it, then save it to Anki.
 
 Generating doesn't touch Anki: the result is kept as a draft (note fields
-plus media, in memory, newest ``_DRAFT_LIMIT``) that the preview renders and
-``save`` writes. A draft outlives a failed save, so a blocked AnkiWeb sync or
-a closed Anki Desktop never costs a regeneration.
+plus media, in memory and on disk: ``drafts``) that the preview renders and
+``save`` writes. A draft outlives a failed save, a reload of the page and a
+restart, so a blocked AnkiWeb sync, a closed Anki Desktop or a new container
+never costs a regeneration. The page lists the unsaved ones to make its rows
+again, and discards the ones it drops.
 
 Words, phrases, sentences and STEM cards share this flow; words have
 pictures, STEM cards diagrams, the rest audio. A draft's fields can be edited
@@ -19,9 +21,7 @@ import base64
 import binascii
 import json
 import uuid
-from collections import OrderedDict
 from collections.abc import Awaitable, Callable, Sequence
-from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any, Literal, Protocol, cast
 
@@ -74,13 +74,12 @@ from ankinote.services.provider_factory import (
 from ankinote.services.tts import SpeechService
 from ankinote.settings import Settings, active_profile, apply_env, load_settings
 from ankinote.web import anki_api
+from ankinote.web.drafts import Draft, store
 
 # A first card with an image takes 20–60 s; past this something is stuck.
 GENERATE_TIMEOUT_SECONDS = 180
 # STEM thinks first (classify, then write), and may draw a diagram.
 STEM_TIMEOUT_SECONDS = 300
-_DRAFT_LIMIT = 50
-_UNDO_LIMIT = 20
 _MEDIA_TYPES = {".mp3": "audio/mpeg", ".png": "image/png"}
 # Words, phrases and sentences; a STEM question or problem may be longer.
 _TEXT_LIMIT = 300
@@ -229,53 +228,6 @@ def _headline(kind: Kind, card: Any) -> tuple[str, str]:
         return model.front, str(model.card_type)
     text = model.phrase if kind == "phrase" else model.target_sentence
     return strip_phonetic_annotations(text), ""
-
-
-@dataclass(frozen=True)
-class _Version:
-    """A draft's card as it was before an edit or rewrite, to undo to."""
-
-    card: Any
-    fields: dict[str, str]
-    files: dict[str, bytes]
-
-
-@dataclass
-class Draft:
-    id: str
-    kind: Kind
-    native: Language
-    target: Language
-    card: Any
-    fields: dict[str, str]
-    files: dict[str, bytes]
-    # What it was generated from, and whether it may have media it can make
-    # (a STEM rewrite draws a new diagram only if pictures were on).
-    source: str = ""
-    image: bool = False
-    note_id: int | None = None
-    # The picture a STEM card was made from, read again by a rewrite.
-    picture: bytes | None = None
-    picture_mime: str = "image/png"
-    # The thinking choice it was made with, which rewrites and fixes keep.
-    thinking: Thinking | None = None
-    # The card last written to Anki: saving again updates that note.
-    saved: Any = None
-    # Bumped by each edit: a re-made clip keeps its name, so its URL changes.
-    revision: int = 0
-    history: list[_Version] = field(default_factory=list)
-
-    def replace(self, collection: CardCollection, card: Any) -> None:
-        """Make ``card`` the draft's card, keeping the old one to undo to."""
-        self.history.append(_Version(self.card, self.fields, self.files))
-        del self.history[:-_UNDO_LIMIT]
-        self.card = card
-        self.fields = collection.note_fields(card)
-        self.files = collection.media_files(card)
-        self.revision += 1
-
-
-_drafts: OrderedDict[str, Draft] = OrderedDict()
 
 
 class PictureIn(BaseModel):
@@ -458,12 +410,6 @@ def _draft_out(draft: Draft, collection: CardCollection) -> dict:
     }
 
 
-def _keep(draft: Draft) -> None:
-    _drafts[draft.id] = draft
-    while len(_drafts) > _DRAFT_LIMIT:
-        _drafts.popitem(last=False)
-
-
 router = APIRouter(prefix="/api/cards")
 
 
@@ -540,8 +486,12 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     if not cards:
         raise _fail(502, "bad_output", "no notes")
 
+    # Problems with the input line (several sentences, a likely typo…): the
+    # page offers to split or correct the line; the notes are made as asked.
+    issues = [issue.model_dump() for issue in input_issues(source, cards)]
+    group = uuid.uuid4().hex
     notes = []
-    for card in cards:
+    for position, card in enumerate(cards):
         # Turned off on purpose: nothing to report.
         off = {"audio"} if tts is None else set()
         if not want_image:
@@ -562,14 +512,17 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
             if body.reference_image
             else "image/png",
             thinking=body.thinking,
+            context=_context(body),
+            as_typed=body.as_typed,
+            card_type=body.card_type,
+            issues=issues,
+            group=group,
+            position=position,
             # Made again from a saved draft: saving updates the same note.
             saved=replaced.saved if replaced else None,
         )
-        _keep(draft)
+        store().put(draft)
         notes.append(_draft_out(draft, _for_draft(draft)))
-    # Problems with the input line (several sentences, a likely typo…): the
-    # page offers to split or correct the line; the notes are made as asked.
-    issues = [issue.model_dump() for issue in input_issues(source, cards)]
     return {"notes": notes, "issues": issues}
 
 
@@ -643,7 +596,7 @@ def _timeout(kind: Kind) -> int:
 def _saved_draft(draft_id: str | None) -> Draft | None:
     """The saved STEM draft a new one makes again; ``None`` if it was never
     saved, or is gone (only the last drafts are kept)."""
-    draft = _drafts.get(draft_id) if draft_id else None
+    draft = store().get(draft_id) if draft_id else None
     if draft is None or draft.kind != "stem" or draft.saved is None:
         return None
     return draft
@@ -666,7 +619,7 @@ def _for_draft(draft: Draft, client: AnkiCollectionClient | None = None, **servi
 
 
 def _draft(draft_id: str) -> Draft:
-    draft = _drafts.get(draft_id)
+    draft = store().get(draft_id)
     if draft is None:
         raise _fail(404, "draft_gone")
     return draft
@@ -705,6 +658,7 @@ async def edit_fields(draft_id: str, body: FieldsIn) -> dict:
     except AudioUnavailable as exc:
         raise _fail(502, f"audio_{exc.reason}", exc.detail) from exc
     draft.replace(collection, card)
+    store().put(draft)
     return _draft_out(draft, collection)
 
 
@@ -850,6 +804,7 @@ async def _remake(
             exc, text.model, with_picture=picture is not None
         ) from exc
     draft.replace(collection, card)
+    store().put(draft)
     return _draft_out(draft, _for_draft(draft))
 
 
@@ -862,10 +817,55 @@ async def undo_draft(draft_id: str) -> dict:
     draft = _draft(draft_id)
     if not draft.history:
         raise _fail(409, "nothing_to_undo")
-    version = draft.history.pop()
-    draft.card, draft.fields, draft.files = version.card, version.fields, version.files
-    draft.revision += 1
+    draft.undo()
+    store().put(draft)
     return _draft_out(draft, _for_draft(draft))
+
+
+@router.get("/drafts")
+async def kept_drafts() -> dict:
+    """The rows of notes not saved yet, oldest first, to show again after a
+    reload or a restart.
+
+    A row is what one request made (a word: a note per part of speech), with
+    what it was asked for, so it can be made again. It's listed while any of
+    its notes has changes Anki doesn't have; then all of them come with it.
+    """
+    groups: dict[str, list[Draft]] = {}
+    for draft in store().all():
+        groups.setdefault(draft.group or draft.id, []).append(draft)
+    return {
+        "rows": [
+            _row_out(sorted(group, key=lambda d: d.position))
+            for group in groups.values()
+            if any(d.unsaved for d in group)
+        ]
+    }
+
+
+def _row_out(group: list[Draft]) -> dict:
+    first = group[0]
+    picture = None
+    if first.picture is not None:
+        data = base64.b64encode(first.picture).decode()
+        picture = {"data": data, "mime": first.picture_mime}
+    return {
+        "kind": first.kind,
+        "text": first.source,
+        "context": first.context,
+        "as_typed": first.as_typed,
+        "card_type": first.card_type,
+        "thinking": first.thinking,
+        "picture": picture,
+        "issues": first.issues,
+        "notes": [_draft_out(d, _for_draft(d)) for d in group],
+    }
+
+
+@router.delete("/drafts/{draft_id}")
+async def discard_draft(draft_id: str) -> dict:
+    """Drop a draft the page no longer shows; one already gone is fine."""
+    return {"discarded": store().delete(draft_id)}
 
 
 @router.get("/drafts/{draft_id}/media/{name}")
@@ -893,7 +893,8 @@ async def save_draft(draft_id: str) -> dict:
             note_id = await collection.save_card(draft.card, replaces=draft.saved)
         else:
             note_id = await collection.save_card(draft.card)
-        draft.note_id, draft.saved = note_id, draft.card
+        draft.mark_saved(note_id)
+        store().put(draft)
     except HTTPException:
         raise
     except Exception as exc:

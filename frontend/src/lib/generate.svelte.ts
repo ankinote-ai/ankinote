@@ -18,8 +18,11 @@
  * Words and phrases can also be picked from a pasted text instead
  * (`picker.svelte.ts`): one row per pick, with its sentence as context.
  *
- * The session lives at module level, so switching workspaces keeps it; a
- * reload starts a new one (drafts are in the server's memory anyway).
+ * The session lives at module level, so switching workspaces keeps it.
+ * The server keeps the drafts on disk until they're saved or discarded, so
+ * after a reload or a restart the page makes the unsaved rows again
+ * (`restore`); a row it drops (removed, made again) discards its drafts.
+ * An edit not yet applied lives only in the page.
  */
 import { isMonolingual } from "./languages";
 import type { Picture } from "./picture";
@@ -34,6 +37,7 @@ import {
   failureOf,
   type FormValues,
   type InputIssue,
+  type KeptRow,
   type Kind,
   type MathError,
   type SavedNote,
@@ -218,6 +222,27 @@ export class Row {
   }
 }
 
+/** A row the server kept unsaved, as it was before a reload or restart. */
+function keptRow(kept: KeptRow): Row {
+  const picture = kept.picture && { ...kept.picture, url: `data:${kept.picture.mime};base64,${kept.picture.data}` };
+  const row = new Row(kept.kind, kept.text, {
+    cardType: kept.card_type ?? undefined,
+    thinking: kept.thinking ?? undefined,
+    picture: picture ?? undefined,
+    context: kept.context ?? undefined,
+    asTyped: kept.as_typed,
+  });
+  row.notes = kept.notes;
+  row.issues = kept.issues;
+  row.state = "ready";
+  return row;
+}
+
+/** The server forgets drafts the page dropped; one it can't reach is evicted later. */
+function discard(notes: DraftNote[]) {
+  for (const note of notes) void api.discardDraft(note.id).catch(() => {});
+}
+
 type Stored = {
   kind: Kind;
   fromText: boolean;
@@ -261,6 +286,8 @@ class Session {
 
   #timer: ReturnType<typeof setInterval> | null = null;
   #saving: Promise<unknown> = Promise.resolve();
+  /** The kept rows were brought back (once per page load). */
+  #restored = false;
 
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
@@ -290,6 +317,8 @@ class Session {
    * model. Only Settings counts: a key in the environment doesn't.
    */
   async load() {
+    const restoring = this.#restored ? null : this.restore();
+    this.#restored = true;
     try {
       const settings = await api.settings();
       this.imageAvailable = settings.models.image !== null;
@@ -307,6 +336,27 @@ class Session {
     } catch {
       // A sentence row would get the server's refusal.
     }
+    // Not reached: try again the next time the page opens.
+    if (restoring && !(await restoring)) this.#restored = false;
+  }
+
+  /**
+   * Bring back the rows the server kept unsaved, before those made since;
+   * a row the page already has isn't added twice. False if it can't tell.
+   */
+  async restore(): Promise<boolean> {
+    let kept: KeptRow[];
+    try {
+      kept = (await api.keptDrafts()).rows;
+    } catch {
+      return false;
+    }
+    const shown = new Set(this.rows.flatMap((r) => r.notes.map((n) => n.id)));
+    const rows = kept.filter((k) => !k.notes.some((n) => shown.has(n.id))).map(keptRow);
+    if (!rows.length) return true;
+    this.rows.unshift(...rows);
+    if (!this.selected) this.selectedId = rows[0]!.id;
+    return true;
   }
 
   /** Queue one row per non-empty line, as typed; returns how many were added. */
@@ -394,15 +444,17 @@ class Session {
     row.editing?.stop();
     const rows = lines.map((text) => new Row(row.kind, text, { context: row.context, asTyped }));
     this.rows.splice(this.rows.indexOf(row), 1, ...rows);
+    discard(row.notes);
     if (this.selectedId === row.id) this.selectedId = rows[0]!.id;
     this.#pump();
   }
 
-  /** Remove a row that isn't working; its draft stays on the server until evicted. */
+  /** Remove a row that isn't working, and its drafts on the server. */
   remove(row: Row) {
     if (row.busy) return;
     const index = this.rows.indexOf(row);
     this.rows.splice(index, 1);
+    discard(row.notes);
     if (this.selectedId === row.id) {
       this.selectedId = (this.rows[index] ?? this.rows[index - 1])?.id ?? null;
     }
@@ -567,6 +619,8 @@ class Session {
     };
     try {
       const made = await api.generate(row.kind, row.text, options);
+      // Made again: the notes it had are gone from the page.
+      discard(row.notes.filter((old) => !made.notes.some((n) => n.id === old.id)));
       row.notes = made.notes;
       row.issues = made.issues ?? [];
       row.issuesKept = false;

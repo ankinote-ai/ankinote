@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { DraftNote, InputIssue } from "./api";
+import type { DraftNote, InputIssue, KeptRow } from "./api";
 
 const api = vi.hoisted(() => ({
   generate: vi.fn(),
   saveDraft: vi.fn(),
   settings: vi.fn(),
+  keptDrafts: vi.fn(),
+  discardDraft: vi.fn(),
 }));
 
 vi.mock("./api", async (original) => ({
@@ -37,8 +39,24 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 beforeEach(() => {
   session.rows.splice(0);
+  session.selectedId = null;
   api.generate.mockReset();
   api.saveDraft.mockReset();
+  api.keptDrafts.mockReset();
+  api.discardDraft.mockReset().mockResolvedValue({ discarded: true });
+});
+
+const kept = (notes: DraftNote[], extra: Partial<KeptRow> = {}): KeptRow => ({
+  kind: "word",
+  text: "moon",
+  context: null,
+  as_typed: false,
+  card_type: null,
+  thinking: null,
+  picture: null,
+  issues: [],
+  notes,
+  ...extra,
 });
 
 describe("Generate session", () => {
@@ -105,5 +123,81 @@ describe("Generate session", () => {
     expect(options).not.toHaveProperty("audio");
     // The wait it shows: a picture is coming, audio isn't.
     expect(session.rows[0]!.asked).toEqual({ image: true, audio: false });
+  });
+
+  it("brings back the rows the server kept unsaved, as they were asked for", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [
+        kept([note("d1"), note("d2")], { context: "The moon rose.", as_typed: true, issues: [typo] }),
+        kept([note("d3")], {
+          kind: "stem",
+          text: "",
+          card_type: "formula",
+          thinking: "high",
+          picture: { data: "iVBO", mime: "image/png" },
+        }),
+      ],
+    });
+
+    await session.restore();
+
+    const [word, stem] = session.rows;
+    expect(session.rows).toHaveLength(2);
+    expect(word!.state).toBe("ready");
+    expect(word!.notes.map((n) => n.id)).toEqual(["d1", "d2"]);
+    expect([word!.text, word!.context, word!.asTyped]).toEqual(["moon", "The moon rose.", true]);
+    expect(word!.flagged).toBe(true);
+    expect([stem!.cardType, stem!.thinking]).toEqual(["formula", "high"]);
+    expect(stem!.picture).toEqual({ data: "iVBO", mime: "image/png", url: "data:image/png;base64,iVBO" });
+    expect(session.selectedId).toBe(word!.id);
+  });
+
+  it("restores before the rows made since, and never a row twice", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d2")] });
+    session.kind = "word";
+    session.add("sun");
+    await settle();
+    api.keptDrafts.mockResolvedValue({ rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" })] });
+
+    await session.restore();
+
+    expect(session.rows.map((r) => r.notes[0]!.id)).toEqual(["d1", "d2"]);
+  });
+
+  it("discards the drafts of a row it removes", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1"), note("d2")] });
+    session.kind = "word";
+    session.add("moon");
+    await settle();
+
+    session.remove(session.rows[0]!);
+
+    expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d2"]]);
+  });
+
+  it("discards the notes a regeneration replaced, once the new ones are made", async () => {
+    api.generate.mockResolvedValueOnce({ notes: [note("d1")] });
+    api.generate.mockResolvedValueOnce({ notes: [note("d2")] });
+    session.kind = "word";
+    session.add("moon");
+    await settle();
+
+    session.regenerate(session.rows[0]!);
+    expect(api.discardDraft).not.toHaveBeenCalled();
+    await settle();
+
+    expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
+  });
+
+  it("discards the notes of a line made again as corrected", async () => {
+    api.generate.mockResolvedValueOnce({ notes: [note("d1")], issues: [typo] });
+    api.generate.mockResolvedValue({ notes: [note("d2")] });
+    session.kind = "sentence";
+    session.add("I oversleeped.");
+    await settle();
+
+    session.replaceLine(session.rows[0]!, ["I overslept."]);
+
+    expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
   });
 });

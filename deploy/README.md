@@ -29,7 +29,8 @@ docker compose up -d      # http://localhost:8080
 Open the address and the setup wizard walks you through the rest: an AI key
 (one Google AI Studio key covers text, pictures and audio), Anki, languages
 and a palette. **API keys are entered in the app, not in `.env`**; they
-persist in the `ankinote-config` volume.
+persist in the `ankinote-config` volume, as do cards generated but not yet
+saved, which a new container shows again.
 
 ## Before you open it to other devices
 

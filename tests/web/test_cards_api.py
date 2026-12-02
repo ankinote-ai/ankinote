@@ -16,7 +16,8 @@ from ankinote.model_presets import PRESETS
 from ankinote.services import provider_factory
 from ankinote.services.anki_factory import create_anki_client, get_shared_runtime
 from ankinote.services.tts import GoogleTTSService
-from ankinote.web import cards_api
+from ankinote.web import cards_api, drafts
+from ankinote.web.samples import STEM
 from tests.web.anki_fakes import builtin, login
 
 GEMINI = PRESETS["gemini"]
@@ -130,7 +131,6 @@ def models(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     monkeypatch.setattr("ankinote.services.ai.acompletion", acompletion)
     monkeypatch.setattr(cards_api, "configured_speech_service", lambda *_: FakeSpeech())
     monkeypatch.setattr(cards_api, "build_image_service", lambda *_, **__: FakeImages())
-    monkeypatch.setattr(cards_api, "_drafts", type(cards_api._drafts)())
     return state
 
 
@@ -1346,3 +1346,240 @@ async def test_a_rewrite_leaves_the_picture_out_once_the_model_cannot_read_it(
 
     assert response.status_code == 200, response.text
     assert _attached(models["calls"][-1]) == []
+
+
+# -- Drafts kept across reloads and restarts ---------------------------------
+
+
+def _restart() -> None:
+    """Forget the drafts in memory, as a new server process would."""
+    drafts.store_at.cache_clear()
+
+
+async def _kept(api: httpx.AsyncClient) -> list[dict[str, Any]]:
+    response = await api.get("/api/cards/drafts")
+    assert response.status_code == 200, response.text
+    return response.json()["rows"]
+
+
+async def test_an_unsaved_word_comes_back_after_a_restart(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    sent = {"text": " moon ", "context": "The moon rose.", "as_typed": True}
+    note = (await api.post("/api/cards/word", json=sent)).json()["notes"][0]
+    _restart()
+
+    [row] = await _kept(api)
+
+    assert (row["kind"], row["text"]) == ("word", "moon")
+    assert (row["context"], row["as_typed"]) == ("The moon rose.", True)
+    assert row["picture"] is None and row["issues"] == []
+    [kept] = row["notes"]
+    assert kept == note
+    assert await _media_bodies(api, kept) == {
+        b"mp3:moon",
+        b"mp3:The moon is bright tonight.",
+        b"png",
+    }
+
+
+async def test_rows_come_back_in_the_order_they_were_made(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api, image=False)
+    word = (await api.post("/api/cards/word", json={"text": "moon"})).json()
+    models["answer"] = json.dumps(TAKE_OFF)
+    phrase = (await api.post("/api/cards/phrase", json={"text": "take off"})).json()
+    models["answer"] = json.dumps(OVERSLEPT)
+    sentence = await api.post("/api/cards/sentence", json={"text": "I overslept."})
+    _restart()
+
+    rows = await _kept(api)
+
+    assert [r["text"] for r in rows] == ["moon", "take off", "I overslept."]
+    made = [word["notes"], phrase["notes"], sentence.json()["notes"]]
+    assert [r["notes"] for r in rows] == made
+
+
+async def test_the_problems_seen_in_a_line_come_back_with_it(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api, image=False)
+    text = "I overslept. The bus was late."
+    issue = {"kind": "several", "note": "两个句子。", "parts": ["a.", "b."]}
+    models["answer"] = json.dumps(
+        {**OVERSLEPT, "target_sentence": text, "input_issues": [issue]}
+    )
+    made = (await api.post("/api/cards/sentence", json={"text": text})).json()
+    _restart()
+
+    [row] = await _kept(api)
+
+    assert row["issues"] == made["issues"] != []
+
+
+async def test_an_edit_and_its_undo_survive_a_restart(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    note = (await api.post("/api/cards/word", json={"text": "moon"})).json()["notes"][0]
+    url = f"/api/cards/drafts/{note['id']}"
+    edited = (
+        await api.put(f"{url}/fields", json={"values": {"difficulty": "A2"}})
+    ).json()
+    _restart()
+
+    [row] = await _kept(api)
+    undone = await api.post(f"{url}/undo")
+
+    assert row["notes"] == [edited] and edited["can_undo"] is True
+    assert undone.status_code == 200, undone.text
+    assert _unversioned(undone.json()) == _unversioned(note)
+    assert undone.json()["can_undo"] is False
+    assert await _media_bodies(api, undone.json()) == await _media_bodies(api, note)
+
+
+async def test_a_discarded_draft_is_gone_for_good(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    note = (await api.post("/api/cards/word", json={"text": "moon"})).json()["notes"][0]
+    url = f"/api/cards/drafts/{note['id']}"
+
+    response = await api.delete(url)
+    again = await api.delete(url)
+    _restart()
+
+    assert response.status_code == 200, response.text
+    assert again.status_code == 200
+    assert await _kept(api) == []
+    assert (await api.post(f"{url}/undo")).json()["detail"]["code"] == "draft_gone"
+    assert not list((drafts.store().path).iterdir())
+
+
+async def test_a_saved_draft_stays_out_until_it_changes_again(
+    api: httpx.AsyncClient, models: dict[str, Any], ankiweb: dict[str, Any]
+) -> None:
+    await builtin(api)
+    await login(api)
+    await _gemini(api)
+    note = (await api.post("/api/cards/word", json={"text": "moon"})).json()["notes"][0]
+    url = f"/api/cards/drafts/{note['id']}"
+
+    saved = (await api.post(f"{url}/save")).json()
+    _restart()
+    after_save = await _kept(api)
+    await api.put(f"{url}/fields", json={"values": {"difficulty": "A2"}})
+    _restart()
+    [row] = await _kept(api)
+    again = (await api.post(f"{url}/save")).json()
+
+    assert after_save == []
+    assert row["notes"][0]["note_id"] == saved["note_id"]
+    assert again["note_id"] == saved["note_id"]
+    assert await _kept(api) == []
+
+
+async def test_a_draft_whose_save_failed_comes_back(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await builtin(api)
+    await _gemini(api)
+    note = (await api.post("/api/cards/word", json={"text": "moon"})).json()["notes"][0]
+
+    response = await api.post(f"/api/cards/drafts/{note['id']}/save")
+    _restart()
+
+    assert response.json()["detail"]["code"] == "write_blocked"
+    assert [r["notes"] for r in await _kept(api)] == [[note]]
+
+
+async def test_a_stem_draft_keeps_its_picture_type_and_diagram(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps(NEWTON)
+    response = await _post_picture(api, card_type="formula", thinking="high")
+    note = response.json()["notes"][0]
+    _restart()
+
+    [row] = await _kept(api)
+    await api.post(
+        f"/api/cards/drafts/{note['id']}/rewrite", json={"instruction": "shorter"}
+    )
+
+    assert row["picture"] == REFERENCE
+    assert (row["card_type"], row["thinking"], row["text"]) == ("formula", "high", "")
+    assert row["notes"] == [note]
+    assert await _media_bodies(api, note) == {b"png"}
+    [part] = _attached(models["calls"][-1])
+    assert PICTURE_B64 in part["image_url"]["url"]
+    assert models["efforts"][-1] == models["efforts"][0]
+
+
+async def test_a_saved_stem_card_made_again_after_a_restart_updates_its_note(
+    api: httpx.AsyncClient, models: dict[str, Any], ankiweb: dict[str, Any]
+) -> None:
+    await builtin(api)
+    await login(api)
+    await _gemini(api, image=False)
+    note = await _stem(api, models)
+    first = (await api.post(f"/api/cards/drafts/{note['id']}/save")).json()
+    _restart()
+
+    again = await _stem(
+        api,
+        models,
+        answer={**NEWTON, "front": "State Newton's second law."},
+        replaces=note["id"],
+    )
+    saved = (await api.post(f"/api/cards/drafts/{again['id']}/save")).json()
+
+    assert saved["note_id"] == first["note_id"]
+
+
+async def test_a_draft_that_cannot_be_read_is_left_out(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    """A damaged file, or one a newer release wrote, doesn't hide the rest."""
+    await _gemini(api)
+    await api.post("/api/cards/word", json={"text": "moon"})
+    folder = drafts.store().path
+    for name, text in (("damaged", "{not json"), ("newer", '{"version": 99}')):
+        (folder / name).mkdir()
+        (folder / name / "draft.json").write_text(text)
+    _restart()
+
+    rows = await _kept(api)
+
+    assert [r["text"] for r in rows] == ["moon"]
+    assert (folder / "newer" / "draft.json").exists()
+
+
+async def test_only_the_newest_drafts_are_kept(
+    api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(drafts, "DRAFT_LIMIT", 2)
+    await _gemini(api, image=False)
+    for _ in range(3):
+        await api.post("/api/cards/word", json={"text": "moon"})
+    _restart()
+
+    rows = await _kept(api)
+
+    assert len(rows) == 2
+    assert len(list(drafts.store().path.iterdir())) == 2
+
+
+@pytest.mark.parametrize("card_type", ["concept", "formula", "procedure", "example"])
+async def test_every_stem_type_comes_back_after_a_restart(
+    api: httpx.AsyncClient, models: dict[str, Any], card_type: str
+) -> None:
+    await _gemini(api)
+    note = await _stem(api, models, answer=STEM[card_type], card_type=card_type)
+    _restart()
+
+    [row] = await _kept(api)
+
+    assert row["notes"] == [note]
