@@ -74,20 +74,11 @@ In this order (user, 2026-12-01):
    on it, and the learner's wrong working is ignored. Real phone photos and
    a full photo round: not doing (user, 2026-12-02); both gaps moved to
    [Waiting for demand](#waiting-for-demand).
-2. [ ] **Real-device screenshots**: the user makes cards with the released
-   version and sends PNGs from AnkiDroid or AnkiMobile (status bar cropped,
-   no personal deck names); compression is done here.
-   - `docs/img/device-word-night.png`: the back of the word card
-     `kaleidoscope`, night mode.
-   - `docs/img/device-stem.png`: the back of the STEM problem "A ball is
-     launched at 20 m/s at an angle of 30° above the horizontal. Ignoring air
-     resistance (g = 10 m/s²), find the time of flight and the horizontal
-     range." (2 s, about 34.6 m; regenerate if a diagram's numbers disagree).
-   - In all six READMEs the phone row becomes `device-word-night.png` ·
-     `phone-text.png` · `device-stem.png`, captioned "In AnkiDroid" / "In
-     AnkiMobile"; `phone-word.png` and `phone-stem.png` leave. No tablet.
-   - If formulas, pictures or audio buttons render wrong on the device, fix
-     that first.
+2. [x] **Real-device screenshots** (2026-12-02): AnkiMobile, night mode,
+   `device-word-night.png` (`kaleidoscope`, back) and `device-stem.png` (the
+   projectile problem, back, answer buttons cropped). Formulas, picture and
+   audio button render right. All six READMEs' phone row is now these two
+   around `phone-text.png`; `phone-word.png` and `phone-stem.png` are gone.
 3. [ ] **A new README demo GIF**: `docs/img/demo-hero.gif` still shows the old
    UI with the theme name on screen.
 

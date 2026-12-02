@@ -61,9 +61,9 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-word.png" width="260" alt="スマホで見る単語カード"><br><sub>スマホで見る単語カード</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="AnkiMobile で見る単語カード"><br><sub>AnkiMobile で見る単語カード</sub></td>
     <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="スマホで「文章から」"><br><sub>スマホで「文章から」</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-stem.png" width="260" alt="スマホで見る STEM カード"><br><sub>スマホで見る STEM カード</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="AnkiMobile で見る STEM カード"><br><sub>AnkiMobile で見る STEM カード</sub></td>
   </tr>
 </table>
 

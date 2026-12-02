@@ -61,9 +61,9 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 
 <table>
   <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-word.png" width="260" alt="Carte de mot sur téléphone"><br><sub>Carte de mot sur téléphone</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="Carte de mot dans AnkiMobile"><br><sub>Carte de mot dans AnkiMobile</sub></td>
     <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="D’un texte sur téléphone"><br><sub>D’un texte sur téléphone</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-stem.png" width="260" alt="Carte STEM sur téléphone"><br><sub>Carte STEM sur téléphone</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="Carte STEM dans AnkiMobile"><br><sub>Carte STEM dans AnkiMobile</sub></td>
   </tr>
 </table>
 

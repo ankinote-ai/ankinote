@@ -61,9 +61,9 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
 
 <table>
   <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-word.png" width="260" alt="Tarjeta de palabra en el móvil"><br><sub>Tarjeta de palabra en el móvil</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="Tarjeta de palabra en AnkiMobile"><br><sub>Tarjeta de palabra en AnkiMobile</sub></td>
     <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="De un texto en el móvil"><br><sub>De un texto en el móvil</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-stem.png" width="260" alt="Tarjeta STEM en el móvil"><br><sub>Tarjeta STEM en el móvil</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="Tarjeta STEM en AnkiMobile"><br><sub>Tarjeta STEM en AnkiMobile</sub></td>
   </tr>
 </table>
 

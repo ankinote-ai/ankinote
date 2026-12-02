@@ -14,7 +14,8 @@ produces every one of them; this file covers what the script can't do.
 | `demo-hero.gif` | Generate: type a word, Ctrl+Enter, card front, Back, scroll, Front (960×600) |
 | `showcase-word.png`, `showcase-stem.png` | The `.preview` block on the Back side, whole card |
 | `from-text.png` | Generate → From text: marked words and the sorted list beside them (1440×860) |
-| `phone-word.png`, `phone-text.png`, `phone-stem.png` | Generate on a phone (390×844 @3×): word card Back, From text with its list, STEM card Back; each one screen from the top of the preview |
+| `phone-text.png` | Generate on a phone (390×844 @3×): From text with its list, one screen from the top of the preview |
+| `device-word-night.png`, `device-stem.png` | Not captured: the user's AnkiMobile screenshots (status bar and answer buttons cropped, 780 px wide; full colour for the word card's picture, 256 colours for STEM) |
 | `themes-light.png`, `themes-dark.png` | Settings → Appearance, the Palette fieldset |
 | `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1000; step 2 with Anki Desktop found, not yet connected |
 
