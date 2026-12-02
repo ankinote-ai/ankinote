@@ -77,10 +77,10 @@ async def shot_around(pg: Page, locator, out: Path, pad=16):
 
 
 async def wizard(browser, base, out):
-    # 1000px tall so each step fits; step 1 is shot before the test, whose
+    # 1150px tall so step 1 fits down to Next; it is shot before the test, whose
     # results would push the provider picker out of view.
     key = Path(os.environ["GEMINI_KEY_FILE"]).read_text().strip()
-    pg = await page(browser, base, "/wizard", height=1000)
+    pg = await page(browser, base, "/wizard", height=1150)
     await pg.get_by_label("Gemini API key").fill(key)
     await pg.locator("body").click(position={"x": 5, "y": 700})
     await pg.mouse.move(0, 0)

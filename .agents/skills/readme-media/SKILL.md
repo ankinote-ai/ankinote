@@ -25,7 +25,7 @@ checks and copies the images, cleans up, and reports which files changed.
 | `stem-follow-up.png` | Generate on a phone (390×844 @3×), card back, below the app bar: the solution card, the rewrite input + type + button boxed in Rosé Pine Dawn love `#b4637a`, the rewritten card; three 520 px panels, 256 colours. Switches the scratch config to explain cards in English, whose default is Chinese |
 | `stem-follow-up-zh.png` | Not captured: the user's phone screenshots of the same rewrite in the Chinese UI, laid out like `stem-follow-up.png` (`compose_panels` in the script) |
 | `themes-light.png`, `themes-dark.png` | Settings → Appearance, the Palette fieldset |
-| `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1000; step 2 with Anki Desktop found, not yet connected |
+| `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1150 and 1280×1000; step 2 with Anki Desktop found, not yet connected |
 
 ## Run an isolated server
 
