@@ -79,17 +79,48 @@ In this order (user, 2026-12-01):
    projectile problem, back, answer buttons cropped). Formulas, picture and
    audio button render right. All six READMEs' phone row is now these two
    around `phone-text.png`; `phone-word.png` and `phone-stem.png` are gone.
-3. [ ] **A new README demo GIF**: `docs/img/demo-hero.gif` still shows the old
-   UI with the theme name on screen.
+3. [x] **README demo GIF** (2026-12-02): kept as is. The 7555fad recapture
+   already shows today's UI, and the palette chip's name is part of the top
+   bar by design (user).
 
 ### 2. STEM diagrams
 
-Card checks so far make no pictures. To tune: when a card asks for a diagram
-(the text model decides, `image_description`; DeepSeek asks on nearly every
-card, the other providers on 0–3 of 5), the image prompt
-(`stem/prompts/image.md`), size and style. `image_description` is English for
-every input language, since diagram labels in other languages often come out
-garbled.
+First check done (2026-12-02): `stem-diagram.json` (22 items: 11 need a
+diagram, 8 don't, 3 either), DeepSeek, pictures by the saved Gemini image
+profile (`gemini-3.1-flash-lite-image`, 512 px), 42 pictures in all (user
+capped it at 50).
+
+- Before: diagram items asked 22/22, others 4/16 (quadratic formula, primes,
+  Euclid); about 5 of 16 pictures usable. The illustrator sees only the
+  description, so it made up numbers (g = 9.8 on a g = 10 problem, a landing
+  point at 40 m, Bayes and compound-interest values), drew wrong geometry
+  (altitude, two vertices A, σ ticks) and cluttered pictures with titles,
+  legends and formulas.
+- Changed: `_system.md` asks the description for every label and number with
+  its place, taken from the card, at most five labels, no title, legend or
+  formula, exact geometry; the diagram is on the back, so it may show the
+  result. `formula.md`: a diagram only when the symbols are parts of a figure.
+  `image.md` rewritten: draw only what is named, invent nothing, flat lines on
+  white, no grid.
+- After: diagram items 33/33, others 1/24 (a Euclid flowchart); about 9 of 12
+  pictures usable, with the card's own values (45 m, 10 m/s, 30 m). Gemini
+  text, OpenAI and Haiku ask on 9, 8 and 11 of the 11; 6 of their 8 pictures
+  usable.
+- Left, the image model's geometry: a tilted bisector, the normal force
+  pointing the wrong way, a circuit wire with a gap, nested bell curves.
+  Thin descriptions draw wrong (Gemini text left out the right angle). One
+  DeepSeek answer added a second JSON object and one Gemini answer echoed the
+  schema's `additionalProperties`, each once and unrelated to the
+  diagram rules.
+
+`image_description` follows the card's language like every other field
+(user, 2026-12-02): this image model drew Chinese labels (单利, 复利, 本金)
+and LaTeX in descriptions (\vec a, proj_b) cleanly in 6 of 6, so the old
+"English only, other labels come out garbled" rule was dropped. DeepSeek
+still writes 4 of 13 Chinese cards' descriptions in English; either works.
+
+Not tried: a stronger image model for geometry; plots drawn by code instead
+of an image model.
 
 ### 3. Target languages back, one at a time
 

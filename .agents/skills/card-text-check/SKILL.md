@@ -108,7 +108,13 @@ card should report) and STEM cards (`kind: "stem"`, `card_type`, `lang`
 per card type, `stem-<type>.json`; `--stem-thinking high` overrides the
 thinking level the app sends; `card_type: "auto"` with `expect_type`,
 alternatives joined by `|`, runs the app's classifier first, as in
-`stem-auto.json`). STEM checks make no diagrams. STEM output
+`stem-auto.json`). The text checks make no diagrams; `stem-diagram.json`
+(`expect_image` yes/no/either, screened as `image_missed`/`image_extra`)
+checks which cards ask for one, and
+[`scripts/render_diagrams.py`](scripts/render_diagrams.py) draws the
+descriptions of one output file with the saved image profile. Pictures cost
+money: agree a total with the user first and pass it as `--budget`, with one
+`--budget-file` for the whole check; look at every picture. STEM output
 keeps each card's rendered fields as `html`;
 [`scripts/stem_cards_page.py`](scripts/stem_cards_page.py) shows the cards
 as Anki does. Read the facts, not only the screens.

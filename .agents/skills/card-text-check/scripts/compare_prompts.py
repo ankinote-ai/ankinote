@@ -466,8 +466,10 @@ def check_stem(card: dict, item: dict) -> dict:
     front = card.get("front", "")
     return {
         "wrong_language": wrong_language,
-        # Diagram labels come out best in English (user, 2026-12-01).
-        "image_not_english": bool(CJK.search(card.get("image_description") or "")),
+        # The description and its labels follow the card's language (user,
+        # 2026-12-02: the image model draws Chinese labels cleanly).
+        "image_wrong_language": bool(card.get("image_description"))
+        and bool(CJK.search(card["image_description"])) != (item["lang"] == "zh"),
         "front_bold": "**" in front,
         "two_questions": len(re.findall(r"[?？]", front))
         + bool(re.search(r"\band (what|how|why)\b", front))
@@ -481,6 +483,11 @@ def check_stem(card: dict, item: dict) -> dict:
         "tags_bad": not 2 <= len(tags) <= 4
         or any(w[:1].islower() for t in tags for w in t.split()),
         "image_wanted": bool(card.get("image_description")),
+        # Diagram items (stem-diagram.json): a picture the item needs, or not.
+        "image_missed": item.get("expect_image") == "yes"
+        and not card.get("image_description"),
+        "image_extra": item.get("expect_image") == "no"
+        and bool(card.get("image_description")),
         "table": bool(re.search(r"^\s*\|.*\|\s*$", raw, re.MULTILINE)),
         "list": bool(re.search(r"^\s*([-*+]|\d+[.)])\s", raw, re.MULTILINE)),
         "code": "`" in raw,
@@ -787,7 +794,8 @@ def _print_steps(checks: list[dict], n: int) -> None:
 def summarize_stem(name: str, results: list[dict]) -> None:
     flags = (
         "dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted",
-        "image_not_english", "front_bold", "two_questions",
+        "image_wrong_language", "image_missed", "image_extra", "front_bold",
+        "two_questions",
     )  # fmt: skip
     shapes = ("table", "list", "code", "bold")
     for group in sorted({r.get("group", "test") for r in results}):

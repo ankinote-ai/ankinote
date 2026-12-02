@@ -1,1 +1,3 @@
 Generate a formula card. front asks for the named law or relationship without revealing the answer. latex is the core formula without delimiters: the result the front asks for, not only its setup. meaning explains it briefly, in one or two sentences. variables defines each symbol. conditions states assumptions and scope: at most about 50 words (100 characters in Chinese or Japanese). derivation gives the supporting reasoning, or an empty string when unnecessary: at most about 120 words (250 characters in Chinese or Japanese), formulas included.
+
+Ask for a diagram only when the formula's symbols are parts of a figure (the legs and hypotenuse of the Pythagorean theorem, the radius, angle and arc of s = rθ); a formula that is algebra on numbers gets none.

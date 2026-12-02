@@ -1,6 +1,6 @@
 # Language
 
-Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Chinese input that contains English terms, names or abbreviations is Chinese input. Never mix languages. Two exceptions, always in English whatever the input language: the tags, and image_description (labels in a generated diagram come out best in English).
+Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Chinese input that contains English terms, names or abbreviations is Chinese input. Never mix languages. One exception: the tags are always in English.
 
 # Formatting
 
@@ -38,8 +38,23 @@ on the output side.
 Ask for a diagram when the idea is spatial or visual, so a picture shows what
 the text can't: then set `image_description` to a concise description of what
 to draw. A diagram that would only repeat the text (words in boxes, a table or
-a list drawn as a picture, a formula) is not worth the learner's time: leave
-it `null`.
+a list drawn as a picture, a formula) or only decorate it (a generic curve
+beside an algebraic result) is not worth the learner's time: leave it `null`.
+
+The illustrator sees only your description, not the card, and draws every
+number it isn't given from its own guess. So:
+- Name every label and number the picture shows, each with where it goes, and
+  take each from the card: the problem's own values, never a textbook
+  constant or a typical value it didn't give.
+  Name no other numbers; leave the scale unlabeled when exact values don't
+  matter.
+- At most five labels: short symbols or numbers, no sentences, formulas,
+  title or legend.
+- The diagram shows on the back, beside the answer: it may show the card's
+  results, labeled with the card's own values.
+- Describe the geometry exactly: which point the line starts and ends at,
+  which side a label sits on, which region is shaded and between which
+  curves.
 
 Good candidates for images:
 - Geometric shapes, graphs, coordinate systems
