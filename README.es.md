@@ -52,7 +52,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
 </table>
 
 - **Cuatro modos, una sola idea por tarjeta** — Palabras, expresiones, oraciones y problemas STEM: tarjetas breves, precisas y sin pistas que arruinen la respuesta. Incluso una forma irregular como *went* tiene su propia tarjeta (*go – went – gone*).
-- **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»).
+- **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»). Aprendes inglés, con explicaciones en chino (simplificado o tradicional), japonés o español, o en inglés sencillo (beta, solo tarjetas de palabras y expresiones); los demás idiomas volverán uno a uno cuando sus tarjetas pasen la revisión.
 - **Probado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se verifica sobre salidas reales de Gemini, OpenAI, DeepSeek y Claude (hasta el modelo más económico de cada uno), y cada par de idiomas se activa solo tras pasar la revisión.
 - **Vista previa en vivo, edición directa y temas oscuros** — Voltea anverso/reverso y claro/oscuro antes de guardar, edita cualquier campo al momento o repara LaTeX roto en un clic. Elige entre **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox**: las tarjetas siguen automáticamente el modo nocturno de Anki en escritorio, AnkiDroid y AnkiMobile.
 - **Funciona con tu Anki actual** — Envía las tarjetas directo a Anki Desktop por AnkiConnect sin duplicar colecciones, o usa Anki integrado con sincronización de AnkiWeb en un servidor doméstico o NAS.
@@ -86,7 +86,7 @@ Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca
 
 ### Convierte un problema STEM que fallaste en una tarjeta
 
-Haz una foto a un ejercicio de deberes o examen, cambia **Generar** a **STEM** y arrastra o pega la imagen:
+Haz una foto a un ejercicio de deberes o examen, cambia **Generar** a **STEM** y arrastra o pega la imagen (requiere un modelo principal que acepte imágenes, como el modelo Gemini recomendado):
 
 - **Enunciado autosuficiente y solución paso a paso** — Reescribe el problema con fórmulas MathJax y resalta la pista del enunciado que orienta hacia el método, no solo el álgebra.
 - **Haz una pregunta de seguimiento como a un profesor** — Guarda la tarjeta, escribe algo como *"Enséñame cómo podría llegar yo solo a esta solución"* y pulsa **Reescribir** para crear una tarjeta complementaria sobre cómo deducir la estrategia (**Guardar de nuevo** conserva ambas; **Deshacer** recupera la primera).
@@ -125,7 +125,7 @@ uvx --from ankinote-ai@latest ankinote-web
 Abre **<http://127.0.0.1:8000>** en tu navegador. En el primer arranque, el **Asistente de configuración** te guiará paso a paso:
 
 1. **Proveedor de IA** — Pega una única clave API de Gemini (cubre texto, imágenes y voz), o abre **Avanzado** para OpenAI, Claude, DeepSeek, fal.ai o endpoints personalizados.
-2. **Conexión con Anki** — Abre Anki Desktop con el complemento [AnkiConnect](https://ankiweb.net/shared/info/2055492159); el asistente se conecta automáticamente. *(En un servidor sin Anki Desktop, elige **Anki integrado** e inicia sesión en AnkiWeb.)*
+2. **Conexión con Anki** — Abre Anki Desktop con el complemento [AnkiConnect](https://ankiweb.net/shared/info/2055492159); el asistente se conecta y crea los tipos de nota. *(En un servidor sin Anki Desktop, elige **Anki integrado** e inicia sesión en AnkiWeb.)*
 3. **Idiomas, tema y primera tarjeta** — Elige tus idiomas y paleta de colores, y crea tu primera tarjeta dentro del propio asistente.
 
 Para instalarlo de forma global como comando:

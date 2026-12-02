@@ -52,7 +52,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Paste one API ke
 </table>
 
 - **Four card modes, one thing per card** — Word, Phrase, Sentence, and STEM cards built to stay short, accurate, and spoiler-free. Irregular forms like *went* even get their own card (*go – went – gone*).
-- **Written for your native language** — Confusions and notes target the mistakes speakers of your language actually make (for example, warning Japanese speakers that *claim* doesn't mean クレーム).
+- **Written for your native language** — Confusions and notes target the mistakes speakers of your language actually make (for example, warning Japanese speakers that *claim* doesn't mean クレーム). Learn English, explained in Chinese (Simplified or Traditional), Japanese, or Spanish, or in simple English (beta, word and phrase cards); more target languages return once their cards pass review.
 - **Checked on real cards, not just prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek, and Claude (down to each provider's cheapest model), and language pairs ship only after passing review.
 - **Live preview, inline editing & dark-mode themes** — Flip front/back and Light/Dark before saving, edit any field inline, or fix broken LaTeX in one click. Choose from **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** — cards follow Anki's night mode automatically across desktop, AnkiDroid, and AnkiMobile.
 - **Works with your existing Anki** — Writes straight to Anki Desktop via AnkiConnect with no duplicate collection, or runs built-in Anki with AnkiWeb sync on a home server/NAS.
@@ -86,7 +86,7 @@ Switch **Generate** to **From text** and paste a sentence or paragraph. Tap the 
 
 ### Turn a missed STEM problem into a card
 
-Snap a photo of a homework or exam problem, switch **Generate** to **STEM**, and drop or paste the image:
+Snap a photo of a homework or exam problem, switch **Generate** to **STEM**, and drop or paste the image (this needs a main model that accepts images, such as the recommended Gemini model):
 
 - **Self-contained front, step-by-step back** — Rewrites the problem cleanly with MathJax formulas and highlights the clue that leads to the solution method, not just the algebra.
 - **Ask a tutor-style follow-up** — Save the card, type something like *"How would I come up with this myself?"*, and click **Rewrite** to create a companion card on deriving the strategy (**Save again** keeps both; **Undo** restores the first).
@@ -125,7 +125,7 @@ uvx --from ankinote-ai@latest ankinote-web
 Open **<http://127.0.0.1:8000>** in your browser. On first launch, the **Setup Wizard** guides you through:
 
 1. **AI Provider** — Paste a single Gemini API key (covers text, images, and speech), or expand **Advanced** for OpenAI, Claude, DeepSeek, fal.ai, or custom endpoints.
-2. **Anki Connection** — Open Anki Desktop with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on installed; the wizard connects automatically. *(On a server without Anki Desktop, choose **Built-in Anki** and sign in to AnkiWeb.)*
+2. **Anki Connection** — Open Anki Desktop with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on installed; the wizard connects and sets up the note types. *(On a server without Anki Desktop, choose **Built-in Anki** and sign in to AnkiWeb.)*
 3. **Languages, Theme & First Card** — Pick your languages and color palette, then generate and save your first card inside the wizard.
 
 To install globally as a command:

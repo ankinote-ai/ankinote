@@ -52,7 +52,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 </table>
 
 - **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et exercices STEM : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
-- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »).
+- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais, expliqué en chinois (simplifié ou traditionnel), en japonais ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; d’autres langues reviendront une à une une fois leurs cartes validées.
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek et Claude (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.
 - **Compatible avec votre Anki existant** — Écrit directement dans Anki Desktop via AnkiConnect sans dupliquer votre collection, ou utilise Anki intégré avec synchronisation AnkiWeb sur un serveur domestique ou un NAS.
@@ -86,7 +86,7 @@ Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe 
 
 ### Transformez un exercice STEM raté en carte
 
-Prenez en photo un exercice de devoir ou d’examen, passez **Générer** sur **STEM** et déposez ou collez l’image :
+Prenez en photo un exercice de devoir ou d’examen, passez **Générer** sur **STEM** et déposez ou collez l’image (cela nécessite un modèle principal qui accepte les images, comme le modèle Gemini recommandé) :
 
 - **Énoncé autonome et solution pas à pas** — Réécrit l’exercice avec des formules MathJax et met en évidence l’indice de l’énoncé qui mène à la méthode, pas seulement le calcul.
 - **Posez une question de suivi comme à un prof** — Enregistrez la carte, tapez par exemple *« Apprends-moi à trouver cette solution par moi-même »* puis cliquez sur **Réécrire** pour créer une carte dédiée à la démarche (**Enregistrer à nouveau** garde les deux ; **Annuler** rétablit la première).
@@ -125,7 +125,7 @@ uvx --from ankinote-ai@latest ankinote-web
 Ouvrez **<http://127.0.0.1:8000>** dans votre navigateur. Au premier lancement, l’**Assistant de configuration** vous guide pas à pas :
 
 1. **Fournisseur d’IA** — Collez une seule clé API Gemini (couvre texte, images et voix), ou ouvrez **Avancé** pour OpenAI, Claude, DeepSeek, fal.ai ou un endpoint personnalisé.
-2. **Connexion à Anki** — Ouvrez Anki Desktop avec le greffon [AnkiConnect](https://ankiweb.net/shared/info/2055492159) ; l’assistant se connecte automatiquement. *(Sur un serveur sans Anki Desktop, choisissez **Anki intégré** et connectez-vous à AnkiWeb.)*
+2. **Connexion à Anki** — Ouvrez Anki Desktop avec le greffon [AnkiConnect](https://ankiweb.net/shared/info/2055492159) ; l’assistant se connecte et crée les types de note. *(Sur un serveur sans Anki Desktop, choisissez **Anki intégré** et connectez-vous à AnkiWeb.)*
 3. **Langues, thème et première carte** — Choisissez vos langues et votre palette, puis générez et enregistrez votre première carte dans l’assistant.
 
 Pour l’installer globalement comme commande :
