@@ -9,6 +9,11 @@ description: Recapture the README screenshots and demo GIF in docs/img from the 
 filename, so replacing the files is enough. [`scripts/capture.py`](scripts/capture.py)
 produces every one of them; this file covers what the script can't do.
 
+The capture is routine work for a smaller model. In a session on a larger
+one, get the key file first (step 1 needs the user), then hand the rest to a
+subagent on a smaller model with this file and the targets to redo. It
+checks and copies the images, cleans up, and reports which files changed.
+
 | File | What it shows |
 | --- | --- |
 | `demo-hero.gif` | Generate: type a word, Ctrl+Enter, card front, Back, scroll, Front (960×600) |
