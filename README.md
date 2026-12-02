@@ -44,7 +44,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own A
 - **Checked on Real Cards, Not Just Prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek and Claude, down to each one's cheapest model, and a language pair is offered only once its cards pass. Prompt caching keeps input costs down on OpenAI, DeepSeek and Claude.
 - **Written for Your Native Language** — Confusions and notes target the mistakes speakers of your language actually make: a Japanese speaker learning *claim* is warned it doesn't mean クレーム.
 - **One Thing per Card** — Short, sure cards that don't give the answer away, so each one is worth the reviews it costs. An irregular form like *went* gets its own card (go – went – gone).
-- **Live Preview, Inline Editing & AI Rewrite** — Flip front/back and Light/Dark before saving; edit any field inline, ask AI to rewrite a STEM explanation, or fix broken LaTeX in one click (with undo).
+- **Live Preview, Inline Editing & AI Rewrite** — Flip front/back and Light/Dark before saving; edit any field inline, ask AI to rewrite a STEM card or answer a follow-up question, or fix broken LaTeX in one click (with undo).
 - **Multiple Themes, Dark Mode on Cards** — Choose **Rosé Pine**, **Kanagawa**, **Tokyo Night**, or **Gruvbox**, each in light and dark. Cards switch to dark automatically with your system (via Anki's night mode) on desktop, AnkiDroid and AnkiMobile, and lay out well on any screen; the web app can follow your system too.
 - **CLI & AI Agent Ready** — Use the `ankinote` CLI from your terminal or let agents like Claude Code and Codex turn what you're reading into cards.
 
@@ -187,6 +187,12 @@ Snap a photo of a homework or exam problem, switch **Generate** to **STEM**, and
 - **Your exact problem, self-contained** — Rewrites the problem on the front so it reads cleanly without the image, with the final answer and step-by-step solution on the back.
 - **How to find the method** — Highlights the clue in the problem that points to the solution strategy, not just the algebra.
 - **Check before saving** — Preview renders the math; tweak steps with **Edit fields** or repair broken formulas with **Fix with AI**. *(Requires a main model that accepts images, such as the recommended Gemini model.)*
+- **Ask the follow-up you'd ask a tutor** — Save the card, type something like *"How would I come up with this myself?"* in the rewrite box, and click **Rewrite**: you get a new card on how to find the method yourself. **Save again** keeps both; **Undo** brings the first back.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up.png" width="860" alt="A solution card, the follow-up typed in the rewrite box, and the new card on deriving the method"><br>
+  <sub>One follow-up question turns the solution card into a card on how to think of it</sub>
+</p>
 
 ### Set up your decks for FSRS once
 

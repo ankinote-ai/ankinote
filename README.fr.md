@@ -44,7 +44,7 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur des sorties réelles de Gemini, OpenAI, DeepSeek et Claude, jusqu'au modèle le moins cher de chacun, et une paire de langues n'est proposée qu'une fois ses cartes validées. Le cache de prompts réduit le coût en entrée sur OpenAI, DeepSeek et Claude.
 - **Écrit pour votre langue maternelle** — Les confusions et les notes visent les erreurs que font vraiment les locuteurs de votre langue : un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente ».
 - **Une seule chose par carte** — Des cartes courtes et sûres qui ne dévoilent pas la réponse, pour que chacune vaille les révisions qu'elle coûte. Une forme irrégulière comme *went* a sa propre carte (go – went – gone).
-- **Aperçu en direct, édition directe & réécriture IA** — Retournez recto/verso et basculez clair/sombre avant d'enregistrer ; modifiez chaque champ directement, faites réécrire une explication STEM par l'IA ou réparez le LaTeX cassé en un clic (avec annulation).
+- **Aperçu en direct, édition directe & réécriture IA** — Retournez recto/verso et basculez clair/sombre avant d'enregistrer ; modifiez chaque champ directement, faites réécrire une carte STEM par l'IA ou posez-lui une question de suivi ou réparez le LaTeX cassé en un clic (avec annulation).
 - **Plusieurs thèmes, mode sombre sur les cartes** — Choisissez **Rosé Pine**, **Kanagawa**, **Tokyo Night** ou **Gruvbox**, chacun en clair et en sombre. Les cartes passent en sombre automatiquement selon votre système (via le mode nuit d'Anki) sur ordinateur, AnkiDroid et AnkiMobile, et s'adaptent à tous les écrans ; l'application web peut aussi suivre le système.
 - **Prêt pour la CLI et les agents IA** — Utilisez la CLI `ankinote` depuis le terminal ou laissez Claude Code, Codex ou tout autre agent transformer vos lectures en cartes.
 
@@ -187,6 +187,12 @@ Prenez en photo un exercice de devoir ou d'annale, passez **Générer** sur **ST
 - **Votre exercice exact, autonome** — Réécrit l'énoncé au recto pour qu'il se lise sans l'image, avec la réponse finale et la solution pas à pas au verso.
 - **Comment trouver la méthode** — Met en avant l'indice de l'énoncé qui mène à la stratégie de résolution, pas seulement le calcul.
 - **Vérifiez avant d'enregistrer** — L'aperçu affiche MathJax ; ajustez une étape avec **Modifier les champs** ou réparez les formules avec **Corriger avec l’IA**. *(Nécessite un modèle principal acceptant les images, comme le modèle Gemini recommandé.)*
+- **Posez la question que vous poseriez à un prof** — Enregistrez la carte, tapez dans le champ de réécriture par exemple *« Apprends-moi à trouver cette solution par moi-même »* et cliquez sur **Réécrire** : vous obtenez une nouvelle carte sur la façon de trouver la méthode. **Enregistrer à nouveau** garde les deux ; **Annuler** ramène la première.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up.png" width="860" alt="Une carte de solution, la question tapée dans le champ de réécriture et la nouvelle carte sur la façon de trouver la méthode"><br>
+  <sub>Une seule question de suivi transforme la carte de solution en carte « comment y penser »</sub>
+</p>
 
 ### Régler vos paquets pour FSRS une fois pour toutes
 

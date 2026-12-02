@@ -2,12 +2,13 @@
 
 Run against an isolated server (see ../SKILL.md), with the UI in English:
 
-    uv run --with playwright python capture.py --base http://127.0.0.1:8931 --out OUT [targets...]
+    uv run --with playwright --with pillow python capture.py --base http://127.0.0.1:8931 --out OUT [targets...]
 
-Targets (default: all, in this order): wizard anki themes word stem reading phone gif.
+Targets (default: all, in this order): wizard anki themes word stem reading phone gif follow-up.
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
 other targets need; `word`, `stem` and `gif` each spend one real generation,
-`reading` and `phone` one Sort call each.
+`reading` and `phone` one Sort call each, `follow-up` a generation and a
+rewrite (it also switches the scratch config to explain cards in English).
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
 """
@@ -31,6 +32,11 @@ READING = (
     "I didn't feel like going out last night, so I stayed in and finally got around "
     "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
 )
+FOLLOW_UP_PROBLEM = (
+    "How do you solve the Trapping Rain Water problem with two pointers?"
+)
+# Short enough to show whole in the phone's rewrite input.
+FOLLOW_UP = "How would I come up with this myself?"
 # Words tapped in READING: both words of "going out", as the hint advises; one
 # word of "got around to" and "lost track of", which Sort fills in.
 READING_MARKS = ("going", "out", "around", "lent", "gripping", "track")
@@ -114,6 +120,8 @@ async def themes(browser, base, out):
 
 
 async def showcase(browser, base, out, kind):
+    if kind == "stem":
+        await english_cards(browser, base)
     # Tall viewport so the whole back of the card renders without scrolling.
     pg = await page(browser, base, "/", height=3200)
     await pg.get_by_role(
@@ -194,6 +202,132 @@ async def phone(browser, base, out):
     await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
     await phone_shot(pg, out / "phone-text.png")
     await pg.close()
+
+
+async def english_cards(browser, base):
+    # A config that skipped the wizard's language step explains cards in the
+    # default Chinese; English shots need English section labels.
+    pg = await page(browser, base, "/settings/languages")
+    for name in ("native", "target"):
+        await pg.locator(
+            "label.opt", has=pg.locator(f"input[name={name}][value=English]")
+        ).click()
+        await pg.wait_for_timeout(300)
+    save = pg.get_by_role("button", name="Save", exact=True)
+    if await save.is_enabled():  # disabled when English is already saved
+        await save.click()
+        await pg.wait_for_timeout(1000)
+    await pg.close()
+
+
+# Rosé Pine Dawn "love", around the rewrite input, type and button.
+BOX_JS = """() => {
+  const f = document.querySelector('form.rewrite');
+  const rs = [...f.querySelectorAll('input, select, button')].map(e => e.getBoundingClientRect());
+  const pad = 8, x0 = Math.min(...rs.map(r => r.left)) - pad, y0 = Math.min(...rs.map(r => r.top)) - pad;
+  const x1 = Math.max(...rs.map(r => r.right)) + pad, y1 = Math.max(...rs.map(r => r.bottom)) + pad;
+  const d = document.createElement('div');
+  d.id = 'rewrite-box';
+  Object.assign(d.style, {position: 'fixed', left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px',
+    height: y1 - y0 + 'px', border: '4px solid #b4637a', borderRadius: '12px', boxSizing: 'border-box',
+    pointerEvents: 'none', zIndex: 9999});
+  document.body.appendChild(d);
+}"""
+BUSY_JS = "() => !/Rewriting|Generating/.test(document.body.innerText)"
+
+
+async def follow_up(browser, base, out):
+    # On a phone: the solution card, the follow-up in the rewrite box, the
+    # card it becomes; spends one generation and one rewrite.
+    await english_cards(browser, base)
+    pg = await phone_page(browser, base)
+    await pg.get_by_role("radio", name="STEM", exact=True).first.click()
+    await pg.wait_for_timeout(500)
+    # Auto: a "how do you…" question comes back as a Procedure card.
+    await pg.locator("textarea:visible").first.fill(FOLLOW_UP_PROBLEM)
+    await pg.locator("button.primary[type=submit]:visible").first.click()
+    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(3000)
+    shots = [out / f"follow-up-{i}.png" for i in (1, 2, 3)]
+    await back_shot(pg, shots[0])
+    form = pg.locator("form.rewrite")
+    ask = form.get_by_label("Rewrite with AI")
+    await ask.fill(FOLLOW_UP)
+    await ask.evaluate(
+        "el => { el.setSelectionRange(0, 0); el.scrollLeft = 0; el.blur(); }"
+    )
+    await pg.locator("form.rewrite + .actions").evaluate(
+        "el => el.scrollIntoView({block: 'end'})"
+    )
+    await pg.wait_for_timeout(500)
+    await pg.evaluate(BOX_JS)
+    await work_shot(pg, shots[1])
+    await pg.evaluate("() => document.getElementById('rewrite-box').remove()")
+    await form.locator("button[type=submit]").click()
+    await pg.wait_for_function(f"() => !({BUSY_JS})()", timeout=15_000)
+    await pg.wait_for_function(BUSY_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(3000)
+    await back_shot(pg, shots[2])
+    await pg.close()
+    compose_panels(shots, out / "stem-follow-up.png")
+
+
+async def back_shot(pg: Page, out: Path):
+    # The card's back (question, summary, steps) from its top.
+    await pg.get_by_role("radio", name="Back", exact=True).click()
+    await pg.wait_for_timeout(1500)
+    await pg.locator(".preview").first.evaluate(
+        "el => { el.scrollIntoView({block: 'start'}); window.scrollBy(0, -16); }"
+    )
+    await pg.wait_for_timeout(800)
+    await work_shot(pg, out)
+
+
+async def work_shot(pg: Page, out: Path):
+    # Below the app bar, which stays put above the scrolling work area.
+    top = await pg.locator(".work").evaluate("el => el.getBoundingClientRect().top")
+    vp = pg.viewport_size
+    assert vp
+    clip = {"x": 0, "y": top, "width": vp["width"], "height": vp["height"] - top}
+    await pg.screenshot(path=str(out), clip=clip)
+
+
+def compose_panels(shots: list[Path], dest: Path, width=520, gap=64, height=1700):
+    """Three phone shots side by side, chevrons between, 256 colours.
+
+    The middle shot keeps its bottom (the rewrite box), the others their top.
+    """
+    from PIL import Image, ImageDraw
+
+    panels = []
+    for i, path in enumerate(shots):
+        im = Image.open(path).convert("RGB")
+        top = im.height - height if i == 1 else 0
+        im = im.crop((0, top, im.width, top + height))
+        panels.append(
+            im.resize((width, round(height * width / im.width)), Image.LANCZOS)
+        )
+    h = panels[0].height
+    canvas = Image.new("RGBA", (3 * width + 2 * gap, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    for i, panel in enumerate(panels):
+        mask = Image.new("L", panel.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (0, 0, width - 1, h - 1), radius=18, fill=255
+        )
+        x = i * (width + gap)
+        canvas.paste(panel, (x, 0), mask)
+        draw.rounded_rectangle(
+            (x, 0, x + width - 1, h - 1), radius=18, outline=(206, 202, 205), width=2
+        )
+        if i < 2:
+            cx, cy = x + width + gap // 2, h // 2
+            draw.line(
+                [(cx - 8, cy - 16), (cx + 8, cy), (cx - 8, cy + 16)],
+                fill=(180, 99, 122),
+                width=5,
+            )
+    canvas.quantize(256, method=Image.Quantize.FASTOCTREE).save(dest, optimize=True)
 
 
 async def gif(browser, base, out):
@@ -293,6 +427,7 @@ TARGETS = {
     "reading": reading,
     "phone": phone,
     "gif": gif,
+    "follow-up": follow_up,
 }
 
 

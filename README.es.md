@@ -44,7 +44,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
 - **Revisado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se prueba con resultados reales de Gemini, OpenAI, DeepSeek y Claude, incluido el modelo más barato de cada uno, y un par de idiomas solo se ofrece cuando sus tarjetas pasan la revisión. La caché de prompts abarata la entrada en OpenAI, DeepSeek y Claude.
 - **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma: al aprender *actually*, la tarjeta te avisa de que no significa «actualmente».
 - **Una sola cosa por tarjeta** — Tarjetas breves y precisas que no revelan la respuesta, para que cada una valga los repasos que cuesta. Una forma irregular como *went* tiene su propia tarjeta (go – went – gone).
-- **Vista previa en vivo, edición directa y reescritura con IA** — Voltea anverso/reverso y alterna claro/oscuro antes de guardar; edita campos al vuelo, pide a la IA que reescriba una explicación STEM o corrige LaTeX roto en un clic (con deshacer).
+- **Vista previa en vivo, edición directa y reescritura con IA** — Voltea anverso/reverso y alterna claro/oscuro antes de guardar; edita campos al vuelo, pide a la IA que reescriba una tarjeta STEM o responda una pregunta de seguimiento o corrige LaTeX roto en un clic (con deshacer).
 - **Varios temas y modo oscuro en las tarjetas** — Elige **Rosé Pine**, **Kanagawa**, **Tokyo Night** o **Gruvbox**, cada uno en claro y oscuro. Las tarjetas pasan a oscuro automáticamente según tu sistema (con el modo nocturno de Anki) en escritorio, AnkiDroid y AnkiMobile, y se adaptan a cualquier pantalla; la app web también puede seguir al sistema.
 - **Listo para CLI y agentes de IA** — Usa la CLI `ankinote` desde la terminal o deja que Claude Code, Codex u otros agentes conviertan tus lecturas en tarjetas.
 
@@ -187,6 +187,12 @@ Haz una foto a un problema de deberes o examen, cambia **Generar** a **STEM** y 
 - **Tu problema exacto, autosuficiente** — Redacta el enunciado en el anverso para entenderse sin la imagen, con la respuesta final y la solución paso a paso en el reverso.
 - **Cómo llegar al método** — Señala la pista del enunciado que orienta hacia la estrategia de resolución, no solo el álgebra.
 - **Revisa antes de guardar** — La vista previa muestra MathJax; ajusta pasos con **Editar campos** o repara fórmulas con **Corregir con IA**. *(Requiere un modelo principal que acepte imágenes, como el modelo Gemini recomendado.)*
+- **Pregunta lo que le preguntarías a un profesor** — Guarda la tarjeta, escribe en el cuadro de reescritura algo como *"Enséñame cómo podría llegar yo solo a esta solución"* y pulsa **Reescribir**: obtienes una tarjeta nueva sobre cómo encontrar el método. **Guardar de nuevo** conserva ambas; **Deshacer** recupera la primera.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up.png" width="860" alt="Una tarjeta de solución, la pregunta escrita en el cuadro de reescritura y la nueva tarjeta sobre cómo deducir el método"><br>
+  <sub>Una pregunta de seguimiento convierte la tarjeta de solución en una sobre cómo llegar a ella</sub>
+</p>
 
 ### Configura tus mazos para FSRS una sola vez
 
