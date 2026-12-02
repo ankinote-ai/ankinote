@@ -109,7 +109,7 @@ describe("Generate session", () => {
       defaults: { native_language: "zh-CN", target_language: "en-US", generate_image: true },
       anki_backend: "collection",
       anki_collection_path: "",
-      models: { text: null, image: { provider: "gemini" }, speech: null },
+      models: { text: null, image: { provider: "gemini", enabled: true }, speech: { provider: "gemini", enabled: false } },
     });
     api.generate.mockResolvedValue({ notes: [note("d1")] });
     session.kind = "word";

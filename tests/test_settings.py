@@ -15,6 +15,7 @@ from ankinote.settings import (
     active_profile,
     apply_env,
     default_collection_path,
+    disabled_profile,
     fetch_image_model_ids,
     fetch_model_ids,
     get_image_provider_models,
@@ -629,6 +630,7 @@ def test_no_pictures_by_default_becomes_the_image_route_turned_off(
     assert "Gemini" in settings.image_providers
     saved = json.loads(path.read_text())
     assert saved["active_image_provider"] == ""
+    assert saved["disabled_image_provider"] == "Gemini"
     assert saved["defaults"]["generate_image"] is True
 
 
@@ -647,3 +649,53 @@ def test_pictures_on_by_default_keep_the_image_route(tmp_path, monkeypatch) -> N
     )
 
     assert active_profile(load_settings(), "image") is not None
+
+
+def test_an_off_route_from_before_kept_routes_keeps_its_only_usable_profile(
+    tmp_path, monkeypatch
+) -> None:
+    """Switching off used to leave the profile behind without saying which."""
+    _write_settings(
+        tmp_path,
+        monkeypatch,
+        {
+            **_CURRENT,
+            "image_providers": {
+                "Gemini": {
+                    "vendor": "Gemini",
+                    "model": "gemini/x-image",
+                    "api_key": "k",
+                },
+                "OpenAI": {"vendor": "OpenAI", "model": "dall-e"},
+            },
+            "active_image_provider": "",
+        },
+    )
+
+    settings = load_settings()
+
+    assert active_profile(settings, "image") is None
+    assert disabled_profile(settings, "image") is settings.image_providers["Gemini"]
+
+
+def test_a_route_switched_off_without_keeping_stays_empty(
+    tmp_path, monkeypatch
+) -> None:
+    _write_settings(
+        tmp_path,
+        monkeypatch,
+        {
+            **_CURRENT,
+            "image_providers": {
+                "Gemini": {
+                    "vendor": "Gemini",
+                    "model": "gemini/x-image",
+                    "api_key": "k",
+                }
+            },
+            "active_image_provider": "",
+            "disabled_image_provider": "",
+        },
+    )
+
+    assert disabled_profile(load_settings(), "image") is None

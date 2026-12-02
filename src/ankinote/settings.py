@@ -485,6 +485,11 @@ class Settings:
     # Empty means no speech route; audio falls back to the Google Cloud TTS
     # key in ``api_keys`` until the speech providers are wired in.
     active_speech_provider: str = ""
+    # The profile a switched-off image or speech route keeps, so switching
+    # it back on restores it. Only read while the route's active name is "",
+    # so older releases, which don't know these keys, just see the route off.
+    disabled_image_provider: str = ""
+    disabled_speech_provider: str = ""
     image_size: int = 512
     api_keys: dict[str, str] = field(default_factory=dict)
     defaults: DefaultsConfig = field(default_factory=DefaultsConfig)
@@ -588,7 +593,7 @@ def _settings_from_current_shape(data: dict) -> Settings:
     if "speech_providers" not in data:
         speech_providers, active_speech_provider = _speech_from_google_key(api_keys)
     first_image = next(iter(image_providers), DEFAULT_IMAGE_PROFILE_NAME)
-    return Settings(
+    settings = Settings(
         text_providers=text_providers or _default_text_providers(),
         active_text_provider=_typed(data, "active_text_provider", "")
         or next(iter(text_providers), DEFAULT_TEXT_PROFILE_NAME),
@@ -600,6 +605,8 @@ def _settings_from_current_shape(data: dict) -> Settings:
         else first_image,
         speech_providers=speech_providers,
         active_speech_provider=active_speech_provider,
+        disabled_image_provider=_typed(data, "disabled_image_provider", ""),
+        disabled_speech_provider=_typed(data, "disabled_speech_provider", ""),
         image_size=_typed(data, "image_size", 512),
         api_keys=api_keys,
         defaults=_lenient(DefaultsConfig, data.get("defaults")),
@@ -611,6 +618,19 @@ def _settings_from_current_shape(data: dict) -> Settings:
         card_theme_dark=_palette(data.get("card_theme_dark")),
         deck_root=_deck_root(data),
     )
+    # Before routes remembered what they were switched off from, an off
+    # route kept its profile anyway; one usable profile is clearly it.
+    for route in ("image", "speech"):
+        key = f"disabled_{route}_provider"
+        if key not in data and not active_name(settings, route):
+            usable = [
+                name
+                for name, p in route_profiles(settings, route).items()
+                if p.api_key or p.vendor == CUSTOM_VENDOR
+            ]
+            if len(usable) == 1:
+                setattr(settings, key, usable[0])
+    return settings
 
 
 def _deck_root(data: dict) -> str:
@@ -776,14 +796,41 @@ def route_profiles(settings: Settings, route: Route) -> dict[str, ProviderProfil
     }[route]
 
 
-def active_profile(settings: Settings, route: Route) -> ProviderProfile | None:
-    """The profile ``route`` uses, or ``None`` when the route is off."""
-    name = {
+def active_name(settings: Settings, route: Route) -> str:
+    """The name of the profile ``route`` uses; ``""`` when the route is off."""
+    return {
         "text": settings.active_text_provider,
         "image": settings.active_image_provider,
         "speech": settings.active_speech_provider,
     }[route]
-    return route_profiles(settings, route).get(name)
+
+
+def active_profile(settings: Settings, route: Route) -> ProviderProfile | None:
+    """The profile ``route`` uses, or ``None`` when the route is off."""
+    return route_profiles(settings, route).get(active_name(settings, route))
+
+
+def disabled_name(settings: Settings, route: Route) -> str:
+    """The profile a switched-off route keeps; ``""`` while it's on or keeps none."""
+    if route == "text" or active_name(settings, route):
+        return ""
+    if route == "image":
+        return settings.disabled_image_provider
+    return settings.disabled_speech_provider
+
+
+def disabled_profile(settings: Settings, route: Route) -> ProviderProfile | None:
+    """The profile a switched-off route goes back to when switched on."""
+    name = disabled_name(settings, route)
+    return route_profiles(settings, route).get(name) if name else None
+
+
+def set_disabled_profile(settings: Settings, route: Route, name: str) -> None:
+    """Remember ``name`` for a switched-off image or speech route."""
+    if route == "image":
+        settings.disabled_image_provider = name
+    elif route == "speech":
+        settings.disabled_speech_provider = name
 
 
 def set_active_profile(settings: Settings, route: Route, name: str) -> None:
@@ -835,6 +882,8 @@ def load_settings() -> Settings:
 def _no_pictures_is_image_off(settings: Settings) -> Settings:
     """Read the old "no pictures by default" as the image route turned off."""
     if not settings.defaults.generate_image:
+        if settings.active_image_provider:
+            settings.disabled_image_provider = settings.active_image_provider
         settings.active_image_provider = ""
         settings.defaults.generate_image = True
     return settings
@@ -886,6 +935,8 @@ def save_settings(settings: Settings) -> None:
         "active_image_provider": settings.active_image_provider,
         "speech_providers": profiles("speech_providers", settings.speech_providers),
         "active_speech_provider": settings.active_speech_provider,
+        "disabled_image_provider": settings.disabled_image_provider,
+        "disabled_speech_provider": settings.disabled_speech_provider,
         "image_size": settings.image_size,
         "api_keys": settings.api_keys,
         "defaults": _over(on_disk.get("defaults"), asdict(settings.defaults)),

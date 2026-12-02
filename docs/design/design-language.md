@@ -316,8 +316,10 @@ wide screen and the hint sits beside the button it explains.
    step explains how to get the key, that image generation needs billing
    turned on for the key's project (Gemini's free tier draws no images), and
    that no other APIs or permissions are needed; then the key field and the
-   model each route will use. In that list, pictures and audio on the main
-   key each have a checkbox; a route that is off reads "Off", and one note
+   model each route will use. In that list, pictures and audio each have an
+   on/off switch (also on their editor under "Advanced"): off keeps the
+   provider and model, faded with an "Off" tag, and switching back on
+   restores them; a route never set up reads "Not set up". One note
    under the list recommends pictures and audio ("cards with pictures and
    audio are easier to remember"), adding where to set them up when the
    main provider can't make them. "Test connection" lists text / image / audio,
@@ -328,7 +330,7 @@ wide screen and the hint sits beside the button it explains.
    still needs billing, since listing can't tell. Next stays disabled until
    text works. A collapsed "Use another provider, or choose models" section
    is the per-route editor Settings uses: each route can switch provider
-   (with its own key), model, or be turned off. It offers what 0.x offered
+   (with its own key) and model. It offers what 0.x offered
    plus DeepSeek and the newer speech models: text from Gemini, OpenAI,
    Claude, DeepSeek or any OpenAI-compatible service; images from Gemini,
    OpenAI, FAL.AI or OpenAI-compatible; audio from Gemini, OpenAI or Google

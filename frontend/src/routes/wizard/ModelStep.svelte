@@ -4,6 +4,7 @@
   import RouteEditor from "../../components/RouteEditor.svelte";
   import SaveBar from "../../components/SaveBar.svelte";
   import StepNav from "../../components/StepNav.svelte";
+  import Switch from "../../components/Switch.svelte";
   import { t, type MessageKey } from "../../lib/i18n.svelte";
   import { displayModel } from "../../lib/modelName";
   import { CUSTOM, ModelSetup, OFF } from "../../lib/modelSetup.svelte";
@@ -211,29 +212,28 @@
       <span class="label">{t("model.plan")}</span>
       <ul>
         {#each ROUTES as route (route)}
-          <li>
-            <!-- Pictures and audio on the main key switch here; the rest line up. -->
+          {@const paused = setup.routes[route].provider !== OFF && !setup.routes[route].enabled}
+          <li class:paused>
+            <!-- Pictures and audio switch on and off here, keeping their model; text lines up. -->
             {#if setup.canSwitch(route)}
-              <label class="route">
-                <input
-                  type="checkbox"
-                  checked={setup.sameAsMain(route)}
-                  onchange={(e) => setup.useMain(route, e.currentTarget.checked)}
-                />
+              <Switch checked={setup.isOn(route)} onchange={(on) => setup.setEnabled(route, on)}>
                 {t(`model.route.${route}` as MessageKey)}
-              </label>
+              </Switch>
             {:else}
-              <span class="route"><span class="box"></span>{t(`model.route.${route}` as MessageKey)}</span>
+              <span class="route"><span class="spacer"></span>{t(`model.route.${route}` as MessageKey)}</span>
             {/if}
-            {#if setup.sameAsMain(route)}
-              <span class="model">{displayModel(setup.routes[route].model)}</span>
-            {:else}
-              {@const other = elsewhere(route)}
-              <span class="other">
-                {other.text}
-                {#if other.model}<span class="model">{other.model}</span>{/if}
-              </span>
-            {/if}
+            <span class="target">
+              {#if setup.sameAsMain(route)}
+                <span class="model">{displayModel(setup.routes[route].model)}</span>
+              {:else}
+                {@const other = elsewhere(route)}
+                <span class="other">
+                  {other.text}
+                  {#if other.model}<span class="model">{other.model}</span>{/if}
+                </span>
+              {/if}
+              {#if paused}<span class="tag-off">{t("model.disabled")}</span>{/if}
+            </span>
           </li>
         {/each}
       </ul>
@@ -455,20 +455,36 @@
   .plan .route {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    min-height: 36px;
   }
 
-  .plan label.route {
-    cursor: pointer;
-  }
-
-  .plan .route input,
-  .plan .route .box {
+  /* As wide as a switch, so every part's name lines up. */
+  .plan .spacer {
     flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--accent);
+    width: 32px;
+  }
+
+  .plan .target {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+    min-width: 0;
+  }
+
+  /* Off, but kept: the model stays readable, faded, until switched back on. */
+  .plan .paused .model,
+  .plan .paused .other {
+    opacity: 0.55;
+  }
+
+  .plan .tag-off {
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--muted);
   }
 
   .plan .recommend {

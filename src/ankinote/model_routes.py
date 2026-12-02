@@ -25,9 +25,13 @@ from ankinote.services.model_check import RouteTarget
 from ankinote.settings import (
     ProviderProfile,
     Settings,
+    active_name,
     active_profile,
+    disabled_name,
+    disabled_profile,
     route_profiles,
     set_active_profile,
+    set_disabled_profile,
     unique_name,
 )
 
@@ -50,12 +54,16 @@ class InvalidDraftError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class RouteDraft:
-    """One route as the user set it up. ``api_key=None`` keeps the saved key."""
+    """One route as the user set it up. ``api_key=None`` keeps the saved key.
+
+    ``enabled=False`` saves the route switched off, kept for switching back on.
+    """
 
     provider: str
     model: str
     base_url: str = ""
     api_key: str | None = None
+    enabled: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +76,8 @@ class RouteView:
     base_url: str
     key_hint: str
     follows_preset: bool
+    # False: the route is switched off and this is what it keeps.
+    enabled: bool = True
     # Text route only: whether the model can read a picture.
     vision: str = ""
 
@@ -107,14 +117,20 @@ def vision_support(profile: ProviderProfile) -> Vision:
 
 
 def route_view(settings: Settings, route: Route) -> RouteView | None:
-    profile = active_profile(settings, route)
+    """The route's profile, or the one it keeps while switched off."""
+    profile, name, enabled = (
+        active_profile(settings, route),
+        active_name(settings, route),
+        True,
+    )
+    if profile is None:
+        profile, name, enabled = (
+            disabled_profile(settings, route),
+            disabled_name(settings, route),
+            False,
+        )
     if profile is None:
         return None
-    name = {
-        "text": settings.active_text_provider,
-        "image": settings.active_image_provider,
-        "speech": settings.active_speech_provider,
-    }[route]
     return RouteView(
         profile=name,
         provider=_profile_preset(profile),
@@ -122,6 +138,7 @@ def route_view(settings: Settings, route: Route) -> RouteView | None:
         base_url=profile.base_url,
         key_hint=key_hint(profile.api_key),
         follows_preset=bool(profile.preset),
+        enabled=enabled,
         vision=vision_support(profile) if route == "text" else "",
     )
 
@@ -145,11 +162,18 @@ def _same_endpoint(profile: ProviderProfile, provider: str, base_url: str) -> bo
 
 
 def _saved_key(settings: Settings, provider: str, base_url: str) -> str | None:
-    """A saved key for this provider, from any route's active profile."""
+    """A saved key for this provider, from any route's active or kept profile."""
     for route in ROUTES:
-        profile = active_profile(settings, route)
-        if profile and profile.api_key and _same_endpoint(profile, provider, base_url):
-            return profile.api_key
+        for profile in (
+            active_profile(settings, route),
+            disabled_profile(settings, route),
+        ):
+            if (
+                profile
+                and profile.api_key
+                and _same_endpoint(profile, provider, base_url)
+            ):
+                return profile.api_key
     return None
 
 
@@ -195,13 +219,16 @@ def draft_to_profile(
 def route_targets(
     settings: Settings, drafts: dict[Route, RouteDraft | None]
 ) -> dict[Route, RouteTarget | None]:
-    """Resolve drafts into what :func:`check_routes` needs."""
-    return {
-        route: None
-        if draft is None
-        else RouteTarget(draft.provider, draft_to_profile(settings, route, draft))
-        for route, draft in drafts.items()
-    }
+    """Resolve drafts into what :func:`check_routes` needs.
+
+    A switched-off route is validated like any other, then left unchecked.
+    """
+    targets: dict[Route, RouteTarget | None] = {}
+    for route, draft in drafts.items():
+        profile = None if draft is None else draft_to_profile(settings, route, draft)
+        on = draft is not None and profile is not None and draft.enabled
+        targets[route] = RouteTarget(draft.provider, profile) if on else None
+    return targets
 
 
 def _profile_name(profile: ProviderProfile, provider: str) -> str:
@@ -222,9 +249,11 @@ def apply_drafts(
 
     A profile with the same name and vendor is overwritten (pasting a new
     Gemini key replaces the old Gemini profile); otherwise the name gets a
-    suffix. ``None`` turns a route off; text can't be turned off.
+    suffix. ``None`` turns a route off and forgets it; a draft with
+    ``enabled=False`` turns it off and keeps it. Text can't be turned off.
     """
-    if drafts.get("text", RouteDraft("", "")) is None:
+    text = drafts.get("text", RouteDraft("", ""))
+    if text is None or not text.enabled:
         raise InvalidDraftError("text", "the text route can't be turned off")
     resolved = {
         route: (
@@ -237,15 +266,17 @@ def apply_drafts(
         profiles = route_profiles(settings, route)
         if draft is None or profile is None:
             set_active_profile(settings, route, "")
+            set_disabled_profile(settings, route, "")
         else:
             name = _profile_name(profile, draft.provider)
             existing = profiles.get(name)
             if existing is not None and existing.vendor != profile.vendor:
                 name = unique_name(name, set(profiles))
             profiles[name] = profile
-            set_active_profile(settings, route, name)
-        active = active_profile(settings, route)
+            set_active_profile(settings, route, name if draft.enabled else "")
+            set_disabled_profile(settings, route, "" if draft.enabled else name)
+        kept = (active_profile(settings, route), disabled_profile(settings, route))
         for name in [n for n, p in profiles.items() if _is_unusable(p)]:
-            if profiles[name] is not active:
+            if all(profiles[name] is not p for p in kept):
                 del profiles[name]
     return settings

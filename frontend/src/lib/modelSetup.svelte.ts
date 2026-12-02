@@ -1,8 +1,9 @@
 /**
  * State for "Connect an AI model": the user picks a main provider (Gemini is
- * recommended) whose one key serves every route it can, pictures and audio
- * each switched on or off there; "Advanced" points any route at another
- * provider with its own key. Shared by the wizard and Settings → Models.
+ * recommended) whose one key serves every route it can; "Advanced" points any
+ * route at another provider with its own key. Pictures and audio each have an
+ * on/off switch that keeps their provider and model while off. Shared by the
+ * wizard and Settings → Models.
  */
 import { t } from "./i18n.svelte";
 import {
@@ -21,9 +22,11 @@ export const CUSTOM = "custom";
 export const OFF = "off";
 
 export type RouteState = {
-  /** A provider id, or OFF (image and speech only). */
+  /** A provider id, or OFF: never set up (image and speech only). */
   provider: string;
   model: string;
+  /** Switched off, keeping provider and model (image and speech only). */
+  enabled: boolean;
   /** Only used when this route's provider differs from the main one. */
   apiKey: string;
   baseUrl: string;
@@ -34,7 +37,7 @@ export type RouteState = {
 };
 
 function emptyRoute(): RouteState {
-  return { provider: OFF, model: "", apiKey: "", baseUrl: "", options: [], optionsLoading: false, optionsFailed: false };
+  return { provider: OFF, model: "", enabled: true, apiKey: "", baseUrl: "", options: [], optionsLoading: false, optionsFailed: false };
 }
 
 export class ModelSetup {
@@ -124,11 +127,22 @@ export class ModelSetup {
     return this.routes[route].provider === this.main;
   }
 
+  /** Whether the route makes anything: set up and switched on. */
+  isOn(route: Route): boolean {
+    const r = this.routes[route];
+    return r.provider !== OFF && r.enabled;
+  }
+
   /** Whether this route can be tested and saved as it stands. */
   routeReady(route: Route): boolean {
+    if (!this.isOn(route)) return route !== "text";
+    return this.routeComplete(route);
+  }
+
+  /** Whether the route has a model, a key and (custom) an address. */
+  private routeComplete(route: Route): boolean {
     const r = this.routes[route];
-    if (r.provider === OFF) return route !== "text";
-    if (!r.model.trim()) return false;
+    if (r.provider === OFF || !r.model.trim()) return false;
     if (r.provider === CUSTOM) return r.baseUrl.trim() !== "";
     const key = this.sameAsMain(route) ? this.apiKey : r.apiKey;
     return key.trim() !== "" || this.savedKeyHint(r.provider) !== "";
@@ -176,6 +190,7 @@ export class ModelSetup {
                 ...emptyRoute(),
                 provider: view.provider,
                 model: view.model,
+                enabled: view.enabled,
                 baseUrl: view.provider === CUSTOM ? view.base_url : "",
               }
             : emptyRoute();
@@ -185,28 +200,35 @@ export class ModelSetup {
     const provider = this.provider(id);
     for (const route of ROUTES) {
       const model = provider?.models[route];
-      if (model) this.routes[route] = { ...emptyRoute(), provider: id, model };
+      // A switched-off route stays off on the new provider.
+      const enabled = route === "text" || this.routes[route].enabled;
+      if (model) this.routes[route] = { ...emptyRoute(), provider: id, model, enabled };
       else if (id === CUSTOM && route === "text") this.routes[route] = { ...emptyRoute(), provider: id };
-      else this.routes[route] = emptyRoute();
+      else this.routes[route] = { ...emptyRoute(), enabled };
     }
   }
 
-  /** Point one route at another provider, using its recommended model. */
+  /** Point one route at another provider, using its recommended model; on or off stays as it was. */
   setRouteProvider(route: Route, id: string) {
     const model = id === OFF ? "" : (this.provider(id)?.models[route] ?? "");
-    this.routes[route] = { ...emptyRoute(), provider: id, model };
+    const enabled = this.routes[route].enabled;
+    this.routes[route] = { ...emptyRoute(), provider: id, model, enabled };
     void this.loadOptions(route);
   }
 
-  /** Whether the plan offers to switch `route` on or off on the main key. */
+  /** Whether `route` has an on/off switch: it's set up, or the main key can make it. */
   canSwitch(route: Route): boolean {
-    const r = this.routes[route];
-    return route !== "text" && Boolean(this.mainProvider?.models[route]) && (r.provider === OFF || this.sameAsMain(route));
+    if (route === "text") return false;
+    return this.routes[route].provider !== OFF || Boolean(this.mainProvider?.models[route]);
   }
 
-  /** Make `route` with the main key, at its recommended model, or turn it off. */
-  useMain(route: Route, on: boolean) {
-    this.setRouteProvider(route, on ? this.main : OFF);
+  /**
+   * Switch `route` on or off. Off keeps its provider and model; on, a route
+   * never set up starts on the main key at its recommended model.
+   */
+  setEnabled(route: Route, on: boolean) {
+    if (on && this.routes[route].provider === OFF) this.setRouteProvider(route, this.main);
+    this.routes[route].enabled = on;
   }
 
   recommended(route: Route): string {
@@ -222,14 +244,21 @@ export class ModelSetup {
       model: r.model.trim(),
       base_url: r.provider === CUSTOM ? r.baseUrl.trim() : "",
       api_key: key.trim() || null,
+      enabled: r.enabled,
     };
+  }
+
+  /** A switched-off route is kept only when it could be switched back on as it is. */
+  private mediaIn(route: Route): RouteIn | null {
+    if (!this.routes[route].enabled && !this.routeComplete(route)) return null;
+    return this.routeIn(route);
   }
 
   private buildPayload(): RoutesIn {
     return {
-      text: this.routeIn("text") ?? { provider: this.main, model: "", base_url: "", api_key: null },
-      image: this.routeIn("image"),
-      speech: this.routeIn("speech"),
+      text: this.routeIn("text") ?? { provider: this.main, model: "", base_url: "", api_key: null, enabled: true },
+      image: this.mediaIn("image"),
+      speech: this.mediaIn("speech"),
     };
   }
 

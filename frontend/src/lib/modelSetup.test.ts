@@ -34,6 +34,7 @@ const view = (over: Partial<RouteView>): RouteView => ({
   base_url: "",
   key_hint: "",
   follows_preset: false,
+  enabled: true,
   vision: "",
   ...over,
 });
@@ -102,21 +103,71 @@ describe("ModelSetup.select", () => {
   });
 });
 
-describe("ModelSetup.useMain", () => {
+describe("ModelSetup.setEnabled", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("turns pictures off and back on with the main key, as a plan choice", async () => {
+  it("switches pictures off keeping the model, and back on", async () => {
     const setup = await loaded(settings({ text: null, image: null, speech: null }));
     setup.select("gemini");
+    setup.apiKey = "AIza-key";
+    setup.routes.image.model = "gemini-image-pro";
 
-    setup.useMain("image", false);
+    setup.setEnabled("image", false);
 
-    expect(setup.routes.image.provider).toBe(OFF);
+    expect(setup.isOn("image")).toBe(false);
+    expect(setup.routes.image).toMatchObject({ provider: "gemini", model: "gemini-image-pro" });
+    expect(setup.payload.image).toMatchObject({ provider: "gemini", model: "gemini-image-pro", enabled: false });
+
+    setup.setEnabled("image", true);
+
+    expect(setup.payload.image).toMatchObject({ model: "gemini-image-pro", enabled: true });
+  });
+
+  it("starts a route never set up on the main key", async () => {
+    const setup = await loaded(customSaved);
+    setup.select("gemini");
+    setup.routes.speech = { ...setup.routes.speech, provider: OFF, model: "" };
+    expect(setup.canSwitch("speech")).toBe(true);
+
+    setup.setEnabled("speech", true);
+
+    expect(setup.routes.speech).toMatchObject({ provider: "gemini", model: "gemini-tts", enabled: true });
+  });
+
+  it("brings back a saved switched-off route as off, with its model", async () => {
+    const setup = await loaded(
+      settings({
+        text: view({ model: "gemini-text", key_hint: "…k1" }),
+        image: view({ model: "gemini-image", key_hint: "…k1", enabled: false }),
+        speech: null,
+      }),
+    );
+
+    expect(setup.routes.image).toMatchObject({ provider: "gemini", model: "gemini-image", enabled: false });
+    expect(setup.ready).toBe(true);
+    expect(setup.unchangedSave).toBe(true);
+  });
+
+  it("forgets a switched-off route that couldn't be switched back on", async () => {
+    const setup = await loaded(settings({ text: null, image: null, speech: null }));
+    setup.select("gemini");
+    setup.apiKey = "AIza-key";
+    setup.routes.image.model = "";
+
+    setup.setEnabled("image", false);
+
+    expect(setup.ready).toBe(true);
     expect(setup.payload.image).toBeNull();
-    expect(setup.customized).toBe(false);
+  });
 
-    setup.useMain("image", true);
+  it("keeps a switched-off route off on another main provider", async () => {
+    const setup = await loaded(settings({ text: null, image: null, speech: null }));
+    setup.select("deepseek");
+    setup.setEnabled("image", false);
 
-    expect(setup.routes.image).toMatchObject({ provider: "gemini", model: "gemini-image" });
+    setup.select("gemini");
+
+    expect(setup.isOn("image")).toBe(false);
+    expect(setup.routes.image.model).toBe("gemini-image");
   });
 });

@@ -316,6 +316,64 @@ def test_image_route_turned_off_stays_off_after_reload(client: TestClient) -> No
     assert client.get("/api/settings").json()["models"]["image"] is None
 
 
+def _deepseek_text_gemini_image(
+    image_key: str | None = "AIza-img-5678", enabled: bool = True
+) -> dict:
+    return {
+        "text": {"provider": "deepseek", "model": "deepseek-flash", "api_key": "sk-ds"},
+        "image": {
+            "provider": "gemini",
+            "model": "gemini/gemini-3.8-flash",
+            "api_key": image_key,
+            "enabled": enabled,
+        },
+        "speech": None,
+    }
+
+
+def test_switched_off_route_keeps_its_model(client: TestClient) -> None:
+    client.put("/api/models", json=_deepseek_text_gemini_image())
+
+    body = client.put(
+        "/api/models", json=_deepseek_text_gemini_image(image_key=None, enabled=False)
+    ).json()
+
+    image = body["models"]["image"]
+    assert image["enabled"] is False
+    assert image["model"] == "gemini/gemini-3.8-flash"
+    assert image["key_hint"] == "…5678"
+    assert client.get("/api/settings").json()["models"]["image"] == image
+    # Older releases read the route as off.
+    assert load_settings().active_image_provider == ""
+
+
+def test_switched_off_route_goes_back_on_with_its_saved_key(
+    client: TestClient,
+) -> None:
+    client.put("/api/models", json=_deepseek_text_gemini_image())
+    client.put(
+        "/api/models", json=_deepseek_text_gemini_image(image_key=None, enabled=False)
+    )
+
+    response = client.put(
+        "/api/models", json=_deepseek_text_gemini_image(image_key=None)
+    )
+
+    assert response.status_code == 200
+    assert response.json()["models"]["image"]["enabled"] is True
+    assert load_settings().image_providers["Gemini"].api_key == "AIza-img-5678"
+
+
+def test_text_route_cant_be_switched_off(client: TestClient) -> None:
+    routes = _gemini_routes()
+    routes["text"]["enabled"] = False
+
+    response = client.put("/api/models", json=routes)
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["route"] == "text"
+
+
 def test_route_from_a_text_only_provider_is_rejected(client: TestClient) -> None:
     routes = {
         "text": {"provider": "deepseek", "model": "deepseek-flash", "api_key": "sk"},
@@ -499,6 +557,19 @@ def test_connection_check_uses_the_pasted_key(
     # In the URL the key would end up in proxy and HTTP client logs.
     assert "key" not in listed.url.params
     assert listed.headers["x-goog-api-key"] == "AIza-test-key-1234"
+
+
+def test_switched_off_routes_are_reported_off_not_checked(
+    client: TestClient, provider: dict[str, Any]
+) -> None:
+    routes = _gemini_routes()
+    routes["image"]["enabled"] = False
+
+    body = client.post("/api/models/test", json=routes).json()
+
+    assert body["text"]["status"] == "ok"
+    assert body["image"]["status"] == "off"
+    assert body["speech"]["status"] == "ok"
 
 
 def test_off_routes_are_reported_off(

@@ -3,6 +3,7 @@
   import { t, type MessageKey } from "../lib/i18n.svelte";
   import { displayModel } from "../lib/modelName";
   import { CUSTOM, OFF, type ModelSetup } from "../lib/modelSetup.svelte";
+  import Switch from "./Switch.svelte";
 
   let { setup, route }: { setup: ModelSetup; route: Route } = $props();
 
@@ -50,7 +51,15 @@
 <svelte:window onclick={closeOutside} onkeydown={(e) => e.key === "Escape" && (menuOpen = false)} />
 
 <fieldset class="route">
-  <legend>{t(`model.route.${route}` as MessageKey)}</legend>
+  <legend>
+    {#if setup.canSwitch(route)}
+      <Switch checked={setup.isOn(route)} onchange={(on) => setup.setEnabled(route, on)}>
+        {t(`model.route.${route}` as MessageKey)}
+      </Switch>
+    {:else}
+      {t(`model.route.${route}` as MessageKey)}
+    {/if}
+  </legend>
 
   <div class="row">
     <label class="field provider">
@@ -60,10 +69,11 @@
         value={r.provider}
         onchange={(e) => setup.setRouteProvider(route, e.currentTarget.value)}
       >
+        <!-- Off is the switch above; this only says nothing is set up yet. -->
+        {#if r.provider === OFF}<option value={OFF} disabled>{t("model.off")}</option>{/if}
         {#each choices as p (p.id)}
           <option value={p.id}>{setup.label(p.id)}</option>
         {/each}
-        {#if route !== "text"}<option value={OFF}>{t("model.off")}</option>{/if}
       </select>
     </label>
 

@@ -321,8 +321,8 @@ class Session {
     this.#restored = true;
     try {
       const settings = await api.settings();
-      this.imageAvailable = settings.models.image !== null;
-      this.audioAvailable = settings.models.speech !== null;
+      this.imageAvailable = settings.models.image?.enabled ?? false;
+      this.audioAvailable = settings.models.speech?.enabled ?? false;
       this.vision = settings.models.text?.vision || "unknown";
     } catch {
       // Keep what was known; a failed request shows on the row.

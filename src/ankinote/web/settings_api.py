@@ -42,9 +42,14 @@ class RouteIn(BaseModel):
     api_key: str | None = Field(
         default=None, description="Omit to keep the saved key for this provider."
     )
+    enabled: bool = Field(
+        default=True, description="False: switched off, kept for switching back on."
+    )
 
     def draft(self) -> RouteDraft:
-        return RouteDraft(self.provider, self.model, self.base_url, self.api_key)
+        return RouteDraft(
+            self.provider, self.model, self.base_url, self.api_key, self.enabled
+        )
 
 
 class RoutesIn(BaseModel):

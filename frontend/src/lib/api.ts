@@ -37,6 +37,8 @@ export type RouteView = {
   base_url: string;
   key_hint: string;
   follows_preset: boolean;
+  /** False: the route is switched off and this is what it keeps. */
+  enabled: boolean;
   /** Text route: can the model read a picture? "unknown" is allowed to try. */
   vision: "" | "yes" | "no" | "unknown";
 };
@@ -51,7 +53,14 @@ export type Settings = {
 };
 
 /** One route as sent to the server. `api_key: null` keeps the saved key. */
-export type RouteIn = { provider: string; model: string; base_url: string; api_key: string | null };
+export type RouteIn = {
+  provider: string;
+  model: string;
+  base_url: string;
+  api_key: string | null;
+  /** False: switched off, kept for switching back on. */
+  enabled?: boolean;
+};
 export type RoutesIn = { text: RouteIn; image: RouteIn | null; speech: RouteIn | null };
 
 export type FailureCode =

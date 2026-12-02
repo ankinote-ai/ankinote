@@ -2,7 +2,7 @@
   import { ROUTES, type Route, type RouteCheck } from "../lib/api";
   import { t, type MessageKey } from "../lib/i18n.svelte";
   import { displayModel } from "../lib/modelName";
-  import type { ModelSetup } from "../lib/modelSetup.svelte";
+  import { OFF, type ModelSetup } from "../lib/modelSetup.svelte";
 
   /** `settings`: already on Settings → Models, so "change it later there" is left out. */
   let { setup, results, settings = false }: {
@@ -13,7 +13,9 @@
 
   const GLYPH = { ok: "✓", failed: "✗", unverified: "?", off: "–" } as const;
 
-  function statusLabel(check: RouteCheck): string {
+  function statusLabel(route: Route, check: RouteCheck): string {
+    // Switched off but kept reads apart from never set up.
+    if (check.status === "off" && setup.routes[route].provider !== OFF) return t("model.disabled");
     if (check.status === "ok") return t(`model.status.${check.checked || "generated"}` as MessageKey);
     return t(`model.status.${check.status}` as MessageKey);
   }
@@ -35,8 +37,6 @@
     return !!prev && results[prev].code !== "" && results[prev].code === results[here].code
       && setup.routes[prev].provider === setup.routes[here].provider && results[here].code !== "model_not_found";
   }
-
-  const anyListed = $derived(ROUTES.some((r) => results[r].checked === "listed"));
 </script>
 
 <ul class="results" aria-live="polite">
@@ -45,14 +45,13 @@
     {@const text = repeated(i) ? "" : message(route, check)}
     <li class={check.status}>
       <span class="route">{t(`model.route.${route}` as MessageKey)}</span>
-      <span class="status"><span aria-hidden="true">{GLYPH[check.status]}</span> {statusLabel(check)}</span>
+      <span class="status"><span aria-hidden="true">{GLYPH[check.status]}</span> {statusLabel(route, check)}</span>
       <span class="model">{displayModel(check.model)}</span>
       {#if text}<p class="msg">{text}</p>{/if}
       {#if check.detail && !repeated(i)}<p class="detail">{check.detail}</p>{/if}
     </li>
   {/each}
 </ul>
-{#if anyListed}<p class="note">{t("model.listedNote")}</p>{/if}
 {#if !settings}<p class="note">{t("model.changeLater")}</p>{/if}
 
 <style>
