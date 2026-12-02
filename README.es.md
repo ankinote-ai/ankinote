@@ -68,6 +68,11 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Usa tu propia clave
 </table>
 
 <p align="center">
+  <img src="docs/img/stem-diagrams.png" width="860" alt="Seis diagramas STEM: un tiro horizontal, la altura de un triángulo rectángulo, la cuerda de una función convexa, la regla 68-95-99,7, un árbol binario de búsqueda e interés simple frente a compuesto en chino"><br>
+  <sub>Diagramas STEM dibujados con los valores de cada tarjeta por <code>gemini-3.1-flash-lite-image</code>, el modelo de imagen económico que configura una clave de Gemini: física, geometría, cálculo, estadística, estructuras de datos y finanzas (las etiquetas siguen el idioma de la tarjeta)</sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
     <img src="docs/img/themes-light.png" width="860" alt="Cuatro paletas de tarjetas: Kanagawa, Tokyo Night, Gruvbox y Rosé Pine, en claro y oscuro">

@@ -68,6 +68,11 @@
 </table>
 
 <p align="center">
+  <img src="docs/img/stem-diagrams.png" width="860" alt="六张 STEM 配图：平抛运动、直角三角形的高、凸函数的弦、68-95-99.7 法则、二叉搜索树、单利与复利"><br>
+  <sub>STEM 配图：按每张卡自己的数值绘制，由 Gemini Key 默认的低价图像模型 <code>gemini-3.1-flash-lite-image</code> 生成。物理、几何、微积分、统计、数据结构、金融；图上标签跟随卡片语言</sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
     <img src="docs/img/themes-light.png" width="860" alt="四套卡片配色：Kanagawa、Tokyo Night、Gruvbox 与 Rosé Pine，含浅色与深色">

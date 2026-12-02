@@ -16,6 +16,7 @@ produces every one of them; this file covers what the script can't do.
 | `from-text.png` | Generate → From text: marked words and the sorted list beside them (1440×860) |
 | `phone-text.png` | Generate on a phone (390×844 @3×): From text with its list, one screen from the top of the preview |
 | `device-word-night.png`, `device-stem.png` | Not captured: the user's AnkiMobile screenshots (status bar and answer buttons cropped, 780 px wide; full colour for the word card's picture, 256 colours for STEM) |
+| `stem-diagrams.png` | Not captured: six diagrams from a card-text-check diagram run (`render_diagrams.py`, the default `gemini-3.1-flash-lite-image`), one subject each, laid out 3×2 on white (1600×606). Redraw only after a diagram prompt change, and keep the model named in the six captions current |
 | `themes-light.png`, `themes-dark.png` | Settings → Appearance, the Palette fieldset |
 | `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1000; step 2 with Anki Desktop found, not yet connected |
 

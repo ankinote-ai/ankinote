@@ -68,6 +68,11 @@
 </table>
 
 <p align="center">
+  <img src="docs/img/stem-diagrams.png" width="860" alt="6 つの STEM の図：水平投射、直角三角形の高さ、凸関数の弦、68-95-99.7 則、二分探索木、単利と複利（中国語）"><br>
+  <sub>STEM の図：各カードの数値どおりに描画。Gemini API キーで既定になる低価格の画像モデル <code>gemini-3.1-flash-lite-image</code> で生成。物理・幾何・微積分・統計・データ構造・金融。図のラベルはカードの言語に合わせます</sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
     <img src="docs/img/themes-light.png" width="860" alt="4 つのカード配色：Kanagawa、Tokyo Night、Gruvbox、Rosé Pine（ライト／ダーク）">

@@ -68,6 +68,11 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Bring your own A
 </table>
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="Six STEM diagrams: a projectile, a right triangle's altitude, a convex function's chord, the 68-95-99.7 rule, a binary search tree, and simple vs compound interest in Chinese"><br>
+  <sub>STEM diagrams drawn from each card's own values by <code>gemini-3.1-flash-lite-image</code>, the low-cost image model a Gemini key sets up: physics, geometry, calculus, statistics, data structures, finance (labels follow the card's language)</sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/themes-dark.png">
     <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/themes-light.png" width="860" alt="Four card palettes: Kanagawa, Tokyo Night, Gruvbox and Rosé Pine, in light and dark">

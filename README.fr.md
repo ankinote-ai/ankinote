@@ -68,6 +68,11 @@ Fini la mise en forme manuelle et les copier-coller entre ChatGPT et Anki. Utili
 </table>
 
 <p align="center">
+  <img src="docs/img/stem-diagrams.png" width="860" alt="Six schémas STEM : un tir horizontal, la hauteur d'un triangle rectangle, la corde d'une fonction convexe, la règle 68-95-99,7, un arbre binaire de recherche, et intérêts simples et composés en chinois"><br>
+  <sub>Schémas STEM tracés avec les valeurs de chaque carte par <code>gemini-3.1-flash-lite-image</code>, le modèle d'image économique qu'installe une clé Gemini : physique, géométrie, analyse, statistiques, structures de données et finance (les étiquettes suivent la langue de la carte)</sub>
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
     <img src="docs/img/themes-light.png" width="860" alt="Quatre palettes de cartes : Kanagawa, Tokyo Night, Gruvbox et Rosé Pine, en clair et en sombre">
