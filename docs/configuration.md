@@ -1,0 +1,56 @@
+# Configuration, Providers & Languages
+
+All API keys and app settings stay on your machine in `~/.config/ankinote/settings.json` (respecting `XDG_CONFIG_HOME`). Both the Web UI and the `ankinote` CLI share this file.
+
+## AI Providers
+
+| Capability | Built-in Presets & Compatibility |
+| --- | --- |
+| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, or any OpenAI-compatible endpoint (via `litellm`) |
+| **Image Generation** | Gemini, OpenAI (`gpt-image`), fal.ai |
+| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+
+- **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/STEM diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
+- **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, and Claude, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
+- **Media behavior:** When an image or speech provider is configured, every eligible card receives media automatically. To disable images or audio, turn them off once in **Settings → Models**.
+
+### Google Cloud TTS
+
+Google Cloud TTS requires its own Google Cloud API key restricted to the **Cloud Text-to-Speech API**, with billing enabled on the project (even when staying within Google's free monthly allowance). A Google AI Studio key only covers the Gemini API and will not work for Google Cloud TTS.
+
+The Setup Wizard lists the step-by-step instructions under *Set up each kind of content separately*.
+
+## Supported Languages & Accents
+
+AnkiNote only offers language pairs whose word, phrase, and sentence cards have passed real-model card checks:
+
+- **Target language:** English (American English)
+- **Explanation (native) languages:** Chinese (Simplified), Chinese (Traditional), Japanese, Spanish, and simple English (beta, word and phrase cards only)
+
+Additional target languages will return one at a time once their cards pass review.
+
+- **Pronunciation accents:** English cards teach American English. Google Cloud TTS and OpenAI TTS speak American English; Gemini TTS chooses its own accent.
+
+## System Requirements
+
+- **Linux:** `glibc >= 2.35` (Ubuntu 22.04+, Debian 12+, or equivalent)
+- **macOS:** macOS 12+
+- **Windows:** Supported
+- **Python (when installing without Docker):** Managed automatically by [uv](https://docs.astral.sh/uv/getting-started/installation/) (`Python 3.14+` for development)
+
+## Environment Variables
+
+Most settings are managed through the Setup Wizard, **Settings** in the Web UI, or the interactive `ankinote` terminal menu. The environment variables below are optional overrides for headless deployments, reverse proxies, and CLI scripting.
+
+| Variable | Description |
+| --- | --- |
+| `ANKI_BACKEND` | Override the Anki backend (`ankiconnect` or `collection`). |
+| `ANKI_CONNECT_URL` | AnkiConnect endpoint URL (default: `http://localhost:8765`). |
+| `ANKI_COLLECTION_PATH` | Path to the built-in `collection.anki2` when using the `collection` backend. |
+| `ANKIWEB_USERNAME` | AnkiWeb account email for the built-in `collection` backend. |
+| `ANKIWEB_PASSWORD` | AnkiWeb password for the built-in `collection` backend (never written to disk). |
+| `ANKINOTE_ALLOWED_HOSTS` | Comma-separated hostnames allowed to access the web app beyond `localhost` and IP addresses (needed behind a reverse proxy or Tailscale MagicDNS; see [Docker Deployment Guide](../deploy/README.md#before-you-open-it-to-other-devices)). |
+| `ANKINOTE_UPDATE_CHECK` | Set to `0` to disable automatic PyPI update checks (by default, AnkiNote checks at startup and once a day and shows the upgrade command under **Settings → About**). |
+| `ANKINOTE_API_DOCS` | Set to `1` to expose FastAPI interactive docs at `/api/docs`. |
+
+For CLI-only provider key environment variables (such as `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`, `FAL_AI_API_KEY`, `GOOGLE_TTS_KEY`), see the [CLI Usage Guide](cli-usage.md#configuration).

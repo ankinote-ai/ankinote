@@ -2,13 +2,13 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/mark-dark.svg">
-    <img src="docs/brand/mark-light.svg" width="96" alt="AnkiNote logo">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/brand/mark-dark.svg">
+    <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/brand/mark-light.svg" width="96" alt="AnkiNote logo">
   </picture>
 </p>
 
 <p align="center">
-  <strong>単語・フレーズ・例文・理系（STEM）問題を、数秒で完成度の高い Anki カードに。</strong>
+  <strong>単語・例文・STEM 問題を、数秒で復習できる美しい Anki カードに。</strong>
 </p>
 
 <p align="center">
@@ -25,245 +25,194 @@
 ---
 
 <p align="center">
-  <img src="docs/img/demo-hero.gif" width="860" alt="AnkiNote のデモ：単語を入力し、カードを生成して、裏面へ">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="AnkiNote デモ：単語を入力し、カードを生成して裏面を確認">
 </p>
 
-**すべてのカードを、かける時間に見合うものに。** 作るのは数秒、そして一枚一枚がそれにかかる復習に見合う内容です。**AnkiNote** は、単語・フレーズ・例文・STEM（数学・理科・プログラミング）問題を入力するだけで、解説・例文・語呂合わせ（記憶フック）・AI イラスト・自然な音声を備えた完成品カードを自動生成し、そのまま Anki に保存できる AI カードスタジオです。
+**すべてのカードを、かける時間に見合う一枚に。** 作るのは数秒、そして復習する価値のあるカードだけを残します。**AnkiNote** は自分の API キーで動かせる AI Anki カードスタジオです。単語・フレーズ・例文・STEM 問題を入力するだけで、解説・自然な例文・記憶のフック・イラスト・音声つきのカードを生成し、そのまま Anki に保存します。
 
-手作業のレイアウト調整も、ChatGPT と Anki の間のコピペも不要。自分の API キーでどこでも動かせ、スマホ・タブレット・PC からすぐに復習できます。
-
----
-
-## ✨ AnkiNote の特長
-
-- **いつもの Anki とそのまま連携** — デスクトップでは AnkiConnect 経由でいつもの Anki に直接保存（二重コレクション不要）。自宅サーバーや NAS では内蔵 Anki で AnkiWeb と同期し、スマホからもカードを追加できます。
-- **API キー 1 つで簡単セットアップ** — 5 ステップウィザードに Gemini API キーを貼るだけでテキスト・画像・音声を一括設定。好みのプロバイダーを組み合わせることもできます。
-- **4 つのカードモード：単語・フレーズ・例文・STEM**
-  - **語学学習**：意味・自然な例文・記憶のヒント・AI イラスト・TTS 音声を作成。現在は**英語**の学習に対応し、中国語（簡体字／繁体字）・日本語・スペイン語で解説します。英語をやさしい英語で学ぶこともできます（Beta、単語・フレーズカード）。ほかの言語は、カードの検証が済んだものから順に戻していきます。
-  - **STEM 問題演習**：問題文の入力、または**問題の写真・スクショをドロップ**するだけで、MathJax 数式と図解付きのステップ解説カードを生成。
-- **実際のカードで検証済み** — すべてのカード種類を、Gemini・OpenAI・DeepSeek・Claude（各社で最も安いモデルを含む）が実際に作ったカードで検証し、合格した言語ペアだけを提供しています。OpenAI・DeepSeek・Claude ではプロンプトキャッシュで入力コストを抑えます。
-- **あなたの母語に合わせて** — 紛らわしい語や注記は、その母語の話者が実際にしがちな間違いに絞ります。たとえば *claim* を学ぶ日本語話者には「クレーム」の意味ではないと伝えます。
-- **1 枚に覚えることは 1 つ** — 短く確かで、答えを先に明かさないカード。1 枚 1 枚が、かかる復習時間に見合います。*went* のような不規則変化形は専用のカードになります（go – went – gone）。
-- **リアルタイムプレビュー・直接編集・AI リライト** — 保存前に表裏反転やライト／ダークを確認。各フィールドの直接編集、STEM カードの AI リライトや追加の質問、壊れた LaTeX のワンクリック修復（元に戻す対応）が可能。
-- **選べる複数テーマ、カードはダークモード対応** — **Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** の 4 パレットから選べ、どれもライト／ダーク両対応。カードはシステム設定（Anki のナイトモード）に合わせて自動でダークに切り替わり、デスクトップ・AnkiDroid・AnkiMobile のどの画面サイズにも最適化。Web アプリもシステム設定に追従できます。
-- **CLI ＆ AI エージェント対応** — `ankinote` CLI でターミナルから直接カード作成。Claude Code や Codex などのエージェントにも任せられます。
+手作業の整形も、ChatGPT と Anki のあいだのコピペも不要。API キーをひとつ貼れば、PC でも自宅サーバーでも動き、スマホ・タブレット・デスクトップですぐ復習できます。
 
 ---
 
-## 📸 カード ＆ 画面イメージ
+## ✨ できあがるカードと特長
 
 <table>
   <tr>
-    <td width="50%" valign="top" align="center"><img src="docs/img/showcase-word.png" alt="語学カード：定義・イラスト・例文"><br><sub>語学カード：定義・イラスト・例文</sub></td>
-    <td width="50%" valign="top" align="center"><img src="docs/img/showcase-stem.png" alt="STEM カード：数式とステップごとの解説"><br><sub>STEM カード：数式とステップごとの解説</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-word.png" alt="語学カード：定義・イラスト・例文"><br><sub>語学カード：定義・イラスト・例文</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-stem.png" alt="STEM カード：数式と段階的な解説"><br><sub>STEM カード：数式と段階的な解説</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
     <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="AnkiMobile で見る単語カード"><br><sub>AnkiMobile で見る単語カード</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="スマホで「文章から」"><br><sub>スマホで「文章から」</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="スマホでの「文章から」"><br><sub>スマホでの「文章から」</sub></td>
     <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="AnkiMobile で見る STEM カード"><br><sub>AnkiMobile で見る STEM カード</sub></td>
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/img/stem-diagrams.png" width="860" alt="6 つの STEM の図：水平投射、直角三角形の高さ、凸関数の弦、68-95-99.7 則、二分探索木、単利と複利（中国語）"><br>
-  <sub>STEM の図：各カードの数値どおりに描画。Gemini API キーで既定になる低価格の画像モデル <code>gemini-3.1-flash-lite-image</code> で生成。物理・幾何・微積分・統計・データ構造・金融。図のラベルはカードの言語に合わせます</sub>
-</p>
+- **4 つのモード、1 カード 1 知識** — 単語・フレーズ・例文・STEM に対応。短く正確で答えを匂わせない設計で、*went* のような不規則変化も独立カード（*go – went – gone*）になります。
+- **あなたの母語に合わせて解説** — 紛らわしい語や注記は、その母語話者が実際にしがちな間違いに絞ります（たとえば *claim* を学ぶ日本語話者には「クレーム」の意味ではないと明記）。
+- **プロンプト任せにせず実カードで検証済み** — 各カード種別を Gemini・OpenAI・DeepSeek・Claude の実出力（各社の最安モデル含む）でチェックし、通過した言語ペアだけを提供しています。
+- **ライブプレビュー・直接編集・ダークモード対応テーマ** — 保存前に表裏やライト／ダークを切り替え、各フィールドをその場で編集、崩れた LaTeX もワンクリック修正。**Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** の 4 テーマを搭載し、デスクトップ・AnkiDroid・AnkiMobile のナイトモードに自動追従します。
+- **いま使っている Anki にそのまま連携** — デスクトップ版 Anki とは AnkiConnect で直接連携（コレクションを二重管理しません）。自宅サーバーや NAS では内蔵 Anki + AnkiWeb 同期でスマホからいつでも作成できます。
+
+<details>
+<summary>4 つのカードテーマを見る（ライト／ダーク）</summary>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/img/themes-dark.png">
-    <img src="docs/img/themes-light.png" width="860" alt="4 つのカード配色：Kanagawa、Tokyo Night、Gruvbox、Rosé Pine（ライト／ダーク）">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/themes-dark.png">
+    <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/themes-light.png" width="860" alt="4 つのカードパレット：Kanagawa、Tokyo Night、Gruvbox、Rosé Pine（ライト／ダーク）">
   </picture>
 </p>
-
----
-
-## 🚀 1 分でクイックスタート
-
-必要なのは [uv](https://docs.astral.sh/uv/getting-started/installation/) だけです（Python 環境も自動で用意されます）：
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-インストールせずにそのまま起動（毎回最新版で起動します）：
-
-```bash
-uvx --from ankinote-ai@latest ankinote-web
-```
-
-ブラウザで **<http://127.0.0.1:8000>** を開くと、初回**セットアップウィザード**が案内してくれます：
-
-1. **AI プロバイダー** — Gemini API キーを貼り付けるだけ（テキスト・画像・音声すべてに対応）。**詳細設定**を開けば OpenAI、Claude、DeepSeek、fal.ai なども選択できます。
-2. **Anki 連携** — [AnkiConnect](https://ankiweb.net/shared/info/2055492159) アドオンを入れたデスクトップ版 Anki を開いておくと、ウィザードが自動で見つけてノートタイプを作成します。*（デスクトップ版のないサーバーでは **内蔵 Anki** を選んで AnkiWeb にログインします。）*
-3. **言語** — 母語と学習言語を選択します。
-4. **外観** — カラーパレットとライト／ダークモードを選択します。Anki のカードにも同じパレットが適用されます。
-5. **最初のカード** — ウィザード内で最初のカードを生成して保存できます。
-
-<table>
-  <tr>
-    <td width="50%" valign="top" align="center"><img src="docs/img/wizard-api.png" alt="セットアップウィザード 手順 1：AI モデルに接続"><br><sub>セットアップウィザード 手順 1：AI モデルに接続</sub></td>
-    <td width="50%" valign="top" align="center"><img src="docs/img/wizard-anki-account.png" alt="セットアップウィザード 手順 2：Anki に接続"><br><sub>セットアップウィザード 手順 2：Anki に接続</sub></td>
-  </tr>
-</table>
-
-コマンドとして恒久インストールする場合：
-
-```bash
-uv tool install ankinote-ai
-ankinote-web
-```
-
-> [!NOTE]
-> - **動作環境**：Linux では `glibc >= 2.35`（Ubuntu 22.04+、Debian 12+ 等）が必要です。macOS 12+ および Windows にも対応しています。
-> - **アップデート確認**：どの方法でインストールしても、起動時と 1 日 1 回 PyPI で新バージョンを確認し、**設定 → このアプリについて** に更新コマンドを表示します。`ANKINOTE_UPDATE_CHECK=0` で無効化できます。
-
----
-
-## 🐳 Docker でのセルフホスト
-
-自宅サーバーや NAS に常駐させれば、パソコンを切っていてもスマホのブラウザでいつでもカードを追加できます。普段 Anki を使うパソコンでは Docker は不要で、上のクイックスタートだけで十分です。マルチアーキテクチャ（`amd64` + `arm64`）イメージを `ghcr.io/ankinote-ai/ankinote` と `ignity21/ankinote-ai` で公開しています。
-
-```bash
-# Anki 内蔵 ＋ AnkiWeb 同期（デスクトップ版不要）
-cd deploy/headless
-cp .env.example .env      # 任意：ANKIWEB_USERNAME / ANKIWEB_PASSWORD、ポート等を設定
-docker compose up -d      # http://localhost:8080 にアクセス
-```
-
-コンテナから AnkiConnect 付きのデスクトップ版 Anki を使う場合は `deploy/standard` を利用してください。詳細なデプロイ手順・リバースプロキシ・移行ガイドは [`deploy/README.md`](deploy/README.md) をご覧ください。
-
-> [!IMPORTANT]
-> - **ログイン機能なし**：自宅ネットワークや Tailscale などのプライベートネットワーク内で使用してください。インターネットに公開する場合は、必ず認証付きのリバースプロキシを挟んでください。
-> - **カスタムホスト名（`ANKINOTE_ALLOWED_HOSTS`）**：既定では `localhost` と IP アドレスのみ受け付けます。リバースプロキシや Tailscale のホスト名でアクセスする場合は、そのホスト名をカンマ区切りで `ANKINOTE_ALLOWED_HOSTS` に指定してください（プロキシが IP に転送する場合も必要です。未設定だと保存・同期・モデル一覧が `403` で失敗します）。
-
----
-
-## ⌨️ ターミナルや AI エージェントから使う
-
-`ankinote` コマンドはブラウザを開かずにカードを作れ、Web アプリと同じ設定を使います。コマンドを実行できる AI エージェント（Claude Code、Codex など）なら、あなたの代わりに使えます。
-
-**読んでいるページの写真から。** 新しい単語に線を引いたページを撮って、エージェントに *「線を引いた単語を Anki カードにして」* と頼むだけ。画像を読み、単語を拾い、次を実行します：
-
-```bash
-ankinote word batch serendipity ephemeral eloquent
-```
-
-**手元の単語リストから。** 1 行に 1 語：
-
-```bash
-ankinote word batch --file words.txt --rpm 30
-```
-
-CLI で作ったカードはプレビューなしで Anki に入ります。保存前に 1 枚ずつ確認したいときは、同じリストを Web アプリの生成ページに貼り付けてください。
-
-`ankinote` だけを実行するとターミナルにメニューが開きます。フレーズ・文・STEM と全オプションは [CLI 利用ガイド](docs/cli-usage.md) を参照してください。エージェントにこれらのコマンドを教えるには、`ankinote skill install` を一度実行します（更新後にもう一度）。
+</details>
 
 ---
 
 ## 💡 実践ワークフロー
 
-通常の単語登録に加えて、日々の学習で特に役立つワークフローです：
-
 ### 読んでいる文章から単語を拾う
 
-「生成」ページを **文章から** に切り替え、1 文または段落ごと貼り付けます。文章がリーダー表示になるので、知らない単語やフレーズをタップし、**整理** を押すと印がリストになります。各項目は辞書形と母語の短い訳です。
+「生成」ページを **文章から** に切り替え、1 文または段落ごと貼り付けます。知らない単語やフレーズをタップし、**整理** を押すと辞書形と母語の短い訳つきのリストにまとまります。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文章から：貼り付けた段落で印をつけた単語と、整理されたリスト">
 </p>
 
-- **単語だけでなく、出会ったフレーズごと** — *I lost track of time* で "track" をタップすると、リストには "lose track of" が入ります。
-- **文ごとに確認** — チェックを外す、書き換える、単語とフレーズを切り替えるほか、どの文にも例文カードを追加できます。
-- **文脈つきでカードに** — 各カードは元の文と一緒に作られるので、その文で使われている意味だけを扱います。
+- **単語だけでなくフレーズごと抽出** — *I lost track of time* で *track* をタップすると、*lose track of* として取り出します。
+- **文脈つきでカード化** — 元の文と一緒に生成するため、その文で使われている意味だけに絞られます。
+- **文ごとに確認して調整** — チェックの切り替え・編集・単語／フレーズ切替に加え、必要な文の例文カードも追加できます。
 
 ### 間違えた STEM 問題をカードにする
 
-宿題や過去問で間違えた問題を撮り、「生成」ページを **STEM** にして画像を貼り付け／ドロップします（カード種類は **問題** または **自動**）：
+宿題や過去問の写真を撮り、「生成」ページを **STEM** にして貼り付け／ドロップします：
 
-- **画像なしで読める問題カードに** — 表面は画像なしでも完結する問題文に書き起こし、裏面に最終解答と段階的な解説を配置。
-- **解法に気づくヒント付き** — 計算手順だけでなく、問題文のどの手がかりから解法を導けるかも示します。
-- **保存前に数式をチェック** — プレビューで MathJax を確認し、**フィールドを編集** や **AI で修正** で整えてから保存できます。*（画像入力対応のメインモデルが必要。推奨の Gemini モデルは対応済みです。）*
-- **先生に聞くように追加で質問** — カードを保存したら、書き直し欄に「この解法を自分で思いつくにはどう考えればいい？」などと入力して **書き直す** を押すと、解法の見つけ方を学ぶ新しいカードになります。**もう一度保存** で両方を残せ、**元に戻す** で元のカードに戻せます。
+- **画像なしで読める問題文と段階的な解法** — MathJax で数式をきれいに整え、計算手順だけでなく「どの手がかりから解法に気づくか」を示します。
+- **先生に聞くように追加で質問** — カードを保存後、書き直し欄に*「この解法を自分で思いつくにはどう考えればいい？」*などと入力して **書き直す** を押すと、発想の仕方を学ぶ新しいカードを作成できます（**もう一度保存** で両方を残せ、**元に戻す** で元に戻せます）。
+- **保存前にチェック＆修正** — 任意のフィールドをインライン編集でき、崩れた数式は **AI で修正** でワンクリック修復。
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up.png" width="860" alt="解法カード、書き直し欄に入力した追加の質問、解法の導き方を説明する新しいカード"><br>
   <sub>追加の質問ひとつで、解法カードが「どう思いつくか」のカードに</sub>
 </p>
 
-### デッキと FSRS を一度だけ設定する
+<details>
+<summary>各分野の AI 生成 STEM 図解を見る</summary>
 
-AnkiNote はカードを 1 つの最上位デッキの下に保存します。既定は `AnkiNote` です（以前からのインストールは `AINote` のまま。**設定 → Anki** で名前を変えられます）：
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="6 枚の STEM 図解：斜方投射、直角三角形の垂線、凸関数の弦、68-95-99.7 則、二分探索木、単利と複利"><br>
+  <sub>物理・幾何・微積・統計・データ構造・金融まで、各カードの数値に合わせて自動描画（ラベルはカードの言語に追従）</sub>
+</p>
+</details>
 
-```text
-AnkiNote
-├── AnkiNote::Words
-├── AnkiNote::Phrases
-├── AnkiNote::Sentences
-└── AnkiNote::STEM
+---
+
+## 🚀 1 分クイックスタート
+
+必要なのは [uv](https://docs.astral.sh/uv/getting-started/installation/) だけ（Python 環境は自動管理されます）：
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-サブデッキは親デッキのプリセットを引き継がないので、Anki で次のようにします：
+インストール不要で最新版をそのまま起動：
 
-1. `AnkiNote` の **オプション** を開き、プリセットを新規作成して FSRS をオンにします。
-2. **兄弟関係の新規カードを同じ日に表示しない** と **兄弟関係の復習カードを同じ日に表示しない** をオンにします。1 つの単語から 3 枚のカード（意味・想起・スペル）ができるので、同じ日に前のカードが次のカードの答えを教えてしまうのを防げます。
-3. **新規カードを集める順序** を **位置（新規カード番号）の昇順** にすると、新規カードが作った順に出てきます。既定の **デッキの並び順（上から）** はサブデッキを 1 つずつ取るので、`Words` が最後になります。
-4. **保存** の横のメニューから **保存してサブデッキにも適用** を選びます。
+```bash
+uvx --from ankinote-ai@latest ankinote-web
+```
 
-ほかは既定のままで構いません：**目標正答率** 0.90、**習得ステップ** は 1 日未満、新規カードは 1 日 20 枚。1 つの単語が 3 枚になるので、20 枚でおよそ 7 語です。
+ブラウザで **<http://127.0.0.1:8000>** を開くと、初回**セットアップウィザード**が案内します：
 
-ふだんは `AnkiNote` から学習します。その 1 日の上限が 4 つのサブデッキ全体の量を決めます。
+1. **AI プロバイダー** — Gemini API キーを 1 つ貼るだけでテキスト・画像・音声をすべて設定。**詳細設定**を開けば OpenAI・Claude・DeepSeek・fal.ai なども組み合わせられます。
+2. **Anki 連携** — [AnkiConnect](https://ankiweb.net/shared/info/2055492159) を入れたデスクトップ版 Anki を起動しておけば自動接続。*（デスクトップ版がないサーバーでは**内蔵 Anki** を選び AnkiWeb にサインイン。）*
+3. **言語・テーマ・最初の 1 枚** — 学習言語とカラーパレットを選び、ウィザード内で最初のカードを作成・保存します。
+
+グローバルコマンドとしてインストールする場合：
+
+```bash
+uv tool install ankinote-ai
+ankinote-web
+```
+
+> [!TIP]
+> **FSRS を使う方へ：** 1 分で設定できる [Anki デッキ＆FSRS 設定ガイド](docs/anki-setup.md) で、全サブデッキの関連カード延期（Bury siblings）と新規カード順をまとめて整えられます。
+
+---
+
+## 🐳 Docker でセルフホスト
+
+自宅サーバーや NAS で常時稼働させておけば、PC の電源を切っていてもスマホのブラウザからいつでもカードを作れます。*（普段 Anki を使う PC では上のクイックスタートだけで十分です。）* マルチアーキテクチャイメージ（`amd64` + `arm64`）を `ghcr.io/ankinote-ai/ankinote` と `ignity21/ankinote-ai` で公開しています。
+
+```bash
+# 内蔵 Anki + AnkiWeb 同期（デスクトップ版 Anki 不要）
+cd deploy/headless
+cp .env.example .env      # 任意：AnkiWeb アカウントやポートなどを設定
+docker compose up -d      # http://localhost:8080 を開く
+```
+
+> [!IMPORTANT]
+> AnkiNote 自体にはログイン機能がありません。自宅ネットワーク・Tailscale、または認証つきリバースプロキシの背後に置いてください。独自ホスト名（`ANKINOTE_ALLOWED_HOSTS`）、リバースプロキシ設定、`deploy/standard`（AnkiConnect 連携）の詳細は [Docker デプロイガイド](deploy/README.md) をご覧ください。
+
+---
+
+## ⌨️ CLI と AI エージェント
+
+`ankinote` CLI は Web アプリと同じ設定を使ってターミナルからカードを作成でき、Claude Code や Codex などの AI エージェントからもそのまま呼び出せます。
+
+```bash
+# 本のページ写真から下線を引いた単語をエージェントに拾わせて一括生成
+ankinote word batch serendipity ephemeral eloquent
+
+# 単語リストファイルから一括生成（1 行 1 項目）
+ankinote word batch --file words.txt --rpm 30
+```
+
+- 引数なしで `ankinote` を実行すると対話式の設定メニューが開きます。
+- `ankinote skill install` を一度実行すると（アップデート後にも再実行）、AI エージェントにコマンドの使い方を教えられます。
+- フレーズ・例文・STEM・文脈つき JSONL の詳細は [CLI 使い方ガイド](docs/cli-usage.md) を参照してください。*（CLI で作ったカードはプレビューなしで直接 Anki に保存されます。）*
 
 ---
 
 ## 🤖 対応プロバイダー
 
-| 機能 | プリセット ＆ 互換性 |
+| 機能 | 組み込みプリセット・互換性 |
 | --- | --- |
-| **テキスト生成** | Gemini、OpenAI、Claude、DeepSeek、その他 OpenAI 互換エンドポイント（`litellm` 経由） |
-| **画像生成** | Gemini、OpenAI（`gpt-image`）、fal.ai |
-| **音声合成（TTS）** | Gemini TTS、OpenAI TTS、Google Cloud TTS |
+| **テキスト生成** | Gemini、OpenAI、Claude、DeepSeek、または任意の OpenAI 互換エンドポイント（`litellm` 経由） |
+| **画像生成** | Gemini、OpenAI (`gpt-image`)、fal.ai |
+| **音声合成 (TTS)** | Gemini TTS、OpenAI TTS、Google Cloud TTS |
 
-英語カードはアメリカ英語です。Google Cloud TTS と OpenAI の音声もアメリカ英語で、Gemini の音声はアクセントを自動で選びます。
-
-API キーと設定はすべて手元のマシン（`~/.config/ankinote/settings.json`）にだけ保存されます。
-
-> [!NOTE]
-> Google Cloud TTS には、Cloud Text-to-Speech API のみを許可した専用の Google Cloud キーと、無料枠内であってもプロジェクトの課金有効化が必要です。AI Studio のキーは Gemini API 専用のため使えません。手順はウィザードの「内容ごとに個別に設定」に表示されます。
-
----
-
-## 🛠️ 開発
-
-```bash
-git clone https://github.com/ankinote-ai/ankinote.git
-cd ankinote
-
-uv sync                   # Python 依存関係のインストール（Python 3.14+）
-make web-dev              # Svelte + Vite フロントエンド開発サーバー起動
-uv run ankinote-web       # FastAPI バックエンド起動
-
-make test                 # pytest 実行
-make format               # ruff でフォーマット
-make check                # リント ＆ 型チェック（ruff + ty）
-```
+API キーや設定はすべてローカルの `~/.config/ankinote/settings.json` に保存されます。対応言語ペア、発音アクセント、Google Cloud TTS の設定注意点、動作要件、環境変数の一覧は [設定・プロバイダー・対応言語リファレンス](docs/configuration.md) をご覧ください。
 
 ---
 
 ## 📚 ドキュメント
 
-- [CLI 利用ガイド](docs/cli-usage.md)
-- [Docker デプロイガイド](deploy/README.md)
-- [ノートタイプリファレンス](docs/NoteType.org)
-- [Agent Skill](src/ankinote/skills/ankinote-cli/SKILL.md) — AI コーディングアシスタントとの連携用
+- [Anki デッキ＆FSRS 設定ガイド](docs/anki-setup.md) — おすすめのデッキ設定、関連カード延期、1 日の上限
+- [設定・プロバイダー・対応言語リファレンス](docs/configuration.md) — 対応言語、TTS 詳細、動作要件、環境変数
+- [Docker デプロイガイド](deploy/README.md) — Headless／Standard 構成、Tailscale、リバースプロキシ、移行手順
+- [CLI 使い方ガイド](docs/cli-usage.md) — ターミナル操作、バッチ処理、STEM オプション
+- [ノートタイプリファレンス](docs/NoteType.org) — フィールドとテンプレート構造
+- [Agent Skill](src/ankinote/skills/ankinote-cli/SKILL.md) — AI コーディングアシスタント連携用
 
-## 🌐 コミュニティ
+---
 
-- [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — 質問、アイデア、作ったカードの共有
+## 🛠️ 開発者向け
 
-## 📄 ライセンス
+```bash
+git clone https://github.com/ankinote-ai/ankinote.git
+cd ankinote
 
-MIT License — 詳細は [LICENSE](LICENSE) をご覧ください。
+uv sync                   # Python 依存をインストール（Python 3.14+）
+make web-dev              # Svelte + Vite フロントエンド開発サーバー
+uv run ankinote-web       # FastAPI バックエンド（ANKINOTE_API_DOCS=1 で /api/docs を公開）
+
+make test                 # pytest テスト実行
+make format && make check # ruff フォーマット／Lint + ty 型チェック
+```
+
+## 🌐 コミュニティとライセンス
+
+- [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — 質問・アイデア・作成したカードの共有
+- [LINUX DO](https://linux.do/)
+- [MIT License](LICENSE) の下で公開されています
