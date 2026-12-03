@@ -131,6 +131,10 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
             "changed in Japanese; most English words have none."
         ),
         Language.SPANISH: _LATIN_LOOKALIKES_NOTE,
+        Language.KOREAN: (
+            "Its false friends are mostly loanwords written in Hangul whose "
+            "meaning changed in Korean; most English words have none."
+        ),
     },
     Language.SPANISH: {
         Language.ENGLISH: _LATIN_LOOKALIKES_NOTE,
@@ -209,6 +213,14 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
             "countries use different words, the translation uses words "
             "understood in all of them, never one country's own word."
         ),
+        Language.KOREAN: (
+            "Korean puts the verb last and every modifier, a long one too, "
+            "before its noun; it has no articles, rarely marks plurals, often "
+            "leaves out the subject, and answers a negative question the other "
+            "way round: Korean says 네 to agree with the question, so 네 means "
+            "it didn't happen, where English says no; English answers yes or "
+            "no by the fact alone. A sentence may invite none of these mistakes."
+        ),
     },
 }
 
@@ -223,7 +235,7 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # the targets it can learn. A pair is listed only once its word, phrase and
 # sentence cards have passed the card text check (docs/roadmap.md); anything
 # else is refused, including a pair saved before it was taken out (German,
-# French and Korean, 2026-12-01). Any native language offered can learn a
+# French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native language offered can learn a
 # target once that pair is checked (2026-12-03). A pair of a language with
 # itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
@@ -232,6 +244,7 @@ LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
     Language.CHINESE_S: (Language.ENGLISH,),
     Language.CHINESE_T: (Language.ENGLISH,),
     Language.JAPANESE: (Language.ENGLISH,),
+    Language.KOREAN: (Language.ENGLISH,),
     Language.SPANISH: (Language.ENGLISH,),
 }
 

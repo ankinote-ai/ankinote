@@ -143,9 +143,9 @@ Language-learning commands accept `--native`, `--target`, and `--llm`.
 web app's Languages step); without a settings file they default to
 `Chinese(Simplified)` and `English`. Only checked pairs are offered: for now
 English, explained in `Chinese(Simplified)`, `Chinese(Traditional)`,
-`Japanese`, `Spanish` or `English` itself (`--help` lists the choices). A
-pair saved before German, French and Korean were taken out is a usage error
-until another is chosen.
+`Japanese`, `Korean`, `Spanish` or `English` itself (`--help` lists the
+choices). A pair saved before German and French were taken out is a usage
+error until another is chosen.
 Batch commands also accept `--file` and `--rpm`. STEM commands accept
 `--llm`, and can additionally configure diagram generation with
 `--image-model` and `--image-size`.

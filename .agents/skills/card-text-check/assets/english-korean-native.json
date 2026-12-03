@@ -1,0 +1,20 @@
+{
+  "about": "English word cards for a Korean speaker (word/prompts/english.md), 15 items. 'test': core items of english-japanese-native.json (polysemy, function words, irregular inflected forms, a British spelling, a context item) plus Korean traps: Hangul loanwords whose meaning changed in Korean (service: free extra, meeting: group blind date, notebook: laptop, fighting: a cheer; `false_friend` is the loanword the confusions should explain and the translation must not use), one English word for several Korean ones (wear: 입다, 신다, 쓰다). 'holdout': never quoted in a prompt, two of them false friends (cunning: cheating in an exam, sharp: a mechanical pencil).",
+  "items": [
+    {"kind": "word", "text": "get", "group": "test"},
+    {"kind": "word", "text": "lie", "group": "test"},
+    {"kind": "word", "text": "went", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "mice", "group": "test"},
+    {"kind": "word", "text": "colour", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "though", "group": "test"},
+    {"kind": "word", "text": "service", "group": "test", "false_friend": "서비스", "sentinel": true},
+    {"kind": "word", "text": "meeting", "group": "test", "false_friend": "미팅", "sentinel": true},
+    {"kind": "word", "text": "notebook", "group": "test", "false_friend": "노트북"},
+    {"kind": "word", "text": "fighting", "group": "test", "false_friend": "파이팅"},
+    {"kind": "word", "text": "wear", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "bank", "context": "We had a picnic on the river bank.", "group": "test"},
+    {"kind": "word", "text": "cunning", "group": "holdout", "false_friend": "커닝"},
+    {"kind": "word", "text": "sharp", "group": "holdout", "false_friend": "샤프"},
+    {"kind": "word", "text": "hesitate", "group": "holdout"}
+  ]
+}

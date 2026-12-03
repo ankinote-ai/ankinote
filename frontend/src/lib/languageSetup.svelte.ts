@@ -29,7 +29,7 @@ export class LanguageSetup {
   readonly ready = $derived(
     this.native !== null && this.target !== null && pairAllowed(this.native, this.target, this.pairs),
   );
-  /** The saved pair is no longer offered (German, French, Korean were taken out): choose again. */
+  /** The saved pair is no longer offered (e.g. German and French were taken out): choose again. */
   readonly retired = $derived(
     this.saved !== null && this.options !== null && !pairAllowed(this.saved.native, this.saved.target, this.pairs),
   );

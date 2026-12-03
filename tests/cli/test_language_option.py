@@ -53,7 +53,7 @@ def test_flags_override_settings(capture_options, name, args):
 
 @pytest.mark.parametrize(("name", "args"), COMMANDS)
 def test_a_saved_pair_no_longer_offered_is_refused(capture_options, name, args):
-    """German, French and Korean were taken out (2026-12-01): a pair saved
+    """German and French were taken out (2026-12-01): a pair saved
     before then makes no cards until the user chooses again."""
     _save_languages("German", "English")
     module, group = _invoke(name, args)

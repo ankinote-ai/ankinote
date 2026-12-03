@@ -79,6 +79,17 @@ Simplified and Traditional share notes, so Simplified is checked). A pair is off
 and sentence cards pass the check. Start from the
 [card prompt lessons](#card-prompt-lessons).
 
+**Korean speakers learning English** (user, 2026-12-03, first): only
+the Korean lines in `NATIVE_NOTES` and `SENTENCE_NOTES` (Hangul loanwords;
+word order and yes/no answers as for Japanese), the English prompts
+untouched; 15 items per card kind (`english-korean-native*.json`).
+Offered since 2026-12-03 after one round (2 runs each, main provider
+only, user): Hangul false friends found 9 of 12 times (service, meeting,
+notebook, fighting, cunning); phrase cards clean. Leftover: "I left my
+mobile in the flat." translates flat as 플랫 and never names the American
+words, which is `english.md`'s rule; a Korean-note line about loanwords
+fixed the word but turned that card's notes English, so it was dropped.
+
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,
 Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):

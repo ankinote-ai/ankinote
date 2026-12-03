@@ -31,6 +31,7 @@ def test_only_checked_pairs_are_offered() -> None:
         Language.CHINESE_S: (EN,),
         Language.CHINESE_T: (EN,),
         Language.JAPANESE: (EN,),
+        Language.KOREAN: (EN,),
         Language.SPANISH: (EN,),
     }
     assert offered_targets() == (EN,)
@@ -57,7 +58,6 @@ def test_offered_targets_have_prompts_and_self_pairs_are_monolingual() -> None:
         # A pair saved before these were taken out is refused, not kept.
         (Language.GERMAN, EN),
         (Language.FRENCH, EN),
-        (Language.KOREAN, EN),
     ],
 )
 def test_languages_taken_out_are_no_native(native: Language, target: Language) -> None:
@@ -198,6 +198,7 @@ def test_every_bilingual_pair_offered_has_a_note() -> None:
         (Language.CHINESE_S, Language.SPANISH, "'、'"),
         (Language.JAPANESE, Language.SPANISH, "'、'"),
         (Language.KOREAN, Language.SPANISH, "', '"),
+        (Language.KOREAN, EN, "', '"),
     ],
 )
 def test_a_note_names_its_list_mark(
@@ -236,6 +237,9 @@ def test_a_sentence_note_line_names_its_native_language() -> None:
     line = sentence_note_line(Language.JAPANESE, EN)
     assert line is not None
     assert line.startswith("Native-language note (Japanese): Japanese puts the verb")
+    korean = sentence_note_line(Language.KOREAN, EN)
+    assert korean is not None
+    assert korean.startswith("Native-language note (Korean): Korean puts the verb")
     assert sentence_note_line(Language.GERMAN, EN) is None
 
 

@@ -1,0 +1,20 @@
+{
+  "about": "English phrase cards for a Korean speaker (phrase/prompts/english.md), 15 items. 'test': the 8 core items shared with the other phrase sets plus Korean traps: one English phrase for several Korean verbs (put on: 입다, 신다, 쓰다, 끼다), word-for-word translations English doesn't use (take medicine, not 'eat' for 약을 먹다; take a picture, not 'shoot' for 사진을 찍다; make friends, not 'make a friend relationship' for 친구를 사귀다). 'holdout': never quoted in a prompt.",
+  "items": [
+    {"kind": "phrase", "text": "give up", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "turn down", "verb": true, "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "by the way", "sentinel": true, "group": "test"},
+    {"kind": "phrase", "text": "make up", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "used to", "group": "test"},
+    {"kind": "phrase", "text": "pick up", "verb": true, "context": "Where did you pick up your English?", "group": "test"},
+    {"kind": "phrase", "text": "go on holiday", "verb": true, "expect_lemma": "go on holiday", "group": "test"},
+    {"kind": "phrase", "text": "look foward to", "verb": true, "expect_lemma": "look forward to", "group": "test"},
+    {"kind": "phrase", "text": "put on", "verb": true, "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "take medicine", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "take a picture", "group": "test"},
+    {"kind": "phrase", "text": "make friends", "group": "test"},
+    {"kind": "phrase", "text": "call off", "verb": true, "group": "holdout"},
+    {"kind": "phrase", "text": "let alone", "group": "holdout"},
+    {"kind": "phrase", "text": "figure out", "group": "holdout"}
+  ]
+}

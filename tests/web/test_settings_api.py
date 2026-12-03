@@ -195,6 +195,7 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "Chinese(Simplified)",
         "Chinese(Traditional)",
         "Japanese",
+        "Korean",
         "Spanish",
     ]
     assert [t["id"] for t in body["targets"]] == ["English"]
