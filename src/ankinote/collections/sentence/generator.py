@@ -88,7 +88,7 @@ async def generate_sentence_data(
         f"{target_language_line(target_language)}\n"
         f"Native language: {native_language.value}"
     )
-    if note := sentence_note_line(native_language):
+    if note := sentence_note_line(native_language, target_language):
         user_message += f"\n{note}"
 
     logger.info(

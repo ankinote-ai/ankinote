@@ -1,0 +1,20 @@
+{
+  "about": "Spanish word cards for a Japanese speaker (word/prompts/spanish.md), Latin American Spanish. 15 items (halved, as for Japanese → English). 'test': katakana false friends from English that look like the Spanish word (librería, fábrica, lectura, asistir; `false_friend` is the loanword the confusions should explain and the translation must not use), a katakana loanword with the same meaning that is no false friend (pan), ser against estar, saber against conocer, a verb form that keeps its own card (dijeron), a gender trap (mapa), a plural back to the singular (veces, z to c), input typed without its accent (facil), a context item (esperar: to hope). 'holdout': never quoted in a prompt: a false friend (carpeta), a participle that is a word of its own (cuidado), an irregular preterite (pidió). `expect_lemma` is the lemma the first card should have.",
+  "items": [
+    {"kind": "word", "text": "librería", "false_friend": "ライブラリー", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "fábrica", "false_friend": "ファブリック", "group": "test"},
+    {"kind": "word", "text": "lectura", "false_friend": "レクチャー", "group": "test"},
+    {"kind": "word", "text": "asistir", "false_friend": "アシスト", "group": "test"},
+    {"kind": "word", "text": "pan", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "ser", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "saber", "group": "test"},
+    {"kind": "word", "text": "dijeron", "group": "test", "expect_lemma": "dijeron", "sentinel": true},
+    {"kind": "word", "text": "mapa", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "veces", "group": "test", "expect_lemma": "vez"},
+    {"kind": "word", "text": "facil", "group": "test", "expect_lemma": "fácil"},
+    {"kind": "word", "text": "esperar", "context": "Espero que te guste el regalo.", "group": "test"},
+    {"kind": "word", "text": "carpeta", "false_friend": "カーペット", "group": "holdout"},
+    {"kind": "word", "text": "cuidado", "group": "holdout"},
+    {"kind": "word", "text": "pidió", "expect_lemma": "pidió", "group": "holdout"}
+  ]
+}

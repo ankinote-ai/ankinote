@@ -55,8 +55,10 @@ don't define or extend card types (confirmed 2026-12-01).
   rather than open-ended editors.
 - **Only checked language pairs are offered** (2026-12-01): a pair is
   listed (`LANGUAGE_PAIRS` in `consts.py`) once its word, phrase and
-  sentence cards have passed the card text check. Learning a language other
-  than English takes Chinese or English as the native language.
+  sentence cards have passed the card text check. A new target language is
+  offered to every native language already offered except itself (user,
+  2026-12-03: Japanese speakers learn English, so they can learn Spanish
+  too); no monolingual cards for it unless asked for.
 - **Four text providers are tested** (2026-11-30): Gemini, OpenAI, DeepSeek
   and Claude (Haiku only). Real-model checks cover only these; any
   OpenAI-compatible endpoint still works but isn't measured. Adding a text
@@ -69,10 +71,52 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ### 1. Target languages back, one at a time
 
-Order (user, 2026-12-01): Japanese, Korean, Spanish and Chinese first, each
-for Chinese and English speakers only (Chinese for English speakers); German
-and French later. A pair is offered once its word, phrase and sentence cards
-pass the check. Start from the [card prompt lessons](#card-prompt-lessons).
+Order (user, 2026-12-03): Spanish first, then the other Latin-script
+languages (German, French); Japanese, Korean and Chinese later. Each new
+target is learned by every native language offered except itself
+(English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
+Simplified and Traditional share notes, so Simplified is checked). A pair is offered once its word, phrase
+and sentence cards pass the check. Start from the
+[card prompt lessons](#card-prompt-lessons).
+
+**Spanish (Latin America)**, rebuilt from the English prompts, one card
+kind at a time (word → phrase → sentence), each kind checked for English,
+Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
+
+- Native-language notes are per target language now (`NATIVE_NOTES` and
+  `SENTENCE_NOTES` map target → native → note): the English ones compare
+  with English and were moved unchanged.
+- Word cards: `word/prompts/spanish.md` rewritten on `english.md`'s
+  structure; the 2026-11-30 Spanish decisions kept (every verb form keeps
+  its own card, nouns give their gender, phonemic /s/ IPA); the English
+  speaker's false-friend example left the shared prompt. Main provider
+  done (2026-12-03, 30/30/15 items × 3, no errors). Fixed: highlights as
+  written in the sentence (about 45% → 1–6%: models wrote the dictionary
+  form, so nothing was highlighted); a spelling that is also a form of an
+  everyday verb gets the verb form's card first (dije, 0/6 → 3/3; cocina
+  still the noun); ser/estar in its own sentence (listo 0/2 → 3/3); the
+  Japanese note names the katakana word, never the English one (false
+  friends missed 7/8 → 2/12). Tried and dropped: "most Spanish words have
+  none" in the English speaker's note (filler moved, real false friends
+  unchanged). Accepted: filler false friends (bajo/bass, pan "no
+  confusion", invented katakana); about 1 in 8 English speakers' cards
+  explains two Spanish words in Spanish (as with the old prompt); [β ð ɣ]
+  in some IPA. Other providers (all items once): Gemini and OpenAI as
+  the main one (OpenAI often leaves a Japanese false friend out). Claude
+  Haiku followed a good record with a nearly empty one (2 of 30), now
+  dropped in code; it keeps a plural as the lemma (about half its plurals;
+  the card is otherwise right): a stricter rule didn't help, accepted.
+- Korean speakers added (user, 2026-12-03; Korean isn't a native language
+  for English yet): note on Hangul loanwords, list mark ', ', 15 items.
+  Word cards accepted after one round (2 runs): Hangul false friends
+  found about half the time and otherwise left out; librería compared with
+  English library instead (라이브러리 isn't everyday Korean); the ropa item
+  is weak (no learner mixes it up with 로프).
+- Word cards done for all four (pairs still closed until phrase and
+  sentence cards pass). Next: phrase cards (`phrase/prompts/spanish.md`
+  from `english.md`, the same four natives).
+- When Spanish is done: write the steps down as a repo skill for adding a
+  Latin-script target language (German and French next).
 
 ## Small follow-ups
 

@@ -92,6 +92,8 @@ LIST_MARKS: dict[Language, str] = {
     Language.CHINESE_T: "、",
     Language.JAPANESE: "、",
     Language.SPANISH: ", ",
+    Language.ENGLISH: ", ",
+    Language.KOREAN: ", ",
 }
 
 
@@ -102,39 +104,61 @@ def _list_mark(native: Language) -> str:
 _CHINESE_NOTE = (
     "Chinese borrows few words by sound, so a false friend is rare. Its "
     "speakers' mistakes come mostly from one Chinese word that covers two or "
-    f"more target-language words. {_list_mark(Language.CHINESE_S)}"
+    "more target-language words."
+)
+_LATIN_LOOKALIKES_NOTE = (
+    "Its false friends are mostly look-alike words from Latin whose meaning differs."
 )
 
-# What a word card's user message says about each native language: where its
-# speakers' false friends and mistakes come from, and its list mark. Shared
-# target-language prompts keep only general rules, so tuning one native
-# language's cards changes only its note (docs/roadmap.md, 1.4.0 card text
-# checks). Written while English is the only checked target; a language with
-# no note gets the general rules and ', '. Not for monolingual cards: their learner's native
-# language is unknown. Measured 2026-12-01: no examples (next to the queried
-# word, Claude Haiku wrote a note's example into most cards' confusions);
+# What a word card's user message says about each native language, per
+# target language (target → native → note): where that native speaker's
+# false friends and mistakes come from; `native_note_line` adds the list
+# mark. Shared target-language prompts keep only general rules, so tuning
+# one pair's cards changes only its note (docs/roadmap.md, 1.4.0 card text
+# checks). A pair with no note gets the general rules (and the list mark, if
+# any). Not for monolingual cards: their learner's native language is
+# unknown. Measured 2026-12-01: no examples (next to the queried word,
+# Claude Haiku wrote a note's example into most cards' confusions);
 # Japanese "most English words have none" (without it, models named a
 # loanword for nearly every word; in the Spanish note it cost real false
 # friends, and Spanish had little filler without it).
-NATIVE_NOTES: dict[Language, str] = {
-    Language.CHINESE_S: _CHINESE_NOTE,
-    Language.CHINESE_T: _CHINESE_NOTE,
-    Language.JAPANESE: (
-        "Its false friends are mostly katakana loanwords whose meaning "
-        "changed in Japanese; most English words have none. "
-        f"{_list_mark(Language.JAPANESE)}"
-    ),
-    Language.SPANISH: (
-        "Its false friends are mostly look-alike words from Latin whose "
-        f"meaning differs. {_list_mark(Language.SPANISH)}"
-    ),
+NATIVE_NOTES: dict[Language, dict[Language, str]] = {
+    Language.ENGLISH: {
+        Language.CHINESE_S: _CHINESE_NOTE,
+        Language.CHINESE_T: _CHINESE_NOTE,
+        Language.JAPANESE: (
+            "Its false friends are mostly katakana loanwords whose meaning "
+            "changed in Japanese; most English words have none."
+        ),
+        Language.SPANISH: _LATIN_LOOKALIKES_NOTE,
+    },
+    Language.SPANISH: {
+        Language.ENGLISH: _LATIN_LOOKALIKES_NOTE,
+        Language.CHINESE_S: _CHINESE_NOTE,
+        Language.CHINESE_T: _CHINESE_NOTE,
+        Language.JAPANESE: (
+            "Its false friends are katakana loanwords in everyday Japanese, "
+            "nearly all from English, that look like a Spanish word but mean "
+            "something else; the false friend is the katakana word as Japanese "
+            "uses it, never an English word. Most Spanish words have none."
+        ),
+        Language.KOREAN: (
+            "Its false friends are loanwords written in Hangul in everyday "
+            "Korean, nearly all from English, that look like a Spanish word but "
+            "mean something else; the false friend is the Hangul word as Korean "
+            "uses it, never an English word. Most Spanish words have none."
+        ),
+    },
 }
 
 
-def native_note_line(native: Language) -> str | None:
-    """The user-message line about the native language, or None without a note."""
-    note = NATIVE_NOTES.get(native)
-    return f"Native-language note ({native.value}): {note}" if note else None
+def native_note_line(native: Language, target: Language) -> str | None:
+    """The word card's user-message line about the native language: the
+    pair's note and the native list mark, or None with neither."""
+    parts = [NATIVE_NOTES.get(target, {}).get(native)]
+    parts.append(_list_mark(native) if native in LIST_MARKS else None)
+    text = " ".join(p for p in parts if p)
+    return f"Native-language note ({native.value}): {text}" if text else None
 
 
 def list_mark_line(native: Language) -> str | None:
@@ -157,38 +181,41 @@ _CHINESE_SENTENCE_NOTE = (
     "of these mistakes."
 )
 
-# What a sentence card's user message says about each native language: where
-# its word order and grammar differ from the target language's, so the notes
-# name that native speaker's mistakes. Written while English is the only
-# checked target. Unlike NATIVE_NOTES (false friends, for words), and with no
-# example sentences: next to the input, models copy a note's examples.
-SENTENCE_NOTES: dict[Language, str] = {
-    Language.CHINESE_S: _CHINESE_SENTENCE_NOTE,
-    Language.CHINESE_T: _CHINESE_SENTENCE_NOTE,
-    Language.JAPANESE: (
-        "Japanese puts the verb last and every modifier, a long one too, "
-        "before its noun; it has no articles, rarely marks plurals, often "
-        "leaves out the subject, and answers a negative question the other way "
-        "round: Japanese says はい to agree with the question, so はい means "
-        "it didn't happen, where English says no; English answers yes or no "
-        "by the fact alone. A "
-        "sentence may invite none of these mistakes."
-    ),
-    Language.SPANISH: (
-        "Spanish word order is close to English, apart from adjectives after "
-        "the noun; its speakers' mistakes come mostly from tenses (the "
-        "present for something still going on, where English uses the "
-        "present perfect), agreement, prepositions, and look-alike words "
-        "from Latin whose meaning differs. Where Spanish-speaking countries "
-        "use different words, the translation uses words understood in all "
-        "of them, never one country's own word."
-    ),
+# What a sentence card's user message says about each native language, per
+# target language (target → native → note): where its word order and
+# grammar differ from the target language's, so the notes name that native
+# speaker's mistakes. Unlike NATIVE_NOTES (false friends, for words), and
+# with no example sentences: next to the input, models copy a note's
+# examples.
+SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
+    Language.ENGLISH: {
+        Language.CHINESE_S: _CHINESE_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_SENTENCE_NOTE,
+        Language.JAPANESE: (
+            "Japanese puts the verb last and every modifier, a long one too, "
+            "before its noun; it has no articles, rarely marks plurals, often "
+            "leaves out the subject, and answers a negative question the other "
+            "way round: Japanese says はい to agree with the question, so はい "
+            "means it didn't happen, where English says no; English answers "
+            "yes or no by the fact alone. A sentence may invite none of these "
+            "mistakes."
+        ),
+        Language.SPANISH: (
+            "Spanish word order is close to English, apart from adjectives "
+            "after the noun; its speakers' mistakes come mostly from tenses "
+            "(the present for something still going on, where English uses "
+            "the present perfect), agreement, prepositions, and look-alike "
+            "words from Latin whose meaning differs. Where Spanish-speaking "
+            "countries use different words, the translation uses words "
+            "understood in all of them, never one country's own word."
+        ),
+    },
 }
 
 
-def sentence_note_line(native: Language) -> str | None:
+def sentence_note_line(native: Language, target: Language) -> str | None:
     """The sentence card's user-message line about the native language, or None."""
-    note = SENTENCE_NOTES.get(native)
+    note = SENTENCE_NOTES.get(target, {}).get(native)
     return f"Native-language note ({native.value}): {note}" if note else None
 
 
@@ -196,8 +223,8 @@ def sentence_note_line(native: Language) -> str | None:
 # the targets it can learn. A pair is listed only once its word, phrase and
 # sentence cards have passed the card text check (docs/roadmap.md); anything
 # else is refused, including a pair saved before it was taken out (German,
-# French and Korean, 2026-12-01). Learning a language other than English
-# takes Chinese or English as the native language. A pair of a language with
+# French and Korean, 2026-12-01). Any native language offered can learn a
+# target once that pair is checked (2026-12-03). A pair of a language with
 # itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {

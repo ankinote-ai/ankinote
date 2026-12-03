@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 import pytest
+from pydantic import ValidationError
 
 from ankinote.collections.phrase.generator import PhraseGenerator
 from ankinote.collections.sentence.generator import SentenceGenerator
@@ -357,6 +358,51 @@ async def test_word_generator_keeps_the_first_items_of_an_overlong_list():
     assert model.confusions == ["x", "y"]
 
 
+_DEJAR = """{
+  "lemma": "dejar",
+  "part_of_speech": "verb",
+  "difficulty": "A2",
+  "core_meaning": {"target_text": "poner algo en un lugar", "native_text": "放下"},
+  "examples": [{"sentence": "Deja las llaves.", "translation": "放下钥匙。"}]
+}"""
+
+# Claude Haiku, Spanish "dejar" and "sacar": a good verb record, then a
+# second record it left nearly empty.
+_EMPTY_SECOND = """{
+  "lemma": "dejar",
+  "part_of_speech": "noun",
+  "difficulty": "B2",
+  "core_meaning": {"target_text": "", "native_text": ""},
+  "examples": []
+}"""
+
+
+async def _word_models(answer: str) -> list:
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=FakeTextService([answer]),
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+    return await generator.generate_word_data(
+        "dejar", Language.SPANISH, Language.CHINESE_S
+    )
+
+
+@pytest.mark.asyncio
+async def test_word_generator_drops_a_broken_record_after_a_good_one():
+    """An empty second record must not lose the good first one."""
+    models = await _word_models(f"[{_DEJAR}, {_EMPTY_SECOND}]")
+
+    assert [m.part_of_speech for m in models] == ["verb"]
+
+
+@pytest.mark.asyncio
+async def test_word_generator_still_fails_on_a_broken_first_record():
+    with pytest.raises(ValidationError):
+        await _word_models(f"[{_EMPTY_SECOND}, {_DEJAR}]")
+
+
 @pytest.mark.asyncio
 async def test_phrase_generator_uses_unified_text_service():
     text_service = FakeTextService(
@@ -426,7 +472,9 @@ async def test_sentence_generator_uses_unified_text_service():
     user_message = text_service.calls[0]["messages"][1]["content"]
     assert "Target sentence: This is a test." in user_message
     assert "Target language: English (US)\n" in user_message
-    assert user_message.endswith(sentence_note_line(Language.CHINESE_S))
+    assert user_message.endswith(
+        sentence_note_line(Language.CHINESE_S, Language.ENGLISH)
+    )
     system_prompt = text_service.calls[0]["messages"][0]["content"]
     assert system_prompt.startswith("# English Sentence Anki Card Generation")
 

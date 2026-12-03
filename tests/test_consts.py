@@ -173,49 +173,70 @@ def test_target_language_line_names_a_variety_only_where_there_is_one(
     assert target_language_line(target) == line
 
 
-def test_every_bilingual_native_offered_has_a_note() -> None:
-    bilingual = {
-        native
+def _bilingual_pairs() -> set[tuple[Language, Language]]:
+    return {
+        (native, target)
         for native, targets in LANGUAGE_PAIRS.items()
-        if any(target != native for target in targets)
+        for target in targets
+        if target != native
     }
-    assert bilingual <= set(NATIVE_NOTES)
+
+
+def test_every_bilingual_pair_offered_has_a_note() -> None:
+    for native, target in _bilingual_pairs():
+        assert native in NATIVE_NOTES[target]
 
 
 @pytest.mark.parametrize(
-    ("native", "mark"),
+    ("native", "target", "mark"),
     [
-        (Language.CHINESE_S, "'、'"),
-        (Language.CHINESE_T, "'、'"),
-        (Language.JAPANESE, "'、'"),
-        (Language.SPANISH, "', '"),
+        (Language.CHINESE_S, EN, "'、'"),
+        (Language.CHINESE_T, EN, "'、'"),
+        (Language.JAPANESE, EN, "'、'"),
+        (Language.SPANISH, EN, "', '"),
+        (EN, Language.SPANISH, "', '"),
+        (Language.CHINESE_S, Language.SPANISH, "'、'"),
+        (Language.JAPANESE, Language.SPANISH, "'、'"),
+        (Language.KOREAN, Language.SPANISH, "', '"),
     ],
 )
-def test_a_note_names_its_list_mark(native: Language, mark: str) -> None:
-    line = native_note_line(native)
+def test_a_note_names_its_list_mark(
+    native: Language, target: Language, mark: str
+) -> None:
+    line = native_note_line(native, target)
     assert line is not None
     assert line.startswith(f"Native-language note ({native.value}): ")
     assert line.endswith(f"List mark for close translations: {mark}.")
 
 
+def test_a_note_follows_the_target_language() -> None:
+    """Japanese false friends are loanwords either way, but "most English
+    words have none" is only true of English."""
+    to_english = native_note_line(Language.JAPANESE, EN)
+    to_spanish = native_note_line(Language.JAPANESE, Language.SPANISH)
+    assert to_english is not None and to_spanish is not None
+    assert "most English words have none" in to_english
+    assert "Most Spanish words have none" in to_spanish
+    assert "never an English word" in to_spanish
+    korean = native_note_line(Language.KOREAN, Language.SPANISH)
+    assert korean is not None and "Hangul word" in korean
+
+
 def test_a_native_language_without_a_note_gets_no_line() -> None:
-    assert native_note_line(Language.GERMAN) is None
+    assert native_note_line(Language.GERMAN, EN) is None
+    assert native_note_line(Language.GERMAN, Language.SPANISH) is None
 
 
-def test_every_bilingual_native_offered_has_a_sentence_note() -> None:
-    bilingual = {
-        native
-        for native, targets in LANGUAGE_PAIRS.items()
-        if any(target != native for target in targets)
-    }
-    assert bilingual <= set(SENTENCE_NOTES)
+def test_every_bilingual_pair_offered_has_a_sentence_note() -> None:
+    for native, target in _bilingual_pairs():
+        assert native in SENTENCE_NOTES[target]
 
 
 def test_a_sentence_note_line_names_its_native_language() -> None:
-    line = sentence_note_line(Language.JAPANESE)
+    line = sentence_note_line(Language.JAPANESE, EN)
     assert line is not None
     assert line.startswith("Native-language note (Japanese): Japanese puts the verb")
-    assert sentence_note_line(Language.GERMAN) is None
+    assert sentence_note_line(Language.GERMAN, EN) is None
 
 
 @pytest.mark.parametrize(
@@ -224,6 +245,7 @@ def test_a_sentence_note_line_names_its_native_language() -> None:
         (Language.CHINESE_S, "'、'"),
         (Language.JAPANESE, "'、'"),
         (Language.SPANISH, "', '"),
+        (EN, "', '"),
     ],
 )
 def test_the_list_mark_line_names_only_the_list_mark(

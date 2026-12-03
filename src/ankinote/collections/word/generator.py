@@ -8,7 +8,7 @@ from importlib.resources import files
 from typing import cast
 
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from ankinote.collections.common import (
     MediaGap,
@@ -144,6 +144,26 @@ def _fit_lists(model_type: type[BaseModel], item: object) -> object:
     return fitted
 
 
+def _validated_records(
+    model_type: type[WordModel | MonolingualWordModel], data: list[object]
+) -> list[AnyWordModel]:
+    """Validate the records; a broken one after the first is left out.
+
+    Claude Haiku now and then follows a good record with a nearly empty one
+    (Spanish "dejar": a verb, then a noun with no examples); that shouldn't
+    lose the card. A broken first record still fails it.
+    """
+    models: list[AnyWordModel] = []
+    for index, item in enumerate(data):
+        try:
+            models.append(model_type.model_validate(_fit_lists(model_type, item)))
+        except ValidationError as exc:
+            if index == 0:
+                raise
+            logger.warning(f"Dropped word record {index + 1}: {exc}")
+    return models
+
+
 @cache
 def _image_style() -> str:
     return (
@@ -213,7 +233,7 @@ async def generate_word_data(
             f"Write in {target}: target_text, morphology, example sentences, "
             "collocations."
         )
-        if note := native_note_line(native_language):
+        if note := native_note_line(native_language, target_language):
             card_language += f"\n{note}"
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)
@@ -257,9 +277,7 @@ async def generate_word_data(
         data = _records(loaded)
 
         model_type = MonolingualWordModel if monolingual else WordModel
-        word_models: list[AnyWordModel] = [
-            model_type.model_validate(_fit_lists(model_type, item)) for item in data
-        ]
+        word_models = _validated_records(model_type, data)
 
         logger.success(
             f"Generated {len(word_models)} word model(s) for '{word}' "

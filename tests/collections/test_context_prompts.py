@@ -119,7 +119,7 @@ async def test_word_prompt_without_context_is_unchanged(
         "input_issues notes.\n"
         f"Write in {target.value}: target_text, morphology, example sentences, "
         "collocations.\n"
-        f"{native_note_line(Language.CHINESE_S)}\n"
+        f"{native_note_line(Language.CHINESE_S, target)}\n"
         "Goal: Create concise Anki cards optimized for recognition, recall, and spelling."
     )
 

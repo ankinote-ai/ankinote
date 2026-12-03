@@ -1,0 +1,20 @@
+{
+  "about": "Spanish word cards for a Korean speaker (word/prompts/spanish.md), Latin American Spanish. 15 items, as for Japanese. 'test': Hangul loanwords from English that look like the Spanish word but mean something else (librería, fábrica, asistir, ropa; `false_friend` is the loanword the confusions should explain and the translation must not use), a loanword with the same meaning that is no false friend (pan, 빵), one Korean word for two Spanish ones (estar against ser, conocer against saber: 알다), a verb form that keeps its own card (quise), a gender trap (foto), a plural back to the singular (nueces, z to c), input typed without its accent (musica), a context item (llevar: to wear). 'holdout': never quoted in a prompt: false friends (carpeta, remover), an irregular preterite (trajimos). `expect_lemma` is the lemma the first card should have.",
+  "items": [
+    {"kind": "word", "text": "librería", "false_friend": "라이브러리", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "fábrica", "false_friend": "패브릭", "group": "test"},
+    {"kind": "word", "text": "asistir", "false_friend": "어시스트", "group": "test"},
+    {"kind": "word", "text": "ropa", "false_friend": "로프", "group": "test"},
+    {"kind": "word", "text": "pan", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "estar", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "conocer", "group": "test"},
+    {"kind": "word", "text": "quise", "group": "test", "expect_lemma": "quise", "sentinel": true},
+    {"kind": "word", "text": "foto", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "nueces", "group": "test", "expect_lemma": "nuez"},
+    {"kind": "word", "text": "musica", "group": "test", "expect_lemma": "música"},
+    {"kind": "word", "text": "llevar", "context": "Hoy llevo una camisa azul para la entrevista.", "group": "test"},
+    {"kind": "word", "text": "carpeta", "false_friend": "카펫", "group": "holdout"},
+    {"kind": "word", "text": "remover", "false_friend": "리무버", "group": "holdout"},
+    {"kind": "word", "text": "trajimos", "expect_lemma": "trajimos", "group": "holdout"}
+  ]
+}
