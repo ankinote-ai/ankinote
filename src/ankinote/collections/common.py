@@ -525,6 +525,26 @@ def annotated_phrase(sentence: str, phrase: str) -> str:
 _IDEOGRAPH = re.compile(r"[㐀-鿿豈-﫿々〆ヶ]")
 
 
+def annotated_as_typed(typed: str, annotated: str) -> str:
+    """``annotated`` when its text is ``typed`` with readings added, else
+    ``typed`` with the readings ``annotated`` gives the same kanji, in order.
+
+    For a sentence card, whose sentence is the input as typed: DeepSeek
+    wrote 私 for あなた or 此処 for ここ, or dropped a word, on about 1
+    Japanese sentence card in 10 (docs/roadmap.md, Japanese).
+    """
+    if re.sub("[<>]", "", strip_phonetic_annotations(annotated)) == typed:
+        return annotated
+    parts, pos = [], 0
+    for m in _ANGLED_PHONETIC_PATTERN.finditer(annotated):
+        base = m.group(1)
+        found = typed.find(base, pos) if _IDEOGRAPH.search(base) else -1
+        if found >= 0:
+            parts += [typed[pos:found], m.group(0)]
+            pos = found + len(base)
+    return "".join(parts) + typed[pos:]
+
+
 def _ruby(match: re.Match[str]) -> str:
     """A ruby tag for an annotation; one over kana alone (<サイン:さいん>)
     only repeats the word, so the text shows without it."""
@@ -546,6 +566,7 @@ def convert_to_html_ruby(text: str) -> str:
     browser takes for a tag and hides. Tags already in the text stay.
     """
     text = _INLINE_PHONETIC_PATTERN.sub(r"<ruby>\1<rt>\2</rt></ruby>", text)
+    text = _EMPTY_BASE_PATTERN.sub(r"\1", text)
     text = _ANGLED_PHONETIC_PATTERN.sub(_ruby, text)
     return _TAG_OR_BRACKET.sub(lambda m: m.group(1) or "", text)
 
@@ -566,7 +587,6 @@ async def synthesize_all(
         *(tts.synthesize(text) for text in texts), return_exceptions=True
     )
     for result in results:
-    text = _EMPTY_BASE_PATTERN.sub(r"\1", text)
         if isinstance(result, BaseException):
             if not isinstance(result, Exception):
                 raise result

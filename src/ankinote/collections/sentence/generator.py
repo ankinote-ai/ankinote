@@ -7,12 +7,18 @@ from loguru import logger
 
 from ankinote.collections.common import (
     MediaGap,
+    annotated_as_typed,
     create_prompt_loader,
     loads_model_json,
     synthesize_all,
     with_input_issues,
 )
-from ankinote.consts import Language, sentence_note_line, target_language_line
+from ankinote.consts import (
+    JAPANESE_POLITENESS_MARKS,
+    Language,
+    sentence_note_line,
+    target_language_line,
+)
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -95,6 +101,21 @@ async def generate_sentence_data(
         "notes, phrase translations, input_issues notes.\n"
         f"Write in {target}: each phrase and its example."
     )
+    if target_language is Language.JAPANESE:
+        # As on word and phrase cards: stated only in the system prompt,
+        # DeepSeek left whole cards without readings (docs/roadmap.md, Japanese).
+        # Stated only in the system prompt, the politeness mark came on 4 of
+        # 120 cards (docs/roadmap.md, Japanese).
+        polite, plain = JAPANESE_POLITENESS_MARKS.get(
+            native_language, ("(polite)", "(plain)")
+        )
+        user_message += (
+            "\nReadings: in target_sentence, each phrase and each example, every "
+            "kanji carries its reading as <kanji:reading>."
+            "\nPoliteness: unless its own words already show whether the "
+            "Japanese is polite (です, ます) or plain, native_sentence ends with "
+            f"{polite} or {plain}."
+        )
     if note := sentence_note_line(native_language, target_language):
         user_message += f"\n{note}"
 
@@ -125,6 +146,10 @@ async def generate_sentence_data(
             raise RuntimeError(f"AI returned invalid JSON: {e}") from e
 
         sentence_model = SentenceModel.model_validate(data)
+        if target_language is Language.JAPANESE:
+            sentence_model.target_sentence = annotated_as_typed(
+                target_sentence, sentence_model.target_sentence
+            )
         logger.success(f"Generated sentence model for '{target_sentence}'")
         return sentence_model
 

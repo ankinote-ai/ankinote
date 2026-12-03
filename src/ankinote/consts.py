@@ -235,6 +235,19 @@ _CHINESE_TO_SPANISH_SENTENCE_NOTE = (
     "invite none of these mistakes."
 )
 
+# Chinese speakers read Japanese kanji words at sight, and their phrase
+# cards' notes slipped into Japanese (PHRASE_NOTES).
+_CHINESE_TO_JAPANESE_SENTENCE_NOTE = (
+    "Chinese puts the verb before its object, where Japanese puts it last, "
+    "and has neither particles nor verb endings; its speakers read most "
+    "kanji words at sight, so their mistakes come mostly from particles, "
+    "verb and adjective forms, polite or plain speech, and verbs Chinese "
+    "says one way and Japanese another. native_sentence is natural Chinese, "
+    "never Japanese kanji words copied over. Notes are Chinese sentences, "
+    "also when they compare two Japanese words; Japanese appears only in "
+    "the words they quote. A sentence may invite none of these mistakes."
+)
+
 # What a sentence card's user message says about each native language, per
 # target language (target → native → note): where its word order and
 # grammar differ from the target language's, so the notes name that native
@@ -303,6 +316,30 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
             "these mistakes."
         ),
     },
+    Language.JAPANESE: {
+        Language.ENGLISH: (
+            "English puts the verb before its object and long modifiers after "
+            "the noun, where Japanese puts the verb last and every modifier, a "
+            "long one too, before its noun. Its speakers' mistakes "
+            "come mostly from particles, verb forms, polite or plain speech, and "
+            "answers to a negative question: Japanese says はい to agree with "
+            "the question, so はい means it didn't happen, where English says "
+            "no. A sentence may invite none of these mistakes."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_JAPANESE_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_JAPANESE_SENTENCE_NOTE,
+    },
+}
+
+
+# How a Japanese sentence card's translation marks polite (です, ます) or
+# plain speech when its own words can't show it, as its learners' textbooks
+# name the two; any other native language gets the English marks. Asked
+# for "in the native language", DeepSeek wrote （polite） on most Chinese
+# cards.
+JAPANESE_POLITENESS_MARKS: dict[Language, tuple[str, str]] = {
+    Language.CHINESE_S: ("（敬体）", "（简体）"),
+    Language.CHINESE_T: ("（敬體）", "（簡體）"),
 }
 
 

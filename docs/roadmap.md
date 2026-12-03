@@ -131,7 +131,7 @@ offering steps but not the script work. Note type fields stay as they are
 Steps: 0) Japanese screens in `compare_prompts.py` (done: kanji without a
 reading, readings not in kana, SudachiPy disagreements; field language by
 kana and annotations, since both languages write kanji); 1) word (done),
-2) phrase (main provider done, OpenAI open), 3) sentence cards, 30 items
+2) phrase (main provider done, OpenAI open), 3) sentence (done), 30 items
 each for English and Chinese speakers
 (`japanese-{english,chinese}-native*.json`); 4) offer, and add the
 non-Latin lessons to the `add-target-language` skill.
@@ -209,6 +209,43 @@ clean), mostly where they repeat the phrase, and keeps 石の上にも十年.
 Claude Haiku: some bare examples, Chinese speakers' notes in Japanese 8 of
 30, once two JSON answers. Gemini flash-lite: broken readings
 (初<初:はじ>めまして, `<和:わけ>`) and 4 JSON errors in 60 cards.
+
+Sentence cards (2026-12-03), `sentence/prompts/japanese.md` on
+`english.md`'s structure, with the phrase cards' readings rule, a
+`Readings:` line, and `SENTENCE_NOTES` for both natives (the Chinese one
+keeps notes in Chinese: no slips, where phrase cards had 28%). Main
+provider done (30 × 2, two fix rounds, then 30 × 3 for each native: no
+errors but one timeout, input issues all right, はい to a negative
+question explained the right way round, the Chinese speakers' traps named:
+薬を食べる, を会う, 最近い, 小さいのレストラン). Fixed on the way:
+
+- The sentence changed from what was typed on 10 of 120 cards (kana
+  written in kanji, あなた → 私, ここ → 此処 or dropped, 「」 dropped). A
+  prompt line fixed most; the rest is put back in code
+  (`annotated_as_typed`: the input as typed, with the readings the answer
+  gave the same kanji). Rōmaji and 电车 stay as typed too, with the
+  correction in the reported typo.
+- Polite or plain (user's rule): stated in the system prompt, marked on 4
+  of 120 cards; a `Politeness:` line in the user message with the native's
+  own marks (`JAPANESE_POLITENESS_MARKS`: (polite)/(plain), （敬体）/
+  （简体）; asked for "in the native language", DeepSeek wrote （polite）)
+  → 90 of 90 English and 70 of 89 Chinese cards, most others using 请.
+- Notes: "the verb goes last" (35 notes) and, for English speakers, "don't
+  add 私は" (27) in 120 cards → 12 and 9 in 180: a word-order note only
+  where this sentence's order is hard, and the subject left out of the
+  English speakers' note.
+- Readings: `<お待:ま>たせ` (お inside, 5 times) → 0 with "お and ご stay
+  outside"; `<:こ>の` and `<:>` showed a colon, now the kana alone (code).
+
+Accepted: about 2.7 notes per card, some filler and a few wrong, as on
+English sentence cards; trivial phrases (駅の近く nearly every run, とても
+面白い, この本, 〜匹; two wordings did nothing); stray brackets around kana
+(the card drops them). Other providers (all items once): `gemini-3.8-flash`
+clean. OpenAI writes few notes (0.5–1.4) and leaves some kanji bare (5–6 of
+30 cards; its `毎朝<まいあさ>` style renders). Claude Haiku misses the rōmaji
+typo (2 of 2) and leaves some kanji bare (3–4 of 30), once a JSON slip.
+Gemini flash-lite: broken readings (`<図:と》《書:しょ>`), bare kanji in 6 of
+30 Chinese speakers' cards, one false typo.
 
 To do when Japanese is offered (step 4): a quiet note, only for a Japanese
 target with `gemini-3.5-flash-lite` as the text model (Settings →

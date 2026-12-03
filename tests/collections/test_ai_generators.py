@@ -1,5 +1,6 @@
 """Tests for unified AI service usage across generators."""
 
+import json
 from collections.abc import Sequence
 
 import pytest
@@ -481,6 +482,74 @@ async def test_sentence_generator_uses_unified_text_service():
     )
     system_prompt = text_service.calls[0]["messages"][0]["content"]
     assert system_prompt.startswith("# English Sentence Anki Card Generation")
+    assert "Readings:" not in user_message
+
+
+@pytest.mark.asyncio
+async def test_japanese_sentence_cards_ask_for_readings_in_the_user_message():
+    text_service = FakeTextService(
+        ['{"target_sentence": "<雨:あめ>だ。", "native_sentence": "下雨了。"}']
+    )
+    generator = SentenceGenerator(
+        tts_service=None, text_service=text_service, text_model="m"
+    )
+
+    await generator.generate_sentence_data(
+        target_sentence="雨だ。",
+        target_lang=Language.JAPANESE,
+        native_lang=Language.CHINESE_S,
+    )
+
+    user_message = text_service.calls[0]["messages"][1]["content"]
+    assert (
+        "Readings: in target_sentence, each phrase and each example, every kanji "
+        "carries its reading as <kanji:reading>." in user_message
+    )
+    assert "native_sentence ends with （敬体） or （简体）" in user_message
+    assert user_message.endswith(
+        sentence_note_line(Language.CHINESE_S, Language.JAPANESE)
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("typed", "answer", "card"),
+    [
+        # DeepSeek wrote 私 for あなた (5 of 9 runs) and 此処 for ここ, or
+        # dropped words: the card keeps what was typed, with the readings
+        # the answer gave the same kanji.
+        (
+            "あなたが貸してくれた本",
+            "<私:わたし>が<貸:か>してくれた<本:ほん>",
+            "あなたが<貸:か>してくれた<本:ほん>",
+        ),
+        (
+            "ここで写真を撮る",
+            "<写真:しゃしん>を<撮:と>る",
+            "ここで<写真:しゃしん>を<撮:と>る",
+        ),
+        ("ここで写真", "<此処:ここ>で<写真:しゃしん>", "ここで<写真:しゃしん>"),
+        # Only readings and stray brackets differ: the answer stays.
+        ("あなたが本", "<あなた>が<本:ほん>", "<あなた>が<本:ほん>"),
+    ],
+)
+async def test_a_japanese_sentence_card_keeps_the_sentence_as_typed(
+    typed: str, answer: str, card: str
+):
+    text_service = FakeTextService(
+        [json.dumps({"target_sentence": answer, "native_sentence": "x"})]
+    )
+    generator = SentenceGenerator(
+        tts_service=None, text_service=text_service, text_model="m"
+    )
+
+    model = await generator.generate_sentence_data(
+        target_sentence=typed,
+        target_lang=Language.JAPANESE,
+        native_lang=Language.ENGLISH,
+    )
+
+    assert model.target_sentence == card
 
 
 @pytest.mark.asyncio
