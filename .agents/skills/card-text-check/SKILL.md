@@ -49,7 +49,8 @@ Text only: pictures, audio and Anki stay off.
    missing from their sentence, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
    regional notes, for Japanese the readings: kanji without one, readings
-   not in kana, and words SudachiPy reads differently, a list to read, not
+   not in kana, brackets around words without a reading (the card drops
+   them), and words SudachiPy reads differently, a list to read, not
    errors (run with `uv run --with sudachipy --with sudachidict_core`),
    and for English words above B1 by the CEFR-J and Octanove
    lists) and miss wrong meanings, invented etymologies, odd hints and bad

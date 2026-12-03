@@ -31,8 +31,9 @@ For each kind:
    `_LANGUAGE_TO_FILENAME` (it replaces the old `latin_alphabet.md`).
 2. Add the native-language notes in `consts.py`, per pair and never in
    the shared prompt: `NATIVE_NOTES[target][native]` for words,
-   `SENTENCE_NOTES[target][native]` for sentences; phrase cards get only
-   the native's list mark (`LIST_MARKS`). No examples in a note.
+   `SENTENCE_NOTES[target][native]` for sentences; phrase cards get the
+   native's list mark (`LIST_MARKS`), and `PHRASE_NOTES[target][native]`
+   only where a pair needs one. No examples in a note.
 3. Write the item sets in `.agents/skills/card-text-check/assets/`
    (`<target>-<native>-native[-phrase|-sentence].json`): a core shared by
    every native, each native's traps, holdouts, 5 sentinels. No prompt

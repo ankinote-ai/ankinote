@@ -12,10 +12,10 @@ from ankinote.consts import (
     Language,
     is_monolingual,
     language_pair_error,
-    list_mark_line,
     native_languages,
     native_note_line,
     offered_targets,
+    phrase_note_line,
     sentence_note_line,
     target_language_line,
 )
@@ -254,12 +254,26 @@ def test_a_sentence_note_line_names_its_native_language() -> None:
         (EN, "', '"),
     ],
 )
-def test_the_list_mark_line_names_only_the_list_mark(
+def test_the_phrase_note_line_names_only_the_list_mark(
     native: Language, mark: str
 ) -> None:
     # Phrase cards: the word notes' false-friend sentences stay off them.
-    assert list_mark_line(native) == (
+    assert phrase_note_line(native, Language.SPANISH) == (
         f"Native-language note ({native.value}): "
         f"List mark for close translations: {mark}."
     )
-    assert list_mark_line(Language.GERMAN) is None
+    assert phrase_note_line(Language.GERMAN, Language.SPANISH) is None
+
+
+@pytest.mark.parametrize("native", [Language.CHINESE_S, Language.CHINESE_T])
+def test_chinese_speakers_of_japanese_are_told_to_write_chinese(native: Language):
+    """DeepSeek wrote about a third of their phrase cards' confusions in
+    Japanese, kanji making the two look alike (docs/roadmap.md, Japanese)."""
+    line = phrase_note_line(native, Language.JAPANESE)
+
+    assert line is not None
+    assert "Chinese sentences" in line
+    assert line.endswith("List mark for close translations: '、'.")
+    assert phrase_note_line(Language.ENGLISH, Language.JAPANESE) == (
+        "Native-language note (English): List mark for close translations: ', '."
+    )

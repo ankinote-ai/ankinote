@@ -306,7 +306,7 @@ def written_in(text: str) -> Language | None:
 
 
 # Japanese targets write readings as <漢字:かな> (`common.convert_to_html_ruby`).
-ANNOTATION = re.compile(r"<([^:>]+):([^>]+)>")
+ANNOTATION = re.compile(r"<([^:<>]+):([^<>]+)>")
 KANJI = re.compile(r"[㐀-鿿々〆]")
 LATIN_LETTER = re.compile(r"[A-Za-zÀ-ɏ]")
 KANA_ONLY = re.compile(r"^[぀-ヿー・ 　]+$")
@@ -458,9 +458,16 @@ def japanese_checks(kind: str, card: dict) -> dict:
     texts = japanese_strings(kind, card)
     annotations = [m for t in texts.values() for m in ANNOTATION.finditer(t)]
     result = {
-        # Fields with a kanji outside any annotation.
+        # Fields with a kanji outside any annotation (a phrase is plain).
         "furigana_missing": [
-            k for k, t in texts.items() if KANJI.search(ANNOTATION.sub("", t))
+            k
+            for k, t in texts.items()
+            if k != "phrase" and KANJI.search(ANNOTATION.sub("", t))
+        ],
+        # Brackets around words without a reading (<やってしまいました>): the
+        # card drops them, but they show the model mixing up its markup.
+        "bracket_stray": [
+            k for k, t in texts.items() if re.search("[<>]", ANNOTATION.sub("", t))
         ],
         # The gate (user, 2026-12-03): example sentences and their highlights
         # must carry every reading; elsewhere a missing one is accepted.
@@ -484,7 +491,7 @@ def japanese_checks(kind: str, card: dict) -> dict:
     if kind == "sentence":
         return result
     pron = card.get("pronunciation") or ""
-    head = card.get("lemma") or ""
+    head = card.get("lemma") or card.get("phrase") or ""
     sudachi = "".join(r for _, _, r in sudachi_readings(head)) if head else ""
     return result | {
         "level_bad": card.get("difficulty") not in JLPT,
@@ -1008,7 +1015,7 @@ def summarize_japanese(checks: list[dict]) -> None:
     if not checks or "furigana_missing" not in checks[0]:
         return
     flags = (
-        "furigana_missing_examples", "furigana_missing", "reading_bad", "reading_mismatch", "level_bad",
+        "furigana_missing_examples", "furigana_missing", "bracket_stray", "reading_bad", "reading_mismatch", "level_bad",
         "lemma_annotated", "pron_bad", "pron_mismatch", "group_missing",
         "highlight_plain_only",
     )  # fmt: skip

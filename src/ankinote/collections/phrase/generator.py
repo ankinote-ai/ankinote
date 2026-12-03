@@ -14,7 +14,7 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language, list_mark_line, target_language_line
+from ankinote.consts import Language, phrase_note_line, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 from ankinote.services.tts import SpeechSynthesizer
 
@@ -141,7 +141,14 @@ async def generate_phrase_data(
             f"Write in {target}: phrase, target_text, example sentences, "
             "usage_pattern, associations."
         )
-        if note := list_mark_line(native_language):
+        if target_language is Language.JAPANESE:
+            # As on word cards: stated only in the system prompt, DeepSeek
+            # left whole cards without readings (docs/roadmap.md, Japanese).
+            card_language += (
+                "\nReadings: in those fields, every kanji carries its reading "
+                "as <kanji:reading>; phrase stays plain."
+            )
+        if note := phrase_note_line(native_language, target_language):
             card_language += f"\n{note}"
         context_rules = "context.md"
     system_prompt = with_input_issues(package, prompt)

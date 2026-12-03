@@ -130,8 +130,9 @@ offering steps but not the script work. Note type fields stay as they are
 
 Steps: 0) Japanese screens in `compare_prompts.py` (done: kanji without a
 reading, readings not in kana, SudachiPy disagreements; field language by
-kana and annotations, since both languages write kanji); 1) word, 2)
-phrase, 3) sentence cards, 30 items each for English and Chinese speakers
+kana and annotations, since both languages write kanji); 1) word (done),
+2) phrase (main provider done, OpenAI open), 3) sentence cards, 30 items
+each for English and Chinese speakers
 (`japanese-{english,chinese}-native*.json`); 4) offer, and add the
 non-Latin lessons to the `add-target-language` skill.
 
@@ -171,6 +172,43 @@ suggestion, all items once) is as clean as DeepSeek: 1 of 439 example
 kanji bare, no wrong reading, every false friend, better facts (汽車's
 hook names 汽, where DeepSeek keeps writing 気); one nested annotation
 (`<子<供:ども>:こども>`) in 60 cards.
+
+Phrase cards (2026-12-03), `phrase/prompts/japanese.md` on `english.md`'s
+structure, with the word cards' readings rule and `Readings:` line. Main
+provider done (30 × 2, then 30 × 3 for each native; the last round's one
+error is now read, below): no example kanji without a reading but 5 in 179
+cards, every phrase right (rōmaji and 石の上にも十年 reported `corrected`),
+the Chinese speakers' traps all named (薬を食べる, 写真を取る, を会う).
+Fixed on the way:
+
+- Code, word cards too: a Japanese highlight equal to the headword was
+  dropped, so 87 of 237 phrase examples had nothing marked; now kept.
+  Brackets around words without a reading (`<やってしまいました>`, 7 of 120
+  cards) were taken for an HTML tag and hid the words; the card drops them
+  now. A list's last item missing its closing quote is read (DeepSeek,
+  after a Chinese ”).
+- Chinese speakers' confusions and hooks written in Japanese, about 28% of
+  cards → 12%: a `PHRASE_NOTES` line for this pair. Two prompt wordings
+  (Japanese only in the phrases named; kanji don't make a sentence
+  Japanese) changed nothing. 傘をさす and 写真を撮る still slip.
+- An idiom's literal sense as a second sense (耳が痛い earache, 骨が折れる
+  骨折): 6 of 8 cards → 5 of 12, accepted.
+
+Tried and dropped: "a grammar pattern gets 〜 also when typed without it"
+made てをやく a pattern (〜てをやく, 3 of 3); a `Readings:` line naming each
+field and "also where they repeat the phrase" (OpenAI no better). Accepted:
+ことにする typed without 〜 keeps no 〜; kana input reported `corrected`
+(てをやく, about 2 in 3); readings missing in about half the definitions and
+most associations (allowed, above); an association repeating the phrase
+(目を通す); DeepSeek writing an English speaker's 目を通す confusions in
+Japanese (3 of 5, once as nonsense); filler confusions (シャワーを洗う,
+目を読む). Other providers (all items once): `gemini-3.8-flash` clean (no
+example kanji bare, Chinese speakers' notes in Chinese). OpenAI leaves whole
+examples without readings on about half its cards (its word cards were
+clean), mostly where they repeat the phrase, and keeps 石の上にも十年.
+Claude Haiku: some bare examples, Chinese speakers' notes in Japanese 8 of
+30, once two JSON answers. Gemini flash-lite: broken readings
+(初<初:はじ>めまして, `<和:わけ>`) and 4 JSON errors in 60 cards.
 
 To do when Japanese is offered (step 4): a quiet note, only for a Japanese
 target with `gemini-3.5-flash-lite` as the text model (Settings →
@@ -497,9 +535,10 @@ Decisions:
 - What depends on the native language goes in a user-message line, never in
   a shared prompt: `NATIVE_NOTES` (word cards: where false friends come from,
   the list mark), `SENTENCE_NOTES` (where word order and grammar differ),
-  `list_mark_line` (phrase cards). Notes carry no examples (models copy them
-  into cards). Sentinel items (`--sentinels`) catch a fix for one native
-  language that breaks another.
+  `PHRASE_NOTES` (phrase cards: the list mark, a pair note only where one
+  is needed). Notes carry no examples (models copy them into cards).
+  Sentinel items (`--sentinels`) catch a fix for one native language that
+  breaks another.
 - English is American English (spelling, words, IPA; `VARIETIES`). A British
   spelling typed makes the American word card, the difference in
   `confusions`; a British phrase or sentence stays as typed, the American

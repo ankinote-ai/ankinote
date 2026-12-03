@@ -13,7 +13,7 @@ from ankinote.collections.phrase.collection import PhraseCollection
 from ankinote.collections.phrase.generator import PhraseGenerator
 from ankinote.collections.word.collection import WordCollection
 from ankinote.collections.word.generator import WordGenerator
-from ankinote.consts import Language, list_mark_line, native_note_line
+from ankinote.consts import Language, native_note_line, phrase_note_line
 from ankinote.services.ai import TextMessage
 
 WORD_JSON = """[{
@@ -125,22 +125,27 @@ async def test_word_prompt_without_context_is_unchanged(
 
 
 @pytest.mark.parametrize(
-    ("target", "prompt_file", "target_line"),
+    ("target", "prompt_file", "target_line", "readings"),
     [
         (
             Language.ENGLISH,
             "english.md",
             "Target language: English (US)",
+            "",
         ),
         (
             Language.JAPANESE,
             "japanese.md",
             "Target language: Japanese",
+            (
+                "Readings: in those fields, every kanji carries its reading as "
+                "<kanji:reading>; phrase stays plain.\n"
+            ),
         ),
     ],
 )
 async def test_phrase_prompt_without_context_is_unchanged(
-    target, prompt_file, target_line
+    target, prompt_file, target_line, readings
 ):
     system, user = await _phrase(target=target)
 
@@ -155,7 +160,7 @@ async def test_phrase_prompt_without_context_is_unchanged(
         "etymology_or_memory, input_issues notes.\n"
         f"Write in {target.value}: phrase, target_text, example sentences, "
         "usage_pattern, associations.\n"
-        f"{list_mark_line(Language.CHINESE_S)}"
+        f"{readings}{phrase_note_line(Language.CHINESE_S, target)}"
     )
 
 

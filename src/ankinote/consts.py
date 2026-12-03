@@ -190,17 +190,33 @@ def native_note_line(native: Language, target: Language) -> str | None:
     return f"Native-language note ({native.value}): {text}" if text else None
 
 
-def list_mark_line(native: Language) -> str | None:
-    """The native-language line for phrase cards: the list mark alone.
+# What a phrase card's user message says about a native language, per target
+# language (target → native → note), next to its list mark. Phrase cards keep
+# no false-friend rule (user, 2026-12-01): few phrases have one, and asked for
+# one, models made them up ("calofriarse" for call off), so the word notes'
+# false-friend sentences stay off them.
+_CHINESE_TO_JAPANESE_PHRASE_NOTE = (
+    "Chinese and Japanese both write kanji: confusions and etymology_or_memory "
+    "are Chinese sentences, also when they name a Japanese mistake or compare "
+    "two Japanese phrases; Japanese appears only in the phrases they quote."
+)
+PHRASE_NOTES: dict[Language, dict[Language, str]] = {
+    # Without it DeepSeek wrote about a third of these cards' confusions in
+    # Japanese; with it about half as many (docs/roadmap.md, Japanese).
+    Language.JAPANESE: {
+        Language.CHINESE_S: _CHINESE_TO_JAPANESE_PHRASE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_JAPANESE_PHRASE_NOTE,
+    },
+}
 
-    Phrase cards keep no false-friend rule (user, 2026-12-01): few phrases
-    have one, and asked for one, models made them up ("calofriarse" for
-    call off), so the word notes' false-friend sentences stay off them.
-    """
-    mark = LIST_MARKS.get(native)
-    return (
-        f"Native-language note ({native.value}): {_list_mark(native)}" if mark else None
-    )
+
+def phrase_note_line(native: Language, target: Language) -> str | None:
+    """The phrase card's user-message line about the native language: the
+    pair's note, if any, and the native list mark, or None with neither."""
+    parts = [PHRASE_NOTES.get(target, {}).get(native)]
+    parts.append(_list_mark(native) if native in LIST_MARKS else None)
+    text = " ".join(p for p in parts if p)
+    return f"Native-language note ({native.value}): {text}" if text else None
 
 
 _CHINESE_SENTENCE_NOTE = (
