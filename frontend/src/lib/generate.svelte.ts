@@ -294,6 +294,8 @@ class Session {
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
   readonly readyCount = $derived(this.rows.filter((r) => r.state === "ready" && !r.flagged).length);
+  /** Saved rows: in Anki already, so they can leave the list without losing anything. */
+  readonly savedCount = $derived(this.rows.filter((r) => r.state === "saved").length);
 
   constructor() {
     $effect.root(() => {
@@ -463,6 +465,22 @@ class Session {
     if (this.selectedId === row.id) {
       this.selectedId = (this.rows[index] ?? this.rows[index - 1])?.id ?? null;
     }
+  }
+
+  /** Take every saved row off the list (their notes stay in Anki), and their drafts. */
+  clearSaved() {
+    const selected = this.selected;
+    const at = selected ? this.rows.indexOf(selected) : -1;
+    const gone = this.rows.filter((r) => r.state === "saved" && !r.busy);
+    const kept = this.rows.filter((r) => !gone.includes(r));
+    for (const row of gone) discard(row.notes);
+    if (selected && gone.includes(selected)) {
+      // The next row still listed, else the one before.
+      const after = this.rows.slice(at + 1).find((r) => kept.includes(r));
+      const before = this.rows.slice(0, at).reverse().find((r) => kept.includes(r));
+      this.selectedId = (after ?? before)?.id ?? null;
+    }
+    this.rows.splice(0, this.rows.length, ...kept);
   }
 
   /** Start editing the note the preview shows. */

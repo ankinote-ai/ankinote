@@ -188,6 +188,26 @@ describe("Generate session", () => {
     expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
   });
 
+  it("clears the saved rows from the list, leaving the others", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
+    });
+    await session.restore();
+    const [moon, sun, star] = session.rows;
+    moon!.state = "saved";
+    star!.state = "saved";
+    session.select(star!);
+    expect(session.savedCount).toBe(2);
+
+    session.clearSaved();
+
+    expect(session.rows).toEqual([sun]);
+    expect(session.selectedId).toBe(sun!.id);
+    expect(session.savedCount).toBe(0);
+    // They are in Anki already; their drafts go too.
+    expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d3"]]);
+  });
+
   it("discards the notes a regeneration replaced, once the new ones are made", async () => {
     api.generate.mockResolvedValueOnce({ notes: [note("d1")] });
     api.generate.mockResolvedValueOnce({ notes: [note("d2")] });
