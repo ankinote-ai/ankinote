@@ -48,7 +48,10 @@ Text only: pictures, audio and Anki stay off.
    (word-family leaks, style, verb "to", sense count, mixed IPA, highlights
    missing from their sentence, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
-   regional notes, and for English words above B1 by the CEFR-J and Octanove
+   regional notes, for Japanese the readings: kanji without one, readings
+   not in kana, and words SudachiPy reads differently, a list to read, not
+   errors (run with `uv run --with sudachipy --with sudachidict_core`),
+   and for English words above B1 by the CEFR-J and Octanove
    lists) and miss wrong meanings, invented etymologies, odd hints and bad
    examples. The CEFR lists download on first use to
    `~/.cache/ankinote-card-text-check/`; never commit them (CEFR-J grants use

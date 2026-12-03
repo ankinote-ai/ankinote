@@ -305,6 +305,230 @@ def written_in(text: str) -> Language | None:
     return top if n and (not rest or n > rest[0][1]) else None
 
 
+# Japanese targets write readings as <漢字:かな> (`common.convert_to_html_ruby`).
+ANNOTATION = re.compile(r"<([^:>]+):([^>]+)>")
+KANJI = re.compile(r"[㐀-鿿々〆]")
+LATIN_LETTER = re.compile(r"[A-Za-zÀ-ɏ]")
+KANA_ONLY = re.compile(r"^[぀-ヿー・ 　]+$")
+# Words SudachiPy reads one way where another is just as standard; a model
+# reading among these isn't reported.
+READING_ALTERNATES = {
+    "日本": {"にほん"},
+    "私": {"わたし"},
+    "何": {"なに"},
+    "一日": {"いちにち"},
+    # SudachiPy's misreads seen in the Japanese checks (2026-12-03).
+    "海": {"うみ"},
+    "言う": {"いう"},
+    "明日": {"あした"},
+    "一回": {"いっかい"},
+    "四人": {"よにん"},
+    "何時": {"なんじ"},
+}
+
+
+def plain(text: str) -> str:
+    """Japanese text without its readings: <食:た>べる → 食べる."""
+    return ANNOTATION.sub(r"\1", text)
+
+
+def hiragana(text: str) -> str:
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in text)
+
+
+def looks_japanese(text: str) -> bool:
+    """Japanese, not Chinese: a quarter of its CJK characters or more are kana.
+
+    A Chinese note quoting a Japanese word ("走る") has few kana; readings
+    are taken out first, since a Chinese field may annotate the word it quotes.
+    """
+    t = plain(text)
+    cjk = len(CJK.findall(t))
+    return cjk > 0 and len(KANA.findall(t)) >= 0.25 * cjk
+
+
+def mostly_cjk(text: str) -> bool:
+    """More CJK characters than Latin letters (an English field written in CJK)."""
+    t = plain(text)
+    return len(CJK.findall(t)) > len(LATIN_LETTER.findall(t))
+
+
+_SUDACHI = None
+
+
+def sudachi_readings(text: str) -> list[tuple[int, int, str]]:
+    """(begin, end, hiragana reading) of each token of ``text``, by SudachiPy."""
+    global _SUDACHI
+    if _SUDACHI is None:
+        try:
+            from sudachipy import Dictionary, SplitMode
+        except ImportError:
+            raise SystemExit(
+                "Japanese targets need SudachiPy: uv run --with sudachipy "
+                "--with sudachidict_core python …/compare_prompts.py …"
+            ) from None
+        _SUDACHI = Dictionary(dict="core").tokenizer(mode=SplitMode.C)
+    return [
+        (m.begin(), m.end(), hiragana(m.reading_form()))
+        for m in _SUDACHI.tokenize(text)
+    ]
+
+
+def reading_groups(text: str) -> list[tuple[int, int, str | None]]:
+    """(begin, end, reading) over ``plain(text)``: an annotation's characters
+    with its reading, every other character as itself, a kanji without a
+    reading as None."""
+    groups: list[tuple[int, int, str | None]] = []
+    pos = last = 0
+
+    def loose(chunk: str) -> None:
+        nonlocal pos
+        for ch in chunk:
+            groups.append((pos, pos + 1, None if KANJI.match(ch) else ch))
+            pos += 1
+
+    for m in ANNOTATION.finditer(text):
+        loose(text[last : m.start()])
+        base, reading = m.groups()
+        groups.append((pos, pos + len(base), reading))
+        pos += len(base)
+        last = m.end()
+    loose(text[last:])
+    return groups
+
+
+def reading_mismatches(text: str) -> list[str]:
+    """Words whose annotated reading differs from SudachiPy's ("今日:こんにち≠きょう").
+
+    Compared over the shortest stretch where token and annotation boundaries
+    meet, and only where every kanji has a reading. SudachiPy errs too
+    (counters, words with two readings): read the list, don't count it as
+    wrong.
+    """
+    flat = plain(text)
+    groups = reading_groups(text)
+    by_end = {end: k for k, (_, end, _) in enumerate(groups)}
+    found, start, first, theirs = [], 0, 0, ""
+    for _, end, reading in sudachi_readings(flat):
+        theirs += reading
+        if end not in by_end:
+            continue
+        span = flat[start:end]
+        ours = [r for _, _, r in groups[first : by_end[end] + 1]]
+        first, start, got = by_end[end] + 1, end, theirs
+        theirs = ""
+        if not KANJI.search(span) or None in ours:
+            continue
+        mine = hiragana("".join(r for r in ours if r is not None))
+        if mine != got and mine not in READING_ALTERNATES.get(span, ()):
+            found.append(f"{span}:{mine}≠{got}")
+    return found
+
+
+def japanese_strings(kind: str, card: dict) -> dict[str, str]:
+    """The card's Japanese fields, which must carry readings, by name."""
+    if kind == "sentence":
+        texts = {"target_sentence": card["target_sentence"]}
+        for i, p in enumerate(card.get("phrases") or []):
+            texts |= {f"phrase{i}": p["phrase"], f"phrase_example{i}": p["example"]}
+        return texts
+    senses = [card["core_meaning"], *card.get("supporting_meanings", [])]
+    texts = {
+        f"target_text{i}": s.get("target_text") or "" for i, s in enumerate(senses)
+    }
+    for i, e in enumerate(card.get("examples", [])):
+        texts[f"example{i}"] = e["sentence"]
+        texts |= {
+            f"highlight{i}.{j}": h for j, h in enumerate(e.get("highlights") or [])
+        }
+    lists = {k: card.get(k) or [] for k in ("collocations", "associations")}
+    texts |= {f"{k[:-1]}{i}": c for k, cs in lists.items() for i, c in enumerate(cs)}
+    texts |= {k: card[k] for k in ("morphology", "usage_pattern") if card.get(k)}
+    if kind == "phrase":
+        texts["phrase"] = card["phrase"]
+    return texts
+
+
+JLPT = {"N5", "N4", "N3", "N2", "N1"}
+
+
+def japanese_checks(kind: str, card: dict) -> dict:
+    """Readings on a Japanese card: every kanji annotated, readings in kana
+    over kanji only, and the readings SudachiPy disagrees with."""
+    texts = japanese_strings(kind, card)
+    annotations = [m for t in texts.values() for m in ANNOTATION.finditer(t)]
+    result = {
+        # Fields with a kanji outside any annotation.
+        "furigana_missing": [
+            k for k, t in texts.items() if KANJI.search(ANNOTATION.sub("", t))
+        ],
+        # The gate (user, 2026-12-03): example sentences and their highlights
+        # must carry every reading; elsewhere a missing one is accepted.
+        "furigana_missing_examples": [
+            k
+            for k, t in texts.items()
+            if re.match(r"(example|highlight|target_sentence|phrase_example)", k)
+            and KANJI.search(ANNOTATION.sub("", t))
+        ],
+        # A reading not in kana, or kana inside the annotated part (ruby over
+        # okurigana: <食べ:たべ>る).
+        "reading_bad": [
+            m.group(0)
+            for m in annotations
+            if not KANA_ONLY.match(m.group(2)) or KANA.search(m.group(1))
+        ],
+        "reading_mismatch": sorted(
+            {w for t in texts.values() for w in reading_mismatches(t)}
+        ),
+    }
+    if kind == "sentence":
+        return result
+    pron = card.get("pronunciation") or ""
+    head = card.get("lemma") or ""
+    sudachi = "".join(r for _, _, r in sudachi_readings(head)) if head else ""
+    return result | {
+        "level_bad": card.get("difficulty") not in JLPT,
+        # The lemma is typed on the spelling card and finds duplicates: no readings.
+        "lemma_annotated": "<" in head,
+        # Hiragana for a lemma with kanji; null for one written all in kana.
+        "pron_bad": kind == "word"
+        and (
+            (bool(KANJI.search(head)) and not KANA_ONLY.match(pron))
+            or (bool(pron) and not KANA_ONLY.match(pron))
+        ),
+        "pron_mismatch": kind == "word"
+        and bool(pron)
+        and hiragana(pron) != sudachi
+        and hiragana(pron) not in READING_ALTERNATES.get(head, ()),
+        # A verb's group (五段, 一段, する, 来る) or an adjective's い/な.
+        "group_missing": kind == "word"
+        and (
+            (
+                card.get("part_of_speech") == "verb"
+                and not re.search(
+                    r"五段|一段|不規則|する|来る|サ変|カ変",
+                    plain(card.get("morphology") or ""),
+                )
+            )
+            or (
+                card.get("part_of_speech") == "adjective"
+                and not re.search(r"[いな]形容詞", plain(card.get("morphology") or ""))
+            )
+        ),
+    }
+
+
+def japanese_leaks(head: str, senses: list[str]) -> list[str]:
+    """A kanji of the headword in its definitions (one word family), or the
+    whole headword when it is written in kana."""
+    text = " ".join(plain(s) for s in senses)
+    kanji = KANJI.findall(plain(head))
+    if kanji:
+        return [k for k in kanji if k in text]
+    word = re.sub(r"[〜～（）()人もの]", "", plain(head))
+    return [word] if len(word) >= 2 and word in text else []
+
+
 def native_checks(card: dict, native: Language | None, target: Language) -> dict:
     """Bilingual cards: sense alignment, and native-language fields in that language.
 
@@ -336,6 +560,19 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
         for i, issue in enumerate(card.get("input_issues") or [])
     }
     not_native = []
+    if target is Language.JAPANESE:
+        # Chinese and Japanese both write kanji: a Chinese field is wrong when
+        # it reads as Japanese (kana), an English one when it is mostly CJK.
+        wrong = looks_japanese if cjk_native else mostly_cjk
+        not_native = [k for k, v in fields.items() if v and wrong(v)]
+        target_text = core.get("target_text") or ""
+        return {
+            "target_native": not looks_japanese(target_text),
+            "misaligned": len(split(core.get("target_text")))
+            != len(split(core.get("native_text"))),
+            "not_native": not_native,
+            "hook_null": not hook,
+        }
     if cjk_native:
         not_native = [
             k for k, v in fields.items() if v and not _in_native(k, v, native)
@@ -370,6 +607,10 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
 
 def is_native(text: str, native: Language, target: Language) -> bool:
     """Whether ``text`` looks written in the native language (see native_checks)."""
+    if target is Language.JAPANESE:
+        if native in {Language.CHINESE_S, Language.CHINESE_T}:
+            return bool(CJK.search(text)) and not looks_japanese(text)
+        return not mostly_cjk(text)
     if native in {Language.CHINESE_S, Language.CHINESE_T, Language.KOREAN}:
         return bool(CJK.search(text))
     if native is Language.JAPANESE:
@@ -393,7 +634,14 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
     notes = card.get("notes") or []
     kinds = sorted({i["kind"] for i in card.get("input_issues") or []})
     expected = [item["expect_issue"]] if item.get("expect_issue") else []
-    in_sentence = lambda p: p["phrase"].lower().rstrip(".") in sentence.lower()
+    japanese = target is Language.JAPANESE
+    if japanese:
+        # Compared without readings; a "word" is a character (no spaces).
+        sentence = plain(sentence)
+        words_of = lambda t: set(CJK.findall(plain(t)))
+    else:
+        words_of = lambda t: set(words(t))
+    in_sentence = lambda p: plain(p["phrase"]).lower().rstrip(".") in sentence.lower()
     result = {
         "not_mirrored": sentence != item["text"],
         "native_not_native": not is_native(card["native_sentence"], native, target),
@@ -401,14 +649,16 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
         "notes_not_native": sum(not is_native(n, native, target) for n in notes),
         "notes_b1": sum("B1" in n or "B2" in n for n in notes),
         "phrases": len(phrases),
-        "phrase_single_word": sum(len(words(p["phrase"])) < 2 for p in phrases),
+        "phrase_single_word": 0
+        if japanese
+        else sum(len(words(p["phrase"])) < 2 for p in phrases),
         # A phrase not found as written (a lemma such as "put off" for
         # "putting off" counts here too: read those).
         "phrase_not_in_sentence": sum(not in_sentence(p) for p in phrases),
         # An example that repeats most of the sentence's words.
         "example_copies": sum(
-            len(set(words(p["example"])) & set(words(sentence)))
-            >= 0.7 * len(set(words(sentence)))
+            len(words_of(p["example"]) & words_of(sentence))
+            >= 0.7 * len(words_of(sentence))
             for p in phrases
         ),
         "phrase_tr_not_native": sum(
@@ -417,6 +667,8 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
         "issues": kinds,
         "issue_wrong": kinds != expected,
     }
+    if japanese:
+        result |= japanese_checks("sentence", card)
     if friend := item.get("false_friend"):
         result["friend_translated"] = friend.lower() in card["native_sentence"].lower()
     return result
@@ -561,7 +813,7 @@ def check(
         "above_b1": [],
         "above_b1_rest": [],
         "unlisted": [],
-        "style_bad": any(s[:1].isupper() or s.endswith(".") for s in senses),
+        "style_bad": any(s[:1].isupper() or s.endswith((".", "。")) for s in senses),
         # Case is style_bad's business; here only the missing "to".
         "verb_no_to": sum(not s.lower().startswith("to ") for s in senses)
         if verb and not base and target is Language.ENGLISH
@@ -569,14 +821,33 @@ def check(
         "senses": len(senses),
         "longest_sense": max((len(words(s)) for s in senses), default=0),
         "ipa_mixed": cefr is not None and ("." in ipa or "əʊ" in ipa or "ɒ" in ipa),
-        # Highlights not found as written in their sentence (a split phrasal
-        # verb needs one item per part: "turn" and "down" in "turn it down").
+        # Highlights the card can't mark in their sentence (a split phrasal
+        # verb needs one item per part: "turn" and "down" in "turn it down";
+        # a Japanese one may leave out the sentence's readings).
         "highlight_missing": sum(
-            any(h not in e["sentence"] for h in e.get("highlights") or [])
+            any(
+                common.annotated_phrase(e["sentence"], h) not in e["sentence"]
+                for h in e.get("highlights") or []
+            )
             or not e.get("highlights")
             for e in card.get("examples", [])
         ),
     } | native_checks(card, native, target)
+    if target is Language.JAPANESE:
+        examples = card.get("examples", [])
+        result |= japanese_checks(kind, card) | {
+            "leaks": japanese_leaks(head, senses),
+            "longest_sense": max((len(plain(s)) for s in senses), default=0),
+            # Missing as written but there once readings are taken out: matching
+            # highlights without readings in code would save these.
+            "highlight_plain_only": sum(
+                any(
+                    h not in e["sentence"] and plain(h) in plain(e["sentence"])
+                    for h in e.get("highlights") or []
+                )
+                for e in examples
+            ),
+        }
     if target is Language.SPANISH:
         # Cards use Latin American Spanish (the voice is es-US): /s/ for z
         # and c before e or i, never Spain's /θ/, and no vosotros or words
@@ -732,6 +1003,32 @@ def summarize_native(rows: list[dict], checks: list[dict]) -> None:
         )
 
 
+def summarize_japanese(checks: list[dict]) -> None:
+    """Readings of a Japanese target's cards (see japanese_checks)."""
+    if not checks or "furigana_missing" not in checks[0]:
+        return
+    flags = (
+        "furigana_missing_examples", "furigana_missing", "reading_bad", "reading_mismatch", "level_bad",
+        "lemma_annotated", "pron_bad", "pron_mismatch", "group_missing",
+        "highlight_plain_only",
+    )  # fmt: skip
+    print(
+        f"{'':19}readings: "
+        + " ".join(
+            f"{k}={sum(bool(c[k]) for c in checks)}" for k in flags if k in checks[0]
+        )
+    )
+    missing = Counter(
+        re.sub(r"\d.*", "", k) for c in checks for k in c["furigana_missing"]
+    )
+    if missing:
+        print(f"{'':19}furigana_missing: {dict(missing)}")
+    for key in ("reading_bad", "reading_mismatch"):
+        seen = Counter(w for c in checks for w in c[key])
+        if seen:
+            print(f"{'':19}{key}: {dict(seen.most_common(30))}")
+
+
 def summarize_sentences(name: str, results: list[dict]) -> None:
     counts = (
         "not_mirrored", "native_not_native", "notes_not_native", "notes_b1",
@@ -757,6 +1054,7 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
         )
         if wrong:
             print(f"{'':19}issue_wrong: {dict(wrong)}")
+        summarize_japanese(checks)
         friends = [c for c in checks if "friend_translated" in c]
         if friends:
             print(
@@ -875,6 +1173,7 @@ def summarize(name: str, results: list[dict]) -> None:
         )
         if checks and "misaligned" in checks[0]:
             summarize_native(rows, checks)
+        summarize_japanese(checks)
         # Items with an ``expect_lemma``: the first card's lemma, when it's another.
         expected = [r for r in rows if r.get("expect_lemma") and r.get("cards")]
         if expected:
