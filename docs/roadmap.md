@@ -2,8 +2,9 @@
 
 What is being worked on, what could come later, and what was decided. Nothing
 here is a commitment to a date, framework, or API. Last reorganized
-2026-12-01, after 1.4.0; the full measurements of earlier rounds are in git
-history (`git show e2a5176:docs/roadmap.md`).
+2026-12-03, after 1.4.3; the full measurements of earlier rounds are in git
+history (`git show e2a5176:docs/roadmap.md`; the STEM diagram rounds in
+`git show 36f5e54:docs/roadmap.md`).
 
 | Section | What's in it |
 | --- | --- |
@@ -66,68 +67,7 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ## Next
 
-### 1. After 1.4.0: check what shipped
-
-In this order (user, 2026-12-01):
-
-1. [x] **STEM photo smoke test** (2026-12-01): 4 drawn pictures (printed
-   Chinese, a geometry figure, a handwritten wrong answer, blurry and
-   tilted), picture only, `auto` and `example` once each on
-   `api.commandcode.ai` (DeepSeek, reads pictures). All 8 read right and
-   solved right; `auto` chose `example` every time. Two gaps, both the
-   ideas already decided to try: the figure card says "如图" with no figure
-   on it, and the learner's wrong working is ignored. Real phone photos and
-   a full photo round: not doing (user, 2026-12-02); both gaps moved to
-   [Waiting for demand](#waiting-for-demand).
-2. [x] **Real-device screenshots** (2026-12-02): AnkiMobile, night mode,
-   `device-word-night.png` (`kaleidoscope`, back) and `device-stem.png` (the
-   projectile problem, back, answer buttons cropped). Formulas, picture and
-   audio button render right. All six READMEs' phone row is now these two
-   around `phone-text.png`; `phone-word.png` and `phone-stem.png` are gone.
-3. [x] **README demo GIF** (2026-12-02): kept as is. The 7555fad recapture
-   already shows today's UI, and the palette chip's name is part of the top
-   bar by design (user).
-
-### 2. STEM diagrams
-
-First check done (2026-12-02): `stem-diagram.json` (22 items: 11 need a
-diagram, 8 don't, 3 either), DeepSeek, pictures by the saved Gemini image
-profile (`gemini-3.1-flash-lite-image`, 512 px), 42 pictures in all (user
-capped it at 50).
-
-- Before: diagram items asked 22/22, others 4/16 (quadratic formula, primes,
-  Euclid); about 5 of 16 pictures usable. The illustrator sees only the
-  description, so it made up numbers (g = 9.8 on a g = 10 problem, a landing
-  point at 40 m, Bayes and compound-interest values), drew wrong geometry
-  (altitude, two vertices A, σ ticks) and cluttered pictures with titles,
-  legends and formulas.
-- Changed: `_system.md` asks the description for every label and number with
-  its place, taken from the card, at most five labels, no title, legend or
-  formula, exact geometry; the diagram is on the back, so it may show the
-  result. `formula.md`: a diagram only when the symbols are parts of a figure.
-  `image.md` rewritten: draw only what is named, invent nothing, flat lines on
-  white, no grid.
-- After: diagram items 33/33, others 1/24 (a Euclid flowchart); about 9 of 12
-  pictures usable, with the card's own values (45 m, 10 m/s, 30 m). Gemini
-  text, OpenAI and Haiku ask on 9, 8 and 11 of the 11; 6 of their 8 pictures
-  usable.
-- Left, the image model's geometry: a tilted bisector, the normal force
-  pointing the wrong way, a circuit wire with a gap, nested bell curves.
-  Thin descriptions draw wrong (Gemini text left out the right angle). One
-  DeepSeek answer added a second JSON object and one Gemini answer echoed the
-  schema's `additionalProperties`, each once and unrelated to the
-  diagram rules.
-
-`image_description` follows the card's language like every other field
-(user, 2026-12-02): this image model drew Chinese labels (单利, 复利, 本金)
-and LaTeX in descriptions (\vec a, proj_b) cleanly in 6 of 6, so the old
-"English only, other labels come out garbled" rule was dropped. DeepSeek
-still writes 4 of 13 Chinese cards' descriptions in English; either works.
-
-Not tried: a stronger image model for geometry; plots drawn by code instead
-of an image model.
-
-### 3. Target languages back, one at a time
+### 1. Target languages back, one at a time
 
 Order (user, 2026-12-01): Japanese, Korean, Spanish and Chinese first, each
 for Chinese and English speakers only (Chinese for English speakers); German
@@ -156,7 +96,7 @@ relabels the Anki note types; do it on a throwaway profile.
 
 Not decided: English-speaking readers learning another language. That needs
 a target language beyond English, so it belongs with
-[Target languages back](#3-target-languages-back-one-at-a-time), not with
+[Target languages back](#1-target-languages-back-one-at-a-time), not with
 the screenshots.
 
 ### Token usage statistics
@@ -223,6 +163,11 @@ Designed or discussed; built only once users ask.
   text on the card).
 - **Per-field rewrite on STEM cards**: only if users keep wanting to change
   one field rather than the whole card.
+- **Better STEM diagram geometry** (2026-12-03): the image model still draws
+  some figures wrong (a tilted bisector, the normal force pointing the wrong
+  way, a circuit wire with a gap, nested bell curves), and a thin description
+  draws wrong (Gemini text left out a right angle). Not tried: a stronger
+  image model for geometry; plots drawn by code instead of an image model.
 
 ## Dropped or out of scope
 
@@ -260,6 +205,62 @@ Designed or discussed; built only once users ask.
 ## Shipped
 
 Newest first. Each entry keeps the decisions later work relies on.
+
+### Unsaved cards kept; discard one (1.4.2–1.4.3, 2026-12-02)
+
+Generated cards no longer live only in the server's memory: each draft is
+also written to `<config dir>/drafts/<id>/` (`draft.json` plus its media by
+hash, shared with its undo history), so a reload, a reopened app or a
+restarted container brings the unsaved rows back (`GET /api/cards/drafts`,
+grouped by request). A row that is dropped (removed, made again, line
+corrected or split) or discarded (Discard, Delete key) removes its drafts
+(`DELETE /api/cards/drafts/{id}`). A saved draft isn't listed until changed
+again; a failed save leaves it listed.
+
+### Pictures and audio follow the models set up (1.4.1–1.4.3, 2026-12-02)
+
+The [product principle](#product-principles) in code: Generate has no
+Pictures, Audio or Diagrams switches; Settings → Models turns each route on
+or off and recommends both once, in a note under the plan. A route that is
+off is a choice, so cards carry no "not set up" gap.
+
+- A switched-off route keeps its provider and model (shown faded, "Off")
+  and its saved key, until switched back on. Test connection reports it
+  "Off", not "Not set up".
+- `settings.json`: `disabled_image_provider` / `disabled_speech_provider`
+  hold the switched-off profile, read only while the active name is `""`, so
+  older releases just see the route off. `defaults.generate_image: false` is
+  read as the image route off and saved as `true`; the key stays for older
+  releases. Routes in the web API take and return `enabled`.
+
+### STEM diagrams (1.4.1, 2026-12-02)
+
+A STEM card asks for a picture only when a figure carries the idea, and the
+picture shows the card's own values. Checked with `stem-diagram.json` (22
+items) on the four providers, pictures by `gemini-3.1-flash-lite-image`:
+diagram items asked 33/33 on DeepSeek, others 1/24; about 9 of 12 pictures
+usable (before: 5 of 16, with made-up numbers and cluttered titles).
+
+- The illustrator sees only `image_description`, so `_system.md` asks it for
+  every label and number with its place, taken from the card, at most five
+  labels, no title, legend or formula, exact geometry. The diagram is on the
+  back, so it may show the result.
+- `formula.md`: a diagram only when the symbols are parts of a figure.
+  `image.md`: draw only what is named, invent nothing, flat lines on white,
+  no grid.
+- `image_description` follows the card's language like every other field
+  (user): Chinese labels and LaTeX drew cleanly in 6 of 6.
+
+Leftovers: [Better STEM diagram geometry](#waiting-for-demand).
+
+### After 1.4.0 checks (2026-12-02)
+
+A STEM photo smoke test (4 drawn pictures, `auto` and `example`, DeepSeek)
+read and solved all 8; its two gaps are under
+[Waiting for demand](#waiting-for-demand). Real phone photos and a full photo
+round: not doing (user). The README phone row now shows AnkiMobile
+screenshots (`device-word-night.png`, `device-stem.png`); the demo GIF stays
+as is.
 
 ### 1.4.0 (2026-12-01)
 
