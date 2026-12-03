@@ -464,6 +464,9 @@ def loads_model_json(text: str) -> object:
 
 _ANGLED_PHONETIC_PATTERN = re.compile(r"<([^:<>]+):([^<>]+)>")  # <汉:hàn>
 _INLINE_PHONETIC_PATTERN = re.compile(r"([一-龯々ヶヵ]+)<([^:>]+)>")  # 漢<かん>
+# A reading with nothing over it (<:こ>の, <:>), as DeepSeek sometimes
+# writes: the reading's kana stand alone.
+_EMPTY_BASE_PATTERN = re.compile(r"<:([^:<>]*)>")
 
 
 def strip_phonetic_annotations(text: str) -> str:
@@ -481,6 +484,7 @@ def strip_phonetic_annotations(text: str) -> str:
         Plain text with all phonetic annotations and brackets removed.
     """
     text = _INLINE_PHONETIC_PATTERN.sub(r"\1", text)
+    text = _EMPTY_BASE_PATTERN.sub(r"\1", text)
     return _ANGLED_PHONETIC_PATTERN.sub(r"\1", text)
 
 
@@ -562,6 +566,7 @@ async def synthesize_all(
         *(tts.synthesize(text) for text in texts), return_exceptions=True
     )
     for result in results:
+    text = _EMPTY_BASE_PATTERN.sub(r"\1", text)
         if isinstance(result, BaseException):
             if not isinstance(result, Exception):
                 raise result

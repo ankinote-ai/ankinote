@@ -113,6 +113,15 @@ def test_convert_to_html_ruby_reads_annotations_inside_stray_brackets():
     )
 
 
+def test_an_annotation_without_kanji_shows_its_reading_alone():
+    """DeepSeek, Japanese sentence cards (2 of 120): <:こ>の and <:> showed a
+    stray colon on the card."""
+    text = "<:>もっと<:こ>の<店:みせ>"
+
+    assert convert_to_html_ruby(text) == "もっとこの<ruby>店<rt>みせ</rt></ruby>"
+    assert strip_phonetic_annotations(text) == "もっとこの店"
+
+
 def test_convert_to_html_ruby_keeps_markup_added_before_it():
     text = "<span class='example-highlight'><やってしまいました></span>"
 
