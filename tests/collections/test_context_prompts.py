@@ -224,3 +224,16 @@ async def test_phrase_collection_passes_context_to_the_prompt():
 
     assert card.model.phrase == "pick up"
     assert str(service.messages[1]["content"]).endswith(f"\nContext: {PICK_UP}")
+
+
+async def test_japanese_word_message_asks_for_readings_next_to_the_fields():
+    """DeepSeek left whole Japanese cards without readings (about 1 in 12)
+    when the rule stood only in the system prompt."""
+    _, user = await _word(target=Language.JAPANESE)
+
+    assert (
+        "Write in Japanese: target_text, morphology, example sentences, "
+        "collocations.\n"
+        "Readings: in those fields, every kanji carries its reading as "
+        "<kanji:reading>; lemma stays plain.\n"
+    ) in user

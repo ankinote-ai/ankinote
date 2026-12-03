@@ -71,13 +71,113 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ### 1. Target languages back, one at a time
 
-Order (user, 2026-12-03): Spanish first, then the other Latin-script
-languages (German, French); Japanese, Korean and Chinese later. Each new
+Order (user, 2026-12-03, revised the same day): Spanish (done), then
+Japanese; German and French move back, Korean and Chinese later. Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
-Simplified and Traditional share notes, so Simplified is checked). A pair is offered once its word, phrase
-and sentence cards pass the check. Start from the
+Simplified and Traditional share notes, so Simplified is checked), except
+where noted below. A pair is offered once its word, phrase and sentence
+cards pass the check. Start from the
 [card prompt lessons](#card-prompt-lessons).
+
+**Japanese, next** (user, 2026-12-03): for Chinese and English speakers
+only (Simplified checked, Traditional shares its notes); Korean and Spanish
+speakers wait for demand; no monolingual cards; From text stays off. Not
+Latin-script, so the `add-target-language` skill covers the checking and
+offering steps but not the script work. Note type fields stay as they are
+(compatibility rules); the old `japanese.md` prompts are rewritten on
+`english.md`'s structure. Decided (user, 2026-12-03):
+
+- `pronunciation` holds the hiragana reading only: no pitch accent (models
+  get it wrong and learners can't catch it; if asked for, from an open
+  accent dictionary, never the model), no IPA.
+- Readings come from the model, one per run of kanji (`<朝刊:ちょうかん>`,
+  `<大人:おとな>`, `<食:た>べる`): one per kanji, as first decided, made
+  models pick the wrong reading of a kanji (朝刊 → あさかん, 学校 →
+  がくこう) or break the word (大人 written 大な), while the whole word's
+  `pronunciation` was always right. The check reads them against SudachiPy
+  (check script only). Readings made by code were tried and dropped:
+  SudachiPy and MeCab with UniDic both read 毎日海で as かい, and their
+  dictionaries add over 200 MB. What must carry readings is the
+  `pronunciation` and the example sentences (user): a definition or
+  collocation without one is accepted, a wrong one isn't.
+- Chinese speakers' note: false friends are kanji words written with the
+  same characters as a Chinese word whose meaning differs, named as that
+  Chinese word; `native_text` never just copies the kanji; their hard part
+  is the reading and okurigana, not the meaning. A kanji drawn differently
+  from Chinese goes into `confusions` only where learners really miswrite
+  it. English speakers' note: katakana loanwords from English whose meaning
+  changed, named as the English word.
+- Sentence cards: `native_sentence` shows whether the Japanese is polite
+  (です/ます) or plain: by its tone where the native language can (您, 请),
+  else a short bracket ("(polite)").
+- Phrase cards also take grammar patterns that work as a unit (〜てしまう),
+  `usage_pattern` saying what they attach to; placeholders `〜に`, `〜を`,
+  with （人）/（もの） only where it matters.
+- Word cards: an inflected form typed (食べた, 行きます) gets the dictionary
+  form's card; `morphology` gives the verb group (五段, 一段, する, 来る) or
+  い/な adjective, and a 五段 verb's て and た forms. Kana typed (たべる) gets
+  the usual written form, not an issue; rōmaji (taberu) the same, reported
+  `corrected`. A kana homophone (はし) follows the context, else the most
+  common word, the others in `confusions`. Difficulty is JLPT N5–N1;
+  parts of speech keep `english.md`'s labels.
+- The recognition card's front stays as it is (word, reading, audio):
+  moving the reading to the back needs a new field or note type, since a
+  sound tag plays even when hidden; the reverse card already asks for it.
+- Highlights are matched without their readings when they miss as written
+  (`annotated_phrase`; Claude Haiku wrote them without readings, 47 of 55
+  cards unmarked).
+
+Steps: 0) Japanese screens in `compare_prompts.py` (done: kanji without a
+reading, readings not in kana, SudachiPy disagreements; field language by
+kana and annotations, since both languages write kanji); 1) word, 2)
+phrase, 3) sentence cards, 30 items each for English and Chinese speakers
+(`japanese-{english,chinese}-native*.json`); 4) offer, and add the
+non-Latin lessons to the `add-target-language` skill.
+
+Word cards (2026-12-03), `word/prompts/japanese.md` on `english.md`'s
+structure. Main provider done (30 × 3 for each native; last runs: no
+errors, no kanji without a reading in 184 cards' examples, about 1 in 40
+cards with a wrong reading, mostly in a definition). All false friends
+found (手紙, 汽車, 新聞, 勉強, 娘, 迷惑; マンション, スマート, クレーム…);
+no lemma wrong. Fixed on the way:
+
+- Readings per run of kanji (above): wrong readings in about 1 card in 4
+  → 1 in 40. A wording against splitting words ("never change a kanji to
+  fit a reading") made the model leave whole examples bare (1% → 15% of
+  kanji); dropped. A `Readings:` line in the user message stopped whole
+  cards without any reading (about 1 in 12).
+- Code: a list item starting with `<` that lost one or both quotes is
+  read (DeepSeek, 4 of 118 cards); a reading over kana (`<サイン:さいん>`)
+  shows the kana alone.
+- Notes: only a katakana loanword (English speakers) or a kanji word
+  (Chinese speakers) can be a false friend; invented ones (otona, hash,
+  quiet) 8 of 59 → 1 of 30. Inflected input is no input problem (食べた
+  reported as `corrected`, 2–3 a round → 0). Kana homophones get a kanji
+  lemma (はし stayed kana).
+
+Accepted: Chinese speakers' cards often compare a same-meaning word with
+Chinese ("意思相同，不是假朋友，但…"; what follows is mostly true and
+sometimes useful; telling the note to leave Chinese out took it from 28
+to 20 of 30); はし without context gives both 箸 and 橋 in half the runs
+(each card right); definitions above the word's level (no JLPT list to
+screen them). Other providers (all items once): OpenAI clean (misses 2 of
+4 Chinese false friends); Claude Haiku clean once highlights are matched;
+Gemini flash-lite is the weak one: 6–10% of example kanji bare, verb
+readings cut short (帰る → かる, 走る → はる, an example with a two-mora
+reading didn't help), now and then broken text (週末<週末:しゅうまつ>).
+`gemini-3.5-flash` is in between (1–10% bare). `gemini-3.8-flash` (user's
+suggestion, all items once) is as clean as DeepSeek: 1 of 439 example
+kanji bare, no wrong reading, every false friend, better facts (汽車's
+hook names 汽, where DeepSeek keeps writing 気); one nested annotation
+(`<子<供:ども>:こども>`) in 60 cards.
+
+To do when Japanese is offered (step 4): a quiet note, only for a Japanese
+target with `gemini-3.5-flash-lite` as the text model (Settings →
+Languages and → Models): Japanese readings are better with
+`gemini-3.8-flash`, same key. The rule lives in the backend, so another
+weak pair is one more line. The Gemini preset's default text model stays
+`gemini-3.5-flash-lite` (user, 2026-12-03).
 
 **Korean speakers learning English** (user, 2026-12-03, first): only
 the Korean lines in `NATIVE_NOTES` and `SENTENCE_NOTES` (Hangul loanwords;

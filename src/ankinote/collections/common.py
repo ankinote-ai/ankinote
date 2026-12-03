@@ -426,6 +426,11 @@ _UNCLOSED_STRING_LINE = re.compile(
     r'^(\s*"[^"\n]*"\s*:\s*"[^"\n]*),[ \t]*$', re.MULTILINE
 )
 _ESCAPED_APOSTROPHE = re.compile(r"(?<!\\)((?:\\\\)*)\\'")
+# A list item starting with a reading annotation whose opening quote, or both
+# quotes, were left out (DeepSeek, Japanese: `["…", <待:ま>ち"]`,
+# `["…", <割:わ>り<箸:ばし>, …]`); no JSON value starts with `<`.
+_UNQUOTED_ANNOTATED_ITEM = re.compile(r'([\[,]\s*)(<[^"\[\],\n]*?)(\s*[\],])')
+_UNOPENED_ANNOTATED_ITEM = re.compile(r"([\[,]\s*)<")
 
 
 def loads_model_json(text: str) -> object:
@@ -443,6 +448,8 @@ def loads_model_json(text: str) -> object:
         # An apostrophe escaped as in JavaScript (Gemini: one\'s); JSON has
         # no \' escape. A backslash escaped itself (\\') is left alone.
         repaired = _ESCAPED_APOSTROPHE.sub(r"\1'", repaired)
+        repaired = _UNQUOTED_ANNOTATED_ITEM.sub(r'\1"\2"\3', repaired)
+        repaired = _UNOPENED_ANNOTATED_ITEM.sub(r'\1"<', repaired)
         if repaired == text:
             raise
         try:
@@ -473,10 +480,56 @@ def strip_phonetic_annotations(text: str) -> str:
     return _ANGLED_PHONETIC_PATTERN.sub(r"\1", text)
 
 
+# One unit of annotated text: an annotation (its base in group 1) or a character.
+_ANNOTATED_UNIT = re.compile(r"<([^:<>]+):[^<>]+>|.", re.DOTALL)
+
+
+def annotated_phrase(sentence: str, phrase: str) -> str:
+    """``phrase`` as ``sentence`` writes it, readings included.
+
+    A highlight found as written comes back unchanged. One written without
+    the sentence's readings (Claude Haiku: "食べました" in
+    "<朝:あさ>ごはんを<食:た>べました。") comes back as the matching stretch
+    of the sentence, so its words are still marked. When its text isn't in
+    the sentence, or would cut an annotation in two, ``phrase`` comes back.
+    """
+    target = strip_phonetic_annotations(phrase)
+    if phrase in sentence or not target:
+        return phrase
+    units = [
+        (m.group(0), m.group(1) or m.group(0))
+        for m in _ANNOTATED_UNIT.finditer(sentence)
+    ]
+    start = "".join(text for _, text in units).find(target)
+    if start < 0:
+        return phrase
+    end, pos, found = start + len(target), 0, []
+    for raw, text in units:
+        after = pos + len(text)
+        if start <= pos and after <= end:
+            found.append(raw)
+        elif pos < end and after > start:
+            return phrase
+        pos = after
+    return "".join(found)
+
+
+_IDEOGRAPH = re.compile(r"[㐀-鿿豈-﫿々〆ヶ]")
+
+
+def _ruby(match: re.Match[str]) -> str:
+    """A ruby tag for an annotation; one over kana alone (<サイン:さいん>)
+    only repeats the word, so the text shows without it."""
+    base, reading = match.groups()
+    if not _IDEOGRAPH.search(base):
+        return base
+    return f"<ruby>{base}<rt>{reading}</rt></ruby>"
+
+
 def convert_to_html_ruby(text: str) -> str:
     """Convert angled-style phonetic annotations to HTML ruby tags."""
     text = _INLINE_PHONETIC_PATTERN.sub(r"<ruby>\1<rt>\2</rt></ruby>", text)
-    return _ANGLED_PHONETIC_PATTERN.sub(r"<ruby>\1<rt>\2</rt></ruby>", text)
+    return _ANGLED_PHONETIC_PATTERN.sub(_ruby, text)
 
 
 async def synthesize_all(

@@ -327,6 +327,39 @@ def test_core_meaning_splits_multiple_senses_into_rows():
     assert ";" not in note["core_meaning"]
 
 
+def test_a_highlight_written_without_readings_still_marks_its_words():
+    """Claude Haiku gave Japanese highlights without the sentence's readings
+    ("食べました" in "<朝:あさ>ごはんを<食:た>べました。"), so nothing was
+    marked on about four in five examples."""
+    collection, _ = _build_collection(Language.JAPANESE)
+    note = collection._convert_to_note_type(
+        WordModel(
+            lemma="食べる",
+            part_of_speech="verb",
+            pronunciation="たべる",
+            difficulty="N5",
+            morphology=None,
+            core_meaning=Sense(target_text="<口:くち>に<入:い>れる", native_text="吃"),
+            examples=[
+                Example(
+                    sentence="<朝:あさ>ごはんを<食:た>べました。",
+                    translation="吃了早饭。",
+                    highlights=["ごはんを食べました"],
+                )
+            ],
+            collocations=[],
+            confusions=[],
+            etymology_or_memory=None,
+        ),
+        MediaReferences(headword_audio=None, example_audios=[], images={}),
+    )
+
+    assert (
+        "<span class='example-highlight'>ごはんを<ruby>食<rt>た</rt></ruby>べました"
+        "</span>"
+    ) in note["examples"]
+
+
 def test_convert_to_note_type_renders_ruby_for_japanese():
     collection, _ = _build_collection(Language.JAPANESE)
     note = collection._convert_to_note_type(

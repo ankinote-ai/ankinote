@@ -42,6 +42,43 @@ def test_loads_model_json_still_rejects_other_broken_json():
         loads_model_json('{"lemma": "light",}')
 
 
+def test_loads_model_json_opens_a_reading_annotated_item_missing_its_quote():
+    """DeepSeek, Japanese word cards: a list item that starts with a reading
+    lost its opening quote (4 of 118 cards)."""
+    text = '{"collocations": ["<待:ま>ってください", <待:ま>ち<合:あ>わせ"]}'
+
+    assert loads_model_json(text) == {
+        "collocations": ["<待:ま>ってください", "<待:ま>ち<合:あ>わせ"]
+    }
+
+
+def test_loads_model_json_quotes_a_reading_annotated_item_missing_both_quotes():
+    """DeepSeek again: `<割:わ>り<箸:ばし>,` with neither quote."""
+    text = (
+        '{"collocations": ["<箸:はし>で<食:た>べる", <割:わ>り<箸:ばし>, '
+        '<箸:はし>を<置:お>く", <外:そと>で<食:た>べる]}'
+    )
+
+    assert loads_model_json(text) == {
+        "collocations": [
+            "<箸:はし>で<食:た>べる",
+            "<割:わ>り<箸:ばし>",
+            "<箸:はし>を<置:お>く",
+            "<外:そと>で<食:た>べる",
+        ]
+    }
+
+
+def test_convert_to_html_ruby_drops_a_reading_over_kana():
+    """A reading belongs over kanji; over kana (<サイン:さいん>) it only
+    repeats the word, so the kana show alone."""
+    text = "<書:しょ><類:るい>に<サイン:さいん>する<た:た>め"
+
+    assert convert_to_html_ruby(text) == (
+        "<ruby>書<rt>しょ</rt></ruby><ruby>類<rt>るい</rt></ruby>にサインするため"
+    )
+
+
 def test_loads_model_json_reads_an_escaped_apostrophe():
     """Gemini wrote one's as one\\'s, which JSON doesn't allow."""
     text = '{"native_text": "to have one\\\'s head in the clouds"}'

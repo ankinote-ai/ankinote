@@ -233,6 +233,13 @@ async def generate_word_data(
             f"Write in {target}: target_text, morphology, example sentences, "
             "collocations."
         )
+        if target_language is Language.JAPANESE:
+            # Stated only in the system prompt, DeepSeek left about one card
+            # in twelve without any reading (docs/roadmap.md, Japanese).
+            card_language += (
+                "\nReadings: in those fields, every kanji carries its reading "
+                "as <kanji:reading>; lemma stays plain."
+            )
         if note := native_note_line(native_language, target_language):
             card_language += f"\n{note}"
         context_rules = "context.md"

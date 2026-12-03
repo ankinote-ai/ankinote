@@ -12,6 +12,7 @@ from loguru import logger
 from ankinote.card_labels import card_language, template_name
 from ankinote.collections.common import (
     SavedNotes,
+    annotated_phrase,
     convert_to_html_ruby,
     input_issues,
     respeak,
@@ -530,6 +531,7 @@ class WordCollection:
         if self._target_language in RUBY_ANNOTATION_LANGUAGES:
             rendered = sentence
             for phrase in highlights:
+                phrase = annotated_phrase(sentence, phrase)
                 rendered = rendered.replace(
                     phrase,
                     f"<span class='example-highlight'>{phrase}</span>",

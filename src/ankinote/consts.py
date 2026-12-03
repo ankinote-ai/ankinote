@@ -109,6 +109,21 @@ _CHINESE_NOTE = (
 _LATIN_LOOKALIKES_NOTE = (
     "Its false friends are mostly look-alike words from Latin whose meaning differs."
 )
+# Chinese speakers read most kanji words' meaning at sight; what trips them
+# is a word written with the same characters that means something else, the
+# reading, and okurigana (docs/roadmap.md, Japanese).
+_CHINESE_TO_JAPANESE_NOTE = (
+    "Its false friends are Chinese words written with the same characters as "
+    "a Japanese word, whose meaning differs; the false friend is that Chinese "
+    "word, written as Chinese writes it. native_text never just copies the "
+    "Japanese characters unless Chinese uses that word in the same meaning. "
+    "Its speakers read most kanji words' meaning at sight; their mistakes "
+    "come from those false friends, readings, okurigana, and a kanji drawn "
+    "differently from its Chinese form where they really miswrite it. Only a "
+    "word written in kanji can have a false friend, and most have none: most "
+    "kanji words mean in Japanese what they mean in Chinese, and then "
+    "confusions says nothing about Chinese."
+)
 
 # What a word card's user message says about each native language, per
 # target language (target → native → note): where that native speaker's
@@ -152,6 +167,16 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
             "mean something else; the false friend is the Hangul word as Korean "
             "uses it, never an English word. Most Spanish words have none."
         ),
+    },
+    Language.JAPANESE: {
+        Language.ENGLISH: (
+            "Its false friends are katakana loanwords from English whose meaning "
+            "changed in Japanese; the false friend is the English word. Only a "
+            "katakana loanword can have one: a word written in kanji or "
+            "hiragana has none, and most loanwords have none either."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_JAPANESE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_JAPANESE_NOTE,
     },
 }
 
