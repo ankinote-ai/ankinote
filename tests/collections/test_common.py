@@ -40,3 +40,24 @@ def test_loads_model_json_leaves_valid_json_alone():
 def test_loads_model_json_still_rejects_other_broken_json():
     with pytest.raises(json.JSONDecodeError):
         loads_model_json('{"lemma": "light",}')
+
+
+def test_loads_model_json_reads_an_escaped_apostrophe():
+    """Gemini wrote one's as one\\'s, which JSON doesn't allow."""
+    text = '{"native_text": "to have one\\\'s head in the clouds"}'
+
+    assert loads_model_json(text) == {"native_text": "to have one's head in the clouds"}
+
+
+def test_a_confusion_given_as_an_object_keeps_all_its_text():
+    """Gemini flash-lite, Spanish phrase cards: {"phrase": …, "note": …}."""
+    from pydantic import TypeAdapter
+
+    from ankinote.collections.common import NoteTexts
+
+    item = {"phrase": "dar cuenta de", "note": "means to account for something"}
+
+    assert TypeAdapter(NoteTexts).validate_python([item, "plain"]) == [
+        "dar cuenta de: means to account for something",
+        "plain",
+    ]

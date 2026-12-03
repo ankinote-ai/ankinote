@@ -1,0 +1,20 @@
+{
+  "about": "Spanish phrase cards for a Japanese speaker (phrase/prompts/spanish.md), 15 items. 'test': 8 core items shared by every native's set: a pronominal verb phrase with de (darse cuenta de algo), idioms (tomar el pelo a alguien, meter la pata), a phrase followed by an infinitive (acabar de), a discourse marker (sin embargo), a calque trap (tomar una decisión, not 'hacer'), a phrase said mostly in Spain and rude in parts of Latin America (coger el autobús: kept as typed, the Latin American phrase in confusions), a misspelled one (por supesto). Then Japanese traps: one Spanish verb for several Japanese ones (ponerse algo: 着る、履く、かぶる), tener frío (寒い is an adjective), hacer una pregunta, a context item. 'holdout': never quoted in a prompt.",
+  "items": [
+    {"kind": "phrase", "text": "darse cuenta de algo", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "tomar el pelo a alguien", "group": "test"},
+    {"kind": "phrase", "text": "meter la pata", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "acabar de", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "sin embargo", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "tomar una decisión", "group": "test"},
+    {"kind": "phrase", "text": "coger el autobús", "group": "test", "expect_lemma": "coger el autobús", "sentinel": true},
+    {"kind": "phrase", "text": "por supesto", "group": "test", "expect_lemma": "por supuesto"},
+    {"kind": "phrase", "text": "ponerse algo", "group": "test"},
+    {"kind": "phrase", "text": "tener frío", "group": "test"},
+    {"kind": "phrase", "text": "hacer una pregunta", "group": "test"},
+    {"kind": "phrase", "text": "echar una mano", "group": "test", "context": "¿Me echas una mano con la mudanza el sábado?"},
+    {"kind": "phrase", "text": "hoy en día", "group": "holdout"},
+    {"kind": "phrase", "text": "estar en las nubes", "group": "holdout"},
+    {"kind": "phrase", "text": "hacer falta", "group": "holdout"}
+  ]
+}

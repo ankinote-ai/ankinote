@@ -45,7 +45,7 @@ class PhraseMediaFiles:
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
     Language.FRENCH: "latin_alphabet.md",
-    Language.SPANISH: "latin_alphabet.md",
+    Language.SPANISH: "spanish.md",
     Language.GERMAN: "latin_alphabet.md",
     Language.JAPANESE: "japanese.md",
     Language.CHINESE_S: "chinese.md",
@@ -128,7 +128,19 @@ async def generate_phrase_data(
         context_rules = "monolingual/context.md"
     else:
         prompt = _load_prompt_template(target_language)
-        card_language = f"Native language: {native_language.value}"
+        # Each field's language, named next to the answer, as on word cards:
+        # without it models drift into the target language once the
+        # definition is in it.
+        native, target = native_language.value, target_language.value
+        card_language = (
+            f"Native language: {native}\n"
+            f"Write in {native}, the language the learner reads explanations "
+            "in, even when they are about target-language words: native_text, "
+            "example translations, production_hint, confusions, "
+            "etymology_or_memory, input_issues notes.\n"
+            f"Write in {target}: phrase, target_text, example sentences, "
+            "usage_pattern, associations."
+        )
         if note := list_mark_line(native_language):
             card_language += f"\n{note}"
         context_rules = "context.md"

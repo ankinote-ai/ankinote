@@ -124,8 +124,22 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   English library instead (라이브러리 isn't everyday Korean); the ropa item
   is weak (no learner mixes it up with 로프).
 - Word cards done for all four (pairs still closed until phrase and
-  sentence cards pass). Next: phrase cards (`phrase/prompts/spanish.md`
-  from `english.md`, the same four natives).
+  sentence cards pass).
+- Phrase cards: `phrase/prompts/spanish.md` on `english.md`'s structure
+  (dictionary form with "se", "a alguien", "+ infinitivo"; definitions
+  start with an infinitive); the phrase generator now names each field's
+  language in the user message, as word cards do (English phrase
+  sentinels unchanged). Main provider done (2026-12-03, 30/30/15/15 × 3,
+  no errors); Chinese, Japanese and Korean speakers' cards clean. Fixed:
+  usage notes no longer call a verb pronominal when it isn't (13 → 0–1).
+  Tried and dropped: a stricter field-language rule and a stricter
+  regional rule (no change), allowing regional differences "you are
+  sure of" (filler: "also used in Spain, no difference"). Accepted, main
+  provider only (Gemini, OpenAI, Haiku: 0–1 of 30): on English speakers'
+  cards a third of confusions comparing two Spanish phrases are written
+  in Spanish, and a quarter add a Spain/Latin America note. Gemini put a
+  confusion in an object and wrote one\'s: both now read in code.
+  Next: sentence cards.
 - When Spanish is done: write the steps down as a repo skill for adding a
   Latin-script target language (German and French next).
 

@@ -540,3 +540,32 @@ async def test_stem_generator_keeps_a_latex_escape_json_does_not_know():
         r"Water at i is \(\min(\max\_left[i], \max\_right[i]) - h[i]\)."
     )
     assert model.steps[1] == "Sum it: 6."
+
+
+@pytest.mark.asyncio
+async def test_phrase_generator_reads_a_confusion_given_as_an_object():
+    """Gemini flash-lite put a confusion in an object; the card must still come."""
+    text_service = FakeTextService(
+        [
+            """
+            {
+              "phrase": "hacer caso a alguien",
+              "difficulty": "A2",
+              "core_meaning": {"target_text": "prestar atención", "native_text": "to listen to someone"},
+              "examples": [{"sentence": "Hazme caso.", "translation": "Listen to me.", "highlights": ["Hazme caso"]}],
+              "confusions": [{"phrase": "dar cuenta de", "note": "means to account for something"}]
+            }
+            """
+        ]
+    )
+    generator = PhraseGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=text_service,
+        text_model="phrase-model",
+    )
+
+    model = await generator.generate_phrase_data(
+        "hacer caso a alguien", Language.SPANISH, Language.ENGLISH
+    )
+
+    assert model.confusions == ["dar cuenta de: means to account for something"]

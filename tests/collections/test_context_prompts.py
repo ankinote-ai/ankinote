@@ -149,6 +149,12 @@ async def test_phrase_prompt_without_context_is_unchanged(
     )
     assert user == (
         f"Phrase: pick up\n{target_line}\nNative language: Chinese(Simplified)\n"
+        "Write in Chinese(Simplified), the language the learner reads "
+        "explanations in, even when they are about target-language words: "
+        "native_text, example translations, production_hint, confusions, "
+        "etymology_or_memory, input_issues notes.\n"
+        f"Write in {target.value}: phrase, target_text, example sentences, "
+        "usage_pattern, associations.\n"
         f"{list_mark_line(Language.CHINESE_S)}"
     )
 

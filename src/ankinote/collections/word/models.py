@@ -8,6 +8,7 @@ from ankinote.collections.common import (
     WORD_ISSUE_KINDS,
     InputIssue,
     InputIssues,
+    NoteTexts,
     Texts,
     only_kinds,
 )
@@ -42,7 +43,7 @@ class WordModel(BaseModel):
     core_meaning: Sense
     examples: list[Example] = Field(default_factory=list, min_length=1, max_length=2)
     collocations: Texts = Field(default_factory=list, max_length=4)
-    confusions: Texts = Field(default_factory=list, max_length=2)
+    confusions: NoteTexts = Field(default_factory=list, max_length=2)
     etymology_or_memory: str | None = None
     # Problems with the input the model reported; never stored on the note.
     input_issues: InputIssues = Field(default_factory=list)
@@ -99,7 +100,7 @@ class MonolingualWordModel(BaseModel):
         default_factory=list, min_length=1, max_length=2
     )
     collocations: Texts = Field(default_factory=list, max_length=4)
-    confusions: Texts = Field(default_factory=list, max_length=2)
+    confusions: NoteTexts = Field(default_factory=list, max_length=2)
     etymology_or_memory: str | None = None
     # Problems with the input the model reported; never stored on the note.
     input_issues: InputIssues = Field(default_factory=list)

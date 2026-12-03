@@ -8,6 +8,7 @@ from ankinote.collections.common import (
     WORD_ISSUE_KINDS,
     InputIssue,
     InputIssues,
+    NoteTexts,
     only_kinds,
 )
 from ankinote.collections.editing import Form, Lines, Rows, Text
@@ -43,7 +44,7 @@ class PhraseModel(BaseModel):
     examples: list[Example] = Field(default_factory=list, min_length=1, max_length=3)
     usage_pattern: str | None = None
     production_hint: str | None = None
-    confusions: list[str] = Field(default_factory=list, max_length=2)
+    confusions: NoteTexts = Field(default_factory=list, max_length=2)
     etymology_or_memory: str | None = None
     associations: list[str] = Field(default_factory=list, max_length=5)
     # Problems with the input the model reported; never stored on the note.
@@ -116,7 +117,7 @@ class MonolingualPhraseModel(BaseModel):
     )
     usage_pattern: str | None = None
     production_hint: str | None = None
-    confusions: list[str] = Field(default_factory=list, max_length=2)
+    confusions: NoteTexts = Field(default_factory=list, max_length=2)
     etymology_or_memory: str | None = None
     associations: list[str] = Field(default_factory=list, max_length=5)
     # Problems with the input the model reported; never stored on the note.

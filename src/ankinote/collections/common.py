@@ -130,7 +130,29 @@ Texts = Annotated[list[str], BeforeValidator(_item_texts)]
 """A list of strings, where a model may wrap an item in an object.
 
 Gemini flash-lite sometimes answers ``{"phrase": …, "translation": …}`` for
-a collocation, or ``{"item": …, "note": …}`` for a confusion.
+a collocation: the phrase is kept, its translation dropped.
+"""
+
+
+def _note_text(item: object) -> object:
+    """An object item as text: all its strings joined."""
+    if not isinstance(item, dict):
+        return item
+    texts = [v for v in cast(dict[str, Any], item).values() if isinstance(v, str) and v]
+    return ": ".join(texts) if texts else item
+
+
+def _note_texts(value: object) -> object:
+    if not isinstance(value, list):
+        return value
+    return [_note_text(item) for item in cast(list[Any], value)]
+
+
+NoteTexts = Annotated[list[str], BeforeValidator(_note_texts)]
+"""A list of notes, where a model may wrap one in an object.
+
+Gemini flash-lite answers ``{"phrase": …, "note": …}`` or ``{"item": …,
+"note": …}`` for a confusion; every part of it is kept.
 """
 
 
@@ -403,6 +425,7 @@ def with_context(
 _UNCLOSED_STRING_LINE = re.compile(
     r'^(\s*"[^"\n]*"\s*:\s*"[^"\n]*),[ \t]*$', re.MULTILINE
 )
+_ESCAPED_APOSTROPHE = re.compile(r"(?<!\\)((?:\\\\)*)\\'")
 
 
 def loads_model_json(text: str) -> object:
@@ -417,6 +440,9 @@ def loads_model_json(text: str) -> object:
         return json.loads(text)
     except json.JSONDecodeError as exc:
         repaired = _UNCLOSED_STRING_LINE.sub(r'\1",', text)
+        # An apostrophe escaped as in JavaScript (Gemini: one\'s); JSON has
+        # no \' escape. A backslash escaped itself (\\') is left alone.
+        repaired = _ESCAPED_APOSTROPHE.sub(r"\1'", repaired)
         if repaired == text:
             raise
         try:
