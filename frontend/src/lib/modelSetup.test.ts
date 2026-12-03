@@ -46,6 +46,7 @@ const settings = (models: Settings["models"]): Settings => ({
   anki_backend: "ankiconnect",
   anki_collection_path: "",
   models,
+  better_text_models: {},
 });
 
 const customSaved = settings({

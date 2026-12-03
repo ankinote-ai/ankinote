@@ -35,6 +35,11 @@
   });
   // The main key can't make them (a custom endpoint may: it's just not set up for them).
   const elsewhereOnly = $derived(!isCustom && offMedia.some((route) => !main?.models[route]));
+  /** The text model makes the saved target's cards worse: name the better one, quietly. */
+  const betterText = $derived(setup.saved?.better_text_models[text.model]);
+  const targetName = $derived(
+    setup.saved ? t(`lang.${setup.saved.defaults.target_language}` as MessageKey) : "",
+  );
   // Gemini's key steps (AI Studio, billing for pictures) are its own; others get the generic ones.
   const isGemini = $derived(main?.id === "gemini");
 
@@ -237,6 +242,11 @@
           </li>
         {/each}
       </ul>
+      {#if betterText}
+        <p class="note recommend">
+          {t("model.betterText", { lang: targetName, model: displayModel(betterText) })}
+        </p>
+      {/if}
       {#if recommend}
         <p class="note recommend">
           {t(recommend)}

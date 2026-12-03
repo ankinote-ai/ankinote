@@ -114,6 +114,6 @@ def test_japanese_for_japanese_is_still_refused(capture_options, name):
     )
 
     assert result.exit_code == 2, result.output
-    # Japanese isn't offered as a target at all yet.
-    assert "Invalid value for '--target'" in result.output
+    # Japanese is a target for other natives, but no monolingual cards.
+    assert "Japanese is your native language" in result.output
     assert captured["items"] == []

@@ -4,6 +4,7 @@
   import StepNav from "../../components/StepNav.svelte";
   import { t, tCode, type MessageKey } from "../../lib/i18n.svelte";
   import { LanguageSetup } from "../../lib/languageSetup.svelte";
+  import { displayModel } from "../../lib/modelName";
   import {
     ENDONYM,
     LANG_TAG,
@@ -26,7 +27,10 @@
   let justSaved = $state(false);
 
   const options = $derived(setup.options);
-  const beta = $derived(options?.targets.find((o) => o.id === setup.target)?.beta ?? false);
+  const picked = $derived(options?.targets.find((o) => o.id === setup.target));
+  const beta = $derived(picked?.beta ?? false);
+  /** A text model that makes this target's cards worse: name the better one, quietly. */
+  const betterModel = $derived(options ? picked?.better_text_models[options.text_model] : undefined);
   const sample = $derived(setup.ready ? SAMPLE_WORD[setup.target!] : undefined);
   // A monolingual card explains the word in itself rather than translating it.
   const meaning = $derived(
@@ -120,6 +124,14 @@
               <p class="note beta-note">{t("languages.monolingualNote", { lang: t(`lang.${setup.target}` as MessageKey) })}</p>
             {:else if beta}
               <p class="note beta-note">{t("languages.betaNote", { lang: ENDONYM[setup.target!] ?? "" })}</p>
+            {/if}
+            {#if betterModel}
+              <p class="note beta-note">
+                {t("languages.betterModel", {
+                  lang: t(`lang.${setup.target}` as MessageKey),
+                  model: displayModel(betterModel),
+                })}
+              </p>
             {/if}
           </fieldset>
         {/if}

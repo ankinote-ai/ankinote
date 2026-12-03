@@ -1,6 +1,6 @@
 ---
 name: add-target-language
-description: Add a Latin-script target language (German, French, …) to word, phrase and sentence cards and offer it to the native languages. Use when starting a new target language; tuning an existing language's prompts is card-text-check's job.
+description: Add a target language (German, French, Korean, Chinese, …) to word, phrase and sentence cards and offer it to the native languages. Use when starting a new target language; tuning an existing language's prompts is card-text-check's job.
 ---
 
 # Add a target language
@@ -8,14 +8,16 @@ description: Add a Latin-script target language (German, French, …) to word, p
 Spanish (Latin America, 2026-12-03) is the worked example: commits
 cd01151 (word), 0cd3cc2 (phrase) and 32d85eb (sentence, offering) show
 every file it touched, and `docs/roadmap.md` → Next → Spanish has its
-numbers. This covers Latin-script targets; Japanese, Korean and Chinese
-also need reading annotations (`RUBY_ANNOTATION_LANGUAGES`).
+numbers. Japanese (2026-12-03, commits 06543fc, 8d3def5, 5da6df7) is the
+example for a target written with reading annotations
+(`RUBY_ANNOTATION_LANGUAGES`); see Readings below.
 
 ## Agree with the user first
 
 - The variety: one entry in `VARIETIES` (`consts.py`), e.g. German
   (Germany). Another variety is another target, never a parameter.
-- The natives: every native already offered except the target itself;
+- The natives: every native already offered except the target itself,
+  unless the user narrows it (Japanese: English and Chinese speakers only);
   monolingual cards only if asked.
 - Item-set sizes: Spanish used 30 for English and Chinese speakers, 15
   for Japanese and Korean.
@@ -69,6 +71,29 @@ Decide these up front from Spanish rather than rediscovering them:
   didn't happen where the target says no; "answers by the fact" alone
   left a card with the answers reversed.
 
+## Readings (Japanese; Korean or Chinese the same way)
+
+- The model writes them, one per run of kanji (`<朝刊:ちょうかん>`,
+  `<食:た>べる`), okurigana and お/ご outside. One per kanji made models
+  pick wrong readings and split words; readings made by code (SudachiPy,
+  MeCab) were wrong where the model was right and add over 200 MB.
+  SudachiPy stays a screen in the check script only.
+- State the rule in the system prompt and again in a user-message
+  `Readings:` line (the generators' Japanese branch); without the line
+  whole cards came back bare. Never forbid changing the text to fit a
+  reading: models then dropped the readings instead.
+- Settle with the user which fields must carry readings (Japanese: the
+  pronunciation and example sentences; definitions may go without).
+- The card already copes with: highlights given without readings, stray
+  brackets around plain words, a reading over kana, and a sentence card's
+  text rewritten by the model (`annotated_as_typed`). Reuse these.
+- A native that shares the script (Chinese) slips into the target in its
+  notes: judge field language by kana and annotations, and add a
+  `PHRASE_NOTES`/`SENTENCE_NOTES` line for that pair.
+- Anything a sentence's translation must keep that the native marks
+  differently (Japanese polite or plain) goes in a user-message line with
+  the native's own marks (`JAPANESE_POLITENESS_MARKS`).
+
 ## Offer the pair
 
 Once all three kinds pass:
@@ -81,6 +106,10 @@ Once all three kinds pass:
   `docs/cli-usage.md`, and the roadmap.
 - From text stays off (`READING_TARGETS`) until its sorter is checked
   for that language; see the roadmap's From text for Spanish.
+- A tested model clearly worse for this target than another on the same
+  key (Japanese: gemini-3.5-flash-lite) gets a line in
+  `BETTER_TEXT_MODELS`; Settings then names the better one. Only with the
+  user's agreement; the preset's default stays.
 
 ## Known noise
 

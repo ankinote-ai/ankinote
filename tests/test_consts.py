@@ -24,19 +24,19 @@ EN = Language.ENGLISH
 
 
 def test_only_checked_pairs_are_offered() -> None:
-    """English and Spanish are learned by the natives their cards were
-    checked with (2026-12-01, 2026-12-03); German and French are taken out
-    until checked."""
-    ES = Language.SPANISH
+    """English, Spanish and Japanese are learned by the natives their cards
+    were checked with (2026-12-01, 2026-12-03); German and French are taken
+    out until checked."""
+    ES, JA = Language.SPANISH, Language.JAPANESE
     assert LANGUAGE_PAIRS == {
-        EN: (EN, ES),
-        Language.CHINESE_S: (EN, ES),
-        Language.CHINESE_T: (EN, ES),
-        Language.JAPANESE: (EN, ES),
+        EN: (EN, ES, JA),
+        Language.CHINESE_S: (EN, ES, JA),
+        Language.CHINESE_T: (EN, ES, JA),
+        JA: (EN, ES),
         Language.KOREAN: (EN, ES),
         ES: (EN,),
     }
-    assert offered_targets() == (EN, ES)
+    assert offered_targets() == (EN, ES, JA)
     assert native_languages() == tuple(LANGUAGE_PAIRS)
 
 
@@ -71,7 +71,8 @@ def test_languages_taken_out_are_no_native(native: Language, target: Language) -
     [
         (Language.CHINESE_S, Language.KOREAN),
         (Language.CHINESE_S, Language.GERMAN),
-        (Language.CHINESE_S, Language.JAPANESE),
+        (Language.KOREAN, Language.JAPANESE),
+        (Language.SPANISH, Language.JAPANESE),
         (Language.SPANISH, Language.FRENCH),
         (Language.JAPANESE, Language.CHINESE_S),
     ],
@@ -87,12 +88,17 @@ def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
     from ankinote import consts
 
     monkeypatch.setitem(
-        consts.LANGUAGE_PAIRS, Language.CHINESE_S, (EN, Language.JAPANESE)
+        consts.LANGUAGE_PAIRS, Language.CHINESE_S, (EN, Language.GERMAN)
     )
 
-    assert language_pair_error(Language.CHINESE_S, Language.JAPANESE) is None
-    assert language_pair_error(Language.SPANISH, Language.JAPANESE) == "not_target"
-    assert offered_targets() == (EN, Language.SPANISH, Language.JAPANESE)
+    assert language_pair_error(Language.CHINESE_S, Language.GERMAN) is None
+    assert language_pair_error(Language.SPANISH, Language.GERMAN) == "not_target"
+    assert offered_targets() == (
+        EN,
+        Language.SPANISH,
+        Language.GERMAN,
+        Language.JAPANESE,
+    )
 
 
 @pytest.mark.parametrize(

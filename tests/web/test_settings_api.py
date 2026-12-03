@@ -138,8 +138,8 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
         ({"target_language": "Korean"}, "not_target"),
         ({"target_language": "German"}, "not_target"),
         ({"native_language": "French"}, "not_native"),
-        # Only English is learned so far.
-        ({"target_language": "Japanese"}, "not_target"),
+        # Japanese is learned by English and Chinese speakers only.
+        ({"native_language": "Korean", "target_language": "Japanese"}, "not_target"),
     ],
 )
 def test_patch_settings_rejects_pairs_not_offered(
@@ -198,13 +198,48 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "Korean",
         "Spanish",
     ]
-    assert [t["id"] for t in body["targets"]] == ["English", "Spanish"]
+    assert [t["id"] for t in body["targets"]] == ["English", "Spanish", "Japanese"]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
     # Picking words from a text is checked for English only.
     assert [t["id"] for t in body["targets"] if t["reading"]] == ["English"]
+    both = ["English", "Spanish"]
     assert body["pairs"] == {
-        native: ["English"] if native == "Spanish" else ["English", "Spanish"]
-        for native in body["natives"]
+        "English": ["English", "Spanish", "Japanese"],
+        "Chinese(Simplified)": [*both, "Japanese"],
+        "Chinese(Traditional)": [*both, "Japanese"],
+        "Japanese": both,
+        "Korean": both,
+        "Spanish": ["English"],
+    }
+
+
+def test_languages_name_a_better_text_model_for_japanese(client: TestClient) -> None:
+    """Gemini flash-lite leaves Japanese kanji without readings; the page
+    suggests gemini-3.8-flash on the same key (a note, nothing switched)."""
+    client.put("/api/models", json=_gemini_routes())
+
+    body = client.get("/api/languages").json()
+
+    assert body["text_model"] == PRESETS["gemini"].models["text"]
+    better = {t["id"]: t["better_text_models"] for t in body["targets"]}
+    assert better["Japanese"] == {
+        "gemini/gemini-3.5-flash-lite": "gemini/gemini-3.8-flash"
+    }
+    assert better["English"] == {}
+
+
+def test_settings_name_better_text_models_for_the_saved_target(
+    client: TestClient,
+) -> None:
+    assert client.get("/api/settings").json()["better_text_models"] == {}
+
+    client.patch(
+        "/api/settings",
+        json={"native_language": "English", "target_language": "Japanese"},
+    )
+
+    assert client.get("/api/settings").json()["better_text_models"] == {
+        "gemini/gemini-3.5-flash-lite": "gemini/gemini-3.8-flash"
     }
 
 

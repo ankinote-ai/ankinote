@@ -71,8 +71,8 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ### 1. Target languages back, one at a time
 
-Order (user, 2026-12-03, revised the same day): Spanish (done), then
-Japanese; German and French move back, Korean and Chinese later. Each new
+Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
+(both offered); German and French move back, Korean and Chinese later. Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -80,7 +80,7 @@ where noted below. A pair is offered once its word, phrase and sentence
 cards pass the check. Start from the
 [card prompt lessons](#card-prompt-lessons).
 
-**Japanese, next** (user, 2026-12-03): for Chinese and English speakers
+**Japanese, offered since 2026-12-03** (user): for Chinese and English speakers
 only (Simplified checked, Traditional shares its notes); Korean and Spanish
 speakers wait for demand; no monolingual cards; From text stays off. Not
 Latin-script, so the `add-target-language` skill covers the checking and
@@ -131,10 +131,10 @@ offering steps but not the script work. Note type fields stay as they are
 Steps: 0) Japanese screens in `compare_prompts.py` (done: kanji without a
 reading, readings not in kana, SudachiPy disagreements; field language by
 kana and annotations, since both languages write kanji); 1) word (done),
-2) phrase (main provider done, OpenAI open), 3) sentence (done), 30 items
-each for English and Chinese speakers
-(`japanese-{english,chinese}-native*.json`); 4) offer, and add the
-non-Latin lessons to the `add-target-language` skill.
+2) phrase (done; OpenAI's bare examples accepted, below), 3) sentence
+(done), 30 items each for English and Chinese speakers
+(`japanese-{english,chinese}-native*.json`); 4) offered (`LANGUAGE_PAIRS`),
+the non-Latin lessons added to the `add-target-language` skill.
 
 Word cards (2026-12-03), `word/prompts/japanese.md` on `english.md`'s
 structure. Main provider done (30 × 3 for each native; last runs: no
@@ -205,7 +205,12 @@ Japanese (3 of 5, once as nonsense); filler confusions (シャワーを洗う,
 目を読む). Other providers (all items once): `gemini-3.8-flash` clean (no
 example kanji bare, Chinese speakers' notes in Chinese). OpenAI leaves whole
 examples without readings on about half its cards (its word cards were
-clean), mostly where they repeat the phrase, and keeps 石の上にも十年.
+clean), usually the whole sentence, and keeps 石の上にも十年. Accepted
+(user, 2026-12-03; re-run that day: 11 of 29 English and 19 of 30 Chinese
+speakers' cards with a bare example): the readings are missing, not
+wrong. Tried and dropped: a `Readings:` line naming each field, and "every
+kanji with its reading" in the schema's example sentence (11 → 13, 19 →
+16).
 Claude Haiku: some bare examples, Chinese speakers' notes in Japanese 8 of
 30, once two JSON answers. Gemini flash-lite: broken readings
 (初<初:はじ>めまして, `<和:わけ>`) and 4 JSON errors in 60 cards.
@@ -247,12 +252,13 @@ typo (2 of 2) and leaves some kanji bare (3–4 of 30), once a JSON slip.
 Gemini flash-lite: broken readings (`<図:と》《書:しょ>`), bare kanji in 6 of
 30 Chinese speakers' cards, one false typo.
 
-To do when Japanese is offered (step 4): a quiet note, only for a Japanese
-target with `gemini-3.5-flash-lite` as the text model (Settings →
-Languages and → Models): Japanese readings are better with
-`gemini-3.8-flash`, same key. The rule lives in the backend, so another
-weak pair is one more line. The Gemini preset's default text model stays
-`gemini-3.5-flash-lite` (user, 2026-12-03).
+A quiet note, only for a Japanese target with `gemini-3.5-flash-lite` as
+the text model (Settings → Languages and → Models, wizard too): Japanese
+cards come out better with `gemini-3.8-flash`, same key. The rule is
+`BETTER_TEXT_MODELS` in `consts.py` (target → weak model → suggested), so
+another weak pair is one more line; nothing is switched. The Gemini
+preset's default text model stays `gemini-3.5-flash-lite` (user,
+2026-12-03).
 
 **Korean speakers learning English** (user, 2026-12-03, first): only
 the Korean lines in `NATIVE_NOTES` and `SENTENCE_NOTES` (Hangul loanwords;

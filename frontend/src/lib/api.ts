@@ -50,6 +50,8 @@ export type Settings = {
   anki_backend: string;
   anki_collection_path: string;
   models: Record<Route, RouteView | null>;
+  /** For the saved target: a text model that makes its cards worse → the one to suggest. */
+  better_text_models: Record<string, string>;
 };
 
 /** One route as sent to the server. `api_key: null` keeps the saved key. */
@@ -195,7 +197,16 @@ export type Languages = {
   natives: string[];
   /** `monolingual`: also offered as the card language (cards explain it in itself). */
   /** `reading`: its words can be picked from a text (Generate → Text). */
-  targets: { id: string; beta: boolean; monolingual: boolean; reading: boolean }[];
+  /** `better_text_models`: a text model that makes its cards worse → the one to suggest. */
+  targets: {
+    id: string;
+    beta: boolean;
+    monolingual: boolean;
+    reading: boolean;
+    better_text_models: Record<string, string>;
+  }[];
+  /** The saved text model, for `better_text_models`. */
+  text_model: string;
   /** Each native language → the targets it can learn; the only pairs offered. */
   pairs: Record<string, string[]>;
 };

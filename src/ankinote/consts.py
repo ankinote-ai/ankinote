@@ -353,18 +353,29 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # the targets it can learn. A pair is listed only once its word, phrase and
 # sentence cards have passed the card text check (docs/roadmap.md); anything
 # else is refused, including a pair saved before it was taken out (German,
-# French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native language offered can learn a
-# target once that pair is checked (2026-12-03). A pair of a language with
+# French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native
+# language offered can learn a target once that pair is checked (2026-12-03),
+# except Japanese: checked for English and Chinese speakers only. A pair of a
+# language with
 # itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
-    Language.ENGLISH: (Language.ENGLISH, Language.SPANISH),
-    Language.CHINESE_S: (Language.ENGLISH, Language.SPANISH),
-    Language.CHINESE_T: (Language.ENGLISH, Language.SPANISH),
+    Language.ENGLISH: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
+    Language.CHINESE_S: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
+    Language.CHINESE_T: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
     Language.JAPANESE: (Language.ENGLISH, Language.SPANISH),
     Language.KOREAN: (Language.ENGLISH, Language.SPANISH),
     Language.SPANISH: (Language.ENGLISH,),
 }
+
+# Text models whose cards for a target are clearly worse than another model
+# on the same key: target → weak model → the model to suggest. Settings shows
+# a quiet note; nothing is switched (docs/roadmap.md, Japanese: flash-lite
+# leaves kanji without readings and cuts verb readings short).
+BETTER_TEXT_MODELS: dict[Language, dict[str, str]] = {
+    Language.JAPANESE: {"gemini/gemini-3.5-flash-lite": "gemini/gemini-3.8-flash"},
+}
+
 
 # Targets whose words can be picked from a text (the web Generate page's Text
 # input, `reading/prompts/sort.md`): only those the sorter was checked on.

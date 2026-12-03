@@ -82,6 +82,14 @@ def _models(settings: Settings) -> dict:
     }
 
 
+def _better_text_models(target: str) -> dict[str, str]:
+    """Weak text model → the one to suggest, for cards in ``target``."""
+    try:
+        return consts.BETTER_TEXT_MODELS.get(Language(target), {})
+    except ValueError:
+        return {}
+
+
 def _settings_out(settings: Settings) -> dict:
     return {
         "needs_setup": needs_setup(settings),
@@ -90,6 +98,9 @@ def _settings_out(settings: Settings) -> dict:
         "anki_backend": settings.anki_backend,
         "anki_collection_path": settings.anki_collection_path,
         "models": _models(settings),
+        # For Settings → Models: a quiet note when the text model is one of
+        # these for the saved target.
+        "better_text_models": _better_text_models(settings.defaults.target_language),
     }
 
 
@@ -117,10 +128,14 @@ async def languages() -> dict:
     them all. The saved pair may be one no longer offered: the web app then
     asks for it again.
     """
-    defaults = load_settings().defaults
+    settings = load_settings()
+    defaults = settings.defaults
+    text = route_view(settings, "text")
     return {
         "native": defaults.native_language,
         "target": defaults.target_language,
+        # With each target's `better_text_models`: a quiet note on picking it.
+        "text_model": text.model if text else "",
         "natives": [lang.value for lang in consts.native_languages()],
         "targets": [
             {
@@ -130,6 +145,7 @@ async def languages() -> dict:
                 "monolingual": lang in consts.MONOLINGUAL_TARGETS,
                 # Its words can be picked from a text (Generate → Text).
                 "reading": lang in consts.READING_TARGETS,
+                "better_text_models": _better_text_models(lang),
             }
             for lang in consts.offered_targets()
         ],
