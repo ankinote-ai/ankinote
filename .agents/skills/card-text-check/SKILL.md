@@ -96,7 +96,8 @@ sentinels. Native-language
 details (false-friend sources, list marks, word-order and grammar
 differences) go in those notes, never in a shared prompt. A new card kind or
 target language starts from this structure (one prompt per target language,
-one user-message line per language pair) and the lessons recorded in
+one user-message line per language pair; for a whole new target, the
+`add-target-language` skill) and the lessons recorded in
 `docs/roadmap.md`, before its first round.
 
 Phrase cards have no false-friend rule (user, 2026-12-01), so the

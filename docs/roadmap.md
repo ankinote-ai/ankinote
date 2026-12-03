@@ -160,8 +160,8 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   (`READING_TARGETS`: the sorter's examples and someone/something slots
   are English); the Text input is off for Spanish, see
   [From text for Spanish](#from-text-for-spanish).
-- When Spanish is done: write the steps down as a repo skill for adding a
-  Latin-script target language (German and French next).
+- The steps are written down for the next Latin-script target (German,
+  French) in the `add-target-language` skill.
 
 ## Small follow-ups
 
