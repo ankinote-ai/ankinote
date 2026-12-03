@@ -16,7 +16,6 @@ from ankinote.collections.common import (
     input_issues,
     respeak,
     store_card_fonts,
-    strip_phonetic_annotations,
     template_upserts,
 )
 from ankinote.consts import RUBY_ANNOTATION_LANGUAGES, Language, is_monolingual
@@ -371,7 +370,6 @@ class PhraseCollection:
             "examples": self._format_examples(
                 phrase_model.examples,
                 media_refs.example_audios,
-                phrase_model.phrase,
             ),
             "example_audio_refs": self._format_example_audio_refs(
                 media_refs.example_audios
@@ -448,15 +446,11 @@ class PhraseCollection:
         self,
         examples: list[Example] | list[MonolingualExample],
         audio_refs: list[str],
-        phrase: str,
     ) -> str:
         blocks: list[str] = []
         for index, example in enumerate(examples):
             sentence = self._strip_wrapping_quotes(example.sentence)
-            # For phrases, highlights typically include the phrase itself;
-            # we filter empty / non-matching entries
-            highlights = self._filter_highlights(example.highlights, phrase)
-            sentence_html = self._render_sentence(sentence, highlights)
+            sentence_html = self._render_sentence(sentence, example.highlights)
             translation_html = (
                 f"<div class='example-translation'>{html.escape(example.translation)}</div>"
                 if isinstance(example, Example)
@@ -508,15 +502,6 @@ class PhraseCollection:
         if stripped.startswith("「") and stripped.endswith("」"):
             return stripped.removeprefix("「").removesuffix("」")
         return value
-
-    def _filter_highlights(self, highlights: list[str], phrase: str) -> list[str]:
-        if self._target_language not in RUBY_ANNOTATION_LANGUAGES:
-            return highlights
-        return [
-            highlight
-            for highlight in highlights
-            if strip_phonetic_annotations(highlight) != phrase
-        ]
 
     def _render_target_text(self, value: str) -> str:
         if self._target_language in RUBY_ANNOTATION_LANGUAGES:

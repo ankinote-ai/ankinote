@@ -291,8 +291,12 @@ def test_convert_to_note_type_renders_ruby_for_japanese():
     )
 
     assert "<ruby>一<rt>いっ</rt></ruby>" in note["core_meaning"]
-    # The phrase itself is not highlighted (same as Word V2 behavior)
-    assert "example-highlight" not in note["examples"]
+    # The phrase is marked in its example even in its dictionary form: left
+    # out, 87 of 237 Japanese examples had nothing marked.
+    assert (
+        "<span class='example-highlight'><ruby>一<rt>いっ</rt></ruby>"
+        in note["examples"]
+    )
     assert "「" not in note["examples"]
     assert "」" not in note["examples"]
     assert "<ruby>一<rt>いっ</rt></ruby>" in note["associations"]

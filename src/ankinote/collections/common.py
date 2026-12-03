@@ -425,6 +425,9 @@ def with_context(
 _UNCLOSED_STRING_LINE = re.compile(
     r'^(\s*"[^"\n]*"\s*:\s*"[^"\n]*),[ \t]*$', re.MULTILINE
 )
+# The last item of a list on its own line, its string never closed before the
+# `]` on the next line (DeepSeek: `"…“成为学习”。` ending in a Chinese quote).
+_UNCLOSED_LAST_ITEM = re.compile(r'^(\s*"[^"\n]*)\n(\s*\])', re.MULTILINE)
 _ESCAPED_APOSTROPHE = re.compile(r"(?<!\\)((?:\\\\)*)\\'")
 # A list item starting with a reading annotation whose opening quote, or both
 # quotes, were left out (DeepSeek, Japanese: `["…", <待:ま>ち"]`,
@@ -445,6 +448,7 @@ def loads_model_json(text: str) -> object:
         return json.loads(text)
     except json.JSONDecodeError as exc:
         repaired = _UNCLOSED_STRING_LINE.sub(r'\1",', text)
+        repaired = _UNCLOSED_LAST_ITEM.sub(r'\1"\n\2', repaired)
         # An apostrophe escaped as in JavaScript (Gemini: one\'s); JSON has
         # no \' escape. A backslash escaped itself (\\') is left alone.
         repaired = _ESCAPED_APOSTROPHE.sub(r"\1'", repaired)
@@ -458,7 +462,7 @@ def loads_model_json(text: str) -> object:
             raise exc from None
 
 
-_ANGLED_PHONETIC_PATTERN = re.compile(r"<([^:>]+):([^>]+)>")  # <汉:hàn>
+_ANGLED_PHONETIC_PATTERN = re.compile(r"<([^:<>]+):([^<>]+)>")  # <汉:hàn>
 _INLINE_PHONETIC_PATTERN = re.compile(r"([一-龯々ヶヵ]+)<([^:>]+)>")  # 漢<かん>
 
 
@@ -526,10 +530,20 @@ def _ruby(match: re.Match[str]) -> str:
     return f"<ruby>{base}<rt>{reading}</rt></ruby>"
 
 
+# An HTML tag, or a bracket that belongs to none.
+_TAG_OR_BRACKET = re.compile(r"(<[A-Za-z/][^<>]*>)|[<>]")
+
+
 def convert_to_html_ruby(text: str) -> str:
-    """Convert angled-style phonetic annotations to HTML ruby tags."""
+    """Convert angled-style phonetic annotations to HTML ruby tags.
+
+    Brackets left over once the annotations are converted are dropped: models
+    wrap words without a reading in them (<やってしまいました>), which a
+    browser takes for a tag and hides. Tags already in the text stay.
+    """
     text = _INLINE_PHONETIC_PATTERN.sub(r"<ruby>\1<rt>\2</rt></ruby>", text)
-    return _ANGLED_PHONETIC_PATTERN.sub(_ruby, text)
+    text = _ANGLED_PHONETIC_PATTERN.sub(_ruby, text)
+    return _TAG_OR_BRACKET.sub(lambda m: m.group(1) or "", text)
 
 
 async def synthesize_all(

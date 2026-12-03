@@ -412,9 +412,10 @@ def test_convert_to_note_type_renders_ruby_for_japanese():
         "<span class='example-highlight'><ruby>飾<rt>かざ</rt></ruby>る</span>"
         in note["examples"]
     )
+    # The lemma is marked too, as on English cards.
     assert (
         "<span class='example-highlight'><ruby>招<rt>まね</rt></ruby>き<ruby>猫<rt>ねこ</rt></ruby></span>"
-        not in note["examples"]
+        in note["examples"]
     )
     assert "<ruby>意味<rt>いみ</rt></ruby>" in note["confusions"]
     assert "中文里常作招财摆件理解" in note["confusions"]

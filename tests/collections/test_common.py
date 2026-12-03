@@ -37,6 +37,20 @@ def test_loads_model_json_leaves_valid_json_alone():
     assert loads_model_json(text) == {"definition": "red, blue,", "note": 'a "b", c'}
 
 
+def test_loads_model_json_closes_a_list_item_missing_its_quote():
+    """DeepSeek, Japanese phrase card for a Chinese speaker: the last item
+    ended in a Chinese quote and lost its own (1 of 180 cards)."""
+    text = (
+        '{\n  "confusions": [\n    "「勉強する」是学习",\n'
+        '    "不能直译成“成为学习”。\n  ],\n  "x": 1\n}'
+    )
+
+    assert loads_model_json(text) == {
+        "confusions": ["「勉強する」是学习", "不能直译成“成为学习”。"],
+        "x": 1,
+    }
+
+
 def test_loads_model_json_still_rejects_other_broken_json():
     with pytest.raises(json.JSONDecodeError):
         loads_model_json('{"lemma": "light",}')
@@ -76,6 +90,34 @@ def test_convert_to_html_ruby_drops_a_reading_over_kana():
 
     assert convert_to_html_ruby(text) == (
         "<ruby>書<rt>しょ</rt></ruby><ruby>類<rt>るい</rt></ruby>にサインするため"
+    )
+
+
+def test_convert_to_html_ruby_drops_brackets_around_words_without_a_reading():
+    """DeepSeek, Japanese phrase cards: the phrase wrapped in brackets
+    (<やってしまいました>, 7 of 120 cards) became an HTML tag, and the words
+    vanished from the card."""
+    text = "<全部:ぜんぶ><やってしまいました>。"
+
+    assert convert_to_html_ruby(text) == (
+        "<ruby>全部<rt>ぜんぶ</rt></ruby>やってしまいました。"
+    )
+
+
+def test_convert_to_html_ruby_reads_annotations_inside_stray_brackets():
+    text = "<今日:きょう>も<お<疲:つか>れ<様:さま>です>。"
+
+    assert convert_to_html_ruby(text) == (
+        "<ruby>今日<rt>きょう</rt></ruby>もお<ruby>疲<rt>つか</rt></ruby>れ"
+        "<ruby>様<rt>さま</rt></ruby>です。"
+    )
+
+
+def test_convert_to_html_ruby_keeps_markup_added_before_it():
+    text = "<span class='example-highlight'><やってしまいました></span>"
+
+    assert convert_to_html_ruby(text) == (
+        "<span class='example-highlight'>やってしまいました</span>"
     )
 
 
