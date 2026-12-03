@@ -386,8 +386,10 @@
             role="radio"
             aria-checked={on}
             class:on
-            disabled={kind === "sentence" && session.monolingual}
-            aria-describedby={kind === "sentence" && session.monolingual ? "kind-note" : undefined}
+            disabled={(kind === "sentence" && session.monolingual) || (kind === "text" && !session.readingOffered)}
+            aria-describedby={(kind === "sentence" && session.monolingual) || (kind === "text" && !session.readingOffered)
+              ? "kind-note"
+              : undefined}
             onclick={async () => {
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
@@ -409,6 +411,8 @@
       </div>
       {#if session.monolingual}
         <p class="kind-note" id="kind-note">{t("generate.sentenceMonolingual")}</p>
+      {:else if !session.readingOffered}
+        <p class="kind-note" id="kind-note">{t("generate.textTarget")}</p>
       {/if}
 
       {#if fromText}

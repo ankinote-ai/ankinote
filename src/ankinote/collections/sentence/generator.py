@@ -35,7 +35,7 @@ class SentenceMediaFiles:
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
     Language.FRENCH: "latin_alphabet.md",
-    Language.SPANISH: "latin_alphabet.md",
+    Language.SPANISH: "spanish.md",
     Language.GERMAN: "latin_alphabet.md",
     Language.JAPANESE: "japanese.md",
     Language.CHINESE_S: "chinese.md",
@@ -83,10 +83,17 @@ async def generate_sentence_data(
     system_prompt = with_input_issues(
         "ankinote.collections.sentence", _load_prompt_template(target_language)
     )
+    # Each field's language, named next to the answer, as on word and phrase
+    # cards.
+    native, target = native_language.value, target_language.value
     user_message = (
         f"Target sentence: {target_sentence}\n"
         f"{target_language_line(target_language)}\n"
-        f"Native language: {native_language.value}"
+        f"Native language: {native}\n"
+        f"Write in {native}, the language the learner reads explanations in, "
+        "even when they are about target-language words: native_sentence, "
+        "notes, phrase translations, input_issues notes.\n"
+        f"Write in {target}: each phrase and its example."
     )
     if note := sentence_note_line(native_language, target_language):
         user_message += f"\n{note}"

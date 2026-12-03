@@ -52,7 +52,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 </table>
 
 - **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et exercices STEM : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
-- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; d’autres langues reviendront une à une une fois leurs cartes validées.
+- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; ou l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen. D’autres langues suivront une à une une fois leurs cartes validées.
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek et Claude (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.
 - **Compatible avec votre Anki existant** — Écrit directement dans Anki Desktop via AnkiConnect sans dupliquer votre collection, ou utilise Anki intégré avec synchronisation AnkiWeb sur un serveur domestique ou un NAS.
@@ -74,7 +74,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 
 ### Relevez les mots directement depuis vos lectures
 
-Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Touchez les mots et expressions inconnus, puis cliquez sur **Trier** pour obtenir une liste propre à la forme du dictionnaire avec de courtes gloses dans votre langue.
+Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Touchez les mots et expressions inconnus, puis cliquez sur **Trier** pour obtenir une liste propre à la forme du dictionnaire avec de courtes gloses dans votre langue. Pour l’instant, D’un texte ne fonctionne qu’avec l’anglais.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="D’un texte : mots marqués dans un paragraphe collé et la liste que Trier en a tirée">

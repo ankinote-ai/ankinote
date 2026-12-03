@@ -185,6 +185,15 @@ _CHINESE_SENTENCE_NOTE = (
     "of these mistakes."
 )
 
+_CHINESE_TO_SPANISH_SENTENCE_NOTE = (
+    "Chinese puts time, place and manner before the verb and every modifier, "
+    "a long one too, before its noun, where Spanish puts most of them after; "
+    "it marks neither articles, gender, plurals, person nor tense, so its "
+    "speakers' mistakes come mostly from articles, agreement, verb endings "
+    "(the preterite and the imperfect), and ser and estar. A sentence may "
+    "invite none of these mistakes."
+)
+
 # What a sentence card's user message says about each native language, per
 # target language (target → native → note): where its word order and
 # grammar differ from the target language's, so the notes name that native
@@ -222,6 +231,37 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
             "no by the fact alone. A sentence may invite none of these mistakes."
         ),
     },
+    Language.SPANISH: {
+        Language.ENGLISH: (
+            "Spanish word order is close to English, apart from most adjectives "
+            "after the noun, object pronouns before a conjugated verb, and a "
+            "subject often left out; its speakers' mistakes come mostly from "
+            "gender and number agreement, ser and estar, the preterite and the "
+            "imperfect, the subjunctive, por and para, the a before a person "
+            "as object, and look-alike words from Latin whose meaning differs. "
+            "A sentence may invite none of these mistakes."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_SPANISH_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_SPANISH_SENTENCE_NOTE,
+        Language.JAPANESE: (
+            "Japanese puts the verb last and every modifier, a long one too, "
+            "before its noun; it has no articles, gender or plural endings, "
+            "and no verb endings for person, and answers a negative question "
+            "the other way round: Japanese says はい to agree with the "
+            "question, so はい means it didn't happen, where Spanish says no; "
+            "Spanish answers sí or no by the fact alone. A sentence may invite "
+            "none of these mistakes."
+        ),
+        Language.KOREAN: (
+            "Korean puts the verb last and every modifier, a long one too, "
+            "before its noun; it has no articles, gender or plural endings, "
+            "and no verb endings for person, and answers a negative question "
+            "the other way round: Korean says 네 to agree with the question, "
+            "so 네 means it didn't happen, where Spanish says no; Spanish "
+            "answers sí or no by the fact alone. A sentence may invite none of "
+            "these mistakes."
+        ),
+    },
 }
 
 
@@ -240,13 +280,19 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
-    Language.ENGLISH: (Language.ENGLISH,),
-    Language.CHINESE_S: (Language.ENGLISH,),
-    Language.CHINESE_T: (Language.ENGLISH,),
-    Language.JAPANESE: (Language.ENGLISH,),
-    Language.KOREAN: (Language.ENGLISH,),
+    Language.ENGLISH: (Language.ENGLISH, Language.SPANISH),
+    Language.CHINESE_S: (Language.ENGLISH, Language.SPANISH),
+    Language.CHINESE_T: (Language.ENGLISH, Language.SPANISH),
+    Language.JAPANESE: (Language.ENGLISH, Language.SPANISH),
+    Language.KOREAN: (Language.ENGLISH, Language.SPANISH),
     Language.SPANISH: (Language.ENGLISH,),
 }
+
+# Targets whose words can be picked from a text (the web Generate page's Text
+# input, `reading/prompts/sort.md`): only those the sorter was checked on.
+# Its examples and object slots (someone, something) are English; another
+# target needs its own check (docs/roadmap.md).
+READING_TARGETS: frozenset[Language] = frozenset({Language.ENGLISH})
 
 # Targets shown as beta until a competent reader has reviewed sample output
 # (docs/plans/v1.md, Phase 2). None while only checked pairs are offered.

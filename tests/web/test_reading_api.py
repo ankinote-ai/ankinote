@@ -121,3 +121,21 @@ async def test_sort_needs_a_text_model(
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "no_text_model"
     assert model["messages"] == []
+
+
+async def test_sort_refuses_a_target_its_prompt_wasnt_checked_for(
+    api: httpx.AsyncClient, model: dict[str, Any]
+) -> None:
+    """Picking words from a text is checked for English only (2026-12-03)."""
+    await _text_model(api)
+    response = await api.patch(
+        "/api/settings",
+        json={"native_language": "English", "target_language": "Spanish"},
+    )
+    assert response.status_code == 200, response.text
+
+    response = await api.post("/api/reading/sort", json=_body((21, 25)))
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "reading_target"
+    assert model["messages"] == []

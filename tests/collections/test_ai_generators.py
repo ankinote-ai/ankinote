@@ -472,6 +472,10 @@ async def test_sentence_generator_uses_unified_text_service():
     user_message = text_service.calls[0]["messages"][1]["content"]
     assert "Target sentence: This is a test." in user_message
     assert "Target language: English (US)\n" in user_message
+    assert (
+        "Write in Chinese(Simplified), the language the learner reads" in user_message
+    )
+    assert "Write in English: each phrase and its example." in user_message
     assert user_message.endswith(
         sentence_note_line(Language.CHINESE_S, Language.ENGLISH)
     )

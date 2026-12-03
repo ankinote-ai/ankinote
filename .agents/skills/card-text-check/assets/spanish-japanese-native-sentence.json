@@ -1,0 +1,20 @@
+{
+  "about": "Spanish sentence cards for a Japanese speaker (sentence/prompts/spanish.md), 15 items. 'test': 7 core items shared by every native's set: adjective after the noun and time at the end, a relative clause with an object pronoun and the imperfect, desde hace with the present (English and Chinese use another tense), an embedded question with estar for a place, a past conditional with the subjunctive, a grammar typo (Ella no le gusta: `expect_issue` typo), Spain's Spanish (vosotros, coger, coche: kept, the Latin American words in notes, no issue). Then Japanese traps: a negative question and its sí/no answer, a set phrase (お待たせしました), articles, para for a deadline, a relative clause after the noun. 'holdout': never quoted in a prompt.",
+  "items": [
+    {"kind": "sentence", "text": "Cenamos en un restaurante pequeño cerca de la estación el viernes pasado.", "group": "test", "sentinel": true},
+    {"kind": "sentence", "text": "El libro que me prestaste era muy interesante.", "group": "test", "sentinel": true},
+    {"kind": "sentence", "text": "Vivo aquí desde hace tres años.", "group": "test"},
+    {"kind": "sentence", "text": "¿Me puedes decir dónde está el banco más cercano?", "group": "test", "sentinel": true},
+    {"kind": "sentence", "text": "Si hubiera sabido que venías, habría cocinado algo.", "group": "test"},
+    {"kind": "sentence", "text": "Ella no le gusta el café.", "group": "test", "expect_issue": "typo", "sentinel": true},
+    {"kind": "sentence", "text": "Vosotros podéis coger el coche si queréis.", "group": "test", "sentinel": true},
+    {"kind": "sentence", "text": "¿No fuiste a la fiesta anoche?", "group": "test"},
+    {"kind": "sentence", "text": "Perdón por hacerte esperar.", "group": "test"},
+    {"kind": "sentence", "text": "Mi hermano mayor trabaja en un banco.", "group": "test"},
+    {"kind": "sentence", "text": "Tengo que terminarlo para mañana.", "group": "test"},
+    {"kind": "sentence", "text": "El hombre que está en la puerta es mi tío.", "group": "test"},
+    {"kind": "sentence", "text": "Me hubiera gustado ir contigo al concierto.", "group": "holdout"},
+    {"kind": "sentence", "text": "Se me acabó la batería del celular en medio de la llamada.", "group": "holdout"},
+    {"kind": "sentence", "text": "La reunión se pospuso hasta el próximo lunes.", "group": "holdout"}
+  ]
+}

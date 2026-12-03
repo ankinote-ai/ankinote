@@ -52,7 +52,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
 </table>
 
 - **Cuatro modos, una sola idea por tarjeta** — Palabras, expresiones, oraciones y problemas STEM: tarjetas breves, precisas y sin pistas que arruinen la respuesta. Incluso una forma irregular como *went* tiene su propia tarjeta (*go – went – gone*).
-- **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»). Aprendes inglés, con explicaciones en chino (simplificado o tradicional), japonés, coreano o español, o en inglés sencillo (beta, solo tarjetas de palabras y expresiones); los demás idiomas volverán uno a uno cuando sus tarjetas pasen la revisión.
+- **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»). Aprendes inglés estadounidense, con explicaciones en chino (simplificado o tradicional), japonés, coreano o español, o en inglés sencillo (beta, solo tarjetas de palabras y expresiones); o español de Latinoamérica, con explicaciones en inglés, chino, japonés o coreano. Los demás idiomas llegarán uno a uno cuando sus tarjetas pasen la revisión.
 - **Probado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se verifica sobre salidas reales de Gemini, OpenAI, DeepSeek y Claude (hasta el modelo más económico de cada uno), y cada par de idiomas se activa solo tras pasar la revisión.
 - **Vista previa en vivo, edición directa y temas oscuros** — Voltea anverso/reverso y claro/oscuro antes de guardar, edita cualquier campo al momento o repara LaTeX roto en un clic. Elige entre **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox**: las tarjetas siguen automáticamente el modo nocturno de Anki en escritorio, AnkiDroid y AnkiMobile.
 - **Funciona con tu Anki actual** — Envía las tarjetas directo a Anki Desktop por AnkiConnect sin duplicar colecciones, o usa Anki integrado con sincronización de AnkiWeb en un servidor doméstico o NAS.
@@ -74,7 +74,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
 
 ### Extrae palabras directamente de lo que estás leyendo
 
-Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca las palabras y expresiones que no conoces y pulsa **Ordenar** para obtener una lista limpia en forma de diccionario con glosas breves en tu idioma.
+Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca las palabras y expresiones que no conoces y pulsa **Ordenar** para obtener una lista limpia en forma de diccionario con glosas breves en tu idioma. Por ahora, De un texto solo funciona con inglés.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="De un texto: palabras marcadas en un párrafo pegado y la lista que Ordenar hizo con ellas">

@@ -198,9 +198,14 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "Korean",
         "Spanish",
     ]
-    assert [t["id"] for t in body["targets"]] == ["English"]
+    assert [t["id"] for t in body["targets"]] == ["English", "Spanish"]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
-    assert body["pairs"] == {native: ["English"] for native in body["natives"]}
+    # Picking words from a text is checked for English only.
+    assert [t["id"] for t in body["targets"] if t["reading"]] == ["English"]
+    assert body["pairs"] == {
+        native: ["English"] if native == "Spanish" else ["English", "Spanish"]
+        for native in body["natives"]
+    }
 
 
 def test_languages_still_show_a_saved_pair_no_longer_offered(

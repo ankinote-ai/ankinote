@@ -194,7 +194,8 @@ export type Languages = {
   target: string;
   natives: string[];
   /** `monolingual`: also offered as the card language (cards explain it in itself). */
-  targets: { id: string; beta: boolean; monolingual: boolean }[];
+  /** `reading`: its words can be picked from a text (Generate → Text). */
+  targets: { id: string; beta: boolean; monolingual: boolean; reading: boolean }[];
   /** Each native language → the targets it can learn; the only pairs offered. */
   pairs: Record<string, string[]>;
 };

@@ -281,6 +281,8 @@ class Session {
   vision = $state<"yes" | "no" | "unknown">("unknown");
   /** The saved pair explains the target in itself (English → English): no sentence cards. */
   monolingual = $state(false);
+  /** Words of the saved target can be picked from a text (English only so far). */
+  readingOffered = $state(true);
   /** Ticks every second while something generates, for elapsed times. */
   now = $state(Date.now());
 
@@ -333,6 +335,9 @@ class Session {
       this.monolingual = isMonolingual(languages.native, languages.target, monolingual);
       // Sentence cards translate; a sentence choice saved before falls back.
       if (this.monolingual && this.kind === "sentence") this.kind = "word";
+      this.readingOffered = languages.targets.find((t) => t.id === languages.target)?.reading ?? false;
+      // The Text input saved before falls back for a target it can't read.
+      if (!this.readingOffered) this.fromText = false;
     } catch {
       // A sentence row would get the server's refusal.
     }

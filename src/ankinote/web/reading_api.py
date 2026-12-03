@@ -12,6 +12,7 @@ from fastapi import APIRouter
 from loguru import logger
 from pydantic import BaseModel, Field
 
+from ankinote import consts
 from ankinote.reading.sorter import BadAnswer, Mark, MarkedSentence, sort_marks
 from ankinote.services.provider_factory import build_text_service
 from ankinote.settings import active_profile, apply_env, load_settings
@@ -74,11 +75,14 @@ async def sort(body: SortIn) -> dict:
     Marks are numbered from 1 in the order sent (sentence by sentence, each
     sentence's marks by position); each item lists the ids it covers, and
     every mark is in exactly one item. ``sentence`` is the index of the
-    item's sentence in the request.
+    item's sentence in the request. 409 ``reading_target`` when the saved
+    target isn't one the sorter was checked for (``consts.READING_TARGETS``).
     """
     settings = load_settings()
     apply_env(settings)
     native, target = _languages("word", settings)
+    if target not in consts.READING_TARGETS:
+        raise _fail(409, "reading_target", target.value)
     sentences = _marked(body)
     text = active_profile(settings, "text")
     if text is None:

@@ -139,13 +139,44 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   cards a third of confusions comparing two Spanish phrases are written
   in Spanish, and a quarter add a Spain/Latin America note. Gemini put a
   confusion in an object and wrote one\'s: both now read in code.
-  Next: sentence cards.
+- Sentence cards: `sentence/prompts/spanish.md` on `english.md`'s
+  structure (native_sentence keeps the preterite or imperfect and tú or
+  usted; notes cover agreement, ser/estar, mood and pronoun placement;
+  Spain's words kept, the Latin American ones in a note); the sentence
+  generator names each field's language too (English sentence sentinels
+  unchanged); `SENTENCE_NOTES` for the four natives. Main provider done
+  (2026-12-03, 30/30/15/15 × 3, no errors but one timeout; input issues
+  all right). Fixed: Japanese and Korean notes say はい/네 means it didn't
+  happen, where Spanish says no (a Japanese card had the answers the wrong
+  way round); an object pronoun isn't part of a phrase's verb (prestarse
+  for "me prestaste", 4/6 → 0). Accepted, as on English sentence cards:
+  2.3–2.9 notes per card, some filler; a few time phrases and Spain's
+  words (vosotros item) in `phrases`. Other providers (all items once):
+  no field-language slips; Haiku misses the gustar typo and reports
+  vosotros as a mistake (3 of 4 each), OpenAI and Haiku sometimes keep
+  two sentences as one, OpenAI writes few notes (0.1–0.5).
+- **Offered since 2026-12-03**: Spanish for English, Chinese, Japanese and
+  Korean speakers (`LANGUAGE_PAIRS`). From text stays English-only
+  (`READING_TARGETS`: the sorter's examples and someone/something slots
+  are English); the Text input is off for Spanish, see
+  [From text for Spanish](#from-text-for-spanish).
 - When Spanish is done: write the steps down as a repo skill for adding a
   Latin-script target language (German and French next).
 
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.
+
+### From text for Spanish
+
+Spanish is offered for word, phrase and sentence cards, but the web
+Text input (`reading/prompts/sort.md`) is checked for English only:
+its examples are English phrasal verbs and it writes objects as
+someone/something, where Spanish items use alguien/algo. To offer it: make
+the object slots and examples follow the target language, add a Spanish
+item set to `check_sort.py`, run it 3 times on the four providers, re-run
+the English set (the prompt is shared), then add Spanish to
+`READING_TARGETS`.
 
 ### README screenshots: one native language (2026-12-02)
 

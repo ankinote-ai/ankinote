@@ -128,6 +128,8 @@ async def languages() -> dict:
                 "beta": lang in consts.BETA_TARGET_LANGUAGES,
                 # Can also be the card language: cards explain it in itself.
                 "monolingual": lang in consts.MONOLINGUAL_TARGETS,
+                # Its words can be picked from a text (Generate → Text).
+                "reading": lang in consts.READING_TARGETS,
             }
             for lang in consts.offered_targets()
         ],
