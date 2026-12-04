@@ -417,26 +417,33 @@ item set to `check_sort.py`, run it 3 times on the four providers, re-run
 the English set (the prompt is shared), then add Spanish to
 `READING_TARGETS`.
 
-### README screenshots: one native language (2026-12-02)
+### README screenshots: two sets by reader (2026-12-04)
 
 Card labels follow the native language in settings, not the interface
-language, so the English README shows Chinese labels on the word and
-phrase cards (`showcase-word`, `device-word-night`, the glosses in
-`phone-text` and `from-text`) next to an English interface. STEM is
+language, so every README shows Chinese labels on the word and phrase cards
+(`showcase-word`, `device-word-night`, the glosses in `phone-text` and
+`from-text`), the English one next to an English interface. STEM is
 inconsistent: `showcase-stem` is English, `device-stem` has Chinese labels,
 and the last diagram in `stem-diagrams` has Chinese text.
 
-Decided to leave the language cards in Chinese (the audience is people
-learning English with a native language other than English) and say so in one
-line near them. To do, with the `readme-media` skill: recapture `device-stem`
-with English as the native language, swap the Chinese diagram in
-`stem-diagrams`. Recapturing changes the native language setting and so
-relabels the Anki note types; do it on a throwaway profile.
+Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
 
-Not decided: English-speaking readers learning another language. That needs
-a target language beyond English, so it belongs with
-[Target languages back](#1-target-languages-back-one-at-a-time), not with
-the screenshots.
+- `README.zh-CN.md`: Chinese speakers learning English, the current images
+  renamed `*-zh.png` (as `stem-follow-up-zh.png` already is).
+- Every other README (English, Traditional Chinese, Japanese, Spanish,
+  French): English speakers learning Spanish, recaptured under the current
+  names, so those READMEs keep their links. Traditional Chinese doesn't
+  borrow the Simplified screenshots (it would read as disrespectful); a
+  Traditional set of its own only if asked for.
+- STEM in that set with English as the native language: recapture
+  `device-stem`, swap the Chinese diagram in `stem-diagrams`.
+
+Recaptured: `demo-hero.gif`, `showcase-word`, `device-word-night`,
+`phone-text`, `from-text`, `device-stem`, `stem-diagrams`; themes and
+wizard images stay. Waits for [From text for Spanish](#from-text-for-spanish):
+`phone-text` and `from-text` can't show a Spanish target before it. With the
+`readme-media` skill; changing the native language relabels the Anki note
+types, so capture on a throwaway profile.
 
 ### Token usage statistics
 
