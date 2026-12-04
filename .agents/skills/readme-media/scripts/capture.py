@@ -11,7 +11,7 @@ other targets need; `word`, `stem` and `gif` each spend one real generation,
 rewrite. The card targets first set the scratch config to the reader's
 languages and interface: by default an English speaker learning Spanish (every
 README but the Simplified Chinese one); `--reader zh` a Chinese speaker
-learning English in the Chinese interface, for `word reading phone gif`
+learning English in the Chinese interface, for `word stem reading phone gif`
 only, saved as the `*-zh` files README.zh-CN.md shows.
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
@@ -28,10 +28,6 @@ from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
 
-STEM = (
-    "A ball is launched at 20 m/s at an angle of 30° above the horizontal. "
-    "Ignoring air resistance (g = 10 m/s²), find the time of flight and the horizontal range."
-)
 FOLLOW_UP_PROBLEM = (
     "How do you solve the Trapping Rain Water problem with two pointers?"
 )
@@ -48,6 +44,8 @@ class Reader:
     target: str
     ui: str
     word: str
+    # A STEM problem in the native language, which the card answers in.
+    stem: str
     reading: str
     # Words tapped in `reading`; few enough that the sorted list fits the
     # desktop shot down to the last item.
@@ -65,6 +63,10 @@ READERS = {
         target="Spanish",
         ui="en",
         word="colibrí",
+        stem=(
+            "A ball is launched at 20 m/s at an angle of 30° above the horizontal. "
+            "Ignoring air resistance (g = 10 m/s²), find the time of flight and the horizontal range."
+        ),
         reading=(
             "Anoche no me apetecía salir, así que me quedé en casa y por fin me puse a leer "
             "la novela que me había prestado mi hermana. La trama era tan apasionante que "
@@ -85,6 +87,7 @@ READERS = {
             "save_card": "Save to Anki",
             "busy": "Generating",
             "discard": "Discard",
+            "problem": "Problem",
         },
     ),
     "zh": Reader(
@@ -93,6 +96,10 @@ READERS = {
         target="English",
         ui="zh-CN",
         word="firefly",
+        stem=(
+            "以 20 m/s 的初速度、与水平方向成 30° 角斜向上抛出一个小球，"
+            "不计空气阻力（g = 10 m/s²），求小球的飞行时间和水平射程。"
+        ),
         reading=(
             "I didn't feel like going out last night, so I stayed in and finally got around "
             "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
@@ -112,6 +119,7 @@ READERS = {
             "save_card": "保存到 Anki",
             "busy": "正在生成",
             "discard": "丢弃",
+            "problem": "题目",
         },
     ),
 }
@@ -223,8 +231,10 @@ async def showcase(browser, base, out, kind):
     ).first.click()
     if kind == "stem":
         await pg.wait_for_timeout(500)
-        await pg.get_by_role("radio", name="Problem", exact=True).click()
-    await pg.locator("textarea:visible").first.fill(STEM if kind == "stem" else R.word)
+        await pg.get_by_role("radio", name=R.labels["problem"], exact=True).click()
+    await pg.locator("textarea:visible").first.fill(
+        R.stem if kind == "stem" else R.word
+    )
     await pg.locator("button.primary[type=submit]:visible").first.click()
     await pg.wait_for_function(done_js(), timeout=GEN_TIMEOUT)
     await pg.wait_for_timeout(3000)
@@ -527,7 +537,7 @@ async def gif(browser, base, out):
 
 
 # The targets each reader's set has its own copy of; the rest are shared.
-READER_TARGETS = ("word", "reading", "phone", "gif")
+READER_TARGETS = ("word", "stem", "reading", "phone", "gif")
 TARGETS = {
     "wizard": wizard,
     "anki": anki,

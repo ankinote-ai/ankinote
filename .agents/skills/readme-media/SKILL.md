@@ -12,10 +12,11 @@ produces every one of them; this file covers what the script can't do.
 Card images come in two sets, by reader. Every README but one shows the
 plain names (an English speaker learning Spanish, English interface);
 `README.zh-CN.md` shows `*-zh` files (a Chinese speaker learning English,
-Chinese interface), captured with `--reader zh` (`word reading phone gif`;
-the AnkiMobile shots and `stem-diagrams-zh` aren't captured). The card
-targets set the reader's languages and interface first. Themes, wizard,
-`showcase-stem` and `stem-follow-up` are shared, except `stem-follow-up-zh`.
+Chinese interface), captured with `--reader zh` (`word stem reading phone
+gif`; the AnkiMobile shots, `stem-diagrams-zh` and `stem-follow-up-zh`
+aren't captured). Each reader's STEM problem is in their own language, so
+the card answers in it. The card targets set the reader's languages and
+interface first. Themes and wizard are shared.
 
 The capture is routine work for a smaller model. In a session on a larger
 one, get the key file first (step 1 needs the user), then hand the rest to a
