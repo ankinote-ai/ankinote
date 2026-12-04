@@ -93,10 +93,11 @@ Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
 Done 2026-12-04: the `*-zh` set is in `README.zh-CN.md`; `demo-hero.gif`,
 `showcase-word` (*colibrí*), `phone-text`, `from-text` and `stem-diagrams`
 are recaptured, and the From text bullet in the other READMEs quotes the
-Spanish example (*noción* → *perder la noción del tiempo*). Left: the user's
-AnkiMobile shots `device-word-night` and `device-stem` for an English
-speaker learning Spanish; until then those two stay Chinese outside
-zh-CN.
+Spanish example (*noción* → *perder la noción del tiempo*). The AnkiMobile
+shots followed after 1.4.4: `device-stem` and `device-word-night`
+(*colibrí*) for an English speaker learning Spanish, `*-zh` (*firefly*)
+for Chinese speakers. Accepted (user): the *colibrí* card's labels are
+Chinese, since the phone's note types were set up for a Chinese speaker.
 
 ### 2. Target languages back, one at a time
 
