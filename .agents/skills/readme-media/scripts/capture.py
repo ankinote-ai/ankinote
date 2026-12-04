@@ -1,15 +1,18 @@
 """Capture the README screenshots and demo GIF from a running AnkiNote web app.
 
-Run against an isolated server (see ../SKILL.md), with the UI in English:
+Run against an isolated server (see ../SKILL.md):
 
-    uv run --with playwright --with pillow python capture.py --base http://127.0.0.1:8931 --out OUT [targets...]
+    uv run --with playwright --with pillow python capture.py --base http://127.0.0.1:8931 --out OUT [--reader zh] [targets...]
 
 Targets (default: all, in this order): wizard anki themes word stem reading phone gif follow-up.
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
 other targets need; `word`, `stem` and `gif` each spend one real generation,
 `reading` and `phone` one Sort call each, `follow-up` a generation and a
-rewrite. The card targets first set the scratch config to an English speaker
-learning Spanish, the reader of every README but the Simplified Chinese one.
+rewrite. The card targets first set the scratch config to the reader's
+languages and interface: by default an English speaker learning Spanish (every
+README but the Simplified Chinese one); `--reader zh` a Chinese speaker
+learning English in the Chinese interface, for `word reading phone gif`
+only, saved as the `*-zh` files README.zh-CN.md shows.
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
 """
@@ -20,32 +23,107 @@ import json
 import os
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
 
-WORD = "colibrí"
 STEM = (
     "A ball is launched at 20 m/s at an angle of 30° above the horizontal. "
     "Ignoring air resistance (g = 10 m/s²), find the time of flight and the horizontal range."
-)
-READING = (
-    "Anoche no me apetecía salir, así que me quedé en casa y por fin me puse a leer "
-    "la novela que me había prestado mi hermana. La trama era tan apasionante que "
-    "perdí la noción del tiempo."
 )
 FOLLOW_UP_PROBLEM = (
     "How do you solve the Trapping Rain Water problem with two pointers?"
 )
 # Short enough to show whole in the phone's rewrite input.
 FOLLOW_UP = "How would I come up with this myself?"
-# Words tapped in READING: one word of "ponerse a" and "perder la noción del
-# tiempo", which Sort fills in (the READMEs quote the second), and plain words.
-# Few enough that the sorted list fits the desktop shot down to the last item.
-READING_MARKS = ("apetecía", "puse", "prestado", "apasionante", "noción")
-# The list item the desktop shot points at: its words light up in the text.
-READING_HOVER = "perder la noción"
-DONE_JS = "() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
+
+
+@dataclass(frozen=True)
+class Reader:
+    """Who a README set is for: card languages, interface, what the shots show."""
+
+    suffix: str  # appended to each file name: "" or "-zh"
+    native: str
+    target: str
+    ui: str
+    word: str
+    reading: str
+    # Words tapped in `reading`; few enough that the sorted list fits the
+    # desktop shot down to the last item.
+    marks: tuple[str, ...]
+    # The list item the desktop shot points at (its words light up in the
+    # text): the phrase the READMEs' From text bullet quotes.
+    hover: str
+    labels: dict[str, str]
+
+
+READERS = {
+    "es": Reader(
+        suffix="",
+        native="English",
+        target="Spanish",
+        ui="en",
+        word="colibrí",
+        reading=(
+            "Anoche no me apetecía salir, así que me quedé en casa y por fin me puse a leer "
+            "la novela que me había prestado mi hermana. La trama era tan apasionante que "
+            "perdí la noción del tiempo."
+        ),
+        # One word of "ponerse a" and "perder la noción del tiempo", which Sort
+        # fills in, and plain words.
+        marks=("apetecía", "puse", "prestado", "apasionante", "noción"),
+        hover="perder la noción",
+        labels={
+            "word": "Word",
+            "text": "From text",
+            "words": "Words in the text",
+            "sort": "Sort",
+            "front": "Front",
+            "back": "Back",
+            "save": "Save",
+            "save_card": "Save to Anki",
+            "busy": "Generating",
+            "discard": "Discard",
+        },
+    ),
+    "zh": Reader(
+        suffix="-zh",
+        native="Chinese(Simplified)",
+        target="English",
+        ui="zh-CN",
+        word="firefly",
+        reading=(
+            "I didn't feel like going out last night, so I stayed in and finally got around "
+            "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
+        ),
+        # Both words of "going out", as the hint advises; one word of "got
+        # around to" and "lost track of", which Sort fills in.
+        marks=("going", "out", "around", "lent", "gripping", "track"),
+        hover="lose track of",
+        labels={
+            "word": "单词",
+            "text": "文本取词",
+            "words": "文中的词",
+            "sort": "整理",
+            "front": "正面",
+            "back": "背面",
+            "save": "保存",
+            "save_card": "保存到 Anki",
+            "busy": "正在生成",
+            "discard": "丢弃",
+        },
+    ),
+}
+R = READERS["es"]  # set from --reader in main()
+
+
+def done_js() -> str:
+    # The card is ready: its Save button is up and nothing is generating.
+    save, busy = json.dumps(R.labels["save_card"]), json.dumps(R.labels["busy"])
+    return f"() => document.body.innerText.includes({save}) && !document.body.innerText.includes({busy})"
+
+
 GEN_TIMEOUT = 180_000
 GIF_FILTER = (
     "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];"
@@ -60,6 +138,7 @@ async def page(
         viewport={"width": width, "height": height},
         device_scale_factor=scale,
         color_scheme=scheme,
+        locale=R.ui,
     )
     await pg.goto(base + path)
     await pg.wait_for_timeout(1500)
@@ -68,8 +147,8 @@ async def page(
 
 async def discard_sessions(pg: Page):
     # Earlier targets leave ready cards in the session list: discard them so
-    # the shot starts empty (and the GIF's DONE_JS waits for its own card).
-    discard = pg.get_by_role("button", name="Discard")
+    # the shot starts empty (and the GIF's done_js() waits for its own card).
+    discard = pg.get_by_role("button", name=R.labels["discard"])
     for _ in range(20):
         if not await discard.count():
             break
@@ -140,21 +219,21 @@ async def showcase(browser, base, out, kind):
     # Tall viewport so the whole back of the card renders without scrolling.
     pg = await page(browser, base, "/", height=3200)
     await pg.get_by_role(
-        "radio", name="STEM" if kind == "stem" else "Word", exact=True
+        "radio", name="STEM" if kind == "stem" else R.labels["word"], exact=True
     ).first.click()
     if kind == "stem":
         await pg.wait_for_timeout(500)
         await pg.get_by_role("radio", name="Problem", exact=True).click()
-    await pg.locator("textarea:visible").first.fill(STEM if kind == "stem" else WORD)
+    await pg.locator("textarea:visible").first.fill(STEM if kind == "stem" else R.word)
     await pg.locator("button.primary[type=submit]:visible").first.click()
-    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_function(done_js(), timeout=GEN_TIMEOUT)
     await pg.wait_for_timeout(3000)
-    await pg.get_by_role("radio", name="Back", exact=True).click()
+    await pg.get_by_role("radio", name=R.labels["back"], exact=True).click()
     await pg.wait_for_timeout(3000)
     await shot_around(
         pg,
         pg.locator(".preview").first,
-        out / f"showcase-{'stem' if kind == 'stem' else 'word'}.png",
+        out / f"showcase-{'stem' if kind == 'stem' else 'word'}{R.suffix}.png",
     )
     await pg.close()
 
@@ -165,15 +244,7 @@ async def reading(browser, base, out):
     await set_languages(browser, base)
     pg = await page(browser, base, "/", width=1440, height=860)
     await discard_sessions(pg)
-    await pg.get_by_role("radio", name="From text", exact=True).click()
-    box = pg.locator("textarea:visible").first
-    await box.fill(READING)
-    await box.press("Control+Enter")
-    words = pg.get_by_role("group", name="Words in the text")
-    for word in READING_MARKS:
-        await words.get_by_role("button", name=word, exact=True).click()
-    await pg.get_by_role("button", name="Sort", exact=False).first.click()
-    await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
+    await mark_and_sort(pg)
     await pg.wait_for_timeout(800)
     # Light up the phrase's words in the text, as a pointer over it does.
     # The item's text sits in an input, which has_text doesn't read.
@@ -181,12 +252,25 @@ async def reading(browser, base, out):
     values = await items.evaluate_all(
         "els => els.map(e => [...e.querySelectorAll('input')].map(i => i.value).join(' '))"
     )
-    hits = [i for i, v in enumerate(values) if READING_HOVER in v]
-    assert hits, f"no list item holds {READING_HOVER!r}: {values}"
+    hits = [i for i, v in enumerate(values) if R.hover in v]
+    assert hits, f"no list item holds {R.hover!r}: {values}"
     await items.nth(hits[0]).hover()
     await pg.wait_for_timeout(300)
-    await pg.screenshot(path=str(out / "from-text.png"))
+    await pg.screenshot(path=str(out / f"from-text{R.suffix}.png"))
     await pg.close()
+
+
+async def mark_and_sort(pg: Page):
+    # From text: paste the passage, tap the marks, wait for the sorted list.
+    await pg.get_by_role("radio", name=R.labels["text"], exact=True).click()
+    box = pg.locator("textarea:visible").first
+    await box.fill(R.reading)
+    await box.press("Control+Enter")
+    words = pg.get_by_role("group", name=R.labels["words"])
+    for word in R.marks:
+        await words.get_by_role("button", name=word, exact=True).click()
+    await pg.get_by_role("button", name=R.labels["sort"], exact=False).first.click()
+    await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
 
 
 async def phone_page(browser, base) -> Page:
@@ -197,6 +281,7 @@ async def phone_page(browser, base) -> Page:
         is_mobile=True,
         has_touch=True,
         color_scheme="light",
+        locale=R.ui,
     )
     await pg.goto(base + "/")
     await pg.wait_for_timeout(1500)
@@ -216,29 +301,25 @@ async def phone(browser, base, out):
     # From text: the reader with its marks, the sorted list below it.
     await set_languages(browser, base)
     pg = await phone_page(browser, base)
-    await pg.get_by_role("radio", name="From text", exact=True).click()
-    box = pg.locator("textarea:visible").first
-    await box.fill(READING)
-    await box.press("Control+Enter")
-    words = pg.get_by_role("group", name="Words in the text")
-    for word in READING_MARKS:
-        await words.get_by_role("button", name=word, exact=True).click()
-    await pg.get_by_role("button", name="Sort", exact=False).first.click()
-    await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
-    await phone_shot(pg, out / "phone-text.png")
+    await mark_and_sort(pg)
+    await phone_shot(pg, out / f"phone-text{R.suffix}.png")
     await pg.close()
 
 
-async def set_languages(browser, base, native="English", target="Spanish"):
-    # A config that skipped the wizard's language step explains cards in the
-    # default Chinese; card labels follow the native language, not the UI's.
+async def set_languages(browser, base):
+    # The reader's interface and card languages; card labels follow the
+    # native language, not the interface's.
     pg = await page(browser, base, "/settings/languages")
-    for name, value in (("native", native), ("target", target)):
+    resp = await pg.request.patch(base + "/api/settings", data={"ui_language": R.ui})
+    assert resp.ok, f"ui_language {R.ui}: {resp.status}"
+    await pg.reload()
+    await pg.wait_for_timeout(1500)
+    for name, value in (("native", R.native), ("target", R.target)):
         await pg.locator(
             "label.opt", has=pg.locator(f"input[name={name}][value='{value}']")
         ).click()
         await pg.wait_for_timeout(300)
-    save = pg.get_by_role("button", name="Save", exact=True)
+    save = pg.get_by_role("button", name=R.labels["save"], exact=True)
     if await save.is_enabled():  # disabled when these are already saved
         await save.click()
         await pg.wait_for_timeout(1000)
@@ -271,7 +352,7 @@ async def follow_up(browser, base, out):
     # Auto: a "how do you…" question comes back as a Procedure card.
     await pg.locator("textarea:visible").first.fill(FOLLOW_UP_PROBLEM)
     await pg.locator("button.primary[type=submit]:visible").first.click()
-    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_function(done_js(), timeout=GEN_TIMEOUT)
     await pg.wait_for_timeout(3000)
     shots = [out / f"follow-up-{i}.png" for i in (1, 2, 3)]
     await back_shot(pg, shots[0])
@@ -383,14 +464,14 @@ async def gif(browser, base, out):
     box = pg.locator("textarea:visible").first
     await box.click()
     await asyncio.sleep(0.4)
-    await box.type(WORD, delay=120)
+    await box.type(R.word, delay=120)
     await asyncio.sleep(0.8)
     await pg.keyboard.press("Control+Enter")
     phase[0] = "wait"
-    await pg.wait_for_function(DONE_JS, timeout=GEN_TIMEOUT)
+    await pg.wait_for_function(done_js(), timeout=GEN_TIMEOUT)
     phase[0] = "front"
     await asyncio.sleep(2.0)
-    await pg.get_by_role("radio", name="Back", exact=True).click()
+    await pg.get_by_role("radio", name=R.labels["back"], exact=True).click()
     phase[0] = "back"
     await asyncio.sleep(1.5)
     await pg.mouse.move(680, 450)
@@ -404,7 +485,7 @@ async def gif(browser, base, out):
         await asyncio.sleep(0.05)
     await asyncio.sleep(0.5)
     phase[0] = "end"
-    await pg.get_by_role("radio", name="Front", exact=True).click()
+    await pg.get_by_role("radio", name=R.labels["front"], exact=True).click()
     await asyncio.sleep(2.0)
     state["stop"] = True
     await task
@@ -438,13 +519,15 @@ async def gif(browser, base, out):
             GIF_FILTER,
             "-loop",
             "0",
-            str(out / "demo-hero.gif"),
+            str(out / f"demo-hero{R.suffix}.gif"),
         ],
         check=True,
     )
     (frames / "log.json").write_text(json.dumps(log))
 
 
+# The targets each reader's set has its own copy of; the rest are shared.
+READER_TARGETS = ("word", "reading", "phone", "gif")
 TARGETS = {
     "wizard": wizard,
     "anki": anki,
@@ -462,13 +545,22 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8931")
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--reader", choices=READERS, default="es")
     ap.add_argument(
         "targets", nargs="*", help=f"any of {', '.join(TARGETS)} (default: all)"
     )
     args = ap.parse_args()
-    args.targets = args.targets or list(TARGETS)
+    args.targets = args.targets or list(
+        TARGETS if READERS[args.reader] is READERS["es"] else READER_TARGETS
+    )
     if unknown := set(args.targets) - set(TARGETS):
         ap.error(f"unknown targets: {', '.join(sorted(unknown))}")
+    global R
+    R = READERS[args.reader]
+    if R.suffix and (other := set(args.targets) - set(READER_TARGETS)):
+        ap.error(
+            f"--reader {args.reader} covers only {' '.join(READER_TARGETS)}: not {', '.join(sorted(other))}"
+        )
     args.out.mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch()

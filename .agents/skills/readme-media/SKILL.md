@@ -9,11 +9,13 @@ description: Recapture the README screenshots and demo GIF in docs/img from the 
 filename, so replacing the files is enough. [`scripts/capture.py`](scripts/capture.py)
 produces every one of them; this file covers what the script can't do.
 
-Card images come in two sets, by reader. `README.zh-CN.md` shows `*-zh`
-files (a Chinese speaker learning English), which the script doesn't
-recapture. Every other README shows the plain names (an English speaker
-learning Spanish); the card targets set those languages first. Themes,
-wizard and `showcase-stem` are shared.
+Card images come in two sets, by reader. Every README but one shows the
+plain names (an English speaker learning Spanish, English interface);
+`README.zh-CN.md` shows `*-zh` files (a Chinese speaker learning English,
+Chinese interface), captured with `--reader zh` (`word reading phone gif`;
+the AnkiMobile shots and `stem-diagrams-zh` aren't captured). The card
+targets set the reader's languages and interface first. Themes, wizard,
+`showcase-stem` and `stem-follow-up` are shared, except `stem-follow-up-zh`.
 
 The capture is routine work for a smaller model. In a session on a larger
 one, get the key file first (step 1 needs the user), then hand the rest to a
@@ -56,7 +58,16 @@ Never point the capture at the user's own config or their compose stacks.
 3. `GEMINI_KEY_FILE=<key file> uv run --with playwright --with pillow python
    .agents/skills/readme-media/scripts/capture.py --out <scratch dir>`.
    Run `wizard` first (it tests the key and saves it with Next); pass target
-   names to redo only some images.
+   names to redo only some images. For the README shots, set the text model
+   the user names in the scratch `settings.json` (`model`, with `preset`
+   emptied, or the preset puts its own back) and restart the server, which
+   reads settings only at start.
+   Chinese text needs a proportional CJK font that the app's stack names
+   (Noto Sans SC): without one, Chromium falls back to whatever is
+   installed, here a monospace font with wide gaps. If `fc-list :lang=zh`
+   lacks it, put the font file in scratch and run the capture with
+   `FONTCONFIG_FILE` pointing at a config that includes
+   `/etc/fonts/fonts.conf` plus that directory.
 4. `anki` (step 2) needs AnkiConnect answering at the server's
    `ANKI_CONNECT_URL` (default `localhost:8765`). Unless the user's own Anki
    is there, run `uv run python .agents/skills/readme-media/scripts/fake_desktop.py
