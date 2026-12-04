@@ -75,7 +75,9 @@ complete AnkiWeb synchronization.
   Retrying a sync never repeats AI generation or an already-completed local
   write.
 - Initial setup must resolve synchronization before card writes. If Anki requires
-  a full sync, do not automatically choose a destructive direction.
+  a full sync, do not automatically choose a destructive direction. When Anki
+  allows only one direction (one side has no cards, as on a first login), nothing
+  is replaced, so the web setup takes it without asking.
 - Before a user-selected full upload or download, wait for queued writes and
   make a recoverable collection backup. Abort if the backup cannot be made.
   Reopen and invalidate cached collection objects after a sync that replaces the

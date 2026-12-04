@@ -45,6 +45,7 @@ export class AnkiSetup {
 
   private disposed = false;
   private polling = false;
+  private tookOnlyWay = false;
   private detectTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly sync = $derived(this.status?.sync ?? null);
@@ -87,7 +88,9 @@ export class AnkiSetup {
     this.choice = this.status.builtin_available ? this.status.choice : "connect";
     void this.detect();
     if (!this.live) return;
+    const way = this.onlyWay();
     if (this.syncing) void this.poll();
+    else if (way) void this.fullSync(way);
     else if (this.choice === "collection" ? this.status.writable : true) await this.listNoteTypes();
   }
 
@@ -217,9 +220,34 @@ export class AnkiSetup {
     await this.prepare();
   }
 
+  /**
+   * Anki allows one way only when one side has no cards, as on a first login
+   * (built-in Anki is still empty): nothing gets replaced, so take it without
+   * asking. Once per visit, so a failed copy leaves its button, not a loop.
+   * AnkiNote's own field change still asks: it replaces AnkiWeb's copy.
+   */
+  private onlyWay(): Direction | null {
+    const sync = this.sync;
+    if (
+      this.tookOnlyWay ||
+      this.upgraded ||
+      !this.live ||
+      this.choice !== "collection" ||
+      this.syncing ||
+      sync?.state !== "needs_full_sync_choice" ||
+      sync.directions.length !== 1
+    ) {
+      return null;
+    }
+    this.tookOnlyWay = true;
+    return sync.directions[0]!;
+  }
+
   /** After any sync-changing call: wait it out, then set up note types. */
   private async afterSync() {
     if (this.syncing) await this.poll();
+    const way = this.onlyWay();
+    if (way) return this.fullSync(way);
     if (this.live && this.status?.writable && this.sync?.state !== "not_logged_in") {
       await this.prepare();
     }
