@@ -2,8 +2,11 @@
 
 from typing import Any
 
+from ankinote import consts
+from ankinote.collections.common import read_prompt
 from ankinote.consts import Language
 from ankinote.reading.sorter import (
+    PROMPTS,
     REFLEXIVE_PRONOUNS,
     Item,
     Mark,
@@ -201,3 +204,7 @@ def test_settle_reads_the_base_in_an_item_with_an_added_accent() -> None:
         ("olvidársele algo a alguien", "forget"),
     ]
 
+
+def test_every_reading_target_has_a_sort_prompt() -> None:
+    for target in consts.READING_TARGETS:
+        assert read_prompt("ankinote.reading", PROMPTS[target])

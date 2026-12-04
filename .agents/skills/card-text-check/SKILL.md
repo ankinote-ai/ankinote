@@ -131,18 +131,18 @@ set.
 
 ### Sorting marks (From text)
 
-The reading sorter (`src/ankinote/reading/prompts/sort.md` and `settle` in
-`sorter.py`) has its own script,
-[`scripts/check_sort.py`](scripts/check_sort.py): one call per run sorts
-every sentence of
-[`assets/reading-sort-english-chinese.json`](assets/reading-sort-english-chinese.json)
-(marks with their accepted items as regexes; `test` sentences are mostly the
-prompt's own examples, `holdout` ones are not) and grades the item each mark
-lands in, the word/phrase kind and the gloss. Each run's raw answer is
-saved; read it when a mark lands wrong, since `settle` can hide or cause the
-error. Run 3 runs on each of the four tested providers after any change
-to either file; it is one call per run, so the main-provider-first order
-above doesn't apply.
+The reading sorter (one prompt per target,
+`src/ankinote/reading/prompts/<target>.md`, and `settle` in `sorter.py`) has
+its own script, [`scripts/check_sort.py`](scripts/check_sort.py): one call
+per run sorts every sentence of an item set,
+`assets/reading-sort-<target>-<native>.json` (`--pair native:target`; marks
+with their accepted items as regexes; `holdout` sentences are never quoted
+in the prompt), and grades the item each mark lands in, the word/phrase
+kind and the gloss. Each run's raw answer is saved; read it when a mark
+lands wrong, since `settle` can hide or cause the error. Run 3 runs on each
+of the four tested providers after a change to a prompt (its target's set)
+or to `settle` (every set); it is one call per run, so the main-provider-first
+order above doesn't apply.
 
 ## Done
 

@@ -74,7 +74,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
 
 ### Extrae palabras directamente de lo que estás leyendo
 
-Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca las palabras y expresiones que no conoces y pulsa **Ordenar** para obtener una lista limpia en forma de diccionario con glosas breves en tu idioma. Por ahora, De un texto solo funciona con inglés.
+Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca las palabras y expresiones que no conoces y pulsa **Ordenar** para obtener una lista limpia en forma de diccionario con glosas breves en tu idioma. Por ahora, De un texto solo funciona con inglés y español.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="De un texto: palabras marcadas en un párrafo pegado y la lista que Ordenar hizo con ellas">

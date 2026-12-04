@@ -74,7 +74,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 
 ### Relevez les mots directement depuis vos lectures
 
-Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Touchez les mots et expressions inconnus, puis cliquez sur **Trier** pour obtenir une liste propre à la forme du dictionnaire avec de courtes gloses dans votre langue. Pour l’instant, D’un texte ne fonctionne qu’avec l’anglais.
+Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe entier. Touchez les mots et expressions inconnus, puis cliquez sur **Trier** pour obtenir une liste propre à la forme du dictionnaire avec de courtes gloses dans votre langue. Pour l’instant, D’un texte ne fonctionne qu’avec l’anglais et l’espagnol.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="D’un texte : mots marqués dans un paragraphe collé et la liste que Trier en a tirée">

@@ -26,6 +26,13 @@ from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 
 _PACKAGE = "ankinote.reading"
 
+# The sort prompt per target language: its examples and object slots
+# (someone/something, alguien/algo) are the target's own.
+PROMPTS: dict[Language, str] = {
+    Language.ENGLISH: "english.md",
+    Language.SPANISH: "spanish.md",
+}
+
 type ItemKind = Literal["word", "phrase"]
 
 # Per target: the pronouns a learner may mark in a pronominal verb ("me" in
@@ -261,7 +268,7 @@ async def sort_marks(
     content = await text_service.generate_text(
         model=model,
         messages=[
-            {"role": "system", "content": read_prompt(_PACKAGE, "sort.md")},
+            {"role": "system", "content": read_prompt(_PACKAGE, PROMPTS[target])},
             {"role": "user", "content": user},
         ],
         temperature=0.2,

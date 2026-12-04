@@ -113,7 +113,7 @@ Pick words out of something you're reading instead of typing them.
    sense used there, not every sense of the word.
 
 Words already made into cards are marked in the text, so you can come back to
-the same text. From text works for English so far.
+the same text. From text works for English and Spanish so far.
 
 <a id="stem"></a>
 

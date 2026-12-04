@@ -29,7 +29,7 @@ AnkiNote only offers language pairs whose word, phrase, and sentence cards have 
 | English (American) | Chinese (Simplified), Chinese (Traditional), Japanese, Korean, Spanish, and simple English (beta, word and phrase cards only) |
 | Spanish (Latin American) | English, Chinese (Simplified), Chinese (Traditional), Japanese, Korean |
 
-Japanese is the next target language. Picking words **From text** works for English only so far.
+Japanese is the next target language. Picking words **From text** works for English and Spanish only so far.
 
 - **Pronunciation accents:** English cards teach American English and Spanish cards Latin American Spanish. Google Cloud TTS uses a voice of that variety (its US Spanish voices for Latin American Spanish); OpenAI TTS sounds American in English; Gemini TTS chooses its own accent.
 

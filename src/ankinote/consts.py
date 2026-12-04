@@ -446,10 +446,9 @@ BETTER_TEXT_MODELS: dict[Language, dict[str, str]] = {
 
 
 # Targets whose words can be picked from a text (the web Generate page's Text
-# input, `reading/prompts/sort.md`): only those the sorter was checked on.
-# Its examples and object slots (someone, something) are English; another
-# target needs its own check (docs/roadmap.md).
-READING_TARGETS: frozenset[Language] = frozenset({Language.ENGLISH})
+# input): only those whose sort prompt (`reading/prompts/<target>.md`) was
+# checked with the card-text-check skill's `check_sort.py`.
+READING_TARGETS: frozenset[Language] = frozenset({Language.ENGLISH, Language.SPANISH})
 
 # Targets shown as beta until a competent reader has reviewed sample output
 # (docs/plans/v1.md, Phase 2). None while only checked pairs are offered.

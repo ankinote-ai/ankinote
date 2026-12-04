@@ -206,7 +206,7 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
     ]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
     # Picking words from a text is checked for English only.
-    assert [t["id"] for t in body["targets"] if t["reading"]] == ["English"]
+    assert [t["id"] for t in body["targets"] if t["reading"]] == ["English", "Spanish"]
     both = ["English", "Spanish"]
     assert body["pairs"] == {
         "English": [*both, "Japanese", "Korean"],

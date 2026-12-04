@@ -375,10 +375,20 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   vosotros as a mistake (3 of 4 each), OpenAI and Haiku sometimes keep
   two sentences as one, OpenAI writes few notes (0.1–0.5).
 - **Offered since 2026-12-03**: Spanish for English, Chinese, Japanese and
-  Korean speakers (`LANGUAGE_PAIRS`). From text stays English-only
-  (`READING_TARGETS`: the sorter's examples and someone/something slots
-  are English); the Text input is off for Spanish, see
-  [From text for Spanish](#from-text-for-spanish).
+  Korean speakers (`LANGUAGE_PAIRS`).
+- **From text since 2026-12-04** (`READING_TARGETS`): one sort prompt per
+  target (`reading/prompts/english.md`, unchanged, and `spanish.md` with
+  Spanish examples and alguien/algo/hacer algo slots). Item set
+  `reading-sort-spanish-english.json` (22 sentences, 45 marks), 3 runs per
+  provider. On the English prompt every provider freed a tapped "me" in
+  "no me acuerdo" to a bare "me" without a gloss, and DeepSeek, Gemini and
+  Haiku left about 10 items per run on a bare preposition (acordarse de,
+  tener que) and split llover a cántaros. Fixed: `settle` ignores accents
+  ("olvidársele" holds "olvidar") and lets a pronominal verb hold a tapped
+  reflexive pronoun (`REFLEXIVE_PRONOUNS`). Now DeepSeek 143/144 (Chinese
+  gloss 144/144), Gemini 143, OpenAI 144, Haiku 144 items but 5 empty
+  glosses (llamar put in volver a hacer algo, then freed); accepted. The
+  English set gives the same items under the old and new `settle`.
 - The steps are written down for the next Latin-script target (German,
   French) in the `add-target-language` skill.
 
@@ -406,17 +416,6 @@ it inside the app (a `/guide#word` page or a panel), so it works offline
 and matches the installed version; that needs Markdown rendered in the
 frontend or by the server.
 
-### From text for Spanish
-
-Spanish is offered for word, phrase and sentence cards, but the web
-Text input (`reading/prompts/sort.md`) is checked for English only:
-its examples are English phrasal verbs and it writes objects as
-someone/something, where Spanish items use alguien/algo. To offer it: make
-the object slots and examples follow the target language, add a Spanish
-item set to `check_sort.py`, run it 3 times on the four providers, re-run
-the English set (the prompt is shared), then add Spanish to
-`READING_TARGETS`.
-
 ### README screenshots: two sets by reader (2026-12-04)
 
 Card labels follow the native language in settings, not the interface
@@ -440,9 +439,7 @@ Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
 
 Recaptured: `demo-hero.gif`, `showcase-word`, `device-word-night`,
 `phone-text`, `from-text`, `device-stem`, `stem-diagrams`; themes and
-wizard images stay. Waits for [From text for Spanish](#from-text-for-spanish):
-`phone-text` and `from-text` can't show a Spanish target before it. With the
-`readme-media` skill; changing the native language relabels the Anki note
+wizard images stay. With the `readme-media` skill; changing the native language relabels the Anki note
 types, so capture on a throwaway profile.
 
 ### Token usage statistics
@@ -698,7 +695,7 @@ Carry these into a new card kind or target language before its first round:
 
 The fifth Generate chip, **Text** ("From text" in the READMEs): the pasted
 text opens as a reader, the learner taps the words they don't know, and one
-call (`/api/reading/sort`, `reading/prompts/sort.md`) turns the marks into
+call (`/api/reading/sort`, `reading/prompts/<target>.md`) turns the marks into
 word and phrase items in dictionary form with a short native-language gloss
 ("figure" → figure out, "talk" + "into" → talk someone into something).
 

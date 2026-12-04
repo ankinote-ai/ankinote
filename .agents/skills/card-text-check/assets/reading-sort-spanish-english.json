@@ -1,0 +1,72 @@
+{"sentences": [
+ {"group": "test", "text": "No me acuerdo de su nombre.", "marks": [
+   {"word": "me", "accept": ["acordarse( de (algo|alguien|algo o alguien|alguien o algo))?"]},
+   {"word": "acuerdo", "accept": ["acordarse( de (algo|alguien|algo o alguien|alguien o algo))?"]},
+   {"word": "nombre", "accept": ["nombre"]}]},
+ {"group": "test", "text": "Me di cuenta de que había perdido las llaves.", "marks": [
+   {"word": "di", "accept": ["darse cuenta( de (algo|que))?"]},
+   {"word": "cuenta", "accept": ["darse cuenta( de (algo|que))?"]},
+   {"word": "perdido", "accept": ["perder"]}]},
+ {"group": "test", "text": "Se levantó muy temprano para ir al trabajo.", "marks": [
+   {"word": "levantó", "accept": ["levantarse"]},
+   {"word": "temprano", "accept": ["temprano"]}]},
+ {"group": "test", "text": "Me estás tomando el pelo, ¿verdad?", "marks": [
+   {"word": "tomando", "accept": ["tomar(le)? el pelo( a alguien)?"]},
+   {"word": "pelo", "accept": ["tomar(le)? el pelo( a alguien)?"]}]},
+ {"group": "test", "text": "Metí la pata en la reunión.", "marks": [
+   {"word": "Metí", "accept": ["meter la pata"]},
+   {"word": "reunión", "accept": ["reunión"]}]},
+ {"group": "test", "text": "Mi abuelo dejó de fumar hace diez años.", "marks": [
+   {"word": "dejó", "accept": ["dejar de( hacer algo)?"]},
+   {"word": "fumar", "accept": ["fumar"]}]},
+ {"group": "test", "text": "Tengo ganas de ver esa película.", "marks": [
+   {"word": "ganas", "accept": ["tener ganas de( hacer algo| algo)?", "tener ganas"]},
+   {"word": "ver", "accept": ["ver"]}]},
+ {"group": "test", "text": "Mis hijos se parecen mucho a su padre.", "marks": [
+   {"word": "hijos", "accept": ["hijo"]},
+   {"word": "parecen", "accept": ["parecerse( a (alguien|algo|alguien o algo))?"]}]},
+ {"group": "test", "text": "Nos llevamos muy bien con los vecinos.", "marks": [
+   {"word": "llevamos", "accept": ["llevarse bien( con alguien)?"]},
+   {"word": "vecinos", "accept": ["vecino"]}]},
+ {"group": "test", "text": "Tuvimos que reducir costos este año.", "marks": [
+   {"word": "Tuvimos", "accept": ["tener que( hacer algo)?"]},
+   {"word": "costos", "accept": ["costo"]}]},
+ {"group": "test", "text": "Está lloviendo a cántaros, mejor nos quedamos en casa.", "marks": [
+   {"word": "lloviendo", "accept": ["llover a cántaros"]},
+   {"word": "cántaros", "accept": ["llover a cántaros"]},
+   {"word": "quedamos", "accept": ["quedarse( en casa)?"]}]},
+ {"group": "test", "text": "Dímelo cuando llegues.", "marks": [
+   {"word": "Dímelo", "accept": ["decir( algo)?( a alguien)?"]},
+   {"word": "llegues", "accept": ["llegar"]}]},
+ {"group": "test", "text": "Se puso a llorar cuando vio la carta.", "marks": [
+   {"word": "puso", "accept": ["ponerse a( hacer algo)?"]},
+   {"word": "llorar", "accept": ["llorar"]},
+   {"word": "vio", "accept": ["ver"]}]},
+ {"group": "holdout", "text": "Siempre pienso en ti cuando escucho esta canción.", "marks": [
+   {"word": "pienso", "accept": ["pensar en( alguien| algo| alguien o algo| algo o alguien)?", "pensar"]},
+   {"word": "escucho", "accept": ["escuchar"]}]},
+ {"group": "holdout", "text": "Acaba de llegar del aeropuerto.", "marks": [
+   {"word": "Acaba", "accept": ["acabar de( hacer algo)?"]},
+   {"word": "aeropuerto", "accept": ["aeropuerto"]}]},
+ {"group": "holdout", "text": "Ese chico me cae muy bien.", "marks": [
+   {"word": "chico", "accept": ["chico"]},
+   {"word": "cae", "accept": ["caer(le)? bien( a alguien)?"]}]},
+ {"group": "holdout", "text": "Se me olvidaron los lápices en la escuela.", "marks": [
+   {"word": "olvidaron", "accept": ["olvidar(se)?( algo| de algo)?", "olvidársele( algo)?( a (alguien|uno))?( algo)?"]},
+   {"word": "lápices", "accept": ["lápiz"]}]},
+ {"group": "holdout", "text": "Estoy harta de esperar el autobús.", "marks": [
+   {"word": "harta", "accept": ["(estar )?harto( de (algo|hacer algo|alguien))?"]},
+   {"word": "esperar", "accept": ["esperar"]}]},
+ {"group": "holdout", "text": "De repente, se fue la luz.", "marks": [
+   {"word": "repente", "accept": ["de repente"]},
+   {"word": "fue", "accept": ["irse( la luz)?"]}]},
+ {"group": "holdout", "text": "Volvió a llamar a las tres de la mañana.", "marks": [
+   {"word": "Volvió", "accept": ["volver a( hacer algo)?"]},
+   {"word": "llamar", "accept": ["llamar"]}]},
+ {"group": "holdout", "text": "Ella siempre toma café en la mañana.", "marks": [
+   {"word": "toma", "accept": ["tomar"]}]},
+ {"group": "holdout", "text": "No vale la pena discutir con él.", "marks": [
+   {"word": "vale", "accept": ["valer la pena( hacer algo)?"]},
+   {"word": "pena", "accept": ["valer la pena( hacer algo)?"]},
+   {"word": "discutir", "accept": ["discutir( con alguien)?"]}]}
+]}

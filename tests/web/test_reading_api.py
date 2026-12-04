@@ -126,11 +126,11 @@ async def test_sort_needs_a_text_model(
 async def test_sort_refuses_a_target_its_prompt_wasnt_checked_for(
     api: httpx.AsyncClient, model: dict[str, Any]
 ) -> None:
-    """Picking words from a text is checked for English only (2026-12-03)."""
+    """Picking words from a text is checked for English and Spanish only."""
     await _text_model(api)
     response = await api.patch(
         "/api/settings",
-        json={"native_language": "English", "target_language": "Spanish"},
+        json={"native_language": "English", "target_language": "Japanese"},
     )
     assert response.status_code == 200, response.text
 

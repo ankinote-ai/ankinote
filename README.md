@@ -74,7 +74,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Paste one API ke
 
 ### Pick words right out of what you're reading
 
-Switch **Generate** to **From text** and paste a sentence or paragraph. Tap the words and phrases you don't know, and **Sort** turns your marks into a clean list in dictionary form with glosses in your language. From text works for English so far.
+Switch **Generate** to **From text** and paste a sentence or paragraph. Tap the words and phrases you don't know, and **Sort** turns your marks into a clean list in dictionary form with glosses in your language. From text works for English and Spanish so far.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="From text: words marked in a pasted paragraph, and the list Sort made from them">

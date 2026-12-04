@@ -107,7 +107,11 @@ Once all three kinds pass:
 - Update the language sentence in all six READMEs and in
   `docs/cli-usage.md`, and the roadmap.
 - From text stays off (`READING_TARGETS`) until its sorter is checked
-  for that language; see the roadmap's From text for Spanish.
+  for that language: a `reading/prompts/<target>.md` on `spanish.md`'s
+  structure with the target's own examples and object slots (never the
+  item set's sentences), an entry in `sorter.PROMPTS`, an item set for
+  `check_sort.py` (card-text-check skill). A pronoun learners tap inside a
+  verb (Spanish "me" in "no me acuerdo") goes in `REFLEXIVE_PRONOUNS`.
 - A tested model clearly worse for this target than another on the same
   key (Japanese: gemini-3.5-flash-lite) gets a line in
   `BETTER_TEXT_MODELS`; Settings then names the better one. Only with the
