@@ -13,6 +13,7 @@ item, so every mark is in exactly one item.
 """
 
 import json
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
@@ -26,6 +27,13 @@ from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
 _PACKAGE = "ankinote.reading"
 
 type ItemKind = Literal["word", "phrase"]
+
+# Per target: the pronouns a learner may mark in a pronominal verb ("me" in
+# "no me acuerdo" is part of "acordarse"). An item holds such a mark when it
+# has a pronominal verb (-rse) in it.
+REFLEXIVE_PRONOUNS: dict[Language, frozenset[str]] = {
+    Language.SPANISH: frozenset({"me", "te", "se", "nos", "os"}),
+}
 
 
 class BadAnswer(RuntimeError):
@@ -111,6 +119,22 @@ def _as_written(place: Place) -> str:
     return sentence.text[mark.start : mark.end]
 
 
+def _folded(text: str) -> str:
+    """Lower case without accents: "olvidársele" holds "olvidar"."""
+    decomposed = unicodedata.normalize("NFD", text.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _holds(item: str, base: str, written: str, pronouns: frozenset[str]) -> bool:
+    """Whether an item has the marked word in it, as written or as its base."""
+    folded = _folded(item)
+    if _folded(base) in folded or _folded(written) in folded:
+        return True
+    return _folded(written) in pronouns and any(
+        "rse" in word for word in folded.split()
+    )
+
+
 def _kind(text: str) -> ItemKind:
     return "phrase" if len(text.split()) > 1 else "word"
 
@@ -132,7 +156,12 @@ def _mark_of(answer: Answer, where: dict[int, Place], taken: set[int]) -> int | 
     return min(same, key=lambda m: abs(m - answer.id)) if same else None
 
 
-def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
+def settle(
+    raw: list[Any],
+    sentences: list[MarkedSentence],
+    *,
+    pronouns: frozenset[str] = frozenset(),
+) -> list[Item]:
     """The model's answers as items to learn, each mark in exactly one.
 
     Each answer names a mark (``id`` and the ``word`` written there), its
@@ -147,6 +176,8 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
     not its item, so that mark becomes "see" (with no gloss). An answer
     whose every base is the word as written gave no dictionary forms
     (gemini-3.5-flash-lite: "going" for "go out"), so its bases free nothing.
+    Accents don't count ("olvidársele" holds "olvidar"), and a mark on one
+    of ``pronouns`` is held by a pronominal verb ("me" by "acordarse").
     """
     where = {
         mark.id: (number, sentence, mark)
@@ -171,19 +202,15 @@ def settle(raw: list[Any], sentences: list[MarkedSentence]) -> list[Item]:
         taken.add(mark_id)
         answers.append((mark_id, answer))
     judge = any(
-        answer.base.casefold() != _as_written(where[m]).casefold()
+        _folded(answer.base) != _folded(_as_written(where[m]))
         for m, answer in answers
         if answer.base
     )
     items: list[Item] = []
     for mark_id, answer in answers:
         text, gloss = answer.item, answer.gloss
-        held = (answer.base, _as_written(where[mark_id]))
-        if (
-            judge
-            and answer.base
-            and not any(form.casefold() in text.casefold() for form in held)
-        ):
+        written = _as_written(where[mark_id])
+        if judge and answer.base and not _holds(text, answer.base, written, pronouns):
             logger.info(f"{text!r} lacks the marked {answer.base!r}")
             text, gloss = answer.base, ""
         _add(items, text, mark_id, where[mark_id][0], gloss, order)
@@ -245,4 +272,5 @@ async def sort_marks(
         raw = _parsed(content)
     except json.JSONDecodeError as exc:
         raise BadAnswer(f"AI returned invalid JSON: {exc}") from exc
-    return settle(raw, sentences)
+    pronouns = REFLEXIVE_PRONOUNS.get(target, frozenset())
+    return settle(raw, sentences, pronouns=pronouns)

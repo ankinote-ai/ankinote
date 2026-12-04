@@ -2,7 +2,17 @@
 
 from typing import Any
 
-from ankinote.reading.sorter import Item, Mark, MarkedSentence, render, settle
+from ankinote.consts import Language
+from ankinote.reading.sorter import (
+    REFLEXIVE_PRONOUNS,
+    Item,
+    Mark,
+    MarkedSentence,
+    render,
+    settle,
+)
+
+SPANISH_PRONOUNS = REFLEXIVE_PRONOUNS[Language.SPANISH]
 
 TALK = MarkedSentence(
     "The manager tried to talk them into staying.",
@@ -150,3 +160,44 @@ def test_settle_joins_items_only_within_a_sentence() -> None:
         ("into", [2], 1),
         ("Talk", [13], 2),
     ]
+
+
+ACUERDO = MarkedSentence(
+    "No me acuerdo de su nombre.", [Mark(20, 3, 5), Mark(21, 6, 13)]
+)
+
+
+def test_settle_keeps_a_reflexive_pronoun_in_its_pronominal_verb() -> None:
+    """Every tested model put "me" of "no me acuerdo" in "acordarse de algo"."""
+    raw = [
+        answer(20, "me", "me", "acordarse de algo", "to remember"),
+        answer(21, "acuerdo", "acordar", "acordarse de algo", "to remember"),
+    ]
+    items = settle(raw, [ACUERDO], pronouns=SPANISH_PRONOUNS)
+    assert [(i.text, i.marks, i.gloss) for i in items] == [
+        ("acordarse de algo", [20, 21], "to remember"),
+    ]
+
+
+def test_settle_narrows_a_pronoun_without_a_pronominal_verb() -> None:
+    raw = [
+        answer(20, "me", "me", "acordar algo", "to agree"),
+        answer(21, "acuerdo", "acordar", "acordar algo", "to agree"),
+    ]
+    items = settle(raw, [ACUERDO], pronouns=SPANISH_PRONOUNS)
+    assert [(i.text, i.marks) for i in items] == [
+        ("me", [20]),
+        ("acordar algo", [21]),
+    ]
+
+
+OLVIDARON = MarkedSentence("Se me olvidaron los lápices.", [Mark(22, 6, 15)])
+
+
+def test_settle_reads_the_base_in_an_item_with_an_added_accent() -> None:
+    """gemini-3.5-flash-lite: "olvidársele" holds "olvidar"."""
+    raw = [answer(22, "olvidaron", "olvidar", "olvidársele algo a alguien", "forget")]
+    assert [(i.text, i.gloss) for i in settle(raw, [OLVIDARON])] == [
+        ("olvidársele algo a alguien", "forget"),
+    ]
+
