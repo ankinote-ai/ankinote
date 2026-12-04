@@ -1,0 +1,20 @@
+{
+  "about": "Korean phrase cards for an English speaker (phrase/prompts/korean.md). 15 items. 12 core items shared by both natives' sets: a grammar pattern (-어 버리다), a verb phrase with its particle (마음에 들다), a 사자성어 (일석이조), an idiom (눈이 높다), a set expression (수고하셨습니다), romanized input (jal butakdeurimnida, reported corrected), an inflected idiom (미역국을 먹었어요 → 미역국을 먹다, no issue), a context sentence with the phrase inflected (신경 쓰다). 'holdout': never quoted in a prompt, shared (입이 가볍다, 귀가 얇다, -(으)ㄴ 적이 있다, 어쩔 수 없다). English traps: another verb than English uses (약을 먹다 for take, 사진을 찍다, 감기에 걸리다).",
+  "items": [
+    {"kind": "phrase", "text": "-어 버리다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "마음에 들다", "verb": true, "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "일석이조", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "눈이 높다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "수고하셨습니다", "group": "test"},
+    {"kind": "phrase", "text": "jal butakdeurimnida", "expect_lemma": "잘 부탁드립니다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "미역국을 먹었어요", "expect_lemma": "미역국을 먹다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "신경 쓰다", "context": "그 일은 너무 신경 쓰지 마세요.", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "약을 먹다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "사진을 찍다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "감기에 걸리다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "입이 가볍다", "group": "holdout"},
+    {"kind": "phrase", "text": "귀가 얇다", "group": "holdout"},
+    {"kind": "phrase", "text": "-(으)ㄴ 적이 있다", "group": "holdout"},
+    {"kind": "phrase", "text": "어쩔 수 없다", "group": "holdout"}
+  ]
+}

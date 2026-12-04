@@ -1,0 +1,20 @@
+{
+  "about": "Korean word cards for an English speaker (word/prompts/korean.md). 15 items. Core 'test' items shared with the Chinese speakers' set: several senses of one verb (쓰다), a 하다 noun (공부), an inflected irregular verb back to its dictionary form (들었어요 → 듣다, no issue), a noun with a particle (친구한테 → 친구, no issue), a word read differently from its spelling (같이 [가치]), a context item (타다: to ride). English traps: Hangul loanwords from English whose meaning changed (미팅, 서비스, 컨닝; `false_friend` is the English word the confusions should explain), a loanword with the same meaning that is no false friend (커피), romanized input (bada → 바다, corrected), a ㅅ-irregular adjective (낫다). 'holdout': never quoted in a prompt (걱정, 빠르다, 핸들 with its false friend handle).",
+  "items": [
+    {"kind": "word", "text": "미팅", "false_friend": "meeting", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "서비스", "false_friend": "service", "group": "test"},
+    {"kind": "word", "text": "컨닝", "false_friend": "cunning", "group": "test"},
+    {"kind": "word", "text": "커피", "group": "test"},
+    {"kind": "word", "text": "쓰다", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "공부", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "들었어요", "expect_lemma": "듣다", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "친구한테", "expect_lemma": "친구", "group": "test"},
+    {"kind": "word", "text": "bada", "expect_lemma": "바다", "group": "test"},
+    {"kind": "word", "text": "같이", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "낫다", "group": "test"},
+    {"kind": "word", "text": "타다", "context": "매일 아침 버스를 타고 회사에 가요.", "group": "test"},
+    {"kind": "word", "text": "걱정", "group": "holdout"},
+    {"kind": "word", "text": "빠르다", "group": "holdout"},
+    {"kind": "word", "text": "핸들", "false_friend": "handle", "group": "holdout"}
+  ]
+}

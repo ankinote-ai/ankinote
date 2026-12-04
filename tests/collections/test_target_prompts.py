@@ -54,6 +54,7 @@ def test_chinese_prompts_annotate_each_character_with_pinyin(kind: str) -> None:
 @pytest.mark.parametrize("kind", LOADERS)
 def test_korean_prompts_use_topik_and_no_ruby(kind: str) -> None:
     prompt = LOADERS[kind](Language.KOREAN)
-    assert "TOPIK" in prompt
+    # Sentence cards have no difficulty level.
+    assert ("TOPIK" in prompt) == (kind != "sentence")
     # Hangul is phonetic: cards show Korean as plain text, never as ruby.
     assert Language.KOREAN not in RUBY_ANNOTATION_LANGUAGES

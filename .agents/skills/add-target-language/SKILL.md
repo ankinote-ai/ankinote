@@ -10,7 +10,9 @@ cd01151 (word), 0cd3cc2 (phrase) and 32d85eb (sentence, offering) show
 every file it touched, and `docs/roadmap.md` → Next → Spanish has its
 numbers. Japanese (2026-12-03, commits 06543fc, 8d3def5, 5da6df7) is the
 example for a target written with reading annotations
-(`RUBY_ANNOTATION_LANGUAGES`); see Readings below.
+(`RUBY_ANNOTATION_LANGUAGES`); see Readings below. Korean (2026-12-04) is
+Japanese's structure without readings: plain Hangul, hanja only in the
+memory hook, explained in the native language.
 
 ## Agree with the user first
 

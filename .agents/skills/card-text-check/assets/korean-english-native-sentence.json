@@ -1,0 +1,20 @@
+{
+  "about": "Korean sentence cards for an English speaker (sentence/prompts/korean.md). 15 items. 13 core items shared by both natives' sets: time and place before the verb, a modifier clause in 반말, 합쇼체 with a comparison, a suggestion (-ㄹ까요), -ㄴ 지 되다, existence (에 있다), a reason (-아서), a wrong particle (학교애, typo), a romanized sentence (typo). 'holdout': never quoted in a prompt, shared. English traps: 네 answering a negative question, an honorific verb (드리다).",
+  "items": [
+    {"kind": "sentence", "text": "지난주 금요일에 회사 근처 작은 식당에서 저녁을 먹었어요.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "네가 빌려준 책 진짜 재미있었어.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "저는 커피보다 차를 더 좋아합니다.", "group": "test"},
+    {"kind": "sentence", "text": "내일 비가 오면 집에서 영화나 볼까요?", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "한국어를 배운 지 3년이 됐어요.", "group": "test"},
+    {"kind": "sentence", "text": "이 근처에 약국이 있어요?", "group": "test"},
+    {"kind": "sentence", "text": "어제 너무 피곤해서 일찍 잤어요.", "group": "test"},
+    {"kind": "sentence", "text": "저는 매일 학교애 가요.", "expect_issue": "typo", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "annyeonghaseyo, mannaseo bangawoyo.", "expect_issue": "typo", "group": "test"},
+    {"kind": "sentence", "text": "네, 아직 안 먹었어요.", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "어머니께 생신 선물을 드렸어요.", "group": "test"},
+    {"kind": "sentence", "text": "시간이 있으면 같이 산책하러 갈래요?", "group": "holdout"},
+    {"kind": "sentence", "text": "엄마가 만들어 준 김치찌개가 제일 맛있어요.", "group": "holdout"},
+    {"kind": "sentence", "text": "그 영화는 생각보다 별로였어요.", "group": "holdout"},
+    {"kind": "sentence", "text": "비행기 표를 예약하려고 했는데 벌써 다 팔렸대요.", "group": "holdout"}
+  ]
+}

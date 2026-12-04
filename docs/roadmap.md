@@ -72,7 +72,9 @@ don't define or extend card types (confirmed 2026-12-01).
 ### 1. Target languages back, one at a time
 
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
-(both offered); German and French move back, Korean and Chinese later. Each new
+(both offered); German and French move back, Korean and Chinese later.
+Korean came next after all (user, 2026-12-04, offered); German and French
+next. Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -271,6 +273,42 @@ mobile in the flat." translates flat as 플랫 and never names the American
 words, which is `english.md`'s rule; a Korean-note line about loanwords
 fixed the word but turned that card's notes English, so it was dropped.
 
+**Korean, offered since 2026-12-04** (user: a light check, not as thorough
+as English or Japanese): for English and Chinese speakers only, as for
+Japanese (Simplified checked, Traditional shares its notes); Japanese and
+Spanish speakers wait for demand; no monolingual cards; From text stays
+off. Hangul is read as written, so no reading annotations: Korean strings
+are plain Hangul, hanja only in the memory hook (a Sino-Korean word's
+characters, explained in the native language). The old `korean.md` prompts
+are rewritten on `japanese.md`'s structure without the readings:
+
+- `pronunciation` is the standard pronunciation in Hangul brackets where it
+  differs from the spelling (국물 [궁물]), else null; no romanization or IPA.
+  TOPIK1–6 levels. An inflected form or a noun with a particle gets the
+  dictionary form's card, no input problem; romanization or hanja typed is
+  `corrected`. A 하다 noun is one noun record, `morphology` naming the 하다
+  verb; verbs and adjectives give their 해요 present and past, and the
+  irregular class first (ㅂ 불규칙). Examples in 해요체.
+- Notes: English speakers' false friends are Hangul loanwords from English,
+  named as the English word; Chinese speakers' are Chinese words written
+  with a Sino-Korean word's hanja (공부 工夫, 애인 爱人, 기차 汽车).
+  Sentence cards keep the speech level (합쇼체, 해요체, 반말) by the native
+  sentence's tone, no bracket mark.
+
+Checked with 15 items per kind and native (`korean-{english,chinese}-native*.json`),
+one run each on the main provider, a fix round, then the full Chinese
+phrase set and every set's sentinels once on the other three providers. No
+errors; every lemma right; false friends found (미팅, 서비스, 컨닝, 핸들,
+爱人, 汽车, 约束, 人事); field languages right on word and sentence cards.
+Fixed: hanja hooks for Chinese speakers written in Korean (愛(사랑 애)) →
+Chinese. Accepted: DeepSeek writes about 6 of 15 Chinese speakers' phrase
+confusions in Korean, also with a `PHRASE_NOTES` line (kept; Gemini,
+OpenAI and Haiku 0–1); `pronunciation` sometimes repeats the spelling
+([컨닝]) or drops a real change (같이); some invented mistakes in sentence
+notes and grammar slips in `usage_pattern` (DeepSeek); romanized input
+reported `wrong_language` instead of `corrected` for Chinese speakers (the
+card is right either way).
+
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,
 Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
@@ -347,6 +385,26 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.
+
+### Card type guide (2026-12-03)
+
+The guide is written (2026-12-03, English and Simplified Chinese; other
+READMEs link the English one): `docs/card-types.md`,
+`docs/card-types.zh-CN.md`, one section per card type with a fixed anchor
+(`#word`, `#phrase`, `#sentence`, `#from-text`, `#stem`) shared by both. A
+change to a card type's input or fields updates both.
+
+Still to do, the link in the app (user): the Generate page's preview pane
+links to the section of the card type on view, quietly, without drawing the
+eye from the card. Tried and taken out the same day: a link to the guide on
+GitHub at the end of the preview's title line (13px mono, `--muted`, accent
+only on hover; it looked right). Against it: it needs GitHub to be
+reachable (slow or blocked for some users), and `main` can describe a newer
+version than the one installed. A file link can't work either, since the
+app is served over HTTP. Likely way: ship the guide in the wheel and show
+it inside the app (a `/guide#word` page or a panel), so it works offline
+and matches the installed version; that needs Markdown rendered in the
+frontend or by the server.
 
 ### From text for Spanish
 

@@ -24,19 +24,19 @@ EN = Language.ENGLISH
 
 
 def test_only_checked_pairs_are_offered() -> None:
-    """English, Spanish and Japanese are learned by the natives their cards
-    were checked with (2026-12-01, 2026-12-03); German and French are taken
-    out until checked."""
-    ES, JA = Language.SPANISH, Language.JAPANESE
+    """English, Spanish, Japanese and Korean are learned by the natives their
+    cards were checked with (2026-12-01, 2026-12-03, 2026-12-04); German and
+    French are taken out until checked."""
+    ES, JA, KO = Language.SPANISH, Language.JAPANESE, Language.KOREAN
     assert LANGUAGE_PAIRS == {
-        EN: (EN, ES, JA),
-        Language.CHINESE_S: (EN, ES, JA),
-        Language.CHINESE_T: (EN, ES, JA),
+        EN: (EN, ES, JA, KO),
+        Language.CHINESE_S: (EN, ES, JA, KO),
+        Language.CHINESE_T: (EN, ES, JA, KO),
         JA: (EN, ES),
-        Language.KOREAN: (EN, ES),
+        KO: (EN, ES),
         ES: (EN,),
     }
-    assert offered_targets() == (EN, ES, JA)
+    assert offered_targets() == (EN, ES, JA, KO)
     assert native_languages() == tuple(LANGUAGE_PAIRS)
 
 
@@ -69,7 +69,8 @@ def test_languages_taken_out_are_no_native(native: Language, target: Language) -
 @pytest.mark.parametrize(
     ("native", "target"),
     [
-        (Language.CHINESE_S, Language.KOREAN),
+        (Language.SPANISH, Language.KOREAN),
+        (Language.JAPANESE, Language.KOREAN),
         (Language.CHINESE_S, Language.GERMAN),
         (Language.KOREAN, Language.JAPANESE),
         (Language.SPANISH, Language.JAPANESE),
@@ -98,6 +99,7 @@ def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
         Language.SPANISH,
         Language.GERMAN,
         Language.JAPANESE,
+        Language.KOREAN,
     )
 
 

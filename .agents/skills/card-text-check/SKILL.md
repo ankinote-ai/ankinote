@@ -52,7 +52,9 @@ Text only: pictures, audio and Anki stay off.
    not in kana, brackets around words without a reading (the card drops
    them), and words SudachiPy reads differently, a list to read, not
    errors (run with `uv run --with sudachipy --with sudachidict_core`),
-   and for English words above B1 by the CEFR-J and Octanove
+   for Korean hanja or annotations in Korean strings, the pronunciation's
+   shape, and field language by the share of Hangul (the Latin-script
+   phrase screens don't apply), and for English words above B1 by the CEFR-J and Octanove
    lists) and miss wrong meanings, invented etymologies, odd hints and bad
    examples. The CEFR lists download on first use to
    `~/.cache/ankinote-card-text-check/`; never commit them (CEFR-J grants use

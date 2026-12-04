@@ -124,6 +124,18 @@ _CHINESE_TO_JAPANESE_NOTE = (
     "kanji words mean in Japanese what they mean in Chinese, and then "
     "confusions says nothing about Chinese."
 )
+# Korean writes its Sino-Korean words in Hangul, so Chinese speakers don't
+# read them at sight as they do Japanese kanji; their false friends are the
+# Chinese words written with the same characters as the hanja.
+_CHINESE_TO_KOREAN_NOTE = (
+    "Its false friends are Chinese words written with the same characters as "
+    "a Sino-Korean word's hanja, whose meaning differs; the false friend is "
+    "that Chinese word, written as Chinese writes it. native_text never just "
+    "gives the hanja's Chinese word unless Chinese uses it in the same "
+    "meaning. Only a Sino-Korean word can have a false friend, and most have "
+    "none: most mean in Korean what their characters mean in Chinese, and "
+    "then confusions says nothing about Chinese."
+)
 
 # What a word card's user message says about each native language, per
 # target language (target → native → note): where that native speaker's
@@ -178,6 +190,16 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
         Language.CHINESE_S: _CHINESE_TO_JAPANESE_NOTE,
         Language.CHINESE_T: _CHINESE_TO_JAPANESE_NOTE,
     },
+    Language.KOREAN: {
+        Language.ENGLISH: (
+            "Its false friends are loanwords from English written in Hangul "
+            "whose meaning changed in Korean; the false friend is the English "
+            "word. Only such a loanword can have one: a native Korean or "
+            "Sino-Korean word has none, and most loanwords have none either."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_KOREAN_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_KOREAN_NOTE,
+    },
 }
 
 
@@ -200,12 +222,23 @@ _CHINESE_TO_JAPANESE_PHRASE_NOTE = (
     "are Chinese sentences, also when they name a Japanese mistake or compare "
     "two Japanese phrases; Japanese appears only in the phrases they quote."
 )
+# Without it DeepSeek wrote about 6 in 15 Chinese speakers' Korean phrase
+# cards' confusions or memory hooks in Korean (docs/roadmap.md, Korean).
+_CHINESE_TO_KOREAN_PHRASE_NOTE = (
+    "confusions, production_hint and etymology_or_memory are Chinese "
+    "sentences, also when they compare two Korean phrases; Korean appears only "
+    "in the phrases they quote."
+)
 PHRASE_NOTES: dict[Language, dict[Language, str]] = {
     # Without it DeepSeek wrote about a third of these cards' confusions in
     # Japanese; with it about half as many (docs/roadmap.md, Japanese).
     Language.JAPANESE: {
         Language.CHINESE_S: _CHINESE_TO_JAPANESE_PHRASE_NOTE,
         Language.CHINESE_T: _CHINESE_TO_JAPANESE_PHRASE_NOTE,
+    },
+    Language.KOREAN: {
+        Language.CHINESE_S: _CHINESE_TO_KOREAN_PHRASE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_KOREAN_PHRASE_NOTE,
     },
 }
 
@@ -246,6 +279,14 @@ _CHINESE_TO_JAPANESE_SENTENCE_NOTE = (
     "never Japanese kanji words copied over. Notes are Chinese sentences, "
     "also when they compare two Japanese words; Japanese appears only in "
     "the words they quote. A sentence may invite none of these mistakes."
+)
+
+_CHINESE_TO_KOREAN_SENTENCE_NOTE = (
+    "Chinese puts the verb before its object, where Korean puts it last, and "
+    "has neither particles nor verb endings, so its speakers' mistakes come "
+    "mostly from particles, verb and adjective endings, the speech level, "
+    "and verbs Chinese says one way and Korean another. A sentence may invite "
+    "none of these mistakes."
 )
 
 # What a sentence card's user message says about each native language, per
@@ -329,6 +370,19 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
         Language.CHINESE_S: _CHINESE_TO_JAPANESE_SENTENCE_NOTE,
         Language.CHINESE_T: _CHINESE_TO_JAPANESE_SENTENCE_NOTE,
     },
+    Language.KOREAN: {
+        Language.ENGLISH: (
+            "English puts the verb before its object and long modifiers after "
+            "the noun, where Korean puts the verb last and every modifier, a "
+            "long one too, before its noun. Its speakers' mistakes come mostly "
+            "from particles, verb endings, the speech level, and answers to a "
+            "negative question: Korean says 네 to agree with the question, so "
+            "네 means it didn't happen, where English says no. A sentence may "
+            "invite none of these mistakes."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_KOREAN_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_KOREAN_SENTENCE_NOTE,
+    },
 }
 
 
@@ -355,14 +409,28 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # else is refused, including a pair saved before it was taken out (German,
 # French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native
 # language offered can learn a target once that pair is checked (2026-12-03),
-# except Japanese: checked for English and Chinese speakers only. A pair of a
-# language with
-# itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
+# except Japanese and Korean: checked for English and Chinese speakers only.
+# A pair of a language with itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
-    Language.ENGLISH: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
-    Language.CHINESE_S: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
-    Language.CHINESE_T: (Language.ENGLISH, Language.SPANISH, Language.JAPANESE),
+    Language.ENGLISH: (
+        Language.ENGLISH,
+        Language.SPANISH,
+        Language.JAPANESE,
+        Language.KOREAN,
+    ),
+    Language.CHINESE_S: (
+        Language.ENGLISH,
+        Language.SPANISH,
+        Language.JAPANESE,
+        Language.KOREAN,
+    ),
+    Language.CHINESE_T: (
+        Language.ENGLISH,
+        Language.SPANISH,
+        Language.JAPANESE,
+        Language.KOREAN,
+    ),
     Language.JAPANESE: (Language.ENGLISH, Language.SPANISH),
     Language.KOREAN: (Language.ENGLISH, Language.SPANISH),
     Language.SPANISH: (Language.ENGLISH,),

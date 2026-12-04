@@ -353,6 +353,54 @@ def mostly_cjk(text: str) -> bool:
     return len(CJK.findall(t)) > len(LATIN_LETTER.findall(t))
 
 
+HANGUL = re.compile(r"[\uac00-\ud7af]")
+
+
+def mostly_hangul(text: str) -> bool:
+    """Hangul is at least half the text's letters (a native field written in Korean).
+
+    A note quoting a few Korean words stays under half.
+    """
+    letters = len(HANGUL.findall(text)) + len(LATIN_LETTER.findall(text))
+    letters += len(re.findall(r"[\u3040-\u30ff\u3400-\u9fff]", text))
+    return letters > 0 and len(HANGUL.findall(text)) >= 0.5 * letters
+
+
+def korean_strings(kind: str, card: dict) -> dict[str, str]:
+    """A Korean card's target-language strings, by field."""
+    if kind == "sentence":
+        texts = {"sentence": card["target_sentence"]}
+        for i, p in enumerate(card.get("phrases") or []):
+            texts[f"phrase{i}"] = p["phrase"]
+            texts[f"example{i}"] = p["example"]
+        return texts
+    texts = {"head": headword(card), "target_text": " ".join(senses_of(kind, card))}
+    for i, e in enumerate(card.get("examples", [])):
+        texts[f"example{i}"] = e["sentence"]
+    texts["collocations"] = " ".join(card.get("collocations") or [])
+    texts["associations"] = " ".join(card.get("associations") or [])
+    texts["morphology"] = card.get("morphology") or ""
+    texts["usage"] = card.get("usage_pattern") or ""
+    return texts
+
+
+def korean_checks(kind: str, card: dict) -> dict:
+    """Hanja, annotations or romanization in Korean strings; word-stem leaks."""
+    texts = korean_strings(kind, card)
+    hanja = [k for k, v in texts.items() if KANJI.search(v)]
+    annotated = [k for k, v in texts.items() if ANNOTATION.search(v)]
+    result = {"ko_hanja": hanja, "ko_annotated": annotated}
+    if kind != "sentence":
+        head = re.sub(r"(하)?다$", "", headword(card).replace(" ", ""))
+        senses = " ".join(senses_of(kind, card)).replace(" ", "")
+        result["leaks"] = [head] if len(head) >= 2 and head in senses else []
+        pron = card.get("pronunciation") or ""
+        result["ko_pron_bad"] = bool(pron) and not re.fullmatch(
+            r"\[[\uac00-\ud7af ]+\]", pron
+        )
+    return result
+
+
 _SUDACHI = None
 
 
@@ -567,6 +615,16 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
         for i, issue in enumerate(card.get("input_issues") or [])
     }
     not_native = []
+    if target is Language.KOREAN:
+        # Hangul is Korean only: a native field written mostly in it is Korean.
+        not_native = [k for k, v in fields.items() if v and mostly_hangul(v)]
+        return {
+            "target_native": not mostly_hangul(core.get("target_text") or ""),
+            "misaligned": len(split(core.get("target_text")))
+            != len(split(core.get("native_text"))),
+            "not_native": not_native,
+            "hook_null": not hook,
+        }
     if target is Language.JAPANESE:
         # Chinese and Japanese both write kanji: a Chinese field is wrong when
         # it reads as Japanese (kana), an English one when it is mostly CJK.
@@ -614,6 +672,8 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
 
 def is_native(text: str, native: Language, target: Language) -> bool:
     """Whether ``text`` looks written in the native language (see native_checks)."""
+    if target is Language.KOREAN:
+        return not mostly_hangul(text)
     if target is Language.JAPANESE:
         if native in {Language.CHINESE_S, Language.CHINESE_T}:
             return bool(CJK.search(text)) and not looks_japanese(text)
@@ -676,6 +736,8 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
     }
     if japanese:
         result |= japanese_checks("sentence", card)
+    if target is Language.KOREAN:
+        result |= korean_checks("sentence", card)
     if friend := item.get("false_friend"):
         result["friend_translated"] = friend.lower() in card["native_sentence"].lower()
     return result
@@ -855,6 +917,8 @@ def check(
                 for e in examples
             ),
         }
+    if target is Language.KOREAN:
+        result |= korean_checks(kind, card)
     if target is Language.SPANISH:
         # Cards use Latin American Spanish (the voice is es-US): /s/ for z
         # and c before e or i, never Spain's /θ/, and no vosotros or words
@@ -1062,6 +1126,7 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
         if wrong:
             print(f"{'':19}issue_wrong: {dict(wrong)}")
         summarize_japanese(checks)
+        summarize_korean(checks)
         friends = [c for c in checks if "friend_translated" in c]
         if friends:
             print(
@@ -1157,6 +1222,20 @@ def summarize_stem(name: str, results: list[dict]) -> None:
                 print(f"{'':19}error on {r['text']!r}: {r['error'][:120]}")
 
 
+def summarize_korean(checks: list[dict]) -> None:
+    """Korean screens: hanja or annotations in Korean strings, pronunciation shape."""
+    if not checks or "ko_hanja" not in checks[0]:
+        return
+    print(
+        f"{'':19}ko_hanja={sum(bool(c['ko_hanja']) for c in checks)} "
+        f"ko_annotated={sum(bool(c['ko_annotated']) for c in checks)} "
+        f"ko_pron_bad={sum(c.get('ko_pron_bad', False) for c in checks)}"
+    )
+    seen = Counter(re.sub(r"\d", "", k) for c in checks for k in c["ko_hanja"])
+    if seen:
+        print(f"{'':19}ko_hanja: {dict(seen)}")
+
+
 def summarize(name: str, results: list[dict]) -> None:
     if results and results[0]["kind"] == "sentence":
         summarize_sentences(name, results)
@@ -1181,6 +1260,7 @@ def summarize(name: str, results: list[dict]) -> None:
         if checks and "misaligned" in checks[0]:
             summarize_native(rows, checks)
         summarize_japanese(checks)
+        summarize_korean(checks)
         # Items with an ``expect_lemma``: the first card's lemma, when it's another.
         expected = [r for r in rows if r.get("expect_lemma") and r.get("cards")]
         if expected:

@@ -135,8 +135,8 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
     ("patch", "code"),
     [
         # Taken out on 2026-12-01 until their cards are checked.
-        ({"target_language": "Korean"}, "not_target"),
         ({"target_language": "German"}, "not_target"),
+        ({"target_language": "French"}, "not_target"),
         ({"native_language": "French"}, "not_native"),
         # Japanese is learned by English and Chinese speakers only.
         ({"native_language": "Korean", "target_language": "Japanese"}, "not_target"),
@@ -198,15 +198,20 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "Korean",
         "Spanish",
     ]
-    assert [t["id"] for t in body["targets"]] == ["English", "Spanish", "Japanese"]
+    assert [t["id"] for t in body["targets"]] == [
+        "English",
+        "Spanish",
+        "Japanese",
+        "Korean",
+    ]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
     # Picking words from a text is checked for English only.
     assert [t["id"] for t in body["targets"] if t["reading"]] == ["English"]
     both = ["English", "Spanish"]
     assert body["pairs"] == {
-        "English": ["English", "Spanish", "Japanese"],
-        "Chinese(Simplified)": [*both, "Japanese"],
-        "Chinese(Traditional)": [*both, "Japanese"],
+        "English": [*both, "Japanese", "Korean"],
+        "Chinese(Simplified)": [*both, "Japanese", "Korean"],
+        "Chinese(Traditional)": [*both, "Japanese", "Korean"],
         "Japanese": both,
         "Korean": both,
         "Spanish": ["English"],
@@ -249,15 +254,15 @@ def test_languages_still_show_a_saved_pair_no_longer_offered(
     """The web app then asks for the languages again."""
     save_settings(
         Settings(
-            defaults=DefaultsConfig(native_language="German", target_language="Korean")
+            defaults=DefaultsConfig(native_language="German", target_language="French")
         )
     )
 
     body = client.get("/api/languages").json()
 
-    assert (body["native"], body["target"]) == ("German", "Korean")
+    assert (body["native"], body["target"]) == ("German", "French")
     assert "German" not in body["natives"]
-    assert "Korean" not in body["pairs"]["English"]
+    assert "French" not in body["pairs"]["English"]
 
 
 def test_providers_lists_presets_with_recommended_first(client: TestClient) -> None:

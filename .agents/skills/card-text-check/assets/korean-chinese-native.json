@@ -1,0 +1,20 @@
+{
+  "about": "Korean word cards for a Chinese speaker (word/prompts/korean.md). 15 items. The core 'test' items of the English speakers' set (쓰다, 들었어요, 친구한테, 타다 in context). Chinese traps: Sino-Korean words whose hanja make a Chinese word of another meaning (공부 工夫, 애인 爱人, 기차 汽车, 약속 约束, 인사 人事; `false_friend` is that Chinese word), a Sino-Korean word with the same meaning that is no false friend (도서관), one Chinese word for two Korean ones (알다: 知道 and 认识), input in hanja (電話 → 전화, corrected). 'holdout': never quoted in a prompt (방학 with 放学, 걱정, 빠르다).",
+  "items": [
+    {"kind": "word", "text": "공부", "false_friend": "工夫", "group": "test"},
+    {"kind": "word", "text": "애인", "false_friend": "爱人", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "기차", "false_friend": "汽车", "group": "test"},
+    {"kind": "word", "text": "약속", "false_friend": "约束", "group": "test"},
+    {"kind": "word", "text": "인사", "false_friend": "人事", "group": "test"},
+    {"kind": "word", "text": "도서관", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "알다", "group": "test"},
+    {"kind": "word", "text": "쓰다", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "들었어요", "expect_lemma": "듣다", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "친구한테", "expect_lemma": "친구", "group": "test"},
+    {"kind": "word", "text": "電話", "expect_lemma": "전화", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "타다", "context": "매일 아침 버스를 타고 회사에 가요.", "group": "test"},
+    {"kind": "word", "text": "방학", "false_friend": "放学", "group": "holdout"},
+    {"kind": "word", "text": "걱정", "group": "holdout"},
+    {"kind": "word", "text": "빠르다", "group": "holdout"}
+  ]
+}

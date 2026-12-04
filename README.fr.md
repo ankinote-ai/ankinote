@@ -52,7 +52,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 </table>
 
 - **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et exercices STEM : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
-- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen ; ou le japonais, expliqué en anglais ou en chinois. D’autres langues suivront une à une une fois leurs cartes validées.
+- **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen ; ou le japonais ou le coréen, expliqués en anglais ou en chinois. D’autres langues suivront une à une une fois leurs cartes validées.
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek et Claude (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.
 - **Compatible avec votre Anki existant** — Écrit directement dans Anki Desktop via AnkiConnect sans dupliquer votre collection, ou utilise Anki intégré avec synchronisation AnkiWeb sur un serveur domestique ou un NAS.
@@ -188,6 +188,7 @@ Toutes les clés API et réglages restent localement dans `~/.config/ankinote/se
 
 ## 📚 Documentation
 
+- [Types de cartes](docs/card-types.md) (en anglais) — quoi saisir pour chaque type, ce que contient la carte et comment utiliser D’un texte et STEM
 - [Configuration des paquets et de FSRS](docs/anki-setup.md) — préréglages recommandés, cartes sœurs et limites quotidiennes
 - [Configuration, fournisseurs et langues](docs/configuration.md) — langues prises en charge, détails TTS, prérequis et variables d’environnement
 - [Guide de déploiement Docker](deploy/README.md) — piles headless et standard, Tailscale, reverse proxies et migration

@@ -1,0 +1,20 @@
+{
+  "about": "Korean phrase cards for a Chinese speaker (phrase/prompts/korean.md). 15 items. The 12 core items of the English speakers' set, holdouts included. Chinese traps: idioms whose words mislead word for word (바람을 맞다: stood up, not blown by wind; 손이 크다: generous; 마음을 먹다: make up one's mind).",
+  "items": [
+    {"kind": "phrase", "text": "-어 버리다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "마음에 들다", "verb": true, "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "일석이조", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "눈이 높다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "수고하셨습니다", "group": "test"},
+    {"kind": "phrase", "text": "jal butakdeurimnida", "expect_lemma": "잘 부탁드립니다", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "미역국을 먹었어요", "expect_lemma": "미역국을 먹다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "신경 쓰다", "context": "그 일은 너무 신경 쓰지 마세요.", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "바람을 맞다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "손이 크다", "group": "test"},
+    {"kind": "phrase", "text": "마음을 먹다", "verb": true, "group": "test"},
+    {"kind": "phrase", "text": "입이 가볍다", "group": "holdout"},
+    {"kind": "phrase", "text": "귀가 얇다", "group": "holdout"},
+    {"kind": "phrase", "text": "-(으)ㄴ 적이 있다", "group": "holdout"},
+    {"kind": "phrase", "text": "어쩔 수 없다", "group": "holdout"}
+  ]
+}
