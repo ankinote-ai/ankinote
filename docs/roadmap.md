@@ -69,7 +69,35 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ## Next
 
-### 1. Target languages back, one at a time
+### 1. README screenshots: two sets by reader (2026-12-04)
+
+Card labels follow the native language in settings, not the interface
+language, so every README shows Chinese labels on the word and phrase cards
+(`showcase-word`, `device-word-night`, the glosses in `phone-text` and
+`from-text`), the English one next to an English interface. STEM is
+inconsistent: `showcase-stem` is English, `device-stem` has Chinese labels,
+and the last diagram in `stem-diagrams` has Chinese text.
+
+Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
+
+- `README.zh-CN.md`: Chinese speakers learning English, the current images
+  renamed `*-zh.png` (as `stem-follow-up-zh.png` already is).
+- Every other README (English, Traditional Chinese, Japanese, Spanish,
+  French): English speakers learning Spanish, recaptured under the current
+  names, so those READMEs keep their links. Traditional Chinese doesn't
+  borrow the Simplified screenshots (it would read as disrespectful); a
+  Traditional set of its own only if asked for.
+- STEM in that set with English as the native language: recapture
+  `device-stem`, swap the Chinese diagram in `stem-diagrams`.
+
+Recaptured: `demo-hero.gif`, `showcase-word`, `device-word-night`,
+`phone-text`, `from-text`, `device-stem`, `stem-diagrams`; themes and
+wizard images stay. Next up (user, 2026-12-04); nothing blocks it since
+From text works for Spanish (b8da367). With the `readme-media` skill;
+changing the native language relabels the Anki note types, so capture on a
+throwaway profile.
+
+### 2. Target languages back, one at a time
 
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
@@ -396,6 +424,31 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
 
 Unscheduled; each can ship on its own.
 
+### Part of speech on the recall card's front (2026-12-04)
+
+The word card's recall card (`reverse_front.html`) shows only the native
+meaning and the target language, so 借 or 安静 doesn't say whether the
+learner should produce a verb, a noun or an adjective. Asked for (user,
+2026-12-04), with transitivity (vt/vi) as a possible second step.
+
+1. **Part of speech on the front**: the `part_of_speech` field is there on
+   every note, so this is a template change (no new field, no full sync;
+   existing cards show it once the templates are updated). Show it in the
+   native language, like the card labels: the stored value is the
+   prompt's English word (noun, verb, phrasal verb; Japanese particle), so
+   it needs a label per value and native language, raw value as fallback.
+   The back's pill (`reverse_back.html`) shows the raw English today; same
+   change.
+2. **Transitivity, later and per target** (not decided): it belongs to a
+   sense, not a word (open, run are both), so the model has to judge it
+   for the meaning on the front, which needs a prompt change and a card
+   text check per target. It matters most for Japanese (自動詞/他動詞 pairs
+   such as 開く/開ける) and Spanish (pronominal verbs), less for English,
+   where the example sentence already shows it. Never inside
+   `part_of_speech`: lemma + part of speech find the note to update and
+   name its media, so "verb (vt)" would duplicate every regenerated verb.
+   A new field is allowed (add-only) but forces a full AnkiWeb sync.
+
 ### Card type guide (2026-12-03)
 
 The guide is written (2026-12-03, English and Simplified Chinese; other
@@ -415,32 +468,6 @@ app is served over HTTP. Likely way: ship the guide in the wheel and show
 it inside the app (a `/guide#word` page or a panel), so it works offline
 and matches the installed version; that needs Markdown rendered in the
 frontend or by the server.
-
-### README screenshots: two sets by reader (2026-12-04)
-
-Card labels follow the native language in settings, not the interface
-language, so every README shows Chinese labels on the word and phrase cards
-(`showcase-word`, `device-word-night`, the glosses in `phone-text` and
-`from-text`), the English one next to an English interface. STEM is
-inconsistent: `showcase-stem` is English, `device-stem` has Chinese labels,
-and the last diagram in `stem-diagrams` has Chinese text.
-
-Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
-
-- `README.zh-CN.md`: Chinese speakers learning English, the current images
-  renamed `*-zh.png` (as `stem-follow-up-zh.png` already is).
-- Every other README (English, Traditional Chinese, Japanese, Spanish,
-  French): English speakers learning Spanish, recaptured under the current
-  names, so those READMEs keep their links. Traditional Chinese doesn't
-  borrow the Simplified screenshots (it would read as disrespectful); a
-  Traditional set of its own only if asked for.
-- STEM in that set with English as the native language: recapture
-  `device-stem`, swap the Chinese diagram in `stem-diagrams`.
-
-Recaptured: `demo-hero.gif`, `showcase-word`, `device-word-night`,
-`phone-text`, `from-text`, `device-stem`, `stem-diagrams`; themes and
-wizard images stay. With the `readme-media` skill; changing the native language relabels the Anki note
-types, so capture on a throwaway profile.
 
 ### Token usage statistics
 
