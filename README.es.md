@@ -80,7 +80,7 @@ Cambia **Generar** a **De un texto** y pega una frase o un párrafo entero. Toca
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="De un texto: palabras marcadas en un párrafo pegado y la lista que Ordenar hizo con ellas">
 </p>
 
-- **Captura la expresión completa** — Toca *track* en *"I lost track of time"* y AnkiNote extrae *"lose track of"*.
+- **Captura la expresión completa** — Toca *noción* en *"perdí la noción del tiempo"* y AnkiNote extrae *"perder la noción del tiempo"*.
 - **Tarjetas con contexto** — Cada tarjeta se genera junto con su frase original, cubriendo únicamente el sentido usado ahí.
 - **Revisa frase por frase** — Desmarca, edita, cambia entre palabra y expresión o añade una tarjeta de oración antes de generar.
 

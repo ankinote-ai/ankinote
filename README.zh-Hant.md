@@ -80,7 +80,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文本取詞：在貼上的段落裡標記生字，以及整理出的清單">
 </p>
 
-- **抓出整個片語，而不只是單一字詞** — 在 *I lost track of time* 裡點 *track*，清單會自動擷取 *lose track of*。
+- **抓出整個片語，而不只是單一字詞** — 在 *perdí la noción del tiempo* 裡點 *noción*，清單會自動擷取 *perder la noción del tiempo*。
 - **帶著語境製卡** — 每張卡片都連同原句一起生成，精準涵蓋這句話裡用到的義項。
 - **逐句核對調整** — 生成前可取消勾選、修改、切換單字／片語，或替任一句額外加一張句子卡。
 
@@ -93,7 +93,7 @@
 - **儲存前隨時微調** — 支援行內編輯任意欄位，或點 **用 AI 修正** 一鍵修復公式。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up-zh.png" width="860" alt="解法卡、改寫框裡的追問，以及講如何推導出解法的新卡"><br>
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-follow-up.png" width="860" alt="解法卡、改寫框裡的追問，以及講如何推導出解法的新卡"><br>
   <sub>一句追問，把解法卡變成「怎麼想到這個解法」的思路卡</sub>
 </p>
 

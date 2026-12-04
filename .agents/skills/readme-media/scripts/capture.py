@@ -8,7 +8,8 @@ Targets (default: all, in this order): wizard anki themes word stem reading phon
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
 other targets need; `word`, `stem` and `gif` each spend one real generation,
 `reading` and `phone` one Sort call each, `follow-up` a generation and a
-rewrite (it also switches the scratch config to explain cards in English).
+rewrite. The card targets first set the scratch config to an English speaker
+learning Spanish, the reader of every README but the Simplified Chinese one.
 `anki` needs AnkiConnect answering (fake_desktop.py) and any saved key.
 Files land in OUT under their docs/img names; review them before copying.
 """
@@ -23,23 +24,27 @@ from pathlib import Path
 
 from playwright.async_api import Page, async_playwright
 
-WORD = "kaleidoscope"
+WORD = "colibrí"
 STEM = (
     "A ball is launched at 20 m/s at an angle of 30° above the horizontal. "
     "Ignoring air resistance (g = 10 m/s²), find the time of flight and the horizontal range."
 )
 READING = (
-    "I didn't feel like going out last night, so I stayed in and finally got around "
-    "to the novel my sister had lent me. The plot was so gripping that I lost track of time."
+    "Anoche no me apetecía salir, así que me quedé en casa y por fin me puse a leer "
+    "la novela que me había prestado mi hermana. La trama era tan apasionante que "
+    "perdí la noción del tiempo."
 )
 FOLLOW_UP_PROBLEM = (
     "How do you solve the Trapping Rain Water problem with two pointers?"
 )
 # Short enough to show whole in the phone's rewrite input.
 FOLLOW_UP = "How would I come up with this myself?"
-# Words tapped in READING: both words of "going out", as the hint advises; one
-# word of "got around to" and "lost track of", which Sort fills in.
-READING_MARKS = ("going", "out", "around", "lent", "gripping", "track")
+# Words tapped in READING: one word of "ponerse a" and "perder la noción del
+# tiempo", which Sort fills in (the READMEs quote the second), and plain words.
+# Few enough that the sorted list fits the desktop shot down to the last item.
+READING_MARKS = ("apetecía", "puse", "prestado", "apasionante", "noción")
+# The list item the desktop shot points at: its words light up in the text.
+READING_HOVER = "perder la noción"
 DONE_JS = "() => document.body.innerText.includes('Save to Anki') && !/Generating/.test(document.body.innerText)"
 GEN_TIMEOUT = 180_000
 GIF_FILTER = (
@@ -59,6 +64,17 @@ async def page(
     await pg.goto(base + path)
     await pg.wait_for_timeout(1500)
     return pg
+
+
+async def discard_sessions(pg: Page):
+    # Earlier targets leave ready cards in the session list: discard them so
+    # the shot starts empty (and the GIF's DONE_JS waits for its own card).
+    discard = pg.get_by_role("button", name="Discard")
+    for _ in range(20):
+        if not await discard.count():
+            break
+        await discard.first.click()
+        await pg.wait_for_timeout(300)
 
 
 async def shot_around(pg: Page, locator, out: Path, pad=16):
@@ -120,8 +136,7 @@ async def themes(browser, base, out):
 
 
 async def showcase(browser, base, out, kind):
-    if kind == "stem":
-        await english_cards(browser, base)
+    await set_languages(browser, base)
     # Tall viewport so the whole back of the card renders without scrolling.
     pg = await page(browser, base, "/", height=3200)
     await pg.get_by_role(
@@ -147,7 +162,9 @@ async def showcase(browser, base, out, kind):
 async def reading(browser, base, out):
     # From text: the reader with its marks and the sorted list beside it.
     # Wide enough that the list sits next to the text; spends one Sort call.
+    await set_languages(browser, base)
     pg = await page(browser, base, "/", width=1440, height=860)
+    await discard_sessions(pg)
     await pg.get_by_role("radio", name="From text", exact=True).click()
     box = pg.locator("textarea:visible").first
     await box.fill(READING)
@@ -158,8 +175,15 @@ async def reading(browser, base, out):
     await pg.get_by_role("button", name="Sort", exact=False).first.click()
     await pg.locator("section.list").wait_for(timeout=GEN_TIMEOUT)
     await pg.wait_for_timeout(800)
-    # Light up the first item's words in the text, as a pointer over it does.
-    await pg.locator("section.list li.item").first.hover()
+    # Light up the phrase's words in the text, as a pointer over it does.
+    # The item's text sits in an input, which has_text doesn't read.
+    items = pg.locator("section.list li.item")
+    values = await items.evaluate_all(
+        "els => els.map(e => [...e.querySelectorAll('input')].map(i => i.value).join(' '))"
+    )
+    hits = [i for i, v in enumerate(values) if READING_HOVER in v]
+    assert hits, f"no list item holds {READING_HOVER!r}: {values}"
+    await items.nth(hits[0]).hover()
     await pg.wait_for_timeout(300)
     await pg.screenshot(path=str(out / "from-text.png"))
     await pg.close()
@@ -190,6 +214,7 @@ async def phone_shot(pg: Page, out: Path):
 
 async def phone(browser, base, out):
     # From text: the reader with its marks, the sorted list below it.
+    await set_languages(browser, base)
     pg = await phone_page(browser, base)
     await pg.get_by_role("radio", name="From text", exact=True).click()
     box = pg.locator("textarea:visible").first
@@ -204,17 +229,17 @@ async def phone(browser, base, out):
     await pg.close()
 
 
-async def english_cards(browser, base):
+async def set_languages(browser, base, native="English", target="Spanish"):
     # A config that skipped the wizard's language step explains cards in the
-    # default Chinese; English shots need English section labels.
+    # default Chinese; card labels follow the native language, not the UI's.
     pg = await page(browser, base, "/settings/languages")
-    for name in ("native", "target"):
+    for name, value in (("native", native), ("target", target)):
         await pg.locator(
-            "label.opt", has=pg.locator(f"input[name={name}][value=English]")
+            "label.opt", has=pg.locator(f"input[name={name}][value='{value}']")
         ).click()
         await pg.wait_for_timeout(300)
     save = pg.get_by_role("button", name="Save", exact=True)
-    if await save.is_enabled():  # disabled when English is already saved
+    if await save.is_enabled():  # disabled when these are already saved
         await save.click()
         await pg.wait_for_timeout(1000)
     await pg.close()
@@ -239,7 +264,7 @@ BUSY_JS = "() => !/Rewriting|Generating/.test(document.body.innerText)"
 async def follow_up(browser, base, out):
     # On a phone: the solution card, the follow-up in the rewrite box, the
     # card it becomes; spends one generation and one rewrite.
-    await english_cards(browser, base)
+    await set_languages(browser, base)
     pg = await phone_page(browser, base)
     await pg.get_by_role("radio", name="STEM", exact=True).first.click()
     await pg.wait_for_timeout(500)
@@ -334,7 +359,9 @@ async def gif(browser, base, out):
     frames = out / "gif-frames"
     frames.mkdir(parents=True, exist_ok=True)
     log, phase, state = [], ["idle"], {"stop": False}
+    await set_languages(browser, base)
     pg = await page(browser, base, "/", scale=1)
+    await discard_sessions(pg)
     await pg.mouse.move(1270, 790)
 
     async def grab():
@@ -385,7 +412,7 @@ async def gif(browser, base, out):
 
     # Real timing, except the generation wait, squeezed to ~2.5 s.
     wait = [x for x in log if x["phase"] == "wait"]
-    squeeze = 2.5 / max(wait[-1]["t"] - wait[0]["t"], 0.1)
+    squeeze = 2.5 / max(wait[-1]["t"] - wait[0]["t"], 0.1) if wait else 1.0
     lines = []
     for a, b in zip(log, log[1:] + [None]):
         d = (b["t"] - a["t"]) if b else 1.5

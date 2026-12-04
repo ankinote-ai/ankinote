@@ -80,7 +80,7 @@ Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe 
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="D’un texte : mots marqués dans un paragraphe collé et la liste que Trier en a tirée">
 </p>
 
-- **Capture toute l’expression** — Touchez *track* dans *« I lost track of time »* et AnkiNote extrait *« lose track of »*.
+- **Capture toute l’expression** — Touchez *noción* dans *« perdí la noción del tiempo »* et AnkiNote extrait *« perder la noción del tiempo »*.
 - **Des cartes en contexte** — Chaque carte est générée avec sa phrase d’origine afin de ne couvrir que le sens employé là.
 - **Vérifiez phrase par phrase** — Décochez, modifiez, basculez entre mot et expression ou ajoutez une carte de phrase avant de générer.
 

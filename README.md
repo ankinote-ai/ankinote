@@ -80,7 +80,7 @@ Switch **Generate** to **From text** and paste a sentence or paragraph. Tap the 
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="From text: words marked in a pasted paragraph, and the list Sort made from them">
 </p>
 
-- **Catches the whole phrase** — Tap *track* in *"I lost track of time"* and AnkiNote extracts *"lose track of"*.
+- **Catches the whole phrase** — Tap *noción* in *"perdí la noción del tiempo"* and AnkiNote extracts *"perder la noción del tiempo"*.
 - **Cards in context** — Each card is generated with its source sentence, so it covers only the sense used there.
 - **Review sentence by sentence** — Uncheck, edit, switch between word and phrase, or add a sentence card before generating.
 

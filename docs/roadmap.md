@@ -90,12 +90,13 @@ Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
 - STEM in that set with English as the native language: recapture
   `device-stem`, swap the Chinese diagram in `stem-diagrams`.
 
-Recaptured: `demo-hero.gif`, `showcase-word`, `device-word-night`,
-`phone-text`, `from-text`, `device-stem`, `stem-diagrams`; themes and
-wizard images stay. Next up (user, 2026-12-04); nothing blocks it since
-From text works for Spanish (b8da367). With the `readme-media` skill;
-changing the native language relabels the Anki note types, so capture on a
-throwaway profile.
+Done 2026-12-04: the `*-zh` set is in `README.zh-CN.md`; `demo-hero.gif`,
+`showcase-word` (*colibrí*), `phone-text`, `from-text` and `stem-diagrams`
+are recaptured, and the From text bullet in the other READMEs quotes the
+Spanish example (*noción* → *perder la noción del tiempo*). Left: the user's
+AnkiMobile shots `device-word-night` and `device-stem` for an English
+speaker learning Spanish; until then those two stay Chinese outside
+zh-CN.
 
 ### 2. Target languages back, one at a time
 

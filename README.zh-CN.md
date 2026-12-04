@@ -25,7 +25,7 @@
 ---
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="AnkiNote 演示：输入单词、生成卡片、翻到背面">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero-zh.gif" width="860" alt="AnkiNote 演示：输入单词、生成卡片、翻到背面">
 </p>
 
 **让每一张卡都值得你花的时间。** 制卡只需几秒，每张卡也对得起之后要花的复习。**AnkiNote** 是一款自带 API Key（BYOK）的 AI Anki 制卡工作台，输入一个单词、短语、句子或理工科（STEM）题目，就能自动生成带释义、地道例句、助记、配图与语音的完整卡片，并直接存入你的 Anki。
@@ -38,16 +38,16 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-word.png" alt="语言卡片：释义、配图与例句"><br><sub>语言卡片：释义、配图与例句</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-word-zh.png" alt="语言卡片：释义、配图与例句"><br><sub>语言卡片：释义、配图与例句</sub></td>
     <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-stem.png" alt="STEM 卡片：公式与分步解析"><br><sub>STEM 卡片：公式与分步解析</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="AnkiMobile 里的单词卡"><br><sub>AnkiMobile 里的单词卡</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="手机上的文本取词"><br><sub>手机上的文本取词</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="AnkiMobile 里的 STEM 卡"><br><sub>AnkiMobile 里的 STEM 卡</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night-zh.png" width="260" alt="AnkiMobile 里的单词卡"><br><sub>AnkiMobile 里的单词卡</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text-zh.png" width="260" alt="手机上的文本取词"><br><sub>手机上的文本取词</sub></td>
+    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem-zh.png" width="260" alt="AnkiMobile 里的 STEM 卡"><br><sub>AnkiMobile 里的 STEM 卡</sub></td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@
 在「生成」页面切到 **文本取词**，贴入一句话或一整段文章。点选不认识的单词和短语，再点 **整理**，就会得到一份按词典原形整理好、带母语简明释义的清单。文本取词目前只支持英语和西班牙语。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文本取词：在贴入的段落里标记生词，以及整理出的清单">
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text-zh.png" width="860" alt="文本取词：在贴入的段落里标记生词，以及整理出的清单">
 </p>
 
 - **抓出整个短语，而不只是单个词** — 在 *I lost track of time* 里点 *track*，清单会自动提取 *lose track of*。
@@ -101,7 +101,7 @@
 <summary>查看多学科 AI 生成 STEM 示意图</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="六张 STEM 配图：平抛运动、直角三角形的高、凸函数的弦、68-95-99.7 法则、二叉搜索树、单利与复利"><br>
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams-zh.png" width="860" alt="六张 STEM 配图：平抛运动、直角三角形的高、凸函数的弦、68-95-99.7 法则、二叉搜索树、单利与复利"><br>
   <sub>按每张卡片自身数值绘制的物理、几何、微积分、统计、数据结构与金融示意图（图上标签自动跟随卡片语言）</sub>
 </p>
 </details>

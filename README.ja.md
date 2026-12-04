@@ -80,7 +80,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/from-text.png" width="860" alt="文章から：貼り付けた段落で印をつけた単語と、整理されたリスト">
 </p>
 
-- **単語だけでなくフレーズごと抽出** — *I lost track of time* で *track* をタップすると、*lose track of* として取り出します。
+- **単語だけでなくフレーズごと抽出** — *perdí la noción del tiempo* で *noción* をタップすると、*perder la noción del tiempo* として取り出します。
 - **文脈つきでカード化** — 元の文と一緒に生成するため、その文で使われている意味だけに絞られます。
 - **文ごとに確認して調整** — チェックの切り替え・編集・単語／フレーズ切替に加え、必要な文の例文カードも追加できます。
 

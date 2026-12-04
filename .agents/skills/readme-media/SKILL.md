@@ -5,9 +5,15 @@ description: Recapture the README screenshots and demo GIF in docs/img from the 
 
 # README media
 
-`docs/img` holds the README images; all six READMEs reference them by
+`docs/img` holds the README images; the READMEs reference them by
 filename, so replacing the files is enough. [`scripts/capture.py`](scripts/capture.py)
 produces every one of them; this file covers what the script can't do.
+
+Card images come in two sets, by reader. `README.zh-CN.md` shows `*-zh`
+files (a Chinese speaker learning English), which the script doesn't
+recapture. Every other README shows the plain names (an English speaker
+learning Spanish); the card targets set those languages first. Themes,
+wizard and `showcase-stem` are shared.
 
 The capture is routine work for a smaller model. In a session on a larger
 one, get the key file first (step 1 needs the user), then hand the rest to a
@@ -22,7 +28,7 @@ checks and copies the images, cleans up, and reports which files changed.
 | `phone-text.png` | Generate on a phone (390×844 @3×): From text with its list, one screen from the top of the preview |
 | `device-word-night.png`, `device-stem.png` | Not captured: the user's AnkiMobile screenshots (status bar and answer buttons cropped, 780 px wide; full colour for the word card's picture, 256 colours for STEM) |
 | `stem-diagrams.png` | Not captured: six diagrams from a card-text-check diagram run (`render_diagrams.py`, the default `gemini-3.1-flash-lite-image`), one subject each, laid out 3×2 on white (1600×606). Redraw only after a diagram prompt change, and keep the model named in the six captions current |
-| `stem-follow-up.png` | Generate on a phone (390×844 @3×), card back, below the app bar: the solution card, the rewrite input + type + button boxed in Rosé Pine Dawn love `#b4637a`, the rewritten card; three 520 px panels, 256 colours. Switches the scratch config to explain cards in English, whose default is Chinese |
+| `stem-follow-up.png` | Generate on a phone (390×844 @3×), card back, below the app bar: the solution card, the rewrite input + type + button boxed in Rosé Pine Dawn love `#b4637a`, the rewritten card; three 520 px panels, 256 colours |
 | `stem-follow-up-zh.png` | Not captured: the user's phone screenshots of the same rewrite in the Chinese UI, laid out like `stem-follow-up.png` (`compose_panels` in the script) |
 | `themes-light.png`, `themes-dark.png` | Settings → Appearance, the Palette fieldset |
 | `wizard-api.png`, `wizard-anki-account.png` | Wizard steps 1–2, 1280×1150 and 1280×1000; step 2 with Anki Desktop found, not yet connected |
