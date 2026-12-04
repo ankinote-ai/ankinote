@@ -3,6 +3,10 @@
  * row that generates in the background (a few at a time), and the preview
  * follows the selected row. Nothing reaches Anki until a row is saved.
  *
+ * A saved row is in Anki: it leaves the list, and the selection moves to
+ * the next row. A STEM row stays, saved, for a follow-up: rewritten, it is
+ * saved again as another card.
+ *
  * A ready or saved note can have its fields edited first (`Editing`);
  * applying an edit replaces the note's preview, and a saved row goes back
  * to ready until it's saved again. A STEM note's editor previews the edit
@@ -50,6 +54,7 @@ import {
 const CONCURRENCY = 2;
 const STORAGE_KEY = "ankinote.generate";
 
+/** Only a STEM row is ever "saved": the others leave the list once saved. */
 export type RowState = "queued" | "generating" | "ready" | "saving" | "saved" | "failed";
 export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
 
@@ -283,6 +288,8 @@ class Session {
   monolingual = $state(false);
   /** Words of the saved target can be picked from a text (English only so far). */
   readingOffered = $state(true);
+  /** The row saved last, gone from the list: the preview says where it went. */
+  lastSaved = $state<{ row: Row; saved: SavedNote } | null>(null);
   /** Ticks every second while something generates, for elapsed times. */
   now = $state(Date.now());
 
@@ -294,8 +301,6 @@ class Session {
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
   readonly readyCount = $derived(this.rows.filter((r) => r.state === "ready" && !r.flagged).length);
-  /** Saved rows: in Anki already, so they can leave the list without losing anything. */
-  readonly savedCount = $derived(this.rows.filter((r) => r.state === "saved").length);
 
   constructor() {
     $effect.root(() => {
@@ -415,11 +420,13 @@ class Session {
 
   select(row: Row) {
     this.selectedId = row.id;
+    this.lastSaved = null;
   }
 
   /** Move the selection up (-1) or down (+1) the queue. */
   step(delta: number) {
     if (!this.rows.length) return;
+    this.lastSaved = null;
     const index = this.rows.findIndex((r) => r.id === this.selectedId);
     const next = index < 0 ? 0 : Math.min(Math.max(index + delta, 0), this.rows.length - 1);
     this.selectedId = this.rows[next]!.id;
@@ -456,31 +463,22 @@ class Session {
     this.#pump();
   }
 
-  /** Remove a row that isn't working, and its drafts on the server. */
+  /** Discard a row that isn't working (a saved STEM row: take it off the list), and its drafts. */
   remove(row: Row) {
     if (row.busy) return;
+    this.lastSaved = null;
+    this.#drop(row);
+  }
+
+  /** Take `row` off the list and its drafts off the server; the next row is selected. */
+  #drop(row: Row) {
     const index = this.rows.indexOf(row);
+    if (index < 0) return;
     this.rows.splice(index, 1);
     discard(row.notes);
     if (this.selectedId === row.id) {
       this.selectedId = (this.rows[index] ?? this.rows[index - 1])?.id ?? null;
     }
-  }
-
-  /** Take every saved row off the list (their notes stay in Anki), and their drafts. */
-  clearSaved() {
-    const selected = this.selected;
-    const at = selected ? this.rows.indexOf(selected) : -1;
-    const gone = this.rows.filter((r) => r.state === "saved" && !r.busy);
-    const kept = this.rows.filter((r) => !gone.includes(r));
-    for (const row of gone) discard(row.notes);
-    if (selected && gone.includes(selected)) {
-      // The next row still listed, else the one before.
-      const after = this.rows.slice(at + 1).find((r) => kept.includes(r));
-      const before = this.rows.slice(0, at).reverse().find((r) => kept.includes(r));
-      this.selectedId = (after ?? before)?.id ?? null;
-    }
-    this.rows.splice(0, this.rows.length, ...kept);
   }
 
   /** Start editing the note the preview shows. */
@@ -579,7 +577,11 @@ class Session {
     }
   }
 
-  /** Save every note of `row` (applying an open edit first); saves run one at a time. */
+  /**
+   * Save every note of `row` (applying an open edit first); saves run one at
+   * a time. A saved row leaves the list (a STEM row stays, saved, for a
+   * follow-up); one that failed stays, saying why.
+   */
   async save(row: Row): Promise<void> {
     if (row.rewriting || row.undoing) return;
     if (row.editing && !(await this.applyEdit(row))) return;
@@ -593,10 +595,15 @@ class Session {
           last = await api.saveDraft(note.id);
           note.note_id = last.note_id;
         }
-        row.saved = last;
-        row.state = "saved";
-        // Only once saved: a failed save leaves the problems to decide on.
-        row.issuesKept = true;
+        if (row.kind === "stem") {
+          row.saved = last;
+          row.state = "saved";
+          // Only once saved: a failed save leaves the problems to decide on.
+          row.issuesKept = true;
+        } else {
+          this.lastSaved = { row, saved: last! };
+          this.#drop(row);
+        }
       } catch (error) {
         row.failure = failureOf(error, "save");
         row.state = "ready";

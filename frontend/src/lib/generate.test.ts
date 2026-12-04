@@ -40,6 +40,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 beforeEach(() => {
   session.rows.splice(0);
   session.selectedId = null;
+  session.lastSaved = null;
   api.generate.mockReset();
   api.saveDraft.mockReset();
   api.keptDrafts.mockReset();
@@ -89,6 +90,87 @@ describe("Generate session", () => {
 
     expect(api.generate.mock.calls[0]![2].replaces).toBeUndefined();
     expect(api.generate.mock.calls[1]![2].replaces).toBe("d1");
+  });
+
+  it("keeps a saved STEM row listed and selected, for a follow-up", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    api.saveDraft.mockResolvedValue({ note_id: 7, deck: "AINote::STEM", sync: null });
+    session.addStem("F=ma");
+    await settle();
+    const [row] = session.rows;
+
+    await session.save(row!);
+
+    expect(session.rows).toEqual([row]);
+    expect(row!.state).toBe("saved");
+    expect(row!.saveable).toBe(true); // rewritten, it's saved again
+    expect(session.selectedId).toBe(row!.id);
+    expect(session.lastSaved).toBeNull();
+    expect(api.discardDraft).not.toHaveBeenCalled();
+  });
+
+  it("takes a saved row off the list, with its drafts, and selects the next one", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1"), note("d2")]), kept([note("d3")], { text: "sun" })],
+    });
+    api.saveDraft.mockResolvedValue({ note_id: 7, deck: "AINote::English", sync: null });
+    await session.restore();
+    const [moon, sun] = session.rows;
+
+    await session.save(moon!);
+
+    expect(session.rows).toEqual([sun]);
+    expect(session.selectedId).toBe(sun!.id);
+    expect(session.lastSaved).toEqual({ row: moon, saved: { note_id: 7, deck: "AINote::English", sync: null } });
+    // In Anki now: the server can forget the drafts.
+    expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d2"]]);
+  });
+
+  it("empties the list with Save all, saying where the last card went", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
+    });
+    api.saveDraft.mockResolvedValue({ note_id: 7, deck: "AINote::English", sync: null });
+    await session.restore();
+    const [, sun, star] = session.rows;
+    session.select(sun!);
+
+    session.saveAllReady();
+    await settle();
+
+    expect(session.rows).toEqual([]);
+    expect(session.selectedId).toBeNull();
+    expect(session.lastSaved?.row).toBe(star);
+    expect(api.saveDraft.mock.calls).toEqual([["d1"], ["d2"], ["d3"]]);
+  });
+
+  it("moves the selection only off the row that left", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
+    });
+    api.saveDraft.mockResolvedValue({ note_id: 7, deck: "AINote::English", sync: null });
+    await session.restore();
+    const [moon, sun, star] = session.rows;
+    session.select(star!);
+
+    await session.save(moon!);
+
+    expect(session.rows).toEqual([sun, star]);
+    expect(session.selectedId).toBe(star!.id);
+  });
+
+  it("keeps a row whose save failed, selected, with its drafts", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    api.saveDraft.mockRejectedValue(new Error("Anki is not running"));
+    session.addStem("F=ma");
+    await settle();
+    const [row] = session.rows;
+
+    await session.save(row!);
+
+    expect(session.rows).toEqual([row]);
+    expect(session.selectedId).toBe(row!.id);
+    expect(api.discardDraft).not.toHaveBeenCalled();
   });
 
   it("takes a word line as typed: brackets don't mark a sentence any more", async () => {
@@ -186,26 +268,6 @@ describe("Generate session", () => {
     expect(session.rows).toEqual([sun]);
     expect(session.selectedId).toBe(sun!.id);
     expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
-  });
-
-  it("clears the saved rows from the list, leaving the others", async () => {
-    api.keptDrafts.mockResolvedValue({
-      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
-    });
-    await session.restore();
-    const [moon, sun, star] = session.rows;
-    moon!.state = "saved";
-    star!.state = "saved";
-    session.select(star!);
-    expect(session.savedCount).toBe(2);
-
-    session.clearSaved();
-
-    expect(session.rows).toEqual([sun]);
-    expect(session.selectedId).toBe(sun!.id);
-    expect(session.savedCount).toBe(0);
-    // They are in Anki already; their drafts go too.
-    expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d3"]]);
   });
 
   it("discards the notes a regeneration replaced, once the new ones are made", async () => {

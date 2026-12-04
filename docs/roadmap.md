@@ -588,6 +588,12 @@ corrected or split) or discarded (Discard, Delete key) removes its drafts
 (`DELETE /api/cards/drafts/{id}`). A saved draft isn't listed until changed
 again; a failed save leaves it listed.
 
+Saved rows leave the list (2026-12-04): a card saved to Anki needn't be seen
+again, so the row and its drafts go and the next row is selected; the preview
+says where it went. A STEM row stays, saved, for the follow-up (Rewrite, then
+Save again). Discard sits beside Save in the preview, where the card is
+judged; the list has no per-row remove and no clear-all.
+
 ### Pictures and audio follow the models set up (1.4.1–1.4.3, 2026-12-02)
 
 The [product principle](#product-principles) in code: Generate has no

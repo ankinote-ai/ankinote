@@ -12,6 +12,7 @@
     THINKING,
     type InputIssue,
     type MathError,
+    type SavedNote,
     type StemType,
   } from "../lib/api";
   import { editErrorText } from "../lib/editText";
@@ -343,6 +344,15 @@
   {/if}
 {/snippet}
 
+<!-- Where a saved row went: the one shown (STEM stays), or the one that just left the list. -->
+{#snippet savedLine(r: Row, saved: SavedNote)}
+  <p class="note" role="status">
+    <span class="ok" aria-hidden="true">✓</span>
+    {t("generate.saved", { text: label(r), deck: saved.deck })}
+    {syncText(saved)}
+  </p>
+{/snippet}
+
 {#snippet mathList(errors: MathError[], fixable: boolean)}
   {#if errors.length}
     <div class="math-errors" role="alert">
@@ -564,7 +574,7 @@
     {#if session.rows.length}
       <ul class="queue" bind:this={queueList}>
         {#each session.rows as r (r.id)}
-          <li class:removable={r.state === "saved"}>
+          <li>
             <button
               class="qi {r.state}"
               class:on={r.id === session.selectedId}
@@ -590,33 +600,16 @@
                 {#if gaps}<span class="qn">{gaps}</span>{/if}
               {/if}
             </button>
-            <!-- A saved row is in Anki already: one click takes it off the list. -->
-            {#if r.state === "saved"}
-              <button
-                class="qx"
-                class:on={r.id === session.selectedId}
-                title={t("generate.removeFromList")}
-                aria-label={`${t("generate.removeFromList")}: ${label(r)}`}
-                onclick={() => session.remove(r)}>×</button
-              >
-            {/if}
           </li>
         {/each}
       </ul>
       <div class="qfoot">
         <span class="keys">{t("generate.queueKeys")}</span>
-        <span class="qacts">
-          {#if session.savedCount > 0}
-            <button class="secondary small" onclick={() => session.clearSaved()}>
-              {t("generate.clearSaved", { n: session.savedCount })}
-            </button>
-          {/if}
-          {#if session.readyCount > 1}
-            <button class="secondary small" onclick={() => session.saveAllReady()}>
-              {t("generate.saveAll", { n: session.readyCount })}
-            </button>
-          {/if}
-        </span>
+        {#if session.readyCount > 1}
+          <button class="secondary small" onclick={() => session.saveAllReady()}>
+            {t("generate.saveAll", { n: session.readyCount })}
+          </button>
+        {/if}
       </div>
     {:else}
       <p class="empty">{t("generate.queueEmpty")}</p>
@@ -640,6 +633,7 @@
     {:else}
     <div class="stage" class:split={live}>
       {#if !row}
+        {#if session.lastSaved}{@render savedLine(session.lastSaved.row, session.lastSaved.saved)}{/if}
         <p class="empty">{t("generate.previewEmpty")}</p>
       {:else if row.state === "queued"}
         <p class="note">{t("generate.waiting")}</p>
@@ -805,16 +799,23 @@
         {:else if row.failure && row.state !== "failed"}
           <p class="error" role="alert">{failureText(row)} {@render goFix(row.failure.code)}</p>
         {:else if row.state === "saved" && row.saved}
-          <p class="note" role="status">
-            <span class="ok" aria-hidden="true">✓</span>
-            {t("generate.saved", { deck: row.saved.deck })}
-            {syncText(row.saved)}
-          </p>
+          {@render savedLine(row, row.saved)}
+        {:else if session.lastSaved}
+          {@render savedLine(session.lastSaved.row, session.lastSaved.saved)}
         {:else if note}
           <p class="note">{t("generate.where", { deck: note.deck })}</p>
         {/if}
         <div class="buttons">
-          {#if row.state !== "failed"}
+          <!-- The way on comes first (Save, or Regenerate for a failed row); Discard
+               beside it, since whether to keep a card is decided looking at it. -->
+          {#if row.state === "failed"}
+            <button class="primary" onclick={() => session.regenerate(row)} disabled={row.busy}>
+              {t("generate.regen")} <kbd class="hint">R</kbd>
+            </button>
+            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
+              {t("generate.discard")} <kbd class="hint">Del</kbd>
+            </button>
+          {:else}
             <button
               class={row.state === "saved" ? "secondary" : "primary"}
               onclick={() => session.save(row)}
@@ -827,15 +828,13 @@
                   : t("generate.save")}
               <kbd class="hint">Ctrl S</kbd>
             </button>
-          {/if}
-          <button
-            class={row.state === "failed" ? "primary" : "secondary"}
-            onclick={() => session.regenerate(row)}
-            disabled={row.busy}
-          >
-            {t("generate.regen")} <kbd class="hint">R</kbd>
-          </button>
-          {#if row.state !== "failed"}
+            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
+              {row.state === "saved" ? t("generate.removeFromList") : t("generate.discard")}
+              <kbd class="hint">Del</kbd>
+            </button>
+            <button class="secondary" onclick={() => session.regenerate(row)} disabled={row.busy}>
+              {t("generate.regen")} <kbd class="hint">R</kbd>
+            </button>
             <button class="secondary" onclick={() => session.edit(row)} disabled={!row.saveable || row.busy}>
               {t("edit.open")} <kbd class="hint">E</kbd>
             </button>
@@ -845,10 +844,6 @@
               {t("undo")} <kbd class="hint">U</kbd>
             </button>
           {/if}
-          <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
-            {row.state === "saved" ? t("generate.removeFromList") : t("generate.discard")}
-            <kbd class="hint">Del</kbd>
-          </button>
         </div>
       </div>
     {/if}
@@ -1199,64 +1194,6 @@
     justify-content: space-between;
     gap: 8px;
     margin-top: 10px;
-  }
-
-  .qacts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* A saved row's remove button: over its status, shown on hover or focus
-     (always on touch screens, where the ✓ still says it's saved). */
-  .queue li.removable {
-    position: relative;
-  }
-
-  .qx {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    display: none;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: var(--outer);
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .qx.on {
-    background: var(--sel);
-  }
-
-  .qx:hover {
-    color: var(--err);
-  }
-
-  .queue li.removable:hover .qx,
-  .qx:focus-visible {
-    display: grid;
-  }
-
-  .queue li.removable:hover .qs,
-  .queue li.removable:has(.qx:focus-visible) .qs {
-    visibility: hidden;
-  }
-
-  @media (hover: none) {
-    .qx {
-      display: grid;
-    }
-
-    .queue li.removable .qs {
-      visibility: hidden;
-    }
   }
 
   .keys {
