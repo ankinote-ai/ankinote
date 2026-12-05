@@ -38,16 +38,8 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-word-zh.png" alt="语言卡片：释义、配图与例句"><br><sub>语言卡片：释义、配图与例句</sub></td>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-stem-zh.png" alt="STEM 卡片：公式与分步解析"><br><sub>STEM 卡片：公式与分步解析</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night-zh.png" width="260" alt="AnkiMobile 里的单词卡"><br><sub>AnkiMobile 里的单词卡</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text-zh.png" width="260" alt="手机上的文本取词"><br><sub>手机上的文本取词</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem-zh.png" width="260" alt="AnkiMobile 里的 STEM 卡"><br><sub>AnkiMobile 里的 STEM 卡</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night-zh.png" width="380" alt="语言卡片：释义、配图与例句"><br><sub>语言卡片：释义、配图与例句</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem-zh.png" width="380" alt="STEM 卡片：公式与分步解析"><br><sub>STEM 卡片：公式与分步解析</sub></td>
   </tr>
 </table>
 

@@ -38,16 +38,8 @@
 
 <table>
   <tr>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-word.png" alt="語言卡片：釋義、配圖與例句"><br><sub>語言卡片：釋義、配圖與例句</sub></td>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/showcase-stem.png" alt="STEM 卡片：公式與逐步解析"><br><sub>STEM 卡片：公式與逐步解析</sub></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="260" alt="AnkiMobile 裡的單字卡"><br><sub>AnkiMobile 裡的單字卡</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/phone-text.png" width="260" alt="手機上的文本取詞"><br><sub>手機上的文本取詞</sub></td>
-    <td width="33%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="260" alt="AnkiMobile 裡的 STEM 卡片"><br><sub>AnkiMobile 裡的 STEM 卡片</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="380" alt="語言卡片：釋義、配圖與例句"><br><sub>語言卡片：釋義、配圖與例句</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="380" alt="STEM 卡片：公式與逐步解析"><br><sub>STEM 卡片：公式與逐步解析</sub></td>
   </tr>
 </table>
 
