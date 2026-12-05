@@ -507,6 +507,19 @@ it inside the app (a `/guide#word` page or a panel), so it works offline
 and matches the installed version; that needs Markdown rendered in the
 frontend or by the server.
 
+### STEM follow-up keeps the question (2026-12-05)
+
+The READMEs and `docs/card-types.md` promise that *"How would I come up
+with this myself?"* with **Rewrite** gives a companion card on deriving the
+method. With `gemini-4-hydrogen` (README capture, same type, Trapping Rain
+Water) the rewritten card kept the original question in 3 of 4 runs and
+only reworded the overview. Likely cause: the rewrite request ends with
+"Keep whatever the instruction doesn't ask to change"
+(`stem/generator.py`, `_rewrite_request`), and a question doesn't ask to
+change the front. Not measured on the four tested providers yet. A fix is a
+prompt change, so it needs a STEM rewrite item set and a card text check;
+or the READMEs promise less.
+
 ### Token usage statistics
 
 Kept for later (user, 2026-12-01); approach not decided: what to count (per
