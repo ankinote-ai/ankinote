@@ -47,6 +47,8 @@
   "generate.lineHint": "1行に1つ。まとめて追加できます。",
   "generate.queueKeys": "↑ ↓ で選択",
   "generate.saveAll": "完成した {n} 枚を保存",
+  "generate.discardAll": "すべて破棄",
+  "generate.discardAllSure": "未保存の {n} 枚を破棄する",
   "generate.state.queued": "待機中",
   "generate.state.generating": "{s} 秒",
   "generate.state.ready": "完了",

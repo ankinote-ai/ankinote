@@ -130,6 +130,12 @@
     return t(editing ? "edit.title" : "generate.previewOf", { text: label(row) });
   }
 
+  /** A phone scrolls the whole page, top bar included (App.svelte): back to its top. */
+  function toTop() {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+
   function submit() {
     let added = false;
     if (fromText) {
@@ -150,8 +156,7 @@
       // The page scrolls on a phone: close the keyboard and go back to the
       // top, where the session strip shows the new card's progress.
       field?.blur();
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      workEl?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      toTop();
     } else {
       field?.focus();
     }
@@ -175,8 +180,7 @@
     if (!added) return;
     picker.sent();
     if (phone) {
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      workEl?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      toTop();
     } else {
       void reader?.focus();
     }
@@ -290,6 +294,20 @@
     return target instanceof HTMLElement && !!target.closest("input, textarea, select, [contenteditable]");
   }
 
+  /** "Discard all" asks once more when cards made and not saved would go; a few seconds, then it forgets. */
+  let sure = $state(false);
+  let sureTimer: ReturnType<typeof setTimeout> | undefined;
+  function discardAll() {
+    clearTimeout(sureTimer);
+    if (session.unsavedCount && !sure) {
+      sure = true;
+      sureTimer = setTimeout(() => (sure = false), 4000);
+      return;
+    }
+    sure = false;
+    session.discardAll();
+  }
+
   function onKey(event: KeyboardEvent) {
     if (row?.editing) {
       const inEditor = event.target instanceof HTMLElement && !!event.target.closest(".editor");
@@ -319,6 +337,8 @@
       queueList?.querySelector<HTMLElement>(`[data-id="${session.selectedId}"]`)?.focus();
     } else if (event.key === "r" && row) {
       session.regenerate(row);
+    } else if (event.key === "Delete" && row?.cancellable) {
+      session.cancel(row);
     } else if (event.key === "Delete" && row && !row.busy) {
       session.remove(row);
     } else if (event.key === "e" && row?.saveable && !row.editing) {
@@ -373,6 +393,202 @@
         <p class="note">{t("fix.live")}</p>
       {/if}
     </div>
+  {/if}
+{/snippet}
+
+<!-- A card's other actions. On a phone they are icons beside Save, so Save
+     and its alternatives stay one row in every language; the name is the
+     button's label and tooltip. Saved: "Remove from list" is an ✕, not the
+     bin, since the note stays in Anki. -->
+{#snippet action(name: string, key: string, icon: "discard" | "remove" | "regen" | "edit" | "undo", onclick: () => void, disabled: boolean)}
+  {#if phone}
+    <button class="secondary icon" {onclick} {disabled} aria-label={name} title={name}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          {#if icon === "discard"}
+            <path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13M10 10.5v6.5M14 10.5v6.5" />
+          {:else if icon === "remove"}
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+          {:else if icon === "regen"}
+            <path d="M20 4.5V10h-5.5M19.5 14.5a8 8 0 1 1-1.9-8.3L20 10" />
+          {:else if icon === "edit"}
+            <path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+          {:else}
+            <path d="M4 4.5V10h5.5M4.5 14.5a8 8 0 1 0 1.9-8.3L4 10" />
+          {/if}
+        </g>
+      </svg>
+    </button>
+  {:else}
+    <button class="secondary" {onclick} {disabled}>{name} <kbd class="hint">{key}</kbd></button>
+  {/if}
+{/snippet}
+
+<!-- What follows the card: Rewrite with AI, then the actions. In the card's
+     column, right under it, and stuck to the pane's foot when the card is
+     longer than the pane; a live edit has both columns above it. -->
+{#snippet cardFoot()}
+  <div class="foot" class:wide={live}>
+    {#if row && note?.kind === "stem" && !editing && (row.saveable || row.rewriting)}
+      <form
+        class="rewrite"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void submitRewrite();
+        }}
+      >
+        <input
+          class="input ask-ai"
+          bind:value={instruction}
+          aria-label={t("rewrite.label")}
+          placeholder={t("rewrite.placeholder")}
+          maxlength="500"
+          disabled={row.busy}
+          autocomplete="off"
+        />
+        <select class="input" bind:value={rewriteType} aria-label={t("rewrite.type")} disabled={row.busy}>
+          <option value="">{t("rewrite.sameType")}</option>
+          {#each STEM_TYPES.filter((type) => type !== note.variant) as type (type)}
+            <option value={type}>{t("rewrite.asType", { type: typeName(type) })}</option>
+          {/each}
+        </select>
+        <button class="secondary" type="submit" disabled={row.busy || (!instruction.trim() && !rewriteType)}>
+          {t("rewrite.submit")} <kbd class="hint">↵</kbd>
+        </button>
+        <span class="note">{t("rewrite.hint")}</span>
+      </form>
+    {/if}
+
+    {#if row && editing}
+      <div class="actions">
+        <p class="note" role="status">
+          {editing.applying ? t("edit.applying") : t("edit.where", { deck: editing.note.deck })}
+        </p>
+        <div class="buttons">
+          <button class="primary" onclick={() => session.applyEdit(row)} disabled={editing.applying}>
+            {editing.applying ? t("edit.applyingShort") : t("edit.apply")}
+            <kbd class="hint">Ctrl ↵</kbd>
+          </button>
+          <button class="secondary" onclick={() => session.cancelEdit(row)} disabled={editing.applying}>
+            {t("edit.cancel")} <kbd class="hint">Esc</kbd>
+          </button>
+        </div>
+      </div>
+    {:else if row && (row.saveable || row.state === "saving" || row.state === "failed")}
+      <div class="actions">
+        {#if row.changeFailure}
+          <p class="error" role="alert">{changeFailureText(row)} {@render goFix(row.changeFailure.code)}</p>
+        {:else if row.failure && row.state !== "failed"}
+          <p class="error" role="alert">{failureText(row)} {@render goFix(row.failure.code)}</p>
+        {:else if row.state === "saved" && row.saved}
+          {@render savedLine(row, row.saved)}
+        {:else if session.lastSaved}
+          {@render savedLine(session.lastSaved.row, session.lastSaved.saved)}
+        {:else if note}
+          <p class="note">{t("generate.where", { deck: note.deck })}</p>
+        {/if}
+        <div class="buttons">
+          <!-- The way on comes first (Save, or Regenerate for a failed row); Discard
+               beside it, since whether to keep a card is decided looking at it. -->
+          {#if row.state === "failed"}
+            <button class="primary" onclick={() => session.regenerate(row)} disabled={row.busy}>
+              {t("generate.regen")} <kbd class="hint">R</kbd>
+            </button>
+            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
+              {t("generate.discard")} <kbd class="hint">Del</kbd>
+            </button>
+          {:else}
+            <button
+              class={row.state === "saved" ? "secondary" : "primary"}
+              onclick={() => session.save(row)}
+              disabled={!row.saveable || !!row.rewriting || row.undoing}
+            >
+              {row.state === "saving"
+                ? t("generate.saving")
+                : row.state === "saved"
+                  ? t("generate.saveAgain")
+                  : t("generate.save")}
+              <kbd class="hint">Ctrl S</kbd>
+            </button>
+            {@render action(
+              row.state === "saved" ? t("generate.removeFromList") : t("generate.discard"),
+              "Del",
+              row.state === "saved" ? "remove" : "discard",
+              () => session.remove(row),
+              row.busy,
+            )}
+            {@render action(t("generate.regen"), "R", "regen", () => session.regenerate(row), row.busy)}
+            {@render action(t("edit.open"), "E", "edit", () => session.edit(row), !row.saveable || row.busy)}
+          {/if}
+          {#if note?.can_undo}
+            {@render action(t("undo"), "U", "undo", () => session.undo(row), row.busy)}
+          {/if}
+        </div>
+      </div>
+    {:else if row && row.cancellable}
+      <div class="actions">
+        <div class="buttons">
+          <button class="secondary" onclick={() => session.cancel(row)}>
+            {t("edit.cancel")} <kbd class="hint">Del</kbd>
+          </button>
+        </div>
+      </div>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet queueBody()}
+  {#if session.rows.length}
+    <ul class="queue" bind:this={queueList}>
+      {#each session.rows as r (r.id)}
+        <li>
+          <button
+            class="qi {r.state}"
+            class:on={r.id === session.selectedId}
+            class:unsaved={r.state === "ready" && r.failure?.during === "save"}
+            class:flagged={r.noticed}
+            data-id={r.id}
+            aria-current={r.id === session.selectedId ? "true" : undefined}
+            onclick={() => {
+              session.select(r);
+              view = "card";
+            }}
+          >
+            <span class="glyph" aria-hidden="true">
+              {#if r.state === "generating" || r.state === "saving"}
+                <span class="spin"></span>
+              {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else}●{/if}
+            </span>
+            <span class="qw">{label(r)}</span>
+            <span class="qs" class:busy={!!r.rewriting}>{status(r)}</span>
+            {#if r.context}<span class="qc" title={r.context}>{r.context}</span>{/if}
+            {#if r.state === "ready" || r.state === "saved"}
+              {@const gaps = shortGaps(r)}
+              {#if gaps}<span class="qn">{gaps}</span>{/if}
+            {/if}
+          </button>
+        </li>
+      {/each}
+    </ul>
+    <div class="qfoot">
+      <span class="keys">{t("generate.queueKeys")}</span>
+      {#if session.readyCount > 1 || session.discardable > 1}
+        <span class="bulk">
+          {#if session.readyCount > 1}
+            <button class="secondary small" onclick={() => session.saveAllReady()}>
+              {t("generate.saveAll", { n: session.readyCount })}
+            </button>
+          {/if}
+          {#if session.discardable > 1}
+            <button class="secondary small" class:sure onclick={discardAll} onblur={() => (sure = false)}>
+              {sure ? t("generate.discardAllSure", { n: session.unsavedCount }) : t("generate.discardAll")}
+            </button>
+          {/if}
+        </span>
+      {/if}
+    </div>
+  {:else}
+    <p class="empty">{t("generate.queueEmpty")}</p>
   {/if}
 {/snippet}
 
@@ -569,55 +785,19 @@
   </Pane>
   {/if}
 
-  {#if !live}
+  <!-- On a phone the session is a strip of chips atop the preview, in its title's place. -->
+  {#if !live && !phone}
   <Pane title={t("generate.queue")} area="queue" fill>
-    {#if session.rows.length}
-      <ul class="queue" bind:this={queueList}>
-        {#each session.rows as r (r.id)}
-          <li>
-            <button
-              class="qi {r.state}"
-              class:on={r.id === session.selectedId}
-              class:unsaved={r.state === "ready" && r.failure?.during === "save"}
-              class:flagged={r.noticed}
-              data-id={r.id}
-              aria-current={r.id === session.selectedId ? "true" : undefined}
-              onclick={() => {
-                session.select(r);
-                view = "card";
-              }}
-            >
-              <span class="glyph" aria-hidden="true">
-                {#if r.state === "generating" || r.state === "saving"}
-                  <span class="spin"></span>
-                {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else}●{/if}
-              </span>
-              <span class="qw">{label(r)}</span>
-              <span class="qs" class:busy={!!r.rewriting}>{status(r)}</span>
-              {#if r.context}<span class="qc" title={r.context}>{r.context}</span>{/if}
-              {#if r.state === "ready" || r.state === "saved"}
-                {@const gaps = shortGaps(r)}
-                {#if gaps}<span class="qn">{gaps}</span>{/if}
-              {/if}
-            </button>
-          </li>
-        {/each}
-      </ul>
-      <div class="qfoot">
-        <span class="keys">{t("generate.queueKeys")}</span>
-        {#if session.readyCount > 1}
-          <button class="secondary small" onclick={() => session.saveAllReady()}>
-            {t("generate.saveAll", { n: session.readyCount })}
-          </button>
-        {/if}
-      </div>
-    {:else}
-      <p class="empty">{t("generate.queueEmpty")}</p>
-    {/if}
+    {@render queueBody()}
   </Pane>
   {/if}
 
-  <Pane title={reading ? t("reading.title") : previewTitle()} area="preview" fill>
+  <Pane
+    title={reading ? t("reading.title") : previewTitle()}
+    area="preview"
+    fill
+    head={phone && !live && session.rows.length ? queueBody : undefined}
+  >
     {#if readingTabs}
       <div class="view segments" role="tablist" aria-label={t("reading.views")}>
         <button role="tab" aria-selected={reading} class:on={reading} onclick={() => (view = "text")}>
@@ -745,108 +925,9 @@
           <CardPreview {note} onmath={(errors) => (math = { id: note.id, errors })} />
         </div>
       {/if}
+      {#if !live}{@render cardFoot()}{/if}
     </div>
-
-    {#if row && note?.kind === "stem" && !editing && (row.saveable || row.rewriting)}
-      <form
-        class="rewrite"
-        onsubmit={(event) => {
-          event.preventDefault();
-          void submitRewrite();
-        }}
-      >
-        <input
-          class="input ask-ai"
-          bind:value={instruction}
-          aria-label={t("rewrite.label")}
-          placeholder={t("rewrite.placeholder")}
-          maxlength="500"
-          disabled={row.busy}
-          autocomplete="off"
-        />
-        <select class="input" bind:value={rewriteType} aria-label={t("rewrite.type")} disabled={row.busy}>
-          <option value="">{t("rewrite.sameType")}</option>
-          {#each STEM_TYPES.filter((type) => type !== note.variant) as type (type)}
-            <option value={type}>{t("rewrite.asType", { type: typeName(type) })}</option>
-          {/each}
-        </select>
-        <button class="secondary" type="submit" disabled={row.busy || (!instruction.trim() && !rewriteType)}>
-          {t("rewrite.submit")} <kbd class="hint">↵</kbd>
-        </button>
-        <span class="note">{t("rewrite.hint")}</span>
-      </form>
-    {/if}
-
-    {#if row && editing}
-      <div class="actions">
-        <p class="note" role="status">
-          {editing.applying ? t("edit.applying") : t("edit.where", { deck: editing.note.deck })}
-        </p>
-        <div class="buttons">
-          <button class="primary" onclick={() => session.applyEdit(row)} disabled={editing.applying}>
-            {editing.applying ? t("edit.applyingShort") : t("edit.apply")}
-            <kbd class="hint">Ctrl ↵</kbd>
-          </button>
-          <button class="secondary" onclick={() => session.cancelEdit(row)} disabled={editing.applying}>
-            {t("edit.cancel")} <kbd class="hint">Esc</kbd>
-          </button>
-        </div>
-      </div>
-    {:else if row && (row.saveable || row.state === "saving" || row.state === "failed")}
-      <div class="actions">
-        {#if row.changeFailure}
-          <p class="error" role="alert">{changeFailureText(row)} {@render goFix(row.changeFailure.code)}</p>
-        {:else if row.failure && row.state !== "failed"}
-          <p class="error" role="alert">{failureText(row)} {@render goFix(row.failure.code)}</p>
-        {:else if row.state === "saved" && row.saved}
-          {@render savedLine(row, row.saved)}
-        {:else if session.lastSaved}
-          {@render savedLine(session.lastSaved.row, session.lastSaved.saved)}
-        {:else if note}
-          <p class="note">{t("generate.where", { deck: note.deck })}</p>
-        {/if}
-        <div class="buttons">
-          <!-- The way on comes first (Save, or Regenerate for a failed row); Discard
-               beside it, since whether to keep a card is decided looking at it. -->
-          {#if row.state === "failed"}
-            <button class="primary" onclick={() => session.regenerate(row)} disabled={row.busy}>
-              {t("generate.regen")} <kbd class="hint">R</kbd>
-            </button>
-            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
-              {t("generate.discard")} <kbd class="hint">Del</kbd>
-            </button>
-          {:else}
-            <button
-              class={row.state === "saved" ? "secondary" : "primary"}
-              onclick={() => session.save(row)}
-              disabled={!row.saveable || !!row.rewriting || row.undoing}
-            >
-              {row.state === "saving"
-                ? t("generate.saving")
-                : row.state === "saved"
-                  ? t("generate.saveAgain")
-                  : t("generate.save")}
-              <kbd class="hint">Ctrl S</kbd>
-            </button>
-            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
-              {row.state === "saved" ? t("generate.removeFromList") : t("generate.discard")}
-              <kbd class="hint">Del</kbd>
-            </button>
-            <button class="secondary" onclick={() => session.regenerate(row)} disabled={row.busy}>
-              {t("generate.regen")} <kbd class="hint">R</kbd>
-            </button>
-            <button class="secondary" onclick={() => session.edit(row)} disabled={!row.saveable || row.busy}>
-              {t("edit.open")} <kbd class="hint">E</kbd>
-            </button>
-          {/if}
-          {#if note?.can_undo}
-            <button class="secondary" onclick={() => session.undo(row)} disabled={row.busy}>
-              {t("undo")} <kbd class="hint">U</kbd>
-            </button>
-          {/if}
-        </div>
-      </div>
-    {/if}
+    {#if live}{@render cardFoot()}{/if}
     {/if}
   </Pane>
 </div>
@@ -1196,6 +1277,17 @@
     margin-top: 10px;
   }
 
+  .bulk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sure {
+    border-color: var(--err);
+    color: var(--err);
+  }
+
   .keys {
     font-family: var(--mono);
     font-size: 12px;
@@ -1329,19 +1421,40 @@
     color: var(--warn);
   }
 
+  /* Right under the card, as wide as its column (CardPreview's 560px), so
+   * Save is where the eye finishes the card; stuck to the pane's foot while
+   * a longer card scrolls under it. */
+  .foot {
+    position: sticky;
+    /* Over the stage's 8px bottom padding too, so no card shows below it. */
+    bottom: -8px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 560px;
+    margin-bottom: -8px;
+    padding-bottom: 8px;
+    background: var(--tile);
+  }
+
+  .foot:empty {
+    display: none;
+  }
+
+  .foot.wide {
+    max-width: none;
+  }
+
   .actions {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
     padding-top: 12px;
-    margin-top: 4px;
     border-top: 1px solid var(--border);
   }
 
   .actions p {
-    flex: 1 1 260px;
     margin: 0;
   }
 
@@ -1349,7 +1462,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-left: auto;
   }
 
   .ok {
@@ -1548,15 +1660,16 @@
     .work {
       padding: 0 8px 8px;
       gap: 8px;
+      height: auto;
       grid-template-columns: minmax(0, 1fr);
-      /* The page scrolls as a whole and the preview is as tall as the card,
-       * so it reads top to bottom: card, Save, then the input for the next
-       * one. Squeezed into one screen, the card got ~250px and scrolled
-       * inside itself. Panes have min-height: 0, so "auto" rows would still
-       * shrink to the screen; max-content rows don't. */
-      grid-template-rows: repeat(3, max-content);
-      grid-template-areas: "queue" "preview" "input";
-      overflow-y: auto;
+      /* The page scrolls as a whole, top bar included (App.svelte), and the
+       * preview is as tall as the card, so it reads top to bottom: the
+       * session strip and the card in one pane, Save, then the input for
+       * the next one. Squeezed into one screen, the card got ~250px and
+       * scrolled inside itself. Panes have min-height: 0, so "auto" rows
+       * would still shrink to the screen; max-content rows don't. */
+      grid-template-rows: repeat(2, max-content);
+      grid-template-areas: "preview" "input";
     }
 
     .stage,
@@ -1608,12 +1721,22 @@
     }
 
     .work.editing {
-      grid-template-rows: repeat(2, max-content);
-      grid-template-areas: "queue" "preview";
+      grid-template-rows: max-content;
+      grid-template-areas: "preview";
     }
 
     .hint {
       display: none;
+    }
+
+    /* The page scrolls here: card, Save, then the input, in that order. */
+    .foot {
+      position: static;
+    }
+
+    .actions,
+    .buttons {
+      align-self: stretch;
     }
 
     .buttons {
@@ -1622,6 +1745,12 @@
 
     .buttons button {
       flex: 1;
+    }
+
+    .buttons .icon {
+      flex: none;
+      width: 44px;
+      padding: 0;
     }
   }
 </style>

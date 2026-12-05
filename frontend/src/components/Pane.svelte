@@ -5,19 +5,23 @@
     title,
     area,
     fill = false,
+    head,
     children,
   }: {
     title: string;
     area?: string;
     /** Lay children out as a column that fills the pane's height. */
     fill?: boolean;
+    /** Shown in the title's place, which then is only read out (the phone's session strip atop the preview). */
+    head?: Snippet;
     children: Snippet;
   } = $props();
 </script>
 
 <!-- The focused pane (focus anywhere inside) gets the accent border. -->
 <section class="pane" class:fill style:grid-area={area} data-area={area} aria-label={title}>
-  <h2 class="pane-title">{title}</h2>
+  <h2 class="pane-title" class:unseen={!!head}>{title}</h2>
+  {#if head}<div class="head">{@render head()}</div>{/if}
   {@render children()}
 </section>
 
@@ -50,6 +54,21 @@
     font-weight: 500;
     line-height: 18px;
     color: var(--muted);
+  }
+
+  .pane-title.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .head {
+    flex: none;
+    min-width: 0;
+    margin-bottom: 12px;
   }
 
   .pane:focus-within > .pane-title {

@@ -59,6 +59,7 @@
         href={ws.path}
         onclick={link}
         class:on={here(ws.path)}
+        class:gearless={ws.path === "/settings"}
         aria-current={here(ws.path) ? "page" : undefined}
       >
         <span class="n">{ws.n}</span><span class="label">{t(ws.key)}</span>
@@ -121,6 +122,25 @@
       </button>
       <LanguageMenu />
     </span>
+    <!-- A phone's Settings: the gear, at the end like the switches, its label in the tooltip. -->
+    <a
+      class="chip gear"
+      href="/settings"
+      onclick={link}
+      class:on={here("/settings")}
+      aria-current={here("/settings") ? "page" : undefined}
+      title={t("nav.settings")}
+      aria-label={t("nav.settings")}
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+          />
+        </g>
+      </svg>
+    </a>
   </div>
 </header>
 
@@ -242,6 +262,24 @@
     padding: 4px;
   }
 
+  .gear {
+    display: none;
+    place-items: center;
+    min-width: 36px;
+    padding: 4px;
+    color: var(--muted);
+  }
+
+  .gear:hover {
+    color: var(--fg);
+  }
+
+  .gear.on {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
   /* A new release: the one chip that is a link, in the accent colour. */
   .update {
     display: inline-flex;
@@ -258,6 +296,10 @@
     }
   }
 
+  /* Phone: one row. Settings is the gear at the end; palette and mode are
+     set once, so they live in Settings → Appearance only. Language stays:
+     someone who can't read the interface finds the globe. The mark goes too:
+     with it "Generate / Note types" wrapped on a 375px phone. */
   @container app (max-width: 600px) {
     .bar {
       flex-wrap: wrap;
@@ -265,21 +307,27 @@
       gap: 8px;
     }
 
-    .ws .n {
+    .ws {
+      gap: 2px;
+    }
+
+    .ws a {
+      padding: 6px 10px;
+    }
+
+    .logo,
+    .ws .n,
+    .ws a.gearless,
+    .palette,
+    .mode {
       display: none;
     }
 
-    .palette-name {
-      display: none;
+    .gear {
+      display: inline-grid;
     }
 
-    .palette {
-      justify-content: center;
-      min-width: 44px;
-      padding: 4px;
-    }
-
-    /* The Anki line shrinks to an icon (AnkiBadge), so it shares a row with the switches. */
+    /* The Anki line is an icon here (AnkiBadge), so it shares the row. */
     .right {
       flex-wrap: wrap;
       justify-content: flex-end;

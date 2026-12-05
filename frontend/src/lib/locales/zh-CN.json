@@ -47,6 +47,8 @@
   "generate.lineHint": "一行一个，可以一次输入多个。",
   "generate.queueKeys": "↑ ↓ 选择",
   "generate.saveAll": "保存 {n} 张待确认的卡片",
+  "generate.discardAll": "全部丢弃",
+  "generate.discardAllSure": "确定丢弃 {n} 张未保存的",
   "generate.state.queued": "排队中",
   "generate.state.generating": "{s} 秒",
   "generate.state.ready": "待确认",

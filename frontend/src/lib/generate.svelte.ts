@@ -215,6 +215,11 @@ export class Row {
     return this.noticed && this.issues.some((issue) => issue.kind !== "corrected");
   }
 
+  /** Not made yet, so nothing is lost by letting it go (one being made again keeps its card). */
+  get cancellable(): boolean {
+    return (this.state === "queued" || this.state === "generating") && !this.notes.length;
+  }
+
   get busy(): boolean {
     return (
       this.state === "queued" ||
@@ -244,6 +249,11 @@ function keptRow(kept: KeptRow): Row {
 }
 
 /** The server forgets drafts the page dropped; one it can't reach is evicted later. */
+/** Not under way: or under way but only being made, which a cancel lets go. */
+function droppable(row: Row): boolean {
+  return row.state === "queued" || row.state === "generating" || !row.busy;
+}
+
 function discard(notes: DraftNote[]) {
   for (const note of notes) void api.discardDraft(note.id).catch(() => {});
 }
@@ -301,6 +311,10 @@ class Session {
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
   readonly readyCount = $derived(this.rows.filter((r) => r.state === "ready" && !r.flagged).length);
+  /** Rows "Discard all" takes. */
+  readonly discardable = $derived(this.rows.filter(droppable).length);
+  /** Made and not saved: what "Discard all" asks about first. */
+  readonly unsavedCount = $derived(this.rows.filter((r) => r.state === "ready").length);
 
   constructor() {
     $effect.root(() => {
@@ -468,6 +482,24 @@ class Session {
     if (row.busy) return;
     this.lastSaved = null;
     this.#drop(row);
+  }
+
+  /** Take a row not made yet off the list; one being generated is let go, and what it makes discarded. */
+  cancel(row: Row) {
+    if (!row.cancellable) return;
+    this.lastSaved = null;
+    this.#drop(row);
+    this.#pump();
+  }
+
+  /** Every row and its drafts, made or not, but one being saved, rewritten or undone. */
+  discardAll() {
+    for (const row of this.rows.filter(droppable)) {
+      row.editing?.stop();
+      this.#drop(row);
+    }
+    this.lastSaved = null;
+    this.#pump();
   }
 
   /** Take `row` off the list and its drafts off the server; the next row is selected. */
@@ -649,6 +681,11 @@ class Session {
     };
     try {
       const made = await api.generate(row.kind, row.text, options);
+      if (!this.rows.includes(row)) {
+        // Cancelled meanwhile: nothing will show these.
+        discard(made.notes);
+        return;
+      }
       // Made again: the notes it had are gone from the page.
       discard(row.notes.filter((old) => !made.notes.some((n) => n.id === old.id)));
       row.notes = made.notes;
@@ -657,6 +694,7 @@ class Session {
       row.pick = 0;
       row.state = "ready";
     } catch (error) {
+      if (!this.rows.includes(row)) return;
       row.failure = failureOf(error, "generate");
       row.state = "failed";
     }

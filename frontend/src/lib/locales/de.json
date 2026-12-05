@@ -47,6 +47,8 @@
   "generate.lineHint": "Eins pro Zeile; mehrere auf einmal sind möglich.",
   "generate.queueKeys": "↑ ↓ zum Auswählen",
   "generate.saveAll": "{n} fertige speichern",
+  "generate.discardAll": "Alle verwerfen",
+  "generate.discardAllSure": "Ja, {n} ungespeicherte verwerfen",
   "generate.state.queued": "wartet",
   "generate.state.generating": "{s} s",
   "generate.state.ready": "fertig",

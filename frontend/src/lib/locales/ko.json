@@ -47,6 +47,8 @@
   "generate.lineHint": "한 줄에 하나씩, 여러 개를 한꺼번에 추가할 수 있습니다.",
   "generate.queueKeys": "↑ ↓ 로 선택",
   "generate.saveAll": "완료된 {n}장 저장",
+  "generate.discardAll": "모두 버리기",
+  "generate.discardAllSure": "저장 안 한 {n}장 버리기",
   "generate.state.queued": "대기 중",
   "generate.state.generating": "{s}초",
   "generate.state.ready": "완료",

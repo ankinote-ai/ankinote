@@ -47,6 +47,8 @@
   "generate.lineHint": "每行一個，可一次加入多個。",
   "generate.queueKeys": "↑ ↓ 選擇",
   "generate.saveAll": "儲存 {n} 張已完成的",
+  "generate.discardAll": "全部捨棄",
+  "generate.discardAllSure": "確定捨棄 {n} 張未儲存的",
   "generate.state.queued": "等待中",
   "generate.state.generating": "{s} 秒",
   "generate.state.ready": "完成",

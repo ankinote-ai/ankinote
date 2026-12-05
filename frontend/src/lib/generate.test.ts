@@ -295,4 +295,62 @@ describe("Generate session", () => {
 
     expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
   });
+
+  it("cancels a row still waiting its turn: it is never generated", async () => {
+    api.generate.mockReturnValue(new Promise(() => {}));
+    session.kind = "word";
+    session.add("moon\nsun\nstar");
+    await settle();
+    const star = session.rows[2]!;
+    expect(star.state).toBe("queued");
+
+    session.cancel(star);
+    await settle();
+
+    expect(session.rows.map((r) => r.text)).toEqual(["moon", "sun"]);
+    expect(api.generate).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels a row being generated: what it makes is discarded, and the next line starts", async () => {
+    let finish!: (made: { notes: DraftNote[] }) => void;
+    api.generate.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    api.generate.mockReturnValue(new Promise(() => {}));
+    session.kind = "word";
+    session.add("moon\nsun\nstar");
+    await settle();
+    const moon = session.rows[0]!;
+    session.selectedId = moon.id;
+
+    session.cancel(moon);
+    await settle();
+    expect(api.generate).toHaveBeenCalledTimes(3); // star took moon's turn
+    expect(session.selectedId).toBe(session.rows[0]!.id);
+
+    finish({ notes: [note("d1")] });
+    await settle();
+
+    expect(session.rows.map((r) => r.text)).toEqual(["sun", "star"]);
+    expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
+  });
+
+  it("discards every row, made or not, but leaves a save under way", async () => {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
+    });
+    await session.restore();
+    const [, , star] = session.rows;
+    star!.state = "saving";
+    api.generate.mockReturnValue(new Promise(() => {}));
+    session.kind = "word";
+    session.add("sky");
+    await settle();
+
+    expect(session.discardable).toBe(3);
+    expect(session.unsavedCount).toBe(2);
+    session.discardAll();
+
+    expect(session.rows).toEqual([star]);
+    expect(session.selectedId).toBe(star!.id);
+    expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d2"]]);
+  });
 });

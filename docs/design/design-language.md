@@ -114,7 +114,7 @@ device type.
 | --- | --- | --- |
 | > 1000px | desktop, iPad landscape (1180) | left column 360px: input over queue; preview fills the right |
 | 601–1000px | iPad portrait (820) | input spans the top; queue 250px left, preview right |
-| ≤ 600px | phone | queue as a horizontal chip strip on top, preview in the middle at the card's full height, input at the bottom with a send button; the page scrolls as a whole and sending returns to the top |
+| ≤ 600px | phone | queue as a horizontal chip strip atop the preview, in the pane title's place (the title repeated the selected chip), the card at its full height, input at the bottom with a send button; the page scrolls as a whole, top bar included, and sending returns to the top |
 
 The top bar holds the brand, workspaces (`1 Generate`, `2 Note types`,
 `3 Settings`, switchable with the number keys) and the palette / mode /
@@ -126,8 +126,13 @@ Settings → Anki): Built-in Anki always shows its last AnkiWeb sync ("3 minutes
 ago", muted), turning `--warn` or `--err` when the learner has to act (logged
 out, login expired, full-sync choice); Anki Desktop shows a line only when
 AnkiConnect doesn't answer. Rechecked every 30s while in view, every 3s during
-a sync, and on focus. On a phone either line takes a row of its own above the
-switches. When a new release is out, an accent
+a sync, and on focus. On a phone the bar is one row
+(decided 2026-12-05; two rows took ~100px of the card's screen): no mark,
+`Generate` and `Note types` as words, then the Anki icon, the language
+globe and Settings as a gear, the one workspace with a universally known
+icon. Palette and mode are set once, so on a phone they are only in
+Settings → Appearance; language stays, since someone who can't read the
+interface has to find it. When a new release is out, an accent
 `↑ 1.3.0` chip before the status links to Settings → About, which shows the
 upgrade command; it goes away once About has shown that version. The
 palette chip shows three of the palette's own colours before its name, so it
@@ -144,7 +149,27 @@ a label in a language you can't read was misread as the current state.
   per line.
 - Preview shows the real card templates (Recognition / Recall / Spelling) and
   front/back, rendered with the same CSS that goes into Anki.
-- Save, Regenerate and Edit stay visible under the preview at every size.
+- Save, Regenerate and Edit stay visible under the preview at every size:
+  right under the card, as wide as its 560px column and left-aligned with
+  it, stuck to the pane's foot while a longer card scrolls under them
+  (2026-12-05; pinned to the pane's foot they sat a screen away from a
+  short card, in the far corner of a wide pane). On a phone they follow
+  the card in the page's scroll instead.
+- A row not made yet (queued, or generating for the first time) shows
+  Cancel (`Del`) there; a generation already under way is let go and what
+  it makes is discarded. A row being made again keeps its card, so it has
+  no Cancel. Discarding stays beside Save, where the card is judged; the
+  list has no per-row ✕ (decided 2026-12-05: it only added a way to drop a
+  made card unseen).
+- "Discard all" sits under the list beside "Save N ready" when two or more
+  rows could go. It takes every row but one being saved, rewritten or
+  undone; when cards made and unsaved would go it asks once more ("Yes,
+  discard N unsaved", in `--err`, for four seconds).
+  On a phone Save keeps its words and Discard, Regenerate, Edit and Undo
+  are icon buttons beside it (bin, circular arrow, pencil, back arrow; a
+  saved card's "Remove from list" is an ✕, since its note stays in Anki),
+  their names as label and tooltip: as words they took two rows, and in
+  German or French no single row fits them.
 - Keys on desktop and tablet: `Ctrl+Enter` generates (plain `Enter` is a new
   line, because batch input is multi-line); `1`–`3` switch workspaces when
   focus is not in a text field. On phone, `Enter` in the single-line input

@@ -47,6 +47,8 @@
   "generate.lineHint": "One per line; add several at once.",
   "generate.queueKeys": "↑ ↓ to select",
   "generate.saveAll": "Save {n} ready",
+  "generate.discardAll": "Discard all",
+  "generate.discardAllSure": "Yes, discard {n} unsaved",
   "generate.state.queued": "waiting",
   "generate.state.generating": "{s} s",
   "generate.state.ready": "ready",

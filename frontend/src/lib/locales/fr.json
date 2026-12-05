@@ -47,6 +47,8 @@
   "generate.lineHint": "Un par ligne ; vous pouvez en ajouter plusieurs à la fois.",
   "generate.queueKeys": "↑ ↓ pour choisir",
   "generate.saveAll": "Enregistrer les {n} prêtes",
+  "generate.discardAll": "Tout supprimer",
+  "generate.discardAllSure": "Oui, supprimer {n} non enregistrées",
   "generate.state.queued": "en attente",
   "generate.state.generating": "{s} s",
   "generate.state.ready": "prête",

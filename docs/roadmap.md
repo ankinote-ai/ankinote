@@ -659,7 +659,10 @@ Saved rows leave the list (2026-12-04): a card saved to Anki needn't be seen
 again, so the row and its drafts go and the next row is selected; the preview
 says where it went. A STEM row stays, saved, for the follow-up (Rewrite, then
 Save again). Discard sits beside Save in the preview, where the card is
-judged; the list has no per-row remove and no clear-all.
+judged; the list has no per-row remove. Since 2026-12-05 a row not made yet
+can be cancelled from the preview, and "Discard all" under the list clears
+the rest of a batch (asking again before unsaved cards go), see the
+[Design Language](design/design-language.md#interaction-conventions).
 
 ### Pictures and audio follow the models set up (1.4.1–1.4.3, 2026-12-02)
 
