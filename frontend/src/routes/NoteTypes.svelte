@@ -38,8 +38,15 @@
   const result = $derived(info ? noteTypes.results[info.key] : undefined);
   const busy = $derived(!!noteTypes.busy || noteTypes.checking);
 
+  /** The last sample that loaded, shown while the next one is on its way. */
+  let shownSample = $state<Exclude<typeof sample, "failed" | undefined>>();
+
   $effect(() => {
     if (info) void noteTypes.sample(info.key);
+  });
+
+  $effect(() => {
+    if (sample && sample !== "failed") shownSample = sample;
   });
 
   function name(type: NoteTypeInfo): string {
@@ -203,11 +210,16 @@
       {#if showTheme}
         <CardThemePicker />
       {:else if info}
-        <p class="ident mono">
-          <span title={t("notetypes.ankiName")}>{info.name}</span>
-          <span class="sep" aria-hidden="true">·</span>
-          <span title={t("notetypes.deck")}>{info.deck}</span>
-        </p>
+        <dl class="ident">
+          <div>
+            <dt>{t("notetypes.ankiName")}</dt>
+            <dd class="mono">{info.name}</dd>
+          </div>
+          <div>
+            <dt>{t("notetypes.deck")}</dt>
+            <dd class="mono">{info.deck}</dd>
+          </div>
+        </dl>
 
         <section class="state" aria-busy={noteTypes.busy === info.key || noteTypes.checking}>
           {#if status}
@@ -252,30 +264,25 @@
           {/if}
         </section>
 
-        <div class="cols">
-          <section class="sample" aria-labelledby="sample-title">
-            <h3 id="sample-title" class="label">{t("notetypes.sample")}</h3>
-            {#if sample === "failed"}
-              <p class="error" role="alert">{t("notetypes.err.sample")}</p>
-            {:else if sample}
-              {#key info.key}
-                <CardPreview note={sample} />
-              {/key}
-              <p class="note">{t("notetypes.sampleNote")}</p>
-            {:else}
-              <p class="note">{t("notetypes.sampleLoading")}</p>
-            {/if}
-          </section>
+        <section class="sample" aria-labelledby="sample-title">
+          <h3 id="sample-title" class="label">{t("notetypes.sample")}</h3>
+          {#if sample === "failed"}
+            <p class="error" role="alert">{t("notetypes.err.sample")}</p>
+          {:else if shownSample}
+            <!-- Not keyed: the frame stays from type to type (MathJax, once
+                 started, too), showing the last sample until the next comes. -->
+            <CardPreview note={shownSample} />
+            <p class="note">{t("notetypes.sampleNote")}</p>
+          {:else}
+            <p class="note">{t("notetypes.sampleLoading")}</p>
+          {/if}
+        </section>
 
-          <aside class="anatomy">
-            <h3 class="label">{t("notetypes.templates", { n: info.templates.length })}</h3>
-            <ul class="chips">
-              {#each info.templates as template (template)}
-                {@const added = status?.missing_templates.includes(template)}
-                <li class:added>{template}</li>
-              {/each}
-            </ul>
-            <h3 class="label">{t("notetypes.fields", { n: info.fields.length })}</h3>
+        <!-- Anki's internals: folded away unless an update would add a field.
+             The card templates are the preview's tabs. -->
+        {#key info.key}
+          <details class="fields" open={!!status?.missing_fields.length}>
+            <summary>{t("notetypes.fields", { n: info.fields.length })}</summary>
             <ul class="chips mono">
               {#each info.fields as field (field)}
                 {@const added = status?.missing_fields.includes(field)}
@@ -283,8 +290,8 @@
               {/each}
             </ul>
             <p class="note">{t("notetypes.ankiEdit")}</p>
-          </aside>
-        </div>
+          </details>
+        {/key}
       {:else if !noteTypes.loadError}
         <p class="note">{t("notetypes.loading")}</p>
       {/if}
@@ -463,12 +470,28 @@
     padding: 4px 8px 0;
   }
 
+  /* What the type is called in Anki and where its notes go, each labelled:
+   * two bare mono strings read as one. */
   .ident {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    margin: 0 0 14px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 2px 14px;
+    margin: 0 0 16px;
+  }
+
+  .ident div {
+    display: contents;
+  }
+
+  .ident dt {
+    font-size: 13px;
     color: var(--muted);
+    align-self: center;
+  }
+
+  .ident dd {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .state {
@@ -511,38 +534,45 @@
     gap: 8px 14px;
   }
 
-  /* The sample is as wide as the card preview (560px), so the anatomy sits
-   * right beside it instead of at the far edge of a wide pane. */
-  .cols {
-    display: grid;
-    grid-template-columns: minmax(0, 560px) 260px;
-    gap: 24px;
-    align-items: start;
-    padding-bottom: 8px;
-  }
-
   .sample {
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+    max-width: 560px;
   }
 
   .sample .label {
     margin: 0;
   }
 
-  .anatomy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .fields {
+    max-width: 560px;
+    margin: 20px 0 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .fields summary {
+    width: fit-content;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .fields summary:hover {
+    color: var(--fg);
+  }
+
+  .fields[open] summary {
+    margin-bottom: 10px;
   }
 
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 18px;
+    margin: 0 0 12px;
     padding: 0;
     list-style: none;
   }
@@ -567,10 +597,6 @@
 
     .tstate {
       display: none;
-    }
-
-    .cols {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 

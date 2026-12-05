@@ -182,6 +182,46 @@ select.input {
   color: var(--muted);
 }
 
+/* Segmented control: one of a few views (buttons with .on or aria-checked,
+   or .seg labels around a radio). The chosen one is raised onto the tile
+   with an accent edge: --sel alone sat on --outer unseen in light palettes
+   (Rosé Pine and Gruvbox share the two). No weight change, so the buttons
+   don't shift when the choice moves. */
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--outer);
+}
+
+.segments > button,
+.segments > .seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.segments > button:hover,
+.segments > .seg:hover {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.segments > button.on,
+.segments > .seg:has(input:checked) {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
+
 /* Inline action that reads as a link but is a button. */
 .link {
   padding: 0;

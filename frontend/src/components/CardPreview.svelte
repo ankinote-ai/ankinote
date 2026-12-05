@@ -33,9 +33,13 @@
   /** The frame document that said it's ready for content. */
   let readyDoc = $state("");
 
-  /** The card CSS and MathJax, fetched here (see frameAssets.ts); null until then. */
+  /** The card CSS and MathJax, fetched here (see frameAssets.ts); null until
+   * then. MathJax is fetched the first time a card needs it ("" if it can't
+   * be), and kept: the frame keeps it too. */
   let css = $state<string | null>(null);
   let mathText = $state<string | null>(null);
+  /** Whether this frame document has been sent MathJax. */
+  let mathSent = "";
 
   /** The template shown: another note may have fewer than the one before. */
   const shown = $derived(Math.max(0, Math.min(index, cards.length - 1)));
@@ -67,29 +71,24 @@
   });
 
   $effect(() => {
-    if (!math) {
-      mathText = "";
-      return;
-    }
-    let stale = false;
+    if (!math || mathText !== null) return;
     // Without MathJax the card still shows, formulas as their source.
     mathjaxSource(new URL(mathjaxUrl, location.origin).href).then(
-      (text) => !stale && (mathText = text),
-      () => !stale && (mathText = ""),
+      (text) => (mathText = text),
+      () => (mathText = ""),
     );
-    return () => (stale = true);
   });
 
   /**
    * The frame the card shows in, as Anki would show it. Sandboxed without
    * same-origin, and the CSP lets only this page's own script (and MathJax,
-   * which is inlined) run: nothing in a field can reach the app. The card
-   * itself is sent by message, so a change doesn't reload the frame.
+   * which it adds with the same nonce) run: nothing in a field can reach the
+   * app. It's built once; the card, its CSS and MathJax come by message, so
+   * a new palette or another note doesn't reload it (MathJax alone takes
+   * most of a second to start).
    */
-  const frameDoc = $derived.by(() => {
-    if (css === null || mathText === null) return null;
+  const frameDoc = (() => {
     const nonce = randomId();
-    const origin = location.origin;
     const csp = [
       "default-src 'none'",
       "img-src data:",
@@ -97,25 +96,37 @@
       "style-src 'unsafe-inline'",
       `script-src 'nonce-${nonce}'`,
     ].join("; ");
-    const srcdoc = `<!doctype html><html data-doc="${nonce}" data-mathjax="${mathText ? "1" : ""}"><head><meta charset="utf-8">
+    const srcdoc = `<!doctype html><html data-doc="${nonce}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
-<base href="${origin}/"><meta name="viewport" content="width=device-width">
-<style>${CHROME}</style><style>${css}</style></head>
+<base href="${location.origin}/"><meta name="viewport" content="width=device-width">
+<style>${CHROME}</style><style id="card-css"></style></head>
 <body class="card"><div id="qa"></div>
-<script nonce="${nonce}">${frameScript}<\/script>${
-      mathText ? `<script nonce="${nonce}">${mathText}<\/script>` : ""
-    }</body></html>`;
+<script nonce="${nonce}">${frameScript}<\/script></body></html>`;
     return { id: nonce, srcdoc };
+  })();
+
+  // MathJax goes to the frame once, the first time a card needs it.
+  $effect(() => {
+    if (!math || !mathText || readyDoc !== frameDoc.id || mathSent === frameDoc.id) return;
+    frame?.contentWindow?.postMessage({ ankinoteMathJax: mathText }, "*");
+    mathSent = frameDoc.id;
   });
 
   // Send the card once the frame is ready, and again on every change.
   $effect(() => {
     const mode = (night ?? theme.dark) ? " nightMode night_mode" : "";
-    const content = { html: back ? card.back : card.front, cls: `card card${shown + 1}${mode}` };
-    if (!frameDoc || readyDoc !== frameDoc.id) return;
+    const html = back ? card.back : card.front;
+    const cls = `card card${shown + 1}${mode}`;
+    // A card asks for typesetting while MathJax is coming; if it can't come,
+    // the formulas show as their source.
+    const typeset = math && mathText !== "";
+    if (css === null || readyDoc !== frameDoc.id) return;
+    const style = css;
     let stale = false;
-    void inlineImages(content.html).then((html) => {
-      if (!stale) frame?.contentWindow?.postMessage({ ankinotePreview: { ...content, html } }, "*");
+    void inlineImages(html).then((inlined) => {
+      if (stale) return;
+      const content = { html: inlined, cls, css: style, math: typeset };
+      frame?.contentWindow?.postMessage({ ankinotePreview: content }, "*");
     });
     return () => (stale = true);
   });
@@ -123,7 +134,7 @@
   function onMessage(event: MessageEvent) {
     if (!frame || event.source !== frame.contentWindow) return;
     const data = event.data as { doc?: string; height?: unknown; ready?: boolean; math?: MathError[]; play?: unknown };
-    if (!frameDoc || data?.doc !== frameDoc.id) return;
+    if (data?.doc !== frameDoc.id) return;
     if (typeof data.play === "string") return play(data.play);
     if (data.ready) readyDoc = data.doc;
     if (typeof data.height === "number" && data.height > 0) height = data.height;
@@ -149,9 +160,9 @@
           </button>
         {/each}
       </div>
-    {:else}
-      <span class="single">{card.name}</span>
     {/if}
+    <!-- One template has no choice to offer, and its name ("Card 1") says
+         nothing: the side alone. -->
     <div class="segments" role="radiogroup" aria-label={t("preview.side")}>
       <button role="radio" aria-checked={!back} class:on={!back} onclick={() => (back = false)}>
         {t("preview.front")}
@@ -165,7 +176,7 @@
     bind:this={frame}
     title={t("preview.frame", { name: card.name })}
     sandbox="allow-scripts"
-    srcdoc={frameDoc?.srcdoc}
+    srcdoc={frameDoc.srcdoc}
     style:height="{height + FRAME_BORDER}px"
   ></iframe>
 </div>
@@ -191,38 +202,10 @@
     justify-content: space-between;
   }
 
-  .single {
-    align-self: center;
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .segments {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--outer);
-  }
-
+  /* A little tighter than elsewhere, so card and side share one row in a
+   * phone-wide preview. */
   .segments button {
-    min-height: 36px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-  }
-
-  .segments button:hover {
-    background: var(--tile);
-  }
-
-  .segments button.on {
-    background: var(--sel);
+    padding: 0 10px;
   }
 
   iframe {

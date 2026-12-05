@@ -312,35 +312,8 @@
     background: var(--s-err);
   }
 
-  .segments {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--outer);
-  }
-
   .seg {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
     padding: 0 14px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .seg:hover {
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-
-  /* Raised onto the tile with an accent edge: --sel alone sat on --outer unseen. */
-  .seg:has(input:checked) {
-    background: var(--tile);
-    box-shadow: inset 0 0 0 1px var(--accent);
-    color: var(--accent);
-    font-weight: 600;
   }
 
   fieldset > .note {

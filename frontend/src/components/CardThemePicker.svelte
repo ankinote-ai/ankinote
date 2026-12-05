@@ -41,66 +41,35 @@
     <p class="intro">{t("cardtheme.intro")}</p>
     <p class="error" role="alert">{t("cardtheme.err.load")}</p>
   {:else if cardTheme.saved}
-    <div class="choose">
-      <p class="intro">{t("cardtheme.intro")}</p>
-      {#each modes as mode (mode)}
-        <fieldset>
-          <legend>{t(`cardtheme.${mode}`)}</legend>
-          <div class="tiles">
-            {#each palettes as p (p.id)}
-              <label class="tile" class:on={cardTheme[mode] === p.id}>
-                <input
-                  type="radio"
-                  name="card-{mode}"
-                  value={p.id}
-                  checked={cardTheme[mode] === p.id}
-                  onchange={() => cardTheme.pick(mode, p.id)}
-                />
-                <span class="swatch" style={swatchStyle(p[mode])} aria-hidden="true">
-                  <span class="mini-word">moon</span>
-                  <span class="mini-line">the <b>moon</b> rose</span>
-                  <span class="mini-bar"></span>
-                </span>
-                <span class="name">{p.name}</span>
-              </label>
-            {/each}
-          </div>
-        </fieldset>
-      {/each}
-
-      {#if !matchesApp}
-        <button class="link" onclick={matchApp}>{t("cardtheme.matchApp", { name: app.name })}</button>
-      {/if}
-
-      <div class="apply" aria-live="polite">
-        <div class="row">
-          <button class="primary" onclick={() => cardTheme.apply()} disabled={!cardTheme.changed || cardTheme.busy}>
-            {cardTheme.busy ? t("cardtheme.applying") : t("cardtheme.apply")}
-          </button>
-          {#if cardTheme.changed && !cardTheme.busy}
-            <button class="secondary" onclick={() => cardTheme.revert()}>{t("cardtheme.revert")}</button>
-          {/if}
+    <p class="intro">{t("cardtheme.intro")}</p>
+    {#each modes as mode (mode)}
+      <fieldset>
+        <legend>{t(`cardtheme.${mode}`)}</legend>
+        <div class="tiles">
+          {#each palettes as p (p.id)}
+            <label class="tile" class:on={cardTheme[mode] === p.id}>
+              <input
+                type="radio"
+                name="card-{mode}"
+                value={p.id}
+                checked={cardTheme[mode] === p.id}
+                onchange={() => cardTheme.pick(mode, p.id)}
+              />
+              <span class="swatch" style={swatchStyle(p[mode])} aria-hidden="true">
+                <span class="mini-word">moon</span>
+                <span class="mini-line">the <b>moon</b> rose</span>
+                <span class="mini-bar"></span>
+              </span>
+              <span class="name">{p.name}</span>
+            </label>
+          {/each}
         </div>
-        {#if cardTheme.saveError}
-          <p class="error" role="alert">{t("cardtheme.err.save")}</p>
-        {:else if cardTheme.outcome?.anki}
-          <p class="warn" role="status">
-            {t("cardtheme.savedOnly", {
-              reason: setupErrorText(cardTheme.outcome.anki),
-            })}
-          </p>
-        {:else if cardTheme.outcome}
-          <p class="done" role="status">
-            <span aria-hidden="true">✓</span>
-            {cardTheme.outcome.restyled.length
-              ? t("cardtheme.done", { n: cardTheme.outcome.restyled.length })
-              : t("cardtheme.doneNone")}
-          </p>
-        {:else}
-          <p class="note">{cardTheme.changed ? t("cardtheme.applyNote") : t("cardtheme.unchanged")}</p>
-        {/if}
-      </div>
-    </div>
+      </fieldset>
+    {/each}
+
+    {#if !matchesApp}
+      <button class="link" onclick={matchApp}>{t("cardtheme.matchApp", { name: app.name })}</button>
+    {/if}
 
     <section class="preview" aria-labelledby="theme-preview">
       <div class="preview-head">
@@ -117,15 +86,17 @@
             </button>
           {/each}
         </div>
+        <!-- The palette in each mode is the tile marked above. -->
         <div class="segments" role="radiogroup" aria-label={t("cardtheme.previewMode")}>
           {#each modes as mode (mode)}
             <button
               role="radio"
               aria-checked={cardTheme.night === (mode === "dark")}
               class:on={cardTheme.night === (mode === "dark")}
+              title={nameOf(cardTheme[mode])}
               onclick={() => (cardTheme.night = mode === "dark")}
             >
-              {t(`cardtheme.mode.${mode}`)} · {nameOf(cardTheme[mode])}
+              {t(`cardtheme.mode.${mode}`)}
             </button>
           {/each}
         </div>
@@ -133,13 +104,41 @@
       {#if sample === "failed"}
         <p class="error" role="alert">{t("notetypes.err.sample")}</p>
       {:else if shown}
-        {#key shown.kind}
-          <CardPreview note={shown} night={cardTheme.night} />
-        {/key}
+        <!-- Not keyed: the frame stays, so a palette or type comes in place. -->
+        <CardPreview note={shown} night={cardTheme.night} />
       {:else}
         <p class="note">{t("notetypes.sampleLoading")}</p>
       {/if}
     </section>
+
+    <div class="apply" aria-live="polite">
+      {#if cardTheme.saveError}
+        <p class="error" role="alert">{t("cardtheme.err.save")}</p>
+      {:else if cardTheme.outcome?.anki}
+        <p class="warn" role="status">
+          {t("cardtheme.savedOnly", {
+            reason: setupErrorText(cardTheme.outcome.anki),
+          })}
+        </p>
+      {:else if cardTheme.outcome}
+        <p class="done" role="status">
+          <span aria-hidden="true">✓</span>
+          {cardTheme.outcome.restyled.length
+            ? t("cardtheme.done", { n: cardTheme.outcome.restyled.length })
+            : t("cardtheme.doneNone")}
+        </p>
+      {:else}
+        <p class="note">{cardTheme.changed ? t("cardtheme.applyNote") : t("cardtheme.unchanged")}</p>
+      {/if}
+      <div class="row">
+        {#if cardTheme.changed && !cardTheme.busy}
+          <button class="secondary" onclick={() => cardTheme.revert()}>{t("cardtheme.revert")}</button>
+        {/if}
+        <button class="primary" onclick={() => cardTheme.apply()} disabled={!cardTheme.changed || cardTheme.busy}>
+          {cardTheme.busy ? t("cardtheme.applying") : t("cardtheme.apply")}
+        </button>
+      </div>
+    </div>
   {:else}
     <p class="intro">{t("cardtheme.intro")}</p>
     <p class="note">{t("notetypes.loading")}</p>
@@ -147,14 +146,15 @@
 </div>
 
 <style>
-  .picker,
-  .choose {
+  /* One column down the pane, as wide as Settings' sections: the choices,
+   * the card they make, then Apply. With the tiles four to a row the card
+   * starts high enough to see a pick land without scrolling. */
+  .picker {
+    container: picker / inline-size;
     display: flex;
     flex-direction: column;
     gap: 18px;
-  }
-
-  .picker {
+    max-width: 760px;
     padding-bottom: 8px;
   }
 
@@ -201,7 +201,7 @@
 
   .tiles {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
@@ -213,6 +213,10 @@
     border: 2px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
+  }
+
+  .tile:hover {
+    border-color: var(--muted);
   }
 
   .tile.on {
@@ -274,23 +278,28 @@
   .link {
     align-self: flex-start;
     margin-top: -8px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--accent);
-    font: inherit;
     font-size: 14px;
-    cursor: pointer;
-    text-decoration: underline;
     text-underline-offset: 3px;
   }
 
+  /* Like Settings' save bar: sticks to the bottom of the scrolling pane, so
+   * Apply is in reach however far the tiles or the preview run. */
   .apply {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 0;
-    border-block: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 14px;
+    padding: 12px 0 2px;
+    border-top: 1px solid var(--border);
+    background: var(--tile);
+  }
+
+  .apply > p {
+    flex: 1 1 220px;
   }
 
   .row {
@@ -300,7 +309,7 @@
   }
 
   .primary:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
@@ -311,41 +320,17 @@
     min-width: 0;
   }
 
+  /* The label leads its controls: a row of its own would push the card,
+   * the thing a pick changes, a line further down. */
   .preview-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
+    gap: 8px;
   }
 
-  .segments {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--outer);
-  }
-
-  .segments button {
-    min-height: 36px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-  }
-
-  .segments button:hover {
-    background: var(--tile);
-  }
-
-  .segments button.on {
-    background: var(--sel);
+  .preview-head .label {
+    margin-right: 4px;
   }
 
   .label {
@@ -355,28 +340,10 @@
     color: var(--muted);
   }
 
-  /* Wide: choices on the left, the card they make beside them. */
-  @container app (min-width: 1001px) {
-    .picker {
-      display: grid;
-      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
+  /* Four to a row once each tile has room for its card in miniature. */
+  @container picker (min-width: 560px) {
     .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .preview {
-      position: sticky;
-      top: 0;
-    }
-  }
-
-  @container app (max-width: 760px) {
-    .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 </style>

@@ -41,7 +41,7 @@ is Rosé Pine; default mode follows the system.
 | `--accent` | focus border, primary button, links, active workspace |
 | `--accent2` | highlighted word in examples, emphasis in card bodies |
 | `--ok` / `--warn` / `--err` | saved / in progress / failed |
-| `--sel` | selected list row, active segment, chip fill |
+| `--sel` | selected list row, chip fill (an active segment is `--tile` with an accent edge: `--sel` equals `--outer` in some light palettes) |
 | `--on-accent` | text on `--accent` fills |
 
 The values are in
@@ -285,8 +285,10 @@ read on every visit, since it can change in Anki itself. Below the status, a
 sample card: a made-up English note for a Chinese speaker run through the
 real parsing and field formatting (`web/samples.py`), shown in the same
 preview frame as Generate, so it shows what the note type looks like even
-while Anki isn't connected. Fields and card templates are listed beside it,
-the ones an update would add outlined.
+while Anki isn't connected; its card tabs are the note type's templates,
+named in the card language. The Anki name and deck sit labelled at the top.
+Fields fold away below the sample ("Fields (15)"), opening by themselves
+when an update would add one, outlined.
 
 Card theme, built 2026-11-13: the first entry of the list ("Card theme",
 with the palettes in use), at `/notetypes/theme`. Two rows of the four
@@ -299,8 +301,14 @@ restyles every ankinote note type Anki already has, CSS only: it never
 creates a type or adds fields or card templates. If Anki can't be reached
 the theme is still saved, the page says so, and each type shows "Updates
 the styling" until it's updated. "Use the app's palette" sets both rows to
-the app's current palette. On wide screens the choices sit left of the
-preview; below 1000px the preview follows them.
+the app's current palette. One column down the pane, as wide as Settings'
+sections (760px), like every other detail page: the tiles (four to a row
+from 560px, so on a laptop the card a pick changes is in view below them),
+then the preview, its controls one row ("Preview", sample type, Light /
+Dark; the palette in each is the tile marked above), then Apply in a bar
+stuck to the pane's foot, like Settings' save bar. The preview frame stays
+from pick to pick: CSS and MathJax reach it by message, so a palette or a
+STEM card shows at once after the first.
 
 ## First-run wizard
 

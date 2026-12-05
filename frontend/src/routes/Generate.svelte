@@ -1518,26 +1518,11 @@
   }
 
   .segments {
-    display: inline-flex;
     justify-self: start;
-    gap: 4px;
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--outer);
   }
 
   .segments button {
-    min-height: 36px;
     padding: 0 14px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-  }
-
-  .segments button.on {
-    background: var(--sel);
   }
 
   @media (prefers-reduced-motion: reduce) {

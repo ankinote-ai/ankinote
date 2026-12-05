@@ -1,16 +1,17 @@
 // Runs inside the card preview's sandboxed iframe (inlined with the page's
-// CSP nonce; see CardPreview.svelte). The parent sends the card HTML by
-// message, so editing a field updates the card in place instead of
-// reloading the frame. Reports the frame's height, plays Anki replay
-// buttons, and, when the page asks for MathJax, typesets the card the way
-// Anki does (\( \) and \[ \]) and reports the formulas that didn't parse.
-// It makes no requests of its own (see frameAssets.ts): MathJax is inlined by
-// the page right after this script, and sound is played by the page.
+// CSP nonce; see CardPreview.svelte). The frame is built once: the parent
+// sends each card's HTML and CSS by message, so editing a field, picking a
+// palette or showing another note updates it in place. Reports the frame's
+// height, plays Anki replay buttons, and typesets cards that ask for it the
+// way Anki does (\( \) and \[ \]), reporting the formulas that didn't parse.
+// It makes no requests of its own (see frameAssets.ts): the parent sends
+// MathJax's text the first time a card needs it, and plays the sounds.
 (() => {
   const root = document.documentElement;
   const doc = root.dataset.doc;
-  const mathjax = root.dataset.mathjax;
+  const nonce = document.currentScript?.nonce ?? "";
   const qa = document.getElementById("qa");
+  const cardCss = document.getElementById("card-css");
   const post = (data) => parent.postMessage({ ...data, doc }, "*");
 
   new ResizeObserver(() =>
@@ -46,72 +47,97 @@
     return found;
   }
 
+  /** Settles once MathJax has started, or failed to. */
+  let resolveMath;
+  const mathReady = new Promise((resolve) => (resolveMath = resolve));
+  let mathLoaded = false;
+  /** Each card shown; a typeset queued for an earlier one is dropped. */
+  let shownCount = 0;
+
   function show(content) {
+    const mine = ++shownCount;
+    if (cardCss.textContent !== content.css) cardCss.textContent = content.css;
     document.body.className = content.cls;
     qa.innerHTML = content.html;
-    const mj = window.MathJax;
-    if (!mj || typeof mj.typesetPromise !== "function") return;
+    if (!content.math) {
+      qa.style.visibility = "";
+      return;
+    }
+    // Until MathJax first starts, the formulas would show as their source.
+    if (!mathLoaded) qa.style.visibility = "hidden";
     // MathJax typesets one call at a time.
     typesetting = typesetting
+      .then(() => mathReady)
       .then(() => {
+        const mj = window.MathJax;
+        if (mine !== shownCount || typeof mj?.typesetPromise !== "function") return;
         errors = [];
         mj.typesetClear();
-        return mj.typesetPromise([qa]);
+        return mj.typesetPromise([qa]).then(
+          () => post({ math: [...errors, ...unclosed()] }),
+          (error) => post({ math: [{ tex: "", message: String(error?.message ?? error) }] }),
+        );
       })
-      .then(
-        () => post({ math: [...errors, ...unclosed()] }),
-        (error) => post({ math: [{ tex: "", message: String(error?.message ?? error) }] }),
-      );
+      .finally(() => {
+        if (mine === shownCount) qa.style.visibility = "";
+      });
+  }
+
+  function loadMathJax(text) {
+    if (mathLoaded) return;
+    mathLoaded = true;
+    configureMathJax();
+    const script = document.createElement("script");
+    script.nonce = nonce;
+    script.textContent = text;
+    document.head.append(script);
+    // Loaded, MathJax replaces the config with itself and calls pageReady;
+    // if it didn't run, the cards still show, formulas as their source.
+    if (!window.MathJax?.version) resolveMath();
   }
 
   addEventListener("message", (event) => {
     if (event.source !== parent) return;
+    if (typeof event.data?.ankinoteMathJax === "string") loadMathJax(event.data.ankinoteMathJax);
     const content = event.data?.ankinotePreview;
     if (content) show(content);
   });
 
-  const ready = () => post({ ready: true });
-  if (!mathjax) {
-    ready();
-    return;
+  function configureMathJax() {
+    // The sandbox has no storage; MathJax's menu settings look for some.
+    try {
+      void window.localStorage;
+    } catch {
+      const none = { getItem: () => null, setItem() {}, removeItem() {} };
+      Object.defineProperty(window, "localStorage", { value: none });
+    }
+
+    window.MathJax = {
+      tex: {
+        // The full build turns these on: they show a broken formula as its
+        // source, or an unknown command in red, and never report either.
+        packages: { "[-]": ["noerrors", "noundefined"] },
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]],
+        processEscapes: false,
+        processEnvironments: false,
+        processRefs: false,
+        formatError(jax, error) {
+          errors.push({ tex: jax.latex ?? "", message: error.message });
+          return jax.formatError(error);
+        },
+      },
+      svg: { fontCache: "local" },
+      options: { enableMenu: false },
+      startup: {
+        typeset: false,
+        pageReady: () => {
+          resolveMath();
+          return Promise.resolve();
+        },
+      },
+    };
   }
 
-  // The sandbox has no storage; MathJax's menu settings look for some.
-  try {
-    void window.localStorage;
-  } catch {
-    const none = { getItem: () => null, setItem() {}, removeItem() {} };
-    Object.defineProperty(window, "localStorage", { value: none });
-  }
-
-  window.MathJax = {
-    tex: {
-      // The full build turns these on: they show a broken formula as its
-      // source, or an unknown command in red, and never report either.
-      packages: { "[-]": ["noerrors", "noundefined"] },
-      inlineMath: [["\\(", "\\)"]],
-      displayMath: [["\\[", "\\]"]],
-      processEscapes: false,
-      processEnvironments: false,
-      processRefs: false,
-      formatError(jax, error) {
-        errors.push({ tex: jax.latex ?? "", message: error.message });
-        return jax.formatError(error);
-      },
-    },
-    svg: { fontCache: "local" },
-    options: { enableMenu: false },
-    startup: {
-      typeset: false,
-      pageReady: () => {
-        ready();
-        return Promise.resolve();
-      },
-    },
-  };
-  // The inlined MathJax runs after this script; if it didn't (or can't), the
-  // card still shows, formulas as their source.
-  addEventListener("load", () => {
-    if (typeof window.MathJax?.typesetPromise !== "function") ready();
-  });
+  post({ ready: true });
 })();
