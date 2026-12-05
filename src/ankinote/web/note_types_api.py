@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
+from ankinote.card_labels import card_language
 from ankinote.card_theme import CardTheme, current_theme
 from ankinote.collections.stem.models import CardType
 from ankinote.note_types import NoteTypeSpec, build_specs
@@ -16,8 +17,9 @@ from ankinote.web.cards_api import Kind, card_css, sample_note
 
 router = APIRouter(prefix="/api/note-types")
 
-# Built once per note type: they only change with a new release.
-_samples: dict[str, dict] = {}
+# Built once per note type and card language (template names and labels
+# follow the native language); the content only changes with a new release.
+_samples: dict[tuple[str, str], dict] = {}
 
 
 _LANGUAGE_KINDS: dict[str, Kind] = {
@@ -79,12 +81,13 @@ async def sample(key: str, light: str | None = None, dark: str | None = None) ->
     ``light`` and ``dark`` preview a card theme other than the saved one.
     """
     kind, card_type = _kind(_spec(key))
-    if key not in _samples:
+    cached = (key, card_language().value)
+    if cached not in _samples:
         source, answer = _sample_answer(kind, card_type)
-        _samples[key] = await sample_note(kind, source, answer, card_type)
+        _samples[cached] = await sample_note(kind, source, answer, card_type)
     saved = current_theme()
     try:
         theme = CardTheme(light or saved.light, dark or saved.dark)
     except ValueError as exc:
         raise HTTPException(422, detail={"code": "unknown_palette"}) from exc
-    return {**_samples[key], "css": card_css(kind, theme)}
+    return {**_samples[cached], "css": card_css(kind, theme)}

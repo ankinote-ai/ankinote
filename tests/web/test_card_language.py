@@ -87,3 +87,15 @@ async def test_status_shows_renames_until_the_type_is_updated(
     after = await _snapshot()
     assert after["names"] == ["Erkennen", "Abrufen", "Schreibweise"]
     assert after["cards"] == 3
+
+
+async def test_note_type_sample_follows_a_new_native_language(
+    api: httpx.AsyncClient,
+) -> None:
+    async def names() -> list[str]:
+        sample = (await api.get("/api/note-types/word/sample")).json()
+        return [card["name"] for card in sample["cards"]]
+
+    assert await names() == ["辨识", "回想", "拼写"]  # settings default: Chinese
+    set_native_language("English")
+    assert await names() == ["Recognition", "Recall", "Spelling"]
