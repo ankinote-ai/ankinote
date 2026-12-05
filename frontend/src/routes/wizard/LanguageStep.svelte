@@ -28,7 +28,6 @@
 
   const options = $derived(setup.options);
   const picked = $derived(options?.targets.find((o) => o.id === setup.target));
-  const beta = $derived(picked?.beta ?? false);
   /** A text model that makes this target's cards worse: name the better one, quietly. */
   const betterModel = $derived(options ? picked?.better_text_models[options.text_model] : undefined);
   const sample = $derived(setup.ready ? SAMPLE_WORD[setup.target!] : undefined);
@@ -63,7 +62,8 @@
   }
 </script>
 
-<p class="intro">{t(settings ? "languages.introSettings" : "languages.intro")}</p>
+<!-- Only when changing them: in the wizard no cards exist yet. -->
+{#if settings}<p class="intro">{t("languages.introSettings")}</p>{/if}
 {#if setup.retired && setup.saved}
   <p class="note retired" role="status">
     {t("languages.retired", {
@@ -81,7 +81,6 @@
       <div class="pickers">
         <fieldset>
           <legend>{t("languages.native")}</legend>
-          <p class="note">{t("languages.nativeNote")}</p>
           <div class="grid">
             {#each options.natives as id (id)}
               <label class="opt">
@@ -102,7 +101,6 @@
         {#if setup.native !== null}
           <fieldset>
             <legend>{t("languages.target")}</legend>
-            <p class="note">{t("languages.targetNote")}</p>
             <div class="grid">
               {#each setup.targets as option (option.id)}
                 {@const inItself = isMonolingual(setup.native, option.id, setup.monolingualTargets)}
@@ -122,8 +120,6 @@
             </div>
             {#if setup.monolingual}
               <p class="note beta-note">{t("languages.monolingualNote", { lang: t(`lang.${setup.target}` as MessageKey) })}</p>
-            {:else if beta}
-              <p class="note beta-note">{t("languages.betaNote", { lang: ENDONYM[setup.target!] ?? "" })}</p>
             {/if}
             {#if betterModel}
               <p class="note beta-note">
@@ -176,7 +172,6 @@
 
 <style>
   .intro {
-    max-width: 62ch;
     margin: 0 0 20px;
   }
 

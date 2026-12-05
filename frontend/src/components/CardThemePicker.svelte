@@ -159,7 +159,6 @@
   }
 
   .intro {
-    max-width: 62ch;
     margin: 0;
   }
 

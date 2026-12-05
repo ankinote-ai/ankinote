@@ -103,7 +103,6 @@
   });
 </script>
 
-<p class="intro">{t("model.intro")}</p>
 
 {#if setup.loadError}
   <p class="error" role="alert">{t("model.err.load")}</p>
@@ -299,11 +298,6 @@
 {/if}
 
 <style>
-  .intro {
-    max-width: 62ch;
-    margin: 0 0 20px;
-  }
-
   .label {
     font-size: 13px;
     font-weight: 400;

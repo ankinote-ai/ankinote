@@ -83,35 +83,38 @@
     {:else}
       <AnkiBadge />
     {/if}
-    <!-- Three of the palette's own colours say it's a colour scheme before the name does. -->
-    <button class="chip palette" onclick={() => theme.cyclePalette()} title={t("bar.palette", { name: paletteName })}>
-      <span class="dots" aria-hidden="true">
-        {#each ["accent", "accent2", "ok"] as role (role)}<span style="background: var(--{role})"></span>{/each}
-      </span>
-      {paletteName}
-    </button>
-    <!-- Light or dark as the usual sun / moon / half-moon, the name in its tooltip. -->
-    <button
-      class="chip mode"
-      title={modeTitle}
-      aria-label={modeTitle}
-      onclick={() => (theme.mode = modes[(modes.indexOf(theme.mode) + 1) % modes.length]!)}
-    >
-      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
-        {#if theme.mode === "light"}
-          <circle cx="8" cy="8" r="3" fill="currentColor" />
-          <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-            <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
-          </g>
-        {:else if theme.mode === "dark"}
-          <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5Z" fill="currentColor" />
-        {:else}
-          <circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" />
-          <path d="M8 2.25a5.75 5.75 0 0 1 0 11.5Z" fill="currentColor" />
-        {/if}
-      </svg>
-    </button>
-    <LanguageMenu />
+    <!-- The switches wrap as one, never one by one. -->
+    <span class="switches">
+      <!-- Three of the palette's own colours say it's a colour scheme before the name does. -->
+      <button class="chip palette" onclick={() => theme.cyclePalette()} title={t("bar.palette", { name: paletteName })}>
+        <span class="dots" aria-hidden="true">
+          {#each ["accent", "accent2", "ok"] as role (role)}<span style="background: var(--{role})"></span>{/each}
+        </span>
+        {paletteName}
+      </button>
+      <!-- Light or dark as the usual sun / moon / half-moon, the name in its tooltip. -->
+      <button
+        class="chip mode"
+        title={modeTitle}
+        aria-label={modeTitle}
+        onclick={() => (theme.mode = modes[(modes.indexOf(theme.mode) + 1) % modes.length]!)}
+      >
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+          {#if theme.mode === "light"}
+            <circle cx="8" cy="8" r="3" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
+            </g>
+          {:else if theme.mode === "dark"}
+            <path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5Z" fill="currentColor" />
+          {:else}
+            <circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M8 2.25a5.75 5.75 0 0 1 0 11.5Z" fill="currentColor" />
+          {/if}
+        </svg>
+      </button>
+      <LanguageMenu />
+    </span>
   </div>
 </header>
 
@@ -176,6 +179,12 @@
     gap: 6px 12px;
     margin-left: auto;
     min-width: 0;
+  }
+
+  .switches {
+    display: flex;
+    align-items: center;
+    gap: inherit;
   }
 
   .status {
@@ -254,17 +263,16 @@
       display: none;
     }
 
+    /* The Anki line shrinks to an icon (AnkiBadge), so it shares a row with the switches. */
     .right {
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 6px;
     }
 
-    /* The server alert or the Anki line takes a line of its own, the switches stay together below it. */
-    .status,
-    .right > :global(.anki) {
+    /* The server alert takes a line of its own, the switches stay together below it. */
+    .status {
       flex-basis: 100%;
-      justify-content: flex-end;
       text-align: right;
     }
   }

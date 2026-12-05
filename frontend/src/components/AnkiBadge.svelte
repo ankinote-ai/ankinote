@@ -23,6 +23,14 @@
     const when = ago(badge.since, now, i18n.locale);
     return when ? t("bar.anki.synced", { when }) : t("bar.anki.justNow");
   });
+  /** The narrow bar's icon: where cards go (AnkiWeb's cloud, or Anki Desktop) and how that stands. */
+  const icon = $derived.by(() => {
+    if (!badge) return null;
+    const place = badge.key.startsWith("bar.anki.desktop") ? "desktop" : "cloud";
+    if (badge.tone !== "quiet") return { place, mark: "alert" };
+    if (badge.key === "bar.anki.syncing") return { place, mark: "busy" };
+    return { place, mark: badge.key === "bar.anki.synced" ? "done" : "none" };
+  });
   const title = $derived(
     status?.backend === "collection" && status.account
       ? t("bar.anki.account", { account: status.account })
@@ -58,10 +66,42 @@
 <svelte:window onfocus={check} />
 <svelte:document onvisibilitychange={() => !document.hidden && check()} />
 
-{#if badge}
-  <a class="anki {badge.tone}" href="/settings/anki" onclick={link} {title} role={badge.tone === "quiet" ? undefined : "status"}>
-    {#if badge.tone !== "quiet"}<span aria-hidden="true">●</span>{/if}
-    {text}
+{#if badge && icon}
+  <a
+    class="anki {badge.tone}"
+    href="/settings/anki"
+    onclick={link}
+    title={`${text}\n${title}`}
+    aria-label={text}
+    role={badge.tone === "quiet" ? undefined : "status"}
+  >
+    <span class="line">
+      {#if badge.tone !== "quiet"}<span aria-hidden="true">●</span>{/if}
+      {text}
+    </span>
+    <!-- On a narrower bar the line is this icon; the text stays in the tooltip and on Settings → Anki. -->
+    <svg class="icon" viewBox="0 0 24 20" width="24" height="20" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        {#if icon.place === "cloud"}
+          <path d="M6.5 16.5h11a4 4 0 0 0 .6-7.95 6 6 0 0 0-11.5 1.1A3.45 3.45 0 0 0 6.5 16.5Z" />
+        {:else}
+          <rect x="3" y="3" width="18" height="12" rx="2" />
+          <path d="M9 18.5h6" />
+        {/if}
+        {#if icon.mark === "done"}
+          <path d="M9.25 11.5l2 2 3.75-4" />
+        {:else if icon.mark === "alert"}
+          <path d="M12 7.5v3.5" />
+        {/if}
+      </g>
+      {#if icon.mark === "alert"}
+        <circle cx="12" cy="13.6" r="1" fill="currentColor" />
+      {:else if icon.mark === "busy"}
+        {#each [8.5, 12, 15.5] as cx, i (cx)}
+          <circle class="dot" style="animation-delay: {i * 0.2}s" {cx} cy="12" r="1.1" fill="currentColor" />
+        {/each}
+      {/if}
+    </svg>
   </a>
 {/if}
 
@@ -88,5 +128,47 @@
 
   .err {
     color: var(--err);
+  }
+
+  .line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon {
+    display: none;
+  }
+
+  /* With the brand name (TopBar): below it the line no longer fits beside the switches (iPad mini upright, 744px). */
+  @container app (max-width: 1000px) {
+    .line {
+      display: none;
+    }
+
+    .icon {
+      display: block;
+    }
+
+    .anki {
+      justify-content: center;
+      min-width: 36px;
+    }
+  }
+
+  .dot {
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
   }
 </style>

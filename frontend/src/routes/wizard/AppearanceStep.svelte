@@ -41,13 +41,11 @@
   }
 </script>
 
-<p class="intro">{t("appearance.intro")}</p>
-
 <fieldset>
-  <legend>{t("appearance.palette")}</legend>
+  <!-- Named for screen readers only: the pane title already says it. -->
+  <legend class="unseen">{t("appearance.palette")}</legend>
   <div class="grid">
     {#each palettes as p (p.id)}
-      {@const values = theme.dark ? p.dark : p.light}
       <label class="opt">
         <input
           type="radio"
@@ -56,18 +54,24 @@
           checked={theme.palette === p.id}
           onchange={() => (theme.palette = p.id)}
         />
-        <span class="swatch" style={swatchStyle(values)} aria-hidden="true">
-          <span class="mini">
-            <span class="mini-title">{p.name.toLowerCase()}</span>
-            <span class="mini-word">moon <span class="mini-sound">/muːn/</span></span>
-            <span class="mini-line">the <b>moon</b> rose</span>
-            <span class="mini-foot">
-              <span class="mini-button"></span>
-              <span class="dot ok"></span><span class="dot warn"></span><span class="dot err"></span>
+        <!-- The same tiny pane twice, light under dark, the dark one cut to the right half:
+             a palette is a pair, and "follow the system" shows either. -->
+        <span class="preview" aria-hidden="true">
+          {#each [p.light, p.dark] as values, i (i)}
+            <span class="swatch" class:dark-half={i === 1} style={swatchStyle(values)}>
+              <span class="mini">
+                <span class="mini-title">{p.name.toLowerCase()}</span>
+                <span class="mini-word">moon <span class="mini-sound">/muːn/</span></span>
+                <span class="mini-line">the <b>moon</b> rose</span>
+                <span class="mini-foot">
+                  <span class="mini-button"></span>
+                  <span class="dot ok"></span><span class="dot warn"></span><span class="dot err"></span>
+                </span>
+              </span>
             </span>
-          </span>
+          {/each}
         </span>
-        <span class="name">{p.name}</span>
+        <span class="name"><span class="radio" aria-hidden="true"></span>{p.name}</span>
         <span class="sub">{t(`appearance.why.${p.id}` as MessageKey)}</span>
       </label>
     {/each}
@@ -98,16 +102,9 @@
       </label>
     {/each}
   </div>
-  {#if theme.mode === "system"}
-    <p class="note">
-      {t("appearance.system", { mode: t(theme.dark ? "appearance.system.dark" : "appearance.system.light") })}
-    </p>
-  {/if}
 </fieldset>
 
-{#if settings}
-  <p class="note browser">{t("appearance.browserNote")}</p>
-{:else}
+{#if !settings}
   {#if saveError}
     <p class="error" role="alert">{t("appearance.cardsError")}</p>
   {/if}
@@ -115,18 +112,9 @@
 {/if}
 
 <style>
-  .browser {
-    margin-top: 20px;
-  }
-
   .error {
     margin: 0 0 12px;
     color: var(--err);
-  }
-
-  .intro {
-    max-width: 62ch;
-    margin: 0 0 20px;
   }
 
   fieldset {
@@ -140,6 +128,15 @@
     padding: 0;
     margin-bottom: 10px;
     font-weight: 600;
+  }
+
+  legend.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .grid {
@@ -176,9 +173,25 @@
     border-color: var(--muted);
   }
 
+  /* Chosen: a filled radio and a 2px frame. A tinted background alone was
+     close to invisible where --sel nearly matches --outer (Rosé Pine light). */
   .opt:has(input:checked) {
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
     background: var(--sel);
+  }
+
+  .radio {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+  }
+
+  .opt:has(input:checked) .radio {
+    border-color: var(--accent);
+    background: radial-gradient(var(--accent) 0 3px, transparent 3.5px);
   }
 
   .opt:has(input:focus-visible),
@@ -188,6 +201,9 @@
   }
 
   .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 6px;
     padding: 0 4px;
     font-weight: 600;
@@ -199,6 +215,11 @@
     color: var(--muted);
   }
 
+  .preview {
+    position: relative;
+    display: block;
+  }
+
   /* A tiny tiled pane drawn in the palette's own colours. */
   .swatch {
     display: block;
@@ -207,26 +228,33 @@
     background: var(--s-outer);
   }
 
+  .swatch.dark-half {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 50%);
+  }
+
   .mini {
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 12px 10px 8px;
+    padding: 6px 10px 8px;
     border: 2px solid var(--s-accent);
     border-radius: 7px;
     background: var(--s-tile);
     color: var(--s-fg);
     font-size: 13px;
     line-height: 1.35;
+    /* Centred, so the light/dark cut runs through the words at any tile width. */
+    align-items: center;
+    text-align: center;
   }
 
+  /* Inside the tile, top left, as the app's own pane titles are (Pane). */
   .mini-title {
-    position: absolute;
-    top: -9px;
-    left: 8px;
-    padding: 0 4px;
-    background: var(--s-tile);
+    align-self: flex-start;
+    margin-bottom: 2px;
     color: var(--s-muted);
     font-family: var(--mono);
     font-size: 11px;
@@ -251,6 +279,7 @@
   }
 
   .mini-foot {
+    align-self: stretch;
     display: flex;
     align-items: center;
     gap: 5px;
@@ -303,11 +332,15 @@
   }
 
   .seg:hover {
-    background: var(--tile);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
 
+  /* Raised onto the tile with an accent edge: --sel alone sat on --outer unseen. */
   .seg:has(input:checked) {
-    background: var(--sel);
+    background: var(--tile);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+    font-weight: 600;
   }
 
   fieldset > .note {

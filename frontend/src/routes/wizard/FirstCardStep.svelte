@@ -145,7 +145,6 @@
 
 <style>
   .intro {
-    max-width: 62ch;
     margin: 0 0 20px;
   }
 

@@ -33,7 +33,8 @@
     </p>
   </Pane>
 
-  <Pane title={t(`settings.section.${section}`)} area="body" fill>
+  <!-- The menu names the section; the pane says what's in it. -->
+  <Pane title={t(`settings.title.${section}`)} area="body" fill>
     <div class="body">
       <!-- Keyed so leaving a section drops its unsaved edits. -->
       {#key section}

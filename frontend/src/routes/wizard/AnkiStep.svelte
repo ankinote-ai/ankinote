@@ -2,7 +2,7 @@
   import { onDestroy } from "svelte";
   import DeckRootField from "../../components/DeckRootField.svelte";
   import StepNav from "../../components/StepNav.svelte";
-  import type { AnkiBackend, Direction } from "../../lib/api";
+  import type { AnkiBackend, Direction, NoteTypeItem } from "../../lib/api";
   import { AnkiSetup, type Failure } from "../../lib/ankiSetup.svelte";
   import { t, tCode, type MessageKey } from "../../lib/i18n.svelte";
 
@@ -103,13 +103,21 @@
     return t(setup.loggedIn || managed ? "anki.hint.sync" : "anki.hint.builtin");
   });
 
-  /** Several STEM note types share one deck; show the deck once. */
-  const rows = $derived(
-    (setup.noteTypes ?? []).map((n, i, all) => ({ ...n, sameDeck: i > 0 && all[i - 1]!.deck === n.deck })),
+  /** Note types by deck: the four STEM types share one, shown once across their rows. */
+  const groups = $derived.by(() => {
+    const out: { deck: string; types: NoteTypeItem[] }[] = [];
+    for (const n of setup.noteTypes ?? []) {
+      const last = out.at(-1);
+      if (last?.deck === n.deck) last.types.push(n);
+      else out.push({ deck: n.deck, types: [n] });
+    }
+    return out;
+  });
+  /** Nothing to look at when every type is in place and none was just changed: the list stays folded. */
+  const typesSettled = $derived(
+    !!setup.noteTypes?.every((n) => n.state === "synced" && (!n.result || n.result === "unchanged")),
   );
 </script>
-
-<p class="intro">{t("anki.intro")}</p>
 
 {#if setup.loadError}
   <p class="error" role="alert">{t("anki.err.load")}</p>
@@ -204,6 +212,8 @@
             </div>
           </div>
           <p class="note">{t("anki.passwordNote")}</p>
+          <!-- Said where it happens: logging in starts that first sync. -->
+          {#if !setup.live}<p class="note">{t("anki.builtin.first")}</p>{/if}
           <p class="note">
             {t("anki.noAccount")}
             <a href="https://ankiweb.net/account/signup" target="_blank" rel="noreferrer">
@@ -337,26 +347,47 @@
     </section>
   {/if}
 
+  <!-- Once Anki takes writes, which is when the note types are listed. The
+       setting comes before the status list below it. -->
+  {#if settings && setup.live && setup.noteTypes}
+    <DeckRootField {status} {builtin} onsaved={(root) => setup.deckRootSaved(root)} />
+  {/if}
+
   {#if setup.live && (setup.noteTypes || setup.action === "types" || setup.failure?.scope === "types")}
     <section class="types" aria-labelledby="types-title" aria-busy={setup.action === "types"}>
       <h2 id="types-title" class="label">{t("anki.types.title")}</h2>
       {#if setup.noteTypes}
+        {#if typesSettled}
+          <details class="types-list">
+            <summary>
+              <span class="glyph" aria-hidden="true">✓</span>
+              {t("anki.types.allSynced", { count: setup.noteTypes.length })}
+            </summary>
+            {@render typeList()}
+          </details>
+        {:else}
+          {@render typeList()}
+        {/if}
+      {:else if setup.action === "types"}
+        <p class="note">{t("anki.types.working")}</p>
+      {/if}
+      {#snippet typeList()}
         <ul>
-          {#each rows as n (n.key)}
-            <li>
-              <span class="mono name">{n.name}</span>
-              <span class="mono deck">{n.sameDeck ? "" : n.deck}</span>
-              <span class={`mono state ${n.state}`}>
-                {n.state === "synced" ? "✓" : "!"}
-                {t(`anki.types.${n.result ?? n.state}` as MessageKey)}
-              </span>
+          {#each groups as g (g.deck)}
+            <li style:--rows={g.types.length}>
+              <span class="mono deck">{g.deck}</span>
+              {#each g.types as n (n.key)}
+                <span class="mono name">{n.name}</span>
+                <span class={`mono state ${n.state}`}>
+                  {n.state === "synced" ? "✓" : "!"}
+                  {t(`anki.types.${n.result ?? n.state}` as MessageKey)}
+                </span>
+              {/each}
             </li>
           {/each}
         </ul>
         <p class="note">{t("anki.types.safe")}</p>
-      {:else if setup.action === "types"}
-        <p class="note">{t("anki.types.working")}</p>
-      {/if}
+      {/snippet}
       {#if setup.failure?.scope === "types"}
         <p class="error" role="alert">{failureText(setup.failure)}</p>
         <div class="actions">
@@ -367,11 +398,6 @@
       {/if}
     </section>
   {/if}
-
-  <!-- Once Anki takes writes, which is when the note types are listed. -->
-  {#if settings && setup.live && setup.noteTypes}
-    <DeckRootField {status} {builtin} onsaved={(root) => setup.deckRootSaved(root)} />
-  {/if}
 {/if}
 
 {#if !settings}
@@ -379,11 +405,6 @@
 {/if}
 
 <style>
-  .intro {
-    max-width: 62ch;
-    margin: 0 0 20px;
-  }
-
   .label {
     margin: 0 0 6px;
     font-size: 13px;
@@ -523,10 +544,6 @@
     font-family: var(--mono);
   }
 
-  .account .link {
-    margin-left: auto;
-  }
-
   .sync {
     display: flex;
     gap: 8px;
@@ -537,7 +554,8 @@
     min-width: 1em;
   }
 
-  .sync.ok .glyph {
+  .sync.ok .glyph,
+  .types-list summary .glyph {
     color: var(--ok);
   }
 
@@ -664,15 +682,43 @@
     background: var(--outer);
   }
 
+  /* One row per deck: its note types stack in the first column, the deck spans them. */
   .types li {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 9em;
+    grid-auto-flow: dense;
     column-gap: 12px;
+    row-gap: 4px;
     padding: 8px 12px;
   }
 
   .types li + li {
     border-top: 1px solid var(--border);
+  }
+
+  .types .deck {
+    grid-column: 2;
+    grid-row: 1 / span var(--rows);
+    align-self: center;
+  }
+
+  .types .name {
+    grid-column: 1;
+  }
+
+  .types .state {
+    grid-column: 3;
+  }
+
+  .types-list summary {
+    width: fit-content;
+    margin: 0 0 8px;
+    cursor: pointer;
+  }
+
+  .types-list summary .glyph {
+    display: inline-block;
+    margin: 0 4px;
   }
 
   .name,
@@ -703,21 +749,17 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* The deck heads its note types. */
     .types li {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .deck {
-      grid-column: 1;
-      grid-row: 2;
+    .types .deck {
+      grid-column: 1 / -1;
+      grid-row: auto;
     }
 
-    .deck:empty {
-      display: none;
-    }
-
-    .state {
-      grid-row: 1;
+    .types .state {
       grid-column: 2;
     }
   }

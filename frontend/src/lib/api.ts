@@ -372,8 +372,9 @@ export const api = {
   ankiSync: () => request<AnkiStatus>("POST", "/api/anki/sync"),
   ankiFullSync: (direction: Direction) =>
     request<AnkiStatus>("POST", "/api/anki/full-sync", { direction }),
-  setDeckRoot: (name: string) =>
-    request<DeckRootSaved>("PUT", "/api/anki/deck-root", { name }),
+  /** `merge`: Built-in Anki merges into a deck that already has the name (else 409 `taken`, detail its card count). */
+  setDeckRoot: (name: string, merge = false) =>
+    request<DeckRootSaved>("PUT", "/api/anki/deck-root", { name, merge }),
   noteTypes: () => request<NoteTypeItem[]>("GET", "/api/anki/note-types"),
   prepareNoteTypes: () => request<NoteTypeItem[]>("POST", "/api/anki/note-types"),
   prepareNoteType: (key: string) => request<NoteTypeItem>("POST", `/api/anki/note-types/${key}`),

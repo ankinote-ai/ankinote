@@ -63,6 +63,14 @@ body {
   height: 100%;
 }
 
+/* A page's opening line (each step, the card theme picker): as wide as the
+   choices under it, so a Chinese sentence isn't cut at 62ch (about 34
+   characters) one character short; no lone word on the last line. */
+.intro {
+  max-width: 760px;
+  text-wrap: pretty;
+}
+
 button,
 input,
 select,
