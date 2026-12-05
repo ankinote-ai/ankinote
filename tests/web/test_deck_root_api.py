@@ -76,9 +76,34 @@ async def test_a_name_another_deck_has_is_refused(
     response = await api.put("/api/anki/deck-root", json={"name": "Mine"})
 
     assert response.status_code == 409
-    assert response.json()["detail"]["code"] == "taken"
+    # The detail is how many cards that deck holds, for the merge question.
+    assert response.json()["detail"] == {"code": "taken", "detail": "0"}
     assert load_settings().deck_root == "AINote"
     assert "AINote::Words" in await _decks()
+
+
+async def test_a_name_another_deck_has_can_be_merged_into(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any]
+) -> None:
+    await _builtin_with_ainote_decks(api)
+    await _add_note("AINote::Words", "AINote Word V2")
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    await runtime.submit_write(lambda col: col.decks.id("Mine::Words"))
+
+    response = await api.put(
+        "/api/anki/deck-root", json={"name": "Mine", "merge": True}
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "deck_root": "Mine",
+        "moved": True,
+        "rename_in_anki": None,
+    }
+    assert load_settings().deck_root == "Mine"
+    assert set((await _deck_of_each_note()).values()) == {"Mine::Words"}
+    assert not any(d.startswith("AINote") for d in await _decks())
 
 
 @pytest.mark.parametrize(

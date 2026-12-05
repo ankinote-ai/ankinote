@@ -176,12 +176,56 @@ async def test_renaming_onto_another_deck_is_refused(
     await client.decks.create("AINote::Words")
     await client.decks.create("Taken")
 
-    with pytest.raises(DeckNameTaken):
+    with pytest.raises(DeckNameTaken) as refused:
         await client.rename_deck("AINote", "taken")
 
     names = await _deck_names(runtime)
     assert "AINote::Words" in names
     assert not any("+" in n for n in names)
+    assert refused.value.cards == 0
+
+
+async def test_a_refusal_says_how_many_cards_the_other_deck_holds(
+    runtime: CollectionRuntime,
+) -> None:
+    client = DirectCollectionClient(runtime)
+    await client.models.create("T", ["Front", "Back"], _CARD)
+    await client.decks.create("AINote::Words")
+    await client.notes.add("AnkiNote", "T", {"Front": "a"})
+    await client.notes.add("AnkiNote::Words", "T", {"Front": "b"})
+
+    with pytest.raises(DeckNameTaken) as refused:
+        await client.rename_deck("AINote", "AnkiNote")
+
+    assert refused.value.cards == 2
+
+
+async def _deck_of(runtime: CollectionRuntime, note_id: int) -> str:
+    return await runtime.submit(
+        lambda col: col.decks.name(col.get_note(note_id).cards()[0].did)
+    )
+
+
+async def test_merging_moves_everything_into_the_other_deck(
+    runtime: CollectionRuntime,
+) -> None:
+    client = DirectCollectionClient(runtime)
+    await client.models.create("T", ["Front", "Back"], _CARD)
+    words = await client.notes.add("AINote::Words", "T", {"Front": "a"})
+    mine = await client.notes.add("AINote::Mine::Deep", "T", {"Front": "b"})
+    top = await client.notes.add("AINote", "T", {"Front": "c"})
+    there = await client.notes.add("AnkiNote::Words", "T", {"Front": "d"})
+    await client.decks.create("AnkiNote::Other")
+
+    assert await client.rename_deck("AINote", "ankinote", merge=True) is True
+
+    assert await _deck_of(runtime, words) == "AnkiNote::Words"
+    assert await _deck_of(runtime, mine) == "AnkiNote::Mine::Deep"
+    assert await _deck_of(runtime, top) == "AnkiNote"
+    assert await _deck_of(runtime, there) == "AnkiNote::Words"
+    names = await _deck_names(runtime)
+    assert "AnkiNote::Other" in names
+    assert not any(n.casefold().startswith("ainote") for n in names)
 
 
 async def test_a_deck_can_change_only_its_case(runtime: CollectionRuntime) -> None:

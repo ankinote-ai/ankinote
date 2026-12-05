@@ -28,7 +28,15 @@ from ankinote.services.collection_runtime import CollectionRuntime
 
 
 class DeckNameTaken(Exception):
-    """Another deck already has the name a deck was to be renamed to."""
+    """Another deck already has the name a deck was to be renamed to.
+
+    ``cards`` is how many cards it holds, its subdecks included, so the
+    learner can tell whether merging into it is what they want.
+    """
+
+    def __init__(self, name: str, cards: int) -> None:
+        super().__init__(name)
+        self.cards = cards
 
 
 def _escape_search(value: str) -> str:
@@ -81,6 +89,35 @@ def _gather_strays(col: Any, deck_name: str) -> int:
             break
         col.decks.remove([did])
     return len(card_ids)
+
+
+def _merge_deck(col: Any, deck: dict[str, Any], into: str) -> None:
+    """Move ``deck``, its cards and every deck under it, into deck ``into``.
+
+    A subdeck ``into`` already has (``Words``) takes the cards in, which then
+    follow that deck's options; any other subdeck is renamed under ``into``,
+    keeping its own. Cards keep their ids and reviews. ``deck`` is removed
+    once nothing is left in it.
+    """
+    name = _escape_search(deck["name"])
+    card_ids = col.find_cards(f'deck:"{name}" -deck:"{name}::*"')
+    if card_ids:
+        col.set_deck(card_ids, col.decks.id_for_name(into))
+    # ``children`` lists every deck under it; its subdecks move with each one.
+    depth = deck["name"].count("::") + 1
+    direct = [c for c in col.decks.children(deck["id"]) if c[0].count("::") == depth]
+    for child_name, child_id in direct:
+        target = f"{into}::{child_name.rpartition('::')[2]}"
+        child = col.decks.get(child_id)
+        existing = col.decks.by_name(target)
+        if existing is None:
+            col.decks.rename(child, target)
+        else:
+            _merge_deck(col, child, existing["name"])
+    if not col.decks.children(deck["id"]) and not col.decks.card_count(
+        deck["id"], include_subdecks=True
+    ):
+        col.decks.remove([deck["id"]])
 
 
 def _model_to_notemodel(model: dict[str, Any]) -> NoteModel:
@@ -406,7 +443,7 @@ class DirectCollectionClient:
     def media(self) -> AnkiMediaService:
         return self._media
 
-    async def rename_deck(self, old: str, new: str) -> bool:
+    async def rename_deck(self, old: str, new: str, *, merge: bool = False) -> bool:
         """Rename deck ``old`` and, with it, every deck under it.
 
         Deck ids stay, so cards, scheduling and deck options do too, and
@@ -414,8 +451,11 @@ class DirectCollectionClient:
         no ``old`` deck. A case-only change is allowed. Cards an older CLI
         added into ``AINote::…`` move under ``new`` too (:func:`_gather_strays`).
 
-        :raises DeckNameTaken: another deck is called ``new`` (Anki would
-            otherwise quietly rename to ``new+``).
+        With ``merge``, a deck already called ``new`` takes ``old`` in
+        (:func:`_merge_deck`) instead of refusing.
+
+        :raises DeckNameTaken: another deck is called ``new`` and ``merge`` is
+            off (Anki would otherwise quietly rename to ``new+``).
         """
 
         def _rename(col: Any) -> bool:
@@ -424,9 +464,13 @@ class DirectCollectionClient:
                 renamed = False
             else:
                 taken = col.decks.by_name(new)
-                if taken is not None and taken["id"] != deck["id"]:
-                    raise DeckNameTaken(new)
-                col.decks.rename(deck, new)
+                if taken is None or taken["id"] == deck["id"]:
+                    col.decks.rename(deck, new)
+                elif merge:
+                    _merge_deck(col, deck, taken["name"])
+                else:
+                    cards = col.decks.card_count(taken["id"], include_subdecks=True)
+                    raise DeckNameTaken(new, cards)
                 renamed = True
             # What an older CLI added into ``AINote::…`` goes along too.
             for deck_name in subdecks(new):

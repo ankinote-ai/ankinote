@@ -80,6 +80,8 @@ class LoginIn(BaseModel):
 
 class DeckRootIn(BaseModel):
     name: str
+    # Built-in Anki: merge into a deck that already has the name.
+    merge: bool = False
 
 
 class FullSyncIn(BaseModel):
@@ -311,8 +313,11 @@ async def put_deck_root(body: DeckRootIn) -> dict:
     names the old deck the learner should rename in Anki (also when Anki
     doesn't answer, as it may still be there).
 
+    With ``merge``, a deck that already has the name takes the old one in.
+
     :raises HTTPException: 422 ``empty`` / ``nested`` for an unusable name;
-        409 ``taken`` when another deck has the name.
+        409 ``taken`` when another deck has the name and ``merge`` is off,
+        its detail how many cards that deck holds.
     """
     try:
         new = clean_root(body.name)
@@ -327,11 +332,11 @@ async def put_deck_root(body: DeckRootIn) -> dict:
         try:
             client = create_anki_client()
             if isinstance(client, DirectCollectionClient):
-                moved = await client.rename_deck(old, new)
+                moved = await client.rename_deck(old, new, merge=body.merge)
             elif await _old_deck_may_exist(client, old):
                 rename_in_anki = old
         except DeckNameTaken as exc:
-            raise _fail(409, "taken", new) from exc
+            raise _fail(409, "taken", str(exc.cards)) from exc
         except Exception as exc:
             raise note_type_error(exc) from exc
         settings.deck_root = new
