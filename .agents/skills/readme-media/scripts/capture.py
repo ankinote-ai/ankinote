@@ -4,9 +4,9 @@ Run against an isolated server (see ../SKILL.md):
 
     uv run --with playwright --with pillow python capture.py --base http://127.0.0.1:8931 --out OUT [--reader zh] [targets...]
 
-Targets (default: all, in this order): wizard anki themes word stem reading phone gif follow-up.
+Targets (default: all, in this order): wizard anki themes word stem reading phone device gif follow-up.
 `wizard` saves and tests the Gemini key from GEMINI_KEY_FILE, which the
-other targets need; `word`, `stem` and `gif` each spend one real generation,
+other targets need; `word`, `stem`, `device` and `gif` each spend one real generation,
 `reading` and `phone` one Sort call each, `follow-up` a generation and a
 rewrite. The card targets first set the scratch config to the reader's
 languages and interface: by default an English speaker learning Spanish (every
@@ -332,6 +332,34 @@ async def phone(browser, base, out):
     await pg.close()
 
 
+async def device(browser, base, out):
+    # The word card's back in night mode, alone at a phone's width, framed as
+    # the AnkiMobile shots are (780 px wide, no app chrome): the card frame is
+    # lifted over the page. Spends one generation.
+    # Generated at desktop width (a phone's word input is one line, not the
+    # textarea), then narrowed.
+    await set_languages(browser, base)
+    pg = await page(browser, base, "/", scheme="dark")
+    await discard_sessions(pg)
+    await pg.get_by_role("radio", name=R.labels["word"], exact=True).first.click()
+    await pg.locator("textarea:visible").first.fill(R.word)
+    await pg.locator("button.primary[type=submit]:visible").first.click()
+    await pg.wait_for_function(done_js(), timeout=GEN_TIMEOUT)
+    await pg.wait_for_timeout(3000)
+    await pg.get_by_role("radio", name=R.labels["back"], exact=True).click()
+    await pg.wait_for_timeout(2000)
+    await pg.set_viewport_size({"width": 390, "height": 655})
+    await pg.wait_for_timeout(1000)
+    await pg.locator(".preview iframe").first.evaluate(
+        "el => { el.style.position = 'fixed'; el.style.inset = '0 auto auto 0';"
+        " el.style.width = '390px'; el.style.minHeight = '655px'; el.style.border = '0';"
+        " el.style.zIndex = '2147483647'; }"
+    )
+    await pg.wait_for_timeout(1500)
+    await pg.screenshot(path=str(out / f"device-word-night{R.suffix}.png"))
+    await pg.close()
+
+
 async def set_languages(browser, base):
     # The reader's interface and card languages; card labels follow the
     # native language, not the interface's.
@@ -563,6 +591,7 @@ TARGETS = {
     "stem": lambda b, base, out: showcase(b, base, out, "stem"),
     "reading": reading,
     "phone": phone,
+    "device": device,
     "gif": gif,
     "follow-up": follow_up,
 }

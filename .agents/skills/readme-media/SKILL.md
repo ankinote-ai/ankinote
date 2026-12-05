@@ -13,8 +13,8 @@ Card images come in two sets, by reader. Every README but one shows the
 plain names (an English speaker learning Spanish, English interface);
 `README.zh-CN.md` shows `*-zh` files (a Chinese speaker learning English,
 Chinese interface), captured with `--reader zh` (`word stem reading phone
-gif`; the AnkiMobile shots, `stem-diagrams-zh` and `stem-follow-up-zh`
-aren't captured). Each reader's STEM problem is in their own language, so
+gif`; the `device-*-zh` AnkiMobile shots, `stem-diagrams-zh` and
+`stem-follow-up-zh` aren't captured). Each reader's STEM problem is in their own language, so
 the card answers in it. The card targets set the reader's languages and
 interface first. Themes and wizard are shared.
 
@@ -26,10 +26,11 @@ checks and copies the images, cleans up, and reports which files changed.
 | File | What it shows |
 | --- | --- |
 | `demo-hero.gif` | Generate: type a word, Ctrl+Enter, card front, Back, scroll, Front (960×600) |
-| `showcase-word.png`, `showcase-stem.png` | The `.preview` block on the Back side, whole card |
+| `showcase-word.png`, `showcase-stem.png` | The `.preview` block on the Back side, whole card. Out of the READMEs since 2026-12-05, kept for older releases' PyPI pages (README.md loads images from `main`) |
 | `from-text.png` | Generate → From text: marked words and the sorted list beside them (1440×860) |
-| `phone-text.png` | Generate on a phone (390×844 @3×): From text with its list, one screen from the top of the preview |
-| `device-word-night.png`, `device-stem.png` | Not captured: the user's AnkiMobile screenshots (status bar and answer buttons cropped, 780 px wide; full colour for the word card's picture, 256 colours for STEM) |
+| `phone-text.png` | Generate on a phone (390×844 @3×): From text with its list, one screen from the top of the preview. Out of the READMEs, kept like `showcase-*` |
+| `device-word-night.png` | `device`: the word card's back in night mode, alone at 390 px wide @2× (780×1310; `device-stem.png` is cropped to the same height), framed like the AnkiMobile shots |
+| `device-stem.png`, `device-*-zh.png` | Not captured: the user's AnkiMobile screenshots (status bar and answer buttons cropped, 780 px wide; full colour for the word card's picture, 256 colours for STEM). The What You Get row pairs a word card with a STEM card at the same width, so keep them about as tall |
 | `stem-diagrams.png` | Not captured: six diagrams from a card-text-check diagram run (`render_diagrams.py`, the default `gemini-3.1-flash-lite-image`), one subject each, laid out 3×2 on white (1600×606). Redraw only after a diagram prompt change, and keep the model named in the six captions current |
 | `stem-follow-up.png` | Generate on a phone (390×844 @3×), card back, below the app bar: the solution card, the rewrite input + type + button boxed in Rosé Pine Dawn love `#b4637a`, the rewritten card; three 520 px panels, 256 colours |
 | `stem-follow-up-zh.png` | Not captured: the user's phone screenshots of the same rewrite in the Chinese UI, laid out like `stem-follow-up.png` (`compose_panels` in the script) |
