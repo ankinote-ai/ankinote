@@ -51,4 +51,14 @@
   main {
     min-height: 0;
   }
+
+  /* Phone: Settings reads top to bottom, so the document scrolls, top bar
+     included (Settings.svelte); the other pages keep their panes in view. */
+  @media (max-width: 600px) {
+    .app:has(:global(.settings)) {
+      height: auto;
+      min-height: 100%;
+      grid-template-rows: auto auto;
+    }
+  }
 </style>

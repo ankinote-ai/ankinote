@@ -115,10 +115,11 @@
     }
   }
 
-  /* Phone: the sections become a scrolling strip above the section. */
-  @container app (max-width: 600px) {
+  /* Upright tablets and phones: the sections become a strip above the
+     section, which gets the whole width (a side list left iPad mini's two
+     Anki choices four lines each). */
+  @container app (max-width: 820px) {
     .settings {
-      padding: 0 8px 8px;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
       grid-template-areas:
@@ -143,6 +144,26 @@
 
     .sections a.on {
       border-color: var(--accent);
+    }
+
+    .again {
+      margin: 10px 0 0;
+      padding: 0 2px;
+      border-top: none;
+    }
+  }
+
+  /* Phone: the page scrolls as a whole (App), so the bar and strip move out
+     of the way instead of leaving the section half the screen. */
+  @container app (max-width: 600px) {
+    .settings {
+      height: auto;
+      padding: 0 8px 8px;
+      grid-template-rows: auto auto;
+    }
+
+    .body {
+      overflow-y: visible;
     }
 
     .again {
