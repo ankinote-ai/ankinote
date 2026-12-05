@@ -79,6 +79,17 @@ def test_public_files_at_the_root_are_served(
     assert response.headers["content-type"].startswith(content_type)
 
 
+def test_the_manifest_is_fetched_with_the_login_cookie() -> None:
+    # Browsers fetch a manifest without cookies unless told otherwise, so
+    # behind a reverse proxy that asks for a login (README) it got a 401.
+    index = (Path(__file__).parents[2] / "frontend" / "index.html").read_text()
+
+    assert (
+        '<link rel="manifest" href="/manifest.webmanifest" '
+        'crossorigin="use-credentials" />'
+    ) in index
+
+
 @pytest.mark.parametrize("path", ["/index.html/", "/assets", "/../pyproject.toml"])
 def test_only_plain_files_at_the_root_are_public(dist: Path, path: str) -> None:
     client = TestClient(create_app(dist), base_url="http://localhost")
