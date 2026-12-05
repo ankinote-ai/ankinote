@@ -69,42 +69,12 @@ don't define or extend card types (confirmed 2026-12-01).
 
 ## Next
 
-### 1. README screenshots: two sets by reader (2026-12-04)
-
-Card labels follow the native language in settings, not the interface
-language, so every README shows Chinese labels on the word and phrase cards
-(`showcase-word`, `device-word-night`, the glosses in `phone-text` and
-`from-text`), the English one next to an English interface. STEM is
-inconsistent: `showcase-stem` is English, `device-stem` has Chinese labels,
-and the last diagram in `stem-diagrams` has Chinese text.
-
-Decided (user, 2026-12-04), replacing "leave the cards in Chinese":
-
-- `README.zh-CN.md`: Chinese speakers learning English, the current images
-  renamed `*-zh.png` (as `stem-follow-up-zh.png` already is).
-- Every other README (English, Traditional Chinese, Japanese, Spanish,
-  French): English speakers learning Spanish, recaptured under the current
-  names, so those READMEs keep their links. Traditional Chinese doesn't
-  borrow the Simplified screenshots (it would read as disrespectful); a
-  Traditional set of its own only if asked for.
-- STEM in that set with English as the native language: recapture
-  `device-stem`, swap the Chinese diagram in `stem-diagrams`.
-
-Done 2026-12-04: the `*-zh` set is in `README.zh-CN.md`; `demo-hero.gif`,
-`showcase-word` (*colibrí*), `phone-text`, `from-text` and `stem-diagrams`
-are recaptured, and the From text bullet in the other READMEs quotes the
-Spanish example (*noción* → *perder la noción del tiempo*). The AnkiMobile
-shots followed after 1.4.4: `device-stem` and `device-word-night`
-(*colibrí*) for an English speaker learning Spanish, `*-zh` (*firefly*)
-for Chinese speakers. Accepted (user): the *colibrí* card's labels are
-Chinese, since the phone's note types were set up for a Chinese speaker.
-
-### 2. Target languages back, one at a time
+### 1. Target languages back, one at a time
 
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
 Korean came next after all (user, 2026-12-04, offered); French followed
-(2026-12-04, offered); German next. Each new
+(2026-12-04, offered); German is next but not urgent (user, 2026-12-05). Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
