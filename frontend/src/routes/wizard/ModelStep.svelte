@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ROUTES } from "../../lib/api";
   import ConnectionResults from "../../components/ConnectionResults.svelte";
+  import ModelCombo from "../../components/ModelCombo.svelte";
   import RouteEditor from "../../components/RouteEditor.svelte";
   import SaveBar from "../../components/SaveBar.svelte";
   import StepNav from "../../components/StepNav.svelte";
@@ -82,6 +83,19 @@
   function toggleEdit(route: Route) {
     editing = editing === route ? null : route;
     if (editing) void setup.loadOptions(editing);
+  }
+
+  /** Refresh on your own endpoint's model: it needs the address first. */
+  let askedAddress = $state(false);
+
+  async function fetchMainModels(): Promise<boolean> {
+    if (!text.baseUrl.trim()) {
+      askedAddress = true;
+      document.getElementById("base-url")?.focus();
+      return false;
+    }
+    await setup.loadOptions("text");
+    return text.options.length > 0;
   }
 
   /** A new main key can list more models for the open part. */
@@ -198,12 +212,19 @@
         {isCustom ? t("model.keyOptional") : t("model.routeKey", { name: setup.label(main.id) })}
       </label>
       <div class="key-row">
+        <!-- Masked like a password, but not a login: password managers
+             (1Password, LastPass, Bitwarden, Dashlane) are told to leave it,
+             or Test and Save offer to save it as one. -->
         <input
           id="api-key"
           class="input mono"
           type={showKey ? "text" : "password"}
           bind:value={setup.apiKey}
           autocomplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          data-bwignore
+          data-form-type="other"
           spellcheck="false"
           autocapitalize="off"
           placeholder={savedHint ? t("model.keySaved", { hint: savedHint }) : ""}
@@ -218,19 +239,16 @@
     {#if isCustom}
       <div class="field key">
         <label class="label" for="main-model">{t("model.model")}</label>
-        <input
+        <ModelCombo
           id="main-model"
-          class="input mono"
-          list="main-models"
           bind:value={text.model}
-          autocomplete="off"
-          spellcheck="false"
-          autocapitalize="off"
+          options={text.options}
+          loading={text.optionsLoading}
+          onfetch={fetchMainModels}
         />
-        <datalist id="main-models">
-          {#each text.options as option (option)}<option value={option}></option>{/each}
-        </datalist>
-        {#if text.optionsLoading}
+        {#if askedAddress && !text.baseUrl.trim()}
+          <p class="note">{t("model.addressFirst")}</p>
+        {:else if text.optionsLoading}
           <p class="note">{t("model.loadingModels")}</p>
         {:else if text.optionsFailed}
           <p class="note">{t("model.fetchFailed")}</p>

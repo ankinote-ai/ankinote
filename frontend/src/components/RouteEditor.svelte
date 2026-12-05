@@ -3,6 +3,7 @@
   import { t, type MessageKey } from "../lib/i18n.svelte";
   import { displayModel } from "../lib/modelName";
   import { CUSTOM, OFF, type ModelSetup } from "../lib/modelSetup.svelte";
+  import ModelCombo from "./ModelCombo.svelte";
   import Switch from "./Switch.svelte";
 
   let {
@@ -48,27 +49,32 @@
     { text: "model.gtts.key", link: "model.gtts.keyLink", url: "" },
   ] as const;
 
-  // The datalist only suggests ids matching what's typed, so a filled-in model
-  // hides the rest; this menu lists them all.
-  let menuOpen = $state(false);
-  let combo = $state<HTMLElement>();
+  let keyInput = $state<HTMLInputElement>();
+  let urlInput = $state<HTMLInputElement>();
 
-  async function fetchModels() {
+  /** Refresh was pressed with nothing to list models with: say what's missing until it's there. */
+  let asked = $state<"" | "key" | "address">("");
+  const missing = $derived(asked && !setup.canListOptions(route) ? asked : "");
+
+  /**
+   * List the provider's models; true when there's a list to show. Without a
+   * key (or, for your own endpoint, an address) refresh still answers: it says
+   * what to fill in and goes there; the main key and address may be the
+   * fields above the plan.
+   */
+  async function fetchModels(): Promise<boolean> {
+    if (!setup.canListOptions(route)) {
+      const address = r.provider === CUSTOM && !r.baseUrl.trim();
+      asked = address ? "address" : "key";
+      const field = keyHere ? (address ? urlInput : keyInput) : document.getElementById(address ? "base-url" : "api-key");
+      field?.focus();
+      return false;
+    }
+    asked = "";
     await setup.loadOptions(route);
-    menuOpen = r.options.length > 0;
-  }
-
-  function pick(option: string) {
-    r.model = option;
-    menuOpen = false;
-  }
-
-  function closeOutside(event: MouseEvent) {
-    if (menuOpen && combo && !combo.contains(event.target as Node)) menuOpen = false;
+    return r.options.length > 0;
   }
 </script>
-
-<svelte:window onclick={closeOutside} onkeydown={(e) => e.key === "Escape" && (menuOpen = false)} />
 
 <fieldset class="route" class:inline>
   <legend class:unseen={inline}>
@@ -100,54 +106,14 @@
     {#if r.provider !== OFF}
       <div class="field model">
         <label class="label" for={`${id}-model`}>{t("model.model")}</label>
-        <div class="combo" bind:this={combo}>
-          <input
-            id={`${id}-model`}
-            class="input mono"
-            list={`${id}-models`}
-            bind:value={r.model}
-            autocomplete="off"
-            spellcheck="false"
-            autocapitalize="off"
-          />
-          <button
-            type="button"
-            class="secondary fetch"
-            class:spinning={r.optionsLoading}
-            disabled={r.optionsLoading || !setup.canListOptions(route)}
-            onclick={fetchModels}
-            title={t("model.fetchModels")}
-            aria-label={t("model.fetchModels")}
-            aria-expanded={menuOpen}
-            aria-controls={`${id}-menu`}
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <path
-                d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </button>
-          {#if menuOpen}
-            <ul class="menu" id={`${id}-menu`} role="listbox" aria-label={t("model.model")}>
-              {#each r.options as option (option)}
-                <li role="option" aria-selected={option === r.model.trim()}>
-                  <button type="button" class="mono" onclick={() => pick(option)}>
-                    {option}
-                    {#if option === recommended}<span class="tag">{t("model.recommendedTag")}</span>{/if}
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </div>
-        <datalist id={`${id}-models`}>
-          {#each r.options as option (option)}<option value={option}></option>{/each}
-        </datalist>
+        <ModelCombo
+          id={`${id}-model`}
+          bind:value={r.model}
+          options={r.options}
+          {recommended}
+          loading={r.optionsLoading}
+          onfetch={fetchModels}
+        />
       </div>
     {/if}
   </div>
@@ -156,7 +122,9 @@
     <p class="note">{t(`model.off.${route}` as MessageKey)}</p>
   {:else}
     <p class="note" aria-live="polite">
-      {#if r.optionsLoading}
+      {#if missing}
+        {t(missing === "address" ? "model.addressFirst" : "model.keyFirst")}
+      {:else if r.optionsLoading}
         {t("model.loadingModels")}
       {:else if r.optionsFailed}
         {t("model.fetchFailed")}
@@ -177,6 +145,7 @@
           <label class="field">
             <span class="label">{t("model.baseUrl")}</span>
             <input
+              bind:this={urlInput}
               class="input mono"
               type="url"
               bind:value={r.baseUrl}
@@ -189,12 +158,18 @@
           <span class="label">
             {r.provider === CUSTOM ? t("model.keyOptional") : t("model.routeKey", { name: setup.label(r.provider) })}
           </span>
+          <!-- Not a login: password managers are told to leave it (see ModelStep's key). -->
           <input
+            bind:this={keyInput}
             class="input mono"
             type="password"
             value={keyValue}
             oninput={(e) => setKey(e.currentTarget.value)}
             autocomplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
             placeholder={savedHint ? t("model.keySaved", { hint: savedHint }) : ""}
             onchange={() => setup.loadOptions(route)}
           />
@@ -264,83 +239,6 @@
 
   .row:has(.provider) {
     grid-template-columns: 200px minmax(0, 1fr);
-  }
-
-  .combo {
-    position: relative;
-    display: flex;
-    gap: 6px;
-  }
-
-  .fetch {
-    flex: none;
-    width: 44px;
-    padding: 0;
-  }
-
-  .fetch:disabled {
-    cursor: default;
-    opacity: 0.5;
-  }
-
-  .fetch.spinning svg {
-    animation: spin 0.9s linear infinite;
-  }
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    right: 0;
-    z-index: 10;
-    max-height: 280px;
-    overflow-y: auto;
-    margin: 0;
-    padding: 4px;
-    list-style: none;
-    background: var(--tile);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-  }
-
-  .menu button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    min-height: 40px;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    font-family: var(--mono);
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .menu button:hover,
-  .menu button:focus-visible {
-    background: var(--sel);
-    outline-offset: -2px;
-  }
-
-  .menu [aria-selected="true"] button {
-    color: var(--accent);
-  }
-
-  .tag {
-    flex: none;
-    font-family: var(--sans);
-    font-size: 12px;
-    color: var(--muted);
   }
 
   .key-link,
