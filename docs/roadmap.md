@@ -103,8 +103,8 @@ Chinese, since the phone's note types were set up for a Chinese speaker.
 
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
-Korean came next after all (user, 2026-12-04, offered); German and French
-next. Each new
+Korean came next after all (user, 2026-12-04, offered); French followed
+(2026-12-04, offered); German next. Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -339,6 +339,72 @@ notes and grammar slips in `usage_pattern` (DeepSeek); romanized input
 reported `wrong_language` instead of `corrected` for Chinese speakers (the
 card is right either way).
 
+**French (France)**, started 2026-12-04 (user: English and Chinese
+speakers only, Simplified checked; Japanese, Korean and Spanish speakers
+wait for demand; no monolingual cards), on Spanish's structure, one card
+kind at a time, 30 items per kind and native
+(`french-{english,chinese}-native*.json`):
+
+- Word cards: `word/prompts/french.md` on `english.md`'s structure, with
+  Spanish's decisions (every verb form and participle keeps its own card;
+  plurals and feminines go to the dictionary form; gender in `morphology`,
+  plus h aspiré, the verb group and "auxiliaire être"; /ʁ/, no stress
+  mark; a Quebec, Belgian, Swiss or African word typed keeps its card,
+  France's word in `confusions`; 1990 spellings are valid). Main provider
+  done (2026-12-04, 30 × 3 for each native, no errors): every lemma right,
+  every false friend found (actuellement, librairie, attendre,
+  éventuellement) and never the translation. Fixed: a form of two verbs
+  (suis) made two verb records, suivre first, and a `several` input
+  problem: now être's sense first (4/4), and code keeps one record per
+  lemma and part of speech, since media names derive from those two (the
+  second's audio replaced the first's); an adjective whose meaning changes
+  with its place (propre, cher) gets a `confusions` item saying how (0/4
+  → 6/6); a vulgar sense is marked "(vulgaire)" and the polite one of
+  baiser uses set phrases (baiser la main) instead of "il baise sa femme
+  sur la joue"; English speakers' confusions in French (DeepSeek 5 of 90,
+  OpenAI 9 of 30 → 1 of 60, 4 of 30) with a line in their note. Accepted:
+  invented false friends on English speakers' cards (fait/feat,
+  plage/plague, cher/cheer), as for Spanish; "baiser son fils sur le
+  front" (literary, not vulgar). Other providers (all items once): Gemini
+  and Haiku write syllable dots in the IPA and each once put eventually in
+  éventuellement's translation; Gemini once sent `[]` before its answer
+  (JSON error); Haiku keeps some plurals (heureuses, journaux, jeux) as
+  the lemma, as for Spanish, and split suis into suivre and être cards.
+- Phrase cards: `phrase/prompts/french.md` on Spanish's (quelqu'un,
+  quelque chose, + infinitif; definitions start with an infinitive); the
+  English speakers' field-language line from the word cards carried over
+  into `PHRASE_NOTES` up front. Main provider done after one round
+  (2026-12-04, 30 × 2 for each native, no errors, nothing to fix): every
+  phrase right (tout a fait reported `corrected`; faire du pouce kept,
+  France's faire du stop in `confusions`, no input problem), the Chinese
+  speakers' traps named (manger un médicament, demander une question,
+  être froid, donner une main) and the English calques (faire une
+  décision, prendre un examen). Accepted: some filler confusions (donner
+  un coup de pied) and small wrong facts in usage notes. Other providers
+  (all items once): Haiku clean; OpenAI writes 2–3 of 30 cards'
+  confusions in French; Gemini one JSON slip in 60 cards.
+- Sentence cards: `sentence/prompts/french.md` on Spanish's
+  (`native_sentence` keeps the passé composé or imparfait and tu or vous;
+  notes cover agreement, articles, être or avoir, mood, pronoun placement;
+  a Quebec, Belgian, Swiss or African word stays, France's in a note), and
+  `SENTENCE_NOTES` for both natives (the English one keeps notes in
+  English, as on word cards). Main provider done (2026-12-04, 30 × 2, one
+  fix round, then 30 × 3 for each native: no errors, every input problem
+  right, Quebec words never reported). Fixed a little: Japanese's
+  "a word order this sentence makes hard" wording (word-order notes 0.70
+  → 0.61 per Chinese speaker's card) and no time, frequency or place
+  phrases (0.20 → 0.14 and 0.28 → 0.22 per card). Accepted, as for
+  Spanish: 2.5–2.8 notes per card, some filler and a few wrong (a past
+  participle "agreeing" with a following object); Quebec words still in
+  `phrases` on about 1 in 15 Chinese speakers' cards. Other providers (all
+  items once): no field-language slips; OpenAI and Gemini write few notes
+  (0.3–1.3); "Merci pour ton aide. À quelle heure ouvre le musée ?" kept
+  as one sentence on 5 of 6 cards; Haiku once reports the Quebec sentence
+  as `wrong_language`.
+- **Offered since 2026-12-04**: French for English and Chinese speakers
+  (`LANGUAGE_PAIRS`). From text stays off until a French sort prompt is
+  checked (`READING_TARGETS`).
+
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,
 Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
@@ -419,8 +485,8 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   gloss 144/144), Gemini 143, OpenAI 144, Haiku 144 items but 5 empty
   glosses (llamar put in volver a hacer algo, then freed); accepted. The
   English set gives the same items under the old and new `settle`.
-- The steps are written down for the next Latin-script target (German,
-  French) in the `add-target-language` skill.
+- The steps are written down for the next Latin-script target (German)
+  in the `add-target-language` skill.
 
 ## Small follow-ups
 

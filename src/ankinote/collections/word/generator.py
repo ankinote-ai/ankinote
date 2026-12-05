@@ -50,7 +50,7 @@ class WordMediaFiles:
 # cards; French and German share a generic one until they are checked.
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
-    Language.FRENCH: "latin_alphabet.md",
+    Language.FRENCH: "french.md",
     Language.SPANISH: "spanish.md",
     Language.GERMAN: "latin_alphabet.md",
     Language.JAPANESE: "japanese.md",
@@ -151,16 +151,25 @@ def _validated_records(
 
     Claude Haiku now and then follows a good record with a nearly empty one
     (Spanish "dejar": a verb, then a noun with no examples); that shouldn't
-    lose the card. A broken first record still fails it.
+    lose the card. A broken first record still fails it. So is a record
+    repeating an earlier one's lemma and part of speech (DeepSeek, French
+    "suis": être, then suivre, both verbs): media names derive from those two,
+    so its audio would replace the earlier card's.
     """
     models: list[AnyWordModel] = []
     for index, item in enumerate(data):
         try:
-            models.append(model_type.model_validate(_fit_lists(model_type, item)))
+            model = model_type.model_validate(_fit_lists(model_type, item))
         except ValidationError as exc:
             if index == 0:
                 raise
             logger.warning(f"Dropped word record {index + 1}: {exc}")
+            continue
+        key = (model.lemma, model.part_of_speech)
+        if any((m.lemma, m.part_of_speech) == key for m in models):
+            logger.warning(f"Dropped word record {index + 1}: repeats {key}")
+            continue
+        models.append(model)
     return models
 
 

@@ -399,6 +399,18 @@ async def test_word_generator_drops_a_broken_record_after_a_good_one():
 
 
 @pytest.mark.asyncio
+async def test_word_generator_keeps_one_record_per_lemma_and_part_of_speech():
+    """DeepSeek, French "suis": a verb record for être, then another verb
+    record for suivre. Both cards would share media names (lemma and part of
+    speech), so the second one's audio would replace the first's."""
+    second = _DEJAR.replace("poner algo en un lugar", "permitir")
+    models = await _word_models(f"[{_DEJAR}, {second}]")
+
+    assert len(models) == 1
+    assert models[0].core_meaning.target_text == "poner algo en un lugar"
+
+
+@pytest.mark.asyncio
 async def test_word_generator_still_fails_on_a_broken_first_record():
     with pytest.raises(ValidationError):
         await _word_models(f"[{_EMPTY_SECOND}, {_DEJAR}]")

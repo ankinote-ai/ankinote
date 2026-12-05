@@ -12,7 +12,9 @@ numbers. Japanese (2026-12-03, commits 06543fc, 8d3def5, 5da6df7) is the
 example for a target written with reading annotations
 (`RUBY_ANNOTATION_LANGUAGES`); see Readings below. Korean (2026-12-04) is
 Japanese's structure without readings: plain Hangul, hanja only in the
-memory hook, explained in the native language.
+memory hook, explained in the native language. French (France,
+2026-12-04) is the latest Latin-script one: English and Chinese speakers
+only, `docs/roadmap.md` → French has its numbers.
 
 ## Agree with the user first
 
@@ -43,9 +45,9 @@ For each kind:
    every native, each native's traps, holdouts, 5 sentinels. No prompt
    example may be an item.
 4. Before the first round, give `compare_prompts.py` the language's
-   screens where Spanish has its own (`target is Language.SPANISH`:
-   stopwords for field language, IPA, gender, regional and other-variety
-   words).
+   screens where Spanish and French have their own (`target is
+   Language.SPANISH`/`FRENCH`: stopwords and accents for field language,
+   IPA, gender, regional and other-variety words).
 5. Check it with the card-text-check skill: rounds on the main provider,
    then once on the other three.
 
@@ -55,7 +57,11 @@ Decide these up front from Spanish rather than rediscovering them:
   form; plurals and feminines go to the dictionary form); noun gender in
   `morphology`; the definition style of the language's own dictionaries;
   highlights exactly as written in the sentence; a spelling that is also
-  an everyday verb form gets the verb record first.
+  an everyday verb form gets the verb record first. A form of two verbs
+  (French suis) is one record, the more common verb first; DeepSeek still
+  split it, so code keeps one record per lemma and part of speech. A word
+  whose polite sense now sounds vulgar (French baiser) marks the vulgar
+  sense and keeps the polite one's examples to set phrases.
 - Phrase: the dictionary form with the language's own placeholders
   (alguien, algo, + infinitivo); `usage_pattern` says what follows the
   phrase. Asking it to note a grammar label (pronominal verbs) made it
@@ -63,6 +69,10 @@ Decide these up front from Spanish rather than rediscovering them:
 - Sentence: `native_sentence` keeps what decides the target sentence
   (aspect, formal or informal "you"); an object pronoun in the sentence
   is no part of a phrase's verb.
+- English speakers: their word notes needed "confusions and
+  etymology_or_memory are English sentences, also when they compare two
+  <target> words" (French: OpenAI 9 of 30 cards in French without it);
+  put that line in their word, phrase and sentence notes from the start.
 - Variety: another variety's word typed stays as typed, with this
   variety's word in a note, and is never an input issue. A region is
   named only for a rude word or another variety's word; allowing

@@ -277,7 +277,18 @@ STOPWORDS = {
         "el", "la", "los", "las", "un", "una", "de", "que", "y", "algo",
         "alguien", "en", "con", "para", "por", "del", "al", "se", "es", "lo",
     },
+    Language.FRENCH: {
+        "le", "la", "les", "un", "une", "des", "de", "du", "que", "qui", "et",
+        "quelque", "chose", "quelqu'un", "avec", "pour", "par", "est", "au",
+        "aux", "dans", "ne", "pas", "ce", "il", "elle",
+    },
 }  # fmt: skip
+
+# Letters only one language of a pair writes ("é" is both Spanish and French).
+ACCENTS = {
+    Language.SPANISH: r"[áéíóúñ¿¡]",
+    Language.FRENCH: r"[àâçéèêëîïôûùœ]",
+}
 
 
 # Vosotros forms and a few words said mostly in Spain (Latin America:
@@ -294,13 +305,21 @@ REGIONS = (
 )
 
 
-def written_in(text: str) -> Language | None:
-    """English or Spanish, whichever has more of its own small words; else None."""
+FRENCH_REGIONS = (
+    r"\b(France|Quebec|Québec|Canad|Belgi|Switzerland|Suisse|Swiss|Afric|"
+    r"Afrique)|法国|法國|魁北克|加拿大|比利时|比利時|瑞士|非洲"
+)
+
+
+def written_in(text: str, pair: set[Language]) -> Language | None:
+    """The language of ``pair`` (two in `STOPWORDS`) with more of its own small
+    words and letters; else None."""
     counts = Counter()
     for w in words(text):
-        for language, stop in STOPWORDS.items():
-            counts[language] += w in stop
-    counts[Language.SPANISH] += len(re.findall(r"[áéíóúñ¿¡]", text.lower()))
+        for language in pair:
+            counts[language] += w in STOPWORDS[language]
+    for language in pair & set(ACCENTS):
+        counts[language] += len(re.findall(ACCENTS[language], text.lower()))
     (top, n), *rest = counts.most_common() or [(None, 0)]
     return top if n and (not rest or n > rest[0][1]) else None
 
@@ -653,7 +672,10 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
             for k, v in fields.items()
             if v
             and (
-                (written_in(v) is target and not native_words & set(words(v)))
+                (
+                    written_in(v, {native, target}) is target
+                    and not native_words & set(words(v))
+                )
                 or CJK.search(v)
             )
         ]
@@ -662,7 +684,7 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
         # The target-language definition written in the native language.
         "target_native": bool(CJK.search(target_text))
         if cjk_native
-        else latin_pair and written_in(target_text) is native,
+        else latin_pair and written_in(target_text, {native, target}) is native,
         "misaligned": len(split(core.get("target_text")))
         != len(split(core.get("native_text"))),
         "not_native": not_native,
@@ -684,7 +706,8 @@ def is_native(text: str, native: Language, target: Language) -> bool:
         return bool(KANA.search(text)) or (len(text) <= 8 and bool(CJK.search(text)))
     if {native, target} <= set(STOPWORDS):
         return not CJK.search(text) and (
-            written_in(text) is not target or bool(STOPWORDS[native] & set(words(text)))
+            written_in(text, {native, target}) is not target
+            or bool(STOPWORDS[native] & set(words(text)))
         )
     return True
 
@@ -939,6 +962,23 @@ def check(
             "gender_missing": card.get("part_of_speech") == "noun"
             and not re.search(
                 r"masc|fem|\b[mf]\.|\b(el|la)\b",
+                (card.get("morphology") or "").lower(),
+            ),
+        }
+    if target is Language.FRENCH:
+        # Cards use the French of France: /ʁ/, no stress mark (French words
+        # carry none), a gender on every noun, a region only where the
+        # prompt allows one.
+        result |= {
+            "ipa_stress": "ˈ" in ipa,
+            "ipa_r": "r" in ipa,
+            "ipa_dot": "." in ipa,
+            "regional": any(
+                re.search(FRENCH_REGIONS, c) for c in card.get("confusions") or []
+            ),
+            "gender_missing": card.get("part_of_speech") == "noun"
+            and not re.search(
+                r"masc|fém|\b[mf]\.|\b(le|la|un|une)\b|阳性|阴性|陽性|陰性",
                 (card.get("morphology") or "").lower(),
             ),
         }

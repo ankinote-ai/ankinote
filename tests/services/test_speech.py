@@ -234,6 +234,7 @@ def test_google_cloud_tts_uses_the_profile_key_and_language() -> None:
     [
         (Language.ENGLISH, "en-US"),
         (Language.SPANISH, "es-US"),  # Google has no es-419 voices
+        (Language.FRENCH, "fr-FR"),
         (Language.CHINESE_S, "cmn-CN"),
         (Language.CHINESE_T, "cmn-TW"),
         (Language.KOREAN, "ko-KR"),

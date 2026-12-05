@@ -180,6 +180,16 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
             "uses it, never an English word. Most Spanish words have none."
         ),
     },
+    Language.FRENCH: {
+        Language.ENGLISH: (
+            "Its false friends are mostly look-alike words, many borrowed from "
+            "French or from Latin, whose meaning differs. confusions and "
+            "etymology_or_memory are English sentences, also when they compare "
+            "two French words; French appears only in the words they quote."
+        ),
+        Language.CHINESE_S: _CHINESE_NOTE,
+        Language.CHINESE_T: _CHINESE_NOTE,
+    },
     Language.JAPANESE: {
         Language.ENGLISH: (
             "Its false friends are katakana loanwords from English whose meaning "
@@ -230,6 +240,15 @@ _CHINESE_TO_KOREAN_PHRASE_NOTE = (
     "in the phrases they quote."
 )
 PHRASE_NOTES: dict[Language, dict[Language, str]] = {
+    # Carried over from the French word cards, where DeepSeek and OpenAI
+    # wrote English speakers' confusions in French without it.
+    Language.FRENCH: {
+        Language.ENGLISH: (
+            "confusions, production_hint and etymology_or_memory are English "
+            "sentences, also when they compare two French phrases; French "
+            "appears only in the phrases they quote."
+        ),
+    },
     # Without it DeepSeek wrote about a third of these cards' confusions in
     # Japanese; with it about half as many (docs/roadmap.md, Japanese).
     Language.JAPANESE: {
@@ -266,6 +285,16 @@ _CHINESE_TO_SPANISH_SENTENCE_NOTE = (
     "speakers' mistakes come mostly from articles, agreement, verb endings "
     "(the preterite and the imperfect), and ser and estar. A sentence may "
     "invite none of these mistakes."
+)
+
+_CHINESE_TO_FRENCH_SENTENCE_NOTE = (
+    "Chinese puts time, place and manner before the verb and every modifier, "
+    "a long one too, before its noun, where French puts most of them after; "
+    "it marks neither articles, gender, plurals, person nor tense, so its "
+    "speakers' mistakes come mostly from articles (du, de la included), "
+    "agreement, verb endings (the passé composé with être or avoir, and the "
+    "imparfait), and object pronouns before the verb. A sentence may invite "
+    "none of these mistakes."
 )
 
 # Chinese speakers read Japanese kanji words at sight, and their phrase
@@ -357,6 +386,22 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
             "these mistakes."
         ),
     },
+    Language.FRENCH: {
+        Language.ENGLISH: (
+            "French word order is close to English, apart from most adjectives "
+            "after the noun, object pronouns before the conjugated verb, and "
+            "ne … pas around it; its speakers' mistakes come mostly from "
+            "gender and number agreement (a past participle's too), articles "
+            "(du, de la where English has none), être or avoir in the passé "
+            "composé, the passé composé and the imparfait, the subjunctive, "
+            "prepositions, and look-alike words whose meaning differs. Notes "
+            "are English sentences, also when they compare two French words; "
+            "French appears only in the words they quote. A sentence may "
+            "invite none of these mistakes."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_FRENCH_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_FRENCH_SENTENCE_NOTE,
+    },
     Language.JAPANESE: {
         Language.ENGLISH: (
             "English puts the verb before its object and long modifiers after "
@@ -409,24 +454,28 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # else is refused, including a pair saved before it was taken out (German,
 # French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native
 # language offered can learn a target once that pair is checked (2026-12-03),
-# except Japanese and Korean: checked for English and Chinese speakers only.
+# except Japanese, Korean and French: checked for English and Chinese speakers
+# only.
 # A pair of a language with itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
     Language.ENGLISH: (
         Language.ENGLISH,
+        Language.FRENCH,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,
     ),
     Language.CHINESE_S: (
         Language.ENGLISH,
+        Language.FRENCH,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,
     ),
     Language.CHINESE_T: (
         Language.ENGLISH,
+        Language.FRENCH,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,

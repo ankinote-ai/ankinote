@@ -48,7 +48,8 @@ Text only: pictures, audio and Anki stay off.
    (word-family leaks, style, verb "to", sense count, mixed IPA, highlights
    missing from their sentence, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
-   regional notes, for Japanese the readings: kanji without one, readings
+   regional notes, for French /r/ for /ʁ/, stress marks, syllable dots,
+   gender and regional notes, for Japanese the readings: kanji without one, readings
    not in kana, brackets around words without a reading (the card drops
    them), and words SudachiPy reads differently, a list to read, not
    errors (run with `uv run --with sudachipy --with sudachidict_core`),

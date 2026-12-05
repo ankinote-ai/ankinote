@@ -136,8 +136,9 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
     [
         # Taken out on 2026-12-01 until their cards are checked.
         ({"target_language": "German"}, "not_target"),
-        ({"target_language": "French"}, "not_target"),
         ({"native_language": "French"}, "not_native"),
+        # French is learned by English and Chinese speakers only.
+        ({"native_language": "Spanish", "target_language": "French"}, "not_target"),
         # Japanese is learned by English and Chinese speakers only.
         ({"native_language": "Korean", "target_language": "Japanese"}, "not_target"),
     ],
@@ -200,18 +201,20 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
     ]
     assert [t["id"] for t in body["targets"]] == [
         "English",
+        "French",
         "Spanish",
         "Japanese",
         "Korean",
     ]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
-    # Picking words from a text is checked for English only.
+    # Picking words from a text is checked for English and Spanish only.
     assert [t["id"] for t in body["targets"] if t["reading"]] == ["English", "Spanish"]
     both = ["English", "Spanish"]
+    every = ["English", "French", "Spanish", "Japanese", "Korean"]
     assert body["pairs"] == {
-        "English": [*both, "Japanese", "Korean"],
-        "Chinese(Simplified)": [*both, "Japanese", "Korean"],
-        "Chinese(Traditional)": [*both, "Japanese", "Korean"],
+        "English": every,
+        "Chinese(Simplified)": every,
+        "Chinese(Traditional)": every,
         "Japanese": both,
         "Korean": both,
         "Spanish": ["English"],
@@ -262,7 +265,7 @@ def test_languages_still_show_a_saved_pair_no_longer_offered(
 
     assert (body["native"], body["target"]) == ("German", "French")
     assert "German" not in body["natives"]
-    assert "French" not in body["pairs"]["English"]
+    assert "German" not in body["pairs"]["English"]
 
 
 def test_providers_lists_presets_with_recommended_first(client: TestClient) -> None:

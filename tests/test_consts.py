@@ -24,19 +24,20 @@ EN = Language.ENGLISH
 
 
 def test_only_checked_pairs_are_offered() -> None:
-    """English, Spanish, Japanese and Korean are learned by the natives their
-    cards were checked with (2026-12-01, 2026-12-03, 2026-12-04); German and
-    French are taken out until checked."""
-    ES, JA, KO = Language.SPANISH, Language.JAPANESE, Language.KOREAN
+    """English, French, Spanish, Japanese and Korean are learned by the
+    natives their cards were checked with (2026-12-01, 2026-12-03,
+    2026-12-04); German is taken out until checked."""
+    FR, ES = Language.FRENCH, Language.SPANISH
+    JA, KO = Language.JAPANESE, Language.KOREAN
     assert LANGUAGE_PAIRS == {
-        EN: (EN, ES, JA, KO),
-        Language.CHINESE_S: (EN, ES, JA, KO),
-        Language.CHINESE_T: (EN, ES, JA, KO),
+        EN: (EN, FR, ES, JA, KO),
+        Language.CHINESE_S: (EN, FR, ES, JA, KO),
+        Language.CHINESE_T: (EN, FR, ES, JA, KO),
         JA: (EN, ES),
         KO: (EN, ES),
         ES: (EN,),
     }
-    assert offered_targets() == (EN, ES, JA, KO)
+    assert offered_targets() == (EN, FR, ES, JA, KO)
     assert native_languages() == tuple(LANGUAGE_PAIRS)
 
 
@@ -75,6 +76,7 @@ def test_languages_taken_out_are_no_native(native: Language, target: Language) -
         (Language.KOREAN, Language.JAPANESE),
         (Language.SPANISH, Language.JAPANESE),
         (Language.SPANISH, Language.FRENCH),
+        (Language.JAPANESE, Language.FRENCH),
         (Language.JAPANESE, Language.CHINESE_S),
     ],
 )
@@ -96,6 +98,7 @@ def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
     assert language_pair_error(Language.SPANISH, Language.GERMAN) == "not_target"
     assert offered_targets() == (
         EN,
+        Language.FRENCH,
         Language.SPANISH,
         Language.GERMAN,
         Language.JAPANESE,
@@ -209,6 +212,8 @@ def test_every_bilingual_pair_offered_has_a_note() -> None:
         (Language.JAPANESE, Language.SPANISH, "'、'"),
         (Language.KOREAN, Language.SPANISH, "', '"),
         (Language.KOREAN, EN, "', '"),
+        (EN, Language.FRENCH, "', '"),
+        (Language.CHINESE_S, Language.FRENCH, "'、'"),
     ],
 )
 def test_a_note_names_its_list_mark(
@@ -231,6 +236,8 @@ def test_a_note_follows_the_target_language() -> None:
     assert "never an English word" in to_spanish
     korean = native_note_line(Language.KOREAN, Language.SPANISH)
     assert korean is not None and "Hangul word" in korean
+    to_french = native_note_line(EN, Language.FRENCH)
+    assert to_french is not None and "English sentences" in to_french
 
 
 def test_a_native_language_without_a_note_gets_no_line() -> None:

@@ -40,7 +40,7 @@ class SentenceMediaFiles:
 
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
-    Language.FRENCH: "latin_alphabet.md",
+    Language.FRENCH: "french.md",
     Language.SPANISH: "spanish.md",
     Language.GERMAN: "latin_alphabet.md",
     Language.JAPANESE: "japanese.md",

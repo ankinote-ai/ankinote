@@ -66,7 +66,7 @@ def test_a_saved_pair_no_longer_offered_is_refused(capture_options, name, args):
     assert "options" not in captured
 
 
-@pytest.mark.parametrize("flag", [["--native", "German"], ["--target", "French"]])
+@pytest.mark.parametrize("flag", [["--native", "German"], ["--target", "German"]])
 def test_languages_not_offered_are_no_choice(capture_options, flag):
     from ankinote.cli import word
 
