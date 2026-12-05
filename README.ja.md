@@ -124,7 +124,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 ブラウザで **<http://127.0.0.1:8000>** を開くと、初回**セットアップウィザード**が案内します：
 
-1. **AI プロバイダー** — Gemini API キーを 1 つ貼るだけでテキスト・画像・音声をすべて設定。**詳細設定**を開けば OpenAI・Claude・DeepSeek・fal.ai なども組み合わせられます。
+1. **AI プロバイダー** — Gemini API キーを 1 つ貼るだけでテキスト・画像・音声をすべて設定。OpenAI・Claude・DeepSeek・カスタムエンドポイントも選べ、画像と音声はそれぞれの行から別の提供元（fal.ai・Google Cloud TTS など）を設定できます。
 2. **Anki 連携** — [AnkiConnect](https://ankiweb.net/shared/info/2055492159) を入れたデスクトップ版 Anki を起動しておけば自動接続し、ノートタイプも作成します。*（デスクトップ版がないサーバーでは**内蔵 Anki** を選び AnkiWeb にサインイン。）*
 3. **言語・テーマ・最初の 1 枚** — 学習言語とカラーパレットを選び、ウィザード内で最初のカードを作成・保存します。
 

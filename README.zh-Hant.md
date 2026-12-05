@@ -124,7 +124,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 在瀏覽器開啟 **<http://127.0.0.1:8000>**，首次啟動的**設定精靈**會帶你完成：
 
-1. **AI 服務** — 貼上一個 Gemini API Key 即可同時涵蓋文字、配圖與語音，或展開**進階選項**混搭 OpenAI、Claude、DeepSeek、fal.ai 等。
+1. **AI 服務** — 貼上一個 Gemini API Key 即可同時涵蓋文字、配圖與語音，也可以選 OpenAI、Claude、DeepSeek 或自訂服務，圖片和音訊在各自那一列另外設定（fal.ai、Google Cloud TTS 等）。
 2. **連接 Anki** — 開啟已安裝 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) 外掛的 Anki 桌面版，精靈會自動連線並建立模板。*（無桌面版的伺服器可選擇**內建 Anki** 並登入 AnkiWeb。）*
 3. **語言、主題與首張卡片** — 選好學習語言與配色主題，在精靈中直接生成並儲存你的第一張卡。
 

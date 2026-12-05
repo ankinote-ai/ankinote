@@ -124,7 +124,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 Abre **<http://127.0.0.1:8000>** en tu navegador. En el primer arranque, el **Asistente de configuración** te guiará paso a paso:
 
-1. **Proveedor de IA** — Pega una única clave API de Gemini (cubre texto, imágenes y voz), o abre **Avanzado** para OpenAI, Claude, DeepSeek, fal.ai o endpoints personalizados.
+1. **Proveedor de IA** — Pega una única clave API de Gemini (cubre texto, imágenes y voz), o elige OpenAI, Claude, DeepSeek o un endpoint personalizado, y configura imágenes y audio desde su propia fila (fal.ai, Google Cloud TTS…).
 2. **Conexión con Anki** — Abre Anki Desktop con el complemento [AnkiConnect](https://ankiweb.net/shared/info/2055492159); el asistente se conecta y crea los tipos de nota. *(En un servidor sin Anki Desktop, elige **Anki integrado** e inicia sesión en AnkiWeb.)*
 3. **Idiomas, tema y primera tarjeta** — Elige tus idiomas y paleta de colores, y crea tu primera tarjeta dentro del propio asistente.
 

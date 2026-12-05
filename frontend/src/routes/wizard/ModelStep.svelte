@@ -8,25 +8,29 @@
   import { t, type MessageKey } from "../../lib/i18n.svelte";
   import { displayModel } from "../../lib/modelName";
   import { CUSTOM, ModelSetup, OFF } from "../../lib/modelSetup.svelte";
-  import type { Provider } from "../../lib/api";
+  import type { Provider, Route } from "../../lib/api";
 
-  /** `settings`: Settings → Models, where the footer saves instead of moving on. */
+  /**
+   * `settings`: Settings → Models. The wizard picks one provider from tiles
+   * and asks its key; Settings shows what each part uses and changes them one
+   * by one. Either way a part changes from its row in the plan.
+   */
   let { onnext = () => {}, settings = false }: { onnext?: () => void; settings?: boolean } = $props();
 
   const setup = new ModelSetup();
   let showKey = $state(false);
-  let advanced = $state(false);
+  /** The part whose row is open for changing, one at a time. */
+  let editing = $state<Route | null>(null);
 
-  setup.load().then(() => {
-    // A saved setup that isn't the one-key default opens "Advanced" so it shows.
-    advanced = setup.customized;
-  });
+  void setup.load();
 
   const main = $derived(setup.mainProvider);
   const isCustom = $derived(setup.main === CUSTOM);
   const text = $derived(setup.routes.text);
   const savedHint = $derived(setup.savedKeyHint(setup.main, isCustom ? text.baseUrl.trim() : ""));
   const mainRoutes = $derived(ROUTES.filter((route) => setup.sameAsMain(route)));
+  /** Names make room for a switch only when some line has one. */
+  const anySwitch = $derived(ROUTES.some((route) => setup.canSwitch(route)));
   /** Pictures and audio are optional but worth having: off, the plan recommends them, once. */
   const offMedia = $derived((["image", "speech"] as const).filter((route) => setup.routes[route].provider === OFF));
   const recommend = $derived.by((): MessageKey | null => {
@@ -55,23 +59,34 @@
   function pick(id: string) {
     setup.select(id);
     showKey = false;
-    refreshOptions();
+    editing = null;
   }
 
-  /** A route not on the main key: off, or the provider it uses instead. The note under the list says why it matters. */
-  function elsewhere(route: (typeof ROUTES)[number]): { text: string; model: string } {
+  /**
+   * Who makes a part: off, or its provider. Your own endpoint goes by its
+   * host, which says more than "OpenAI-compatible" once there's an address.
+   */
+  function maker(route: Route): string {
     const r = setup.routes[route];
-    if (r.provider === OFF) return { text: t("model.off"), model: "" };
-    return { text: setup.label(r.provider), model: displayModel(r.model) };
+    if (r.provider === OFF) return t("model.off");
+    if (r.provider === CUSTOM) {
+      try {
+        return new URL(r.baseUrl.trim()).host || setup.label(CUSTOM);
+      } catch {
+        return setup.label(CUSTOM);
+      }
+    }
+    return setup.label(r.provider);
   }
 
+  function toggleEdit(route: Route) {
+    editing = editing === route ? null : route;
+    if (editing) void setup.loadOptions(editing);
+  }
+
+  /** A new main key can list more models for the open part. */
   function refreshOptions() {
-    if (advanced) for (const route of ROUTES) void setup.loadOptions(route);
-  }
-
-  function toggleAdvanced(event: Event) {
-    advanced = (event.currentTarget as HTMLDetailsElement).open;
-    refreshOptions();
+    if (editing) void setup.loadOptions(editing);
   }
 
   async function next() {
@@ -107,30 +122,41 @@
 {#if setup.loadError}
   <p class="error" role="alert">{t("model.err.load")}</p>
 {:else if main}
-  <fieldset class="mains">
-    <legend class="label">{t("model.main")}</legend>
-    <div class="grid">
-      {#each setup.mainChoices as p (p.id)}
-        <label class="opt">
-          <input
-            type="radio"
-            name="main-provider"
-            value={p.id}
-            checked={setup.usesMain && setup.main === p.id}
-            onchange={() => pick(p.id)}
-          />
-          <span class="name">
-            {p.id === CUSTOM ? t("model.customName") : p.label}
-            {#if p.recommended}<span class="tag">{t("model.recommendedTag")}</span>{/if}
-          </span>
-          <span class="sub">{abilities(p)}</span>
-        </label>
-      {/each}
-    </div>
-    {#if advanced}<p class="note">{t("model.resetNote")}</p>{/if}
-  </fieldset>
+  {#snippet tile(p: Provider)}
+    <label class="opt" class:custom={p.id === CUSTOM}>
+      <input
+        type="radio"
+        name="main-provider"
+        value={p.id}
+        checked={setup.usesMain && setup.main === p.id}
+        onchange={() => pick(p.id)}
+      />
+      <span class="name">
+        <span class="radio" aria-hidden="true"></span>
+        {p.id === CUSTOM ? t("model.customName") : p.label}
+        {#if p.recommended}<span class="tag">{t("model.recommendedTag")}</span>{/if}
+      </span>
+      <span class="sub">{abilities(p)}</span>
+    </label>
+  {/snippet}
 
-  {#if setup.usesMain}
+  <!-- The wizard: one provider and its key set up every part it can. -->
+  {#if !settings}
+    <fieldset class="mains">
+      <legend class="label">{t("model.main")}</legend>
+      <!-- The presets fill the grid; your own endpoint is a different kind of
+           choice, so it gets its own row instead of being the odd one left over. -->
+      <div class="grid">
+        {#each setup.mainChoices.filter((p) => p.id !== CUSTOM) as p (p.id)}
+          {@render tile(p)}
+        {/each}
+      </div>
+      {#each setup.mainChoices.filter((p) => p.id === CUSTOM) as p (p.id)}
+        {@render tile(p)}
+      {/each}
+      {#if setup.customized}<p class="note">{t("model.resetNote")}</p>{/if}
+    </fieldset>
+
     {#if isCustom}
       <div class="field key">
         <label class="label" for="base-url">{t("model.baseUrl")}</label>
@@ -211,63 +237,77 @@
         {/if}
       </div>
     {/if}
+  {/if}
 
-    <div class="plan">
-      <span class="label">{t("model.plan")}</span>
-      <ul>
-        {#each ROUTES as route (route)}
-          {@const paused = setup.routes[route].provider !== OFF && !setup.routes[route].enabled}
-          <li class:paused>
+  <!-- Each part on its row, changed from there: in the wizard the parts
+       the provider can't make get set up elsewhere; in Settings this is
+       the whole page. -->
+  <div class="plan" class:first={settings}>
+    <span class="label">{t("model.plan")}</span>
+    <ul>
+      {#each ROUTES as route (route)}
+        {@const r = setup.routes[route]}
+        {@const paused = r.provider !== OFF && !r.enabled}
+        {@const open = editing === route}
+        <li class:paused class:open>
+          <div class="line">
             <!-- Pictures and audio switch on and off here, keeping their model; text lines up. -->
             {#if setup.canSwitch(route)}
               <Switch checked={setup.isOn(route)} onchange={(on) => setup.setEnabled(route, on)}>
                 {t(`model.route.${route}` as MessageKey)}
               </Switch>
             {:else}
-              <span class="route"><span class="spacer"></span>{t(`model.route.${route}` as MessageKey)}</span>
+              <span class="route">
+                {#if anySwitch}<span class="spacer"></span>{/if}{t(`model.route.${route}` as MessageKey)}
+              </span>
             {/if}
             <span class="target">
-              {#if setup.sameAsMain(route)}
-                <span class="model">{displayModel(setup.routes[route].model)}</span>
+              <!-- The wizard's tile already names the main provider. -->
+              {#if setup.sameAsMain(route) && !settings}
+                <span class="model">{displayModel(r.model)}</span>
               {:else}
-                {@const other = elsewhere(route)}
                 <span class="other">
-                  {other.text}
-                  {#if other.model}<span class="model">{other.model}</span>{/if}
+                  {maker(route)}
+                  {#if r.provider !== OFF}<span class="model">{displayModel(r.model)}</span>{/if}
                 </span>
               {/if}
               {#if paused}<span class="tag-off">{t("model.disabled")}</span>{/if}
             </span>
-          </li>
-        {/each}
-      </ul>
-      {#if betterText}
-        <p class="note recommend">
-          {t("model.betterText", { lang: targetName, model: displayModel(betterText) })}
-        </p>
-      {/if}
-      {#if recommend}
-        <p class="note recommend">
-          {t(recommend)}
-          {#if elsewhereOnly}{t("model.plan.unsupported", { name: main?.label ?? "" })}{/if}
-        </p>
-      {/if}
-    </div>
-  {:else}
-    <p class="note">{t("model.mainUnused")}</p>
-  {/if}
-
-  <details class="advanced" open={advanced} ontoggle={toggleAdvanced}>
-    <summary>{t("model.advanced")}</summary>
-    <p class="note">{t("model.advancedIntro")}</p>
-    {#each ROUTES as route (route)}
-      <RouteEditor {setup} {route} />
-    {/each}
-  </details>
+            <button
+              class="secondary edit"
+              type="button"
+              aria-expanded={open}
+              aria-controls="edit-{route}"
+              onclick={() => toggleEdit(route)}
+            >
+              {open ? t("model.close") : r.provider === OFF ? t("model.setUp") : t("model.change")}
+            </button>
+          </div>
+          {#if open}
+            <div class="editor" id="edit-{route}">
+              <RouteEditor {setup} {route} inline mainKey={settings} />
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if betterText}
+      <p class="note recommend">
+        {t("model.betterText", { lang: targetName, model: displayModel(betterText) })}
+      </p>
+    {/if}
+    {#if recommend}
+      <p class="note recommend">
+        {t(recommend)}
+        {#if elsewhereOnly}{t("model.plan.unsupported", { name: main?.label ?? "" })}{/if}
+      </p>
+    {/if}
+  </div>
 
   <div class="test">
+    <!-- Settings with nothing changed already works: testing is there, not urged. -->
     <button
-      class={setup.current ? "secondary" : "primary"}
+      class={setup.current || (settings && setup.unchangedSave) ? "secondary" : "primary"}
       disabled={!setup.ready || setup.testing}
       onclick={() => setup.test()}
     >
@@ -344,12 +384,26 @@
     margin: 0;
   }
 
+  /* Your own endpoint: a full row under the presets, dashed until chosen. */
+  .opt.custom {
+    margin-top: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+    border-style: dashed;
+  }
+
   .opt:hover {
     border-color: var(--muted);
   }
 
+  /* Chosen: a filled radio and a 2px frame, as in Appearance (--sel matches
+     --outer in some light palettes, so the fill alone doesn't show). */
   .opt:has(input:checked) {
+    border-style: solid;
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
     background: var(--sel);
   }
 
@@ -359,7 +413,23 @@
   }
 
   .opt .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
+  }
+
+  .radio {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+  }
+
+  .opt:has(input:checked) .radio {
+    border-color: var(--accent);
+    background: radial-gradient(var(--accent) 0 3px, transparent 3.5px);
   }
 
   .opt .tag {
@@ -380,7 +450,9 @@
     max-width: 62ch;
   }
 
+  /* "Not set up" or another provider: as quiet as a model name beside it. */
   .other {
+    font-size: 14px;
     color: var(--muted);
   }
 
@@ -439,7 +511,12 @@
 
   .plan {
     margin: 16px 0 0;
-    max-width: 620px;
+    max-width: 760px;
+  }
+
+  /* Settings: the plan is the page. */
+  .plan.first {
+    margin-top: 0;
   }
 
   .plan ul {
@@ -449,11 +526,20 @@
   }
 
   .plan li {
+    padding: 2px 0;
+  }
+
+  .plan li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  /* Name, what makes it, and its button; the editor opens underneath. */
+  .plan .line {
     display: grid;
-    grid-template-columns: 9em minmax(0, 1fr);
+    grid-template-columns: 9em minmax(0, 1fr) auto;
     column-gap: 12px;
     align-items: center;
-    padding: 2px 0;
+    min-height: 48px;
   }
 
   .plan .route {
@@ -502,36 +588,35 @@
     overflow-wrap: anywhere;
   }
 
-  .advanced {
-    margin: 20px 0 0;
-    max-width: 760px;
-  }
-
-  .advanced summary {
-    display: inline-flex;
-    align-items: center;
+  .plan .edit {
     min-height: 36px;
-    color: var(--accent);
-    cursor: pointer;
+    padding: 0 12px;
   }
 
-  .advanced summary::before {
-    content: "▸";
-    width: 1.2em;
-    font-family: var(--mono);
-  }
-
-  .advanced[open] summary::before {
-    content: "▾";
-  }
-
-  .advanced > .note {
+  .plan .editor {
     margin: 4px 0 12px;
-    max-width: 62ch;
   }
 
-  .advanced :global(.route) {
-    margin-top: 12px;
+  /* Phone: the name and its button on one line, what makes it under them. */
+  @container app (max-width: 600px) {
+    .plan .line {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "name edit" "target target";
+      row-gap: 2px;
+      padding: 6px 0;
+    }
+
+    .plan .line > :global(:first-child) {
+      grid-area: name;
+    }
+
+    .plan .target {
+      grid-area: target;
+    }
+
+    .plan .edit {
+      grid-area: edit;
+    }
   }
 
   .test {

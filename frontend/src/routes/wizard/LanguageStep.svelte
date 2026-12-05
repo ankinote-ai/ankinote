@@ -91,7 +91,9 @@
                   checked={setup.native === id}
                   onchange={() => setup.pickNative(id)}
                 />
-                <span class="name" lang={LANG_TAG[id]}>{ENDONYM[id] ?? id}</span>
+                <span class="name"
+                  ><span class="radio" aria-hidden="true"></span><span lang={LANG_TAG[id]}>{ENDONYM[id] ?? id}</span></span
+                >
                 <span class="sub">{localName(id)}</span>
               </label>
             {/each}
@@ -112,7 +114,11 @@
                     checked={setup.target === option.id}
                     onchange={() => setup.pickTarget(option.id)}
                   />
-                  <span class="name" lang={LANG_TAG[option.id]}>{ENDONYM[option.id] ?? option.id}</span>
+                  <span class="name"
+                    ><span class="radio" aria-hidden="true"></span><span lang={LANG_TAG[option.id]}
+                      >{ENDONYM[option.id] ?? option.id}</span
+                    ></span
+                  >
                   <span class="sub">{inItself ? t("languages.yours") : localName(option.id)}</span>
                   {#if option.beta || inItself}<span class="tag">{t("languages.beta")}</span>{/if}
                 </label>
@@ -133,17 +139,27 @@
         {/if}
       </div>
 
+      <!-- After both pickers: it shows the pair, so it reads as their result,
+           in the same place at every width. Front and back side by side, like
+           the mark; stacked when narrow. -->
       <figure class="preview" aria-live="polite">
-        <figcaption>{t("languages.preview")}</figcaption>
+        <figcaption>
+          {t("languages.preview")}
+          {#if sample && meaning}
+            <span class="where">
+              <span>{ENDONYM[setup.target!]}</span> → <span>{ENDONYM[setup.native!]}</span>
+            </span>
+          {/if}
+        </figcaption>
         {#if sample && meaning}
           <div class="card">
-            <p class="word" lang={LANG_TAG[setup.target!]}>{sample.word}</p>
-            <p class="sound" lang={LANG_TAG[setup.target!]}>{sample.sound}</p>
-            <hr />
-            <p class="meaning" lang={LANG_TAG[setup.native!]}>{meaning}</p>
-            <p class="where">
-              <span>{ENDONYM[setup.target!]}</span> → <span>{ENDONYM[setup.native!]}</span>
-            </p>
+            <div class="side front">
+              <p class="word" lang={LANG_TAG[setup.target!]}>{sample.word}</p>
+              <p class="sound" lang={LANG_TAG[setup.target!]}>{sample.sound}</p>
+            </div>
+            <div class="side back">
+              <p class="meaning" lang={LANG_TAG[setup.native!]}>{meaning}</p>
+            </div>
           </div>
         {:else}
           <p class="note">{t("languages.previewEmpty")}</p>
@@ -175,7 +191,7 @@
     margin: 0 0 20px;
   }
 
-  /* Pickers and the example card side by side when the step is wide. */
+  /* Pickers, then the example card, one column as wide as Models'. */
   .wrap {
     container: step / inline-size;
   }
@@ -183,14 +199,7 @@
   .layout {
     display: grid;
     gap: 20px;
-    max-width: 980px;
-  }
-
-  @container step (min-width: 820px) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr) 260px;
-      align-items: start;
-    }
+    max-width: 760px;
   }
 
   .pickers {
@@ -249,9 +258,25 @@
     border-color: var(--muted);
   }
 
+  /* Chosen: a filled radio and a 2px frame, as in Appearance (--sel matches
+     --outer in some light palettes, so the fill alone doesn't show). */
   .opt:has(input:checked) {
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
     background: var(--sel);
+  }
+
+  .radio {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid var(--muted);
+    border-radius: 50%;
+  }
+
+  .opt:has(input:checked) .radio {
+    border-color: var(--accent);
+    background: radial-gradient(var(--accent) 0 3px, transparent 3.5px);
   }
 
   .opt:has(input:focus-visible) {
@@ -265,10 +290,15 @@
   }
 
   .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-weight: 600;
   }
 
+  /* Under the name, not the radio. */
   .sub {
+    padding-left: 22px;
     font-size: 13px;
     color: var(--muted);
   }
@@ -298,14 +328,16 @@
     margin: 0;
   }
 
+  /* A third heading after the two pickers', so it looks like one. */
   figcaption {
-    margin-bottom: 6px;
-    font-size: 13px;
-    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
   }
 
   .card {
-    padding: 18px 18px 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 520px;
     border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--outer);
@@ -314,6 +346,36 @@
 
   .card p {
     margin: 0;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 104px;
+    padding: 16px 14px;
+  }
+
+  .back {
+    border-left: 1px solid var(--border);
+  }
+
+  .where {
+    margin-left: 10px;
+    font-weight: 400;
+  }
+
+  @container step (max-width: 420px) {
+    .card {
+      grid-template-columns: 1fr;
+    }
+
+    .back {
+      border-left: 0;
+      border-top: 1px solid var(--border);
+      margin: 0 18px;
+      padding-inline: 0;
+    }
   }
 
   .word {
@@ -329,18 +391,11 @@
     color: var(--muted);
   }
 
-  .card hr {
-    margin: 14px 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-
   .meaning {
     font-size: 18px;
   }
 
   .where {
-    margin-top: 14px;
     font-family: var(--mono);
     font-size: 12px;
     color: var(--muted);

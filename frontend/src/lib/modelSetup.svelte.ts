@@ -1,7 +1,8 @@
 /**
- * State for "Connect an AI model": the user picks a main provider (Gemini is
- * recommended) whose one key serves every route it can; "Advanced" points any
- * route at another provider with its own key. Pictures and audio each have an
+ * State for "Connect an AI model": the main provider is the one writing the
+ * cards, and its one key serves every route it can (the wizard picks it from
+ * tiles, Gemini recommended). Any route can point at another provider with
+ * its own key, from its row in the plan. Pictures and audio each have an
  * on/off switch that keeps their provider and model while off. Shared by the
  * wizard and Settings → Models.
  */
@@ -208,12 +209,34 @@ export class ModelSetup {
     }
   }
 
-  /** Point one route at another provider, using its recommended model; on or off stays as it was. */
+  /**
+   * Point one route at another provider, using its recommended model; on or
+   * off stays as it was. The cards' provider is the main one, so moving them
+   * moves it too (the other parts stay where they are).
+   */
   setRouteProvider(route: Route, id: string) {
+    if (route === "text") this.moveMain(id);
     const model = id === OFF ? "" : (this.provider(id)?.models[route] ?? "");
     const enabled = this.routes[route].enabled;
     this.routes[route] = { ...emptyRoute(), provider: id, model, enabled };
     void this.loadOptions(route);
+  }
+
+  /**
+   * Make `id` the main provider without touching the routes. A key typed so
+   * far stays with its provider: the old main's moves to the routes still on
+   * it, and one typed for the new main on another route becomes the main key.
+   */
+  private moveMain(id: string) {
+    if (id === this.main) return;
+    let key = "";
+    for (const route of ROUTES) {
+      const r = this.routes[route];
+      if (r.provider === this.main) r.apiKey = this.apiKey;
+      else if (r.provider === id && r.apiKey) key ||= r.apiKey;
+    }
+    this.main = id;
+    this.apiKey = key;
   }
 
   /** Whether `route` has an on/off switch: it's set up, or the main key can make it. */

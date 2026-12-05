@@ -124,7 +124,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 Open **<http://127.0.0.1:8000>** in your browser. On first launch, the **Setup Wizard** guides you through:
 
-1. **AI Provider** — Paste a single Gemini API key (covers text, images, and speech), or expand **Advanced** for OpenAI, Claude, DeepSeek, fal.ai, or custom endpoints.
+1. **AI Provider** — Paste a single Gemini API key (covers text, images, and speech), or pick OpenAI, Claude, DeepSeek or a custom endpoint and set up pictures and audio from their own rows (fal.ai, Google Cloud TTS…).
 2. **Anki Connection** — Open Anki Desktop with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on installed; the wizard connects and sets up the note types. *(On a server without Anki Desktop, choose **Built-in Anki** and sign in to AnkiWeb.)*
 3. **Languages, Theme & First Card** — Pick your languages and color palette, then generate and save your first card inside the wizard.
 

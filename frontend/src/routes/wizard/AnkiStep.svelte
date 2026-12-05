@@ -440,8 +440,10 @@
     border-color: var(--muted);
   }
 
+  /* A 2px frame, as in Appearance: --sel alone can match --outer. */
   .choice[aria-checked="true"] {
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
     background: var(--sel);
   }
 
@@ -617,6 +619,7 @@
 
   .option.on {
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
     background: var(--sel);
   }
 

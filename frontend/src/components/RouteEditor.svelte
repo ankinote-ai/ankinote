@@ -5,15 +5,35 @@
   import { CUSTOM, OFF, type ModelSetup } from "../lib/modelSetup.svelte";
   import Switch from "./Switch.svelte";
 
-  let { setup, route }: { setup: ModelSetup; route: Route } = $props();
+  let {
+    setup,
+    route,
+    inline = false,
+    mainKey = false,
+  }: {
+    setup: ModelSetup;
+    route: Route;
+    /** Under its row in the plan, which already names it and has its switch. */
+    inline?: boolean;
+    /** Ask for the main key here (Settings has no key field above the plan). */
+    mainKey?: boolean;
+  } = $props();
 
   const r = $derived(setup.routes[route]);
   const choices = $derived(setup.providersFor(route));
   const same = $derived(setup.sameAsMain(route));
+  /** This route's key is asked here: its own, or the main one where nothing above asks. */
+  const keyHere = $derived(!same || (mainKey && route === "text"));
   const recommended = $derived(setup.recommended(route));
   const savedHint = $derived(
-    !same && r.provider !== OFF ? setup.savedKeyHint(r.provider, r.baseUrl.trim()) : "",
+    keyHere && r.provider !== OFF ? setup.savedKeyHint(r.provider, r.baseUrl.trim()) : "",
   );
+  const keyValue = $derived(same ? setup.apiKey : r.apiKey);
+
+  function setKey(value: string) {
+    if (same) setup.apiKey = value;
+    else r.apiKey = value;
+  }
   const id = $derived(`route-${route}`);
   const keyUrl = $derived(r.provider === OFF ? "" : (setup.provider(r.provider)?.key_url ?? ""));
 
@@ -50,9 +70,9 @@
 
 <svelte:window onclick={closeOutside} onkeydown={(e) => e.key === "Escape" && (menuOpen = false)} />
 
-<fieldset class="route">
-  <legend>
-    {#if setup.canSwitch(route)}
+<fieldset class="route" class:inline>
+  <legend class:unseen={inline}>
+    {#if setup.canSwitch(route) && !inline}
       <Switch checked={setup.isOn(route)} onchange={(on) => setup.setEnabled(route, on)}>
         {t(`model.route.${route}` as MessageKey)}
       </Switch>
@@ -69,8 +89,8 @@
         value={r.provider}
         onchange={(e) => setup.setRouteProvider(route, e.currentTarget.value)}
       >
-        <!-- Off is the switch above; this only says nothing is set up yet. -->
-        {#if r.provider === OFF}<option value={OFF} disabled>{t("model.off")}</option>{/if}
+        <!-- Off is the switch; with nothing set up yet, this asks for a choice. -->
+        {#if r.provider === OFF}<option value={OFF} disabled>{t("model.pickProvider")}</option>{/if}
         {#each choices as p (p.id)}
           <option value={p.id}>{setup.label(p.id)}</option>
         {/each}
@@ -147,10 +167,11 @@
           {t("model.useRecommended", { model: displayModel(recommended) })}
         </button>
       {/if}
-      {#if same}<span class="same"> · {t("model.sameKey")}</span>{/if}
+      <!-- The main model's own key is the one above, not something it shares. -->
+      {#if same && !keyHere && route !== "text"}<span class="same"> · {t("model.sameKey")}</span>{/if}
     </p>
 
-    {#if !same}
+    {#if keyHere}
       <div class="row">
         {#if r.provider === CUSTOM}
           <label class="field">
@@ -171,7 +192,8 @@
           <input
             class="input mono"
             type="password"
-            bind:value={r.apiKey}
+            value={keyValue}
+            oninput={(e) => setKey(e.currentTarget.value)}
             autocomplete="off"
             placeholder={savedHint ? t("model.keySaved", { hint: savedHint }) : ""}
             onchange={() => setup.loadOptions(route)}
@@ -216,6 +238,22 @@
     padding: 0;
     margin-bottom: 4px;
     font-weight: 600;
+  }
+
+  /* Under its row: a panel of its own, named by the row (for screen readers here). */
+  .route.inline {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  legend.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .row {

@@ -172,3 +172,55 @@ describe("ModelSetup.setEnabled", () => {
     expect(setup.routes.image.model).toBe("gemini-image");
   });
 });
+
+describe("ModelSetup.setRouteProvider", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const geminiSaved = settings({
+    text: view({ provider: "gemini", model: "gemini-text", key_hint: "…g1" }),
+    image: view({ provider: "gemini", model: "gemini-image", key_hint: "…g1" }),
+    speech: null,
+  });
+
+  it("makes the cards' provider the main one, keeping the other parts", async () => {
+    const setup = await loaded(geminiSaved);
+
+    setup.setRouteProvider("text", "deepseek");
+
+    expect(setup.main).toBe("deepseek");
+    expect(setup.routes.text).toMatchObject({ provider: "deepseek", model: "deepseek-chat" });
+    expect(setup.routes.image).toMatchObject({ provider: "gemini", model: "gemini-image" });
+    expect(setup.sameAsMain("text")).toBe(true);
+  });
+
+  it("keeps a typed key with the provider it was typed for", async () => {
+    const setup = await loaded(geminiSaved);
+    setup.apiKey = "new-gemini-key";
+
+    setup.setRouteProvider("text", "deepseek");
+
+    expect(setup.apiKey).toBe("");
+    expect(setup.payload.image?.api_key).toBe("new-gemini-key");
+    expect(setup.payload.text.api_key).toBeNull();
+  });
+
+  it("takes the key already typed for the new main provider", async () => {
+    const setup = await loaded(geminiSaved);
+    setup.setRouteProvider("speech", "deepseek");
+    setup.routes.speech.apiKey = "ds-key";
+
+    setup.setRouteProvider("text", "deepseek");
+
+    expect(setup.apiKey).toBe("ds-key");
+    expect(setup.payload.text.api_key).toBe("ds-key");
+  });
+
+  it("leaves the main provider alone when another part changes", async () => {
+    const setup = await loaded(geminiSaved);
+
+    setup.setRouteProvider("image", CUSTOM);
+
+    expect(setup.main).toBe("gemini");
+    expect(setup.routes.text.provider).toBe("gemini");
+  });
+});

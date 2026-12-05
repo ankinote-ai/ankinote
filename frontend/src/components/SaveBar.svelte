@@ -40,7 +40,10 @@
 <style>
   /* Sticks to the bottom of the scrolling section, like the wizard's StepNav,
    * so Save is never below the pane's edge however long the section. */
+  /* As wide as the sections' content (Models, Languages: 760px), so Save
+   * sits under what it saves instead of across a wide screen. */
   .bar {
+    max-width: 760px;
     position: sticky;
     bottom: 0;
     z-index: 1;

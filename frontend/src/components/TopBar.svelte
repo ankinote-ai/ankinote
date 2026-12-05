@@ -86,11 +86,17 @@
     <!-- The switches wrap as one, never one by one. -->
     <span class="switches">
       <!-- Three of the palette's own colours say it's a colour scheme before the name does. -->
-      <button class="chip palette" onclick={() => theme.cyclePalette()} title={t("bar.palette", { name: paletteName })}>
+      <!-- On a phone the dots alone, an icon like its neighbours (the name is in its label). -->
+      <button
+        class="chip palette"
+        onclick={() => theme.cyclePalette()}
+        title={t("bar.palette", { name: paletteName })}
+        aria-label={t("bar.palette", { name: paletteName })}
+      >
         <span class="dots" aria-hidden="true">
           {#each ["accent", "accent2", "ok"] as role (role)}<span style="background: var(--{role})"></span>{/each}
         </span>
-        {paletteName}
+        <span class="palette-name" aria-hidden="true">{paletteName}</span>
       </button>
       <!-- Light or dark as the usual sun / moon / half-moon, the name in its tooltip. -->
       <button
@@ -261,6 +267,16 @@
 
     .ws .n {
       display: none;
+    }
+
+    .palette-name {
+      display: none;
+    }
+
+    .palette {
+      justify-content: center;
+      min-width: 44px;
+      padding: 4px;
     }
 
     /* The Anki line shrinks to an icon (AnkiBadge), so it shares a row with the switches. */

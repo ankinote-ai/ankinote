@@ -47,10 +47,12 @@
 <div class="wrap">
   <div class="layout">
     <div class="side ask-area">
+      <!-- The word and its button on one line, like a search box. -->
       <form class="ask" onsubmit={submit}>
-        <label class="field">
-          <span class="label">{t("first.word")}</span>
+        <label class="label" for="first-word">{t("first.word")}</label>
+        <div class="row">
           <input
+            id="first-word"
             class="input"
             bind:value={card.word}
             lang={card.target ? LANG_TAG[card.target] : undefined}
@@ -59,14 +61,14 @@
             spellcheck="false"
             disabled={card.generating}
           />
-        </label>
-        <button
-          class={card.notes.length ? "secondary" : "primary"}
-          type="submit"
-          disabled={!card.word.trim() || card.generating || card.saving}
-        >
-          {card.notes.length ? t("first.again") : t("first.generate")}
-        </button>
+          <button
+            class={card.notes.length ? "secondary" : "primary"}
+            type="submit"
+            disabled={!card.word.trim() || card.generating || card.saving}
+          >
+            {card.notes.length ? t("first.again") : t("first.generate")}
+          </button>
+        </div>
       </form>
 
       {#if card.generating}
@@ -153,16 +155,18 @@
   }
 
   /* Narrow: word, preview, then save, so the card is seen before saving. */
+  /* The preview column is as wide as the card will be (CardPreview caps it
+     at 560px), so the empty frame shows the card's real size. */
   .layout {
     display: grid;
     gap: 20px;
-    max-width: 1100px;
+    max-width: 880px;
     grid-template-areas: "ask" "main" "save";
   }
 
   @container step (min-width: 760px) {
     .layout {
-      grid-template-columns: 300px minmax(0, 1fr);
+      grid-template-columns: 300px minmax(0, 560px);
       grid-template-rows: auto 1fr;
       grid-template-areas: "ask main" "save main";
       align-items: start;
@@ -188,14 +192,25 @@
     min-width: 0;
   }
 
-  .ask {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .ask .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--muted);
   }
 
-  .ask button {
-    align-self: flex-start;
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .row .input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .row button {
+    flex: none;
   }
 
   .mono {
@@ -281,6 +296,7 @@
   .placeholder {
     display: grid;
     place-items: center;
+    max-width: 560px;
     min-height: 280px;
     border: 1px dashed var(--border);
     border-radius: 8px;

@@ -133,7 +133,6 @@
       </div>
     </div>
   {:else}
-    <p class="note">{t("anki.deck.note", { root: current })}</p>
     <!-- What saving a new name does, only once there is one to save. -->
     {#if canSave}
       <p class="note">{builtin ? t("anki.deck.builtin") : t("anki.deck.desktop")}</p>

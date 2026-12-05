@@ -18,7 +18,7 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 
 Google Cloud TTS requires its own Google Cloud API key restricted to the **Cloud Text-to-Speech API**, with billing enabled on the project (even when staying within Google's free monthly allowance). A Google AI Studio key only covers the Gemini API and will not work for Google Cloud TTS.
 
-The Setup Wizard lists the step-by-step instructions under *Set up each kind of content separately*.
+Choose it from the **Audio** row (**Set up** or **Change**) in the Setup Wizard or **Settings → Models**; the step-by-step instructions appear there.
 
 ## Supported Languages & Accents
 
