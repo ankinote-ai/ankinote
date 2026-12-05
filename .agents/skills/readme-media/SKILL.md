@@ -60,8 +60,9 @@ Never point the capture at the user's own config or their compose stacks.
    .agents/skills/readme-media/scripts/capture.py --out <scratch dir>`.
    Run `wizard` first (it tests the key and saves it with Next); pass target
    names to redo only some images. For the README shots, set the text model
-   the user names in the scratch `settings.json` (`model`, with `preset`
-   emptied, or the preset puts its own back) and restart the server, which
+   the user names in the scratch `settings.json`: the active profile under
+   `text_providers` gets `model` (with its LiteLLM prefix, `gemini/…`) and
+   an empty `preset`, or the preset puts its own back. Restart the server, which
    reads settings only at start.
    Chinese text needs a proportional CJK font that the app's stack names
    (Noto Sans SC): without one, Chromium falls back to whatever is

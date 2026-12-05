@@ -218,7 +218,22 @@ async def themes(browser, base, out):
         palette = pg.locator(
             "fieldset", has=pg.locator("legend", has_text="Palette")
         ).first
-        await shot_around(pg, palette, out / f"themes-{scheme}.png")
+        # The legend is screen-reader only now: frame from the grid down to the
+        # note under it, not the fieldset, whose box starts above the grid.
+        grid, note = palette.locator(".grid"), palette.locator(".note")
+        await pg.mouse.move(0, 0)
+        g, n = await grid.bounding_box(), await note.bounding_box()
+        assert g and n, "palette grid or note not found"
+        pad, top = 16, 6  # the heading above sits close: keep it out
+        await pg.screenshot(
+            path=str(out / f"themes-{scheme}.png"),
+            clip={
+                "x": g["x"] - pad,
+                "y": g["y"] - top,
+                "width": g["width"] + 2 * pad,
+                "height": n["y"] + n["height"] - g["y"] + pad + top,
+            },
+        )
         await pg.close()
 
 
@@ -226,6 +241,7 @@ async def showcase(browser, base, out, kind):
     await set_languages(browser, base)
     # Tall viewport so the whole back of the card renders without scrolling.
     pg = await page(browser, base, "/", height=3200)
+    await discard_sessions(pg)
     await pg.get_by_role(
         "radio", name="STEM" if kind == "stem" else R.labels["word"], exact=True
     ).first.click()
@@ -301,7 +317,7 @@ async def phone_page(browser, base) -> Page:
 async def phone_shot(pg: Page, out: Path):
     # One phone screen from the top of the preview pane.
     await pg.locator("[data-area=preview]").evaluate(
-        "el => el.scrollIntoView({block: 'start'})"
+        "el => { el.scrollIntoView({block: 'start'}); window.scrollBy(0, -4); }"
     )
     await pg.wait_for_timeout(800)
     await pg.screenshot(path=str(out))
@@ -357,6 +373,7 @@ async def follow_up(browser, base, out):
     # card it becomes; spends one generation and one rewrite.
     await set_languages(browser, base)
     pg = await phone_page(browser, base)
+    await discard_sessions(pg)
     await pg.get_by_role("radio", name="STEM", exact=True).first.click()
     await pg.wait_for_timeout(500)
     # Auto: a "how do you…" question comes back as a Procedure card.
