@@ -803,8 +803,19 @@
         <button role="tab" aria-selected={reading} class:on={reading} onclick={() => (view = "text")}>
           {t("reading.tab")}
         </button>
-        <button role="tab" aria-selected={!reading} class:on={!reading} onclick={() => (view = "card")}>
+        <button
+          role="tab"
+          aria-selected={!reading}
+          class:on={!reading}
+          onclick={() => {
+            session.selectPending();
+            view = "card";
+          }}
+        >
           {t("generate.preview")}
+          {#if session.pendingCount}
+            <span class="pending" title={t("generate.pending", { n: session.pendingCount })}>{session.pendingCount}</span>
+          {/if}
         </button>
       </div>
     {/if}
@@ -1618,6 +1629,20 @@
   .view {
     align-self: flex-start;
     margin: -4px 0 12px;
+  }
+
+  /* Rows a text's picks left for a look: made with problems, or failed. */
+  .pending {
+    display: inline-block;
+    min-width: 18px;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
   }
 
   @media (prefers-reduced-motion: reduce) {

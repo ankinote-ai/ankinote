@@ -12,9 +12,11 @@
 <script lang="ts">
   import { tick } from "svelte";
 
+  import { session } from "../lib/generate.svelte";
   import { t, tCode } from "../lib/i18n.svelte";
   import { MARK_LIMIT, picker } from "../lib/picker.svelte";
   import { adjacent, wordsOf, type ListItem } from "../lib/picks";
+  import Switch from "./Switch.svelte";
 
   let {
     keys,
@@ -228,6 +230,9 @@
     {:else if !picker.marks.length}
       <p class="note">{t("reading.none")}</p>
     {/if}
+    <span class="auto" title={t("reading.autoSaveHint")}>
+      <Switch checked={session.autoSave} onchange={(on) => (session.autoSave = on)}>{t("reading.autoSave")}</Switch>
+    </span>
     <div class="buttons">
       {#if picker.marks.length || picker.items}
       <button
@@ -534,6 +539,12 @@
     margin: 0;
   }
 
+  .auto {
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
   .busy {
     display: flex;
     align-items: center;
@@ -566,7 +577,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-left: auto;
   }
 
   .primary:disabled,

@@ -21,6 +21,9 @@
  *
  * Words and phrases can also be picked from a pasted text instead
  * (`picker.svelte.ts`): one row per pick, with its sentence as context.
+ * Checking a pick already says "make this card", so with `autoSave` on a
+ * picked row goes to Anki as soon as it's made; one the model saw a problem
+ * with, or that failed, stays in the list for a look.
  *
  * The session lives at module level, so switching workspaces keeps it.
  * The server keeps the drafts on disk until they're saved or discarded, so
@@ -177,6 +180,8 @@ export class Row {
   readonly context?: string;
   /** Words and phrases: made from the spelling given, never a correction. */
   readonly asTyped: boolean;
+  /** Checked in a text's list (`addPicks`): may be saved as soon as it's made. */
+  readonly picked: boolean;
 
   constructor(
     readonly kind: Kind,
@@ -187,6 +192,7 @@ export class Row {
       picture?: Picture;
       context?: string;
       asTyped?: boolean;
+      picked?: boolean;
     } = {},
   ) {
     this.cardType = extra.cardType;
@@ -194,6 +200,7 @@ export class Row {
     this.picture = extra.picture;
     this.context = extra.context;
     this.asTyped = extra.asTyped ?? false;
+    this.picked = extra.picked ?? false;
   }
 
   get note(): DraftNote | null {
@@ -254,6 +261,10 @@ function droppable(row: Row): boolean {
   return row.state === "queued" || row.state === "generating" || !row.busy;
 }
 
+function pending(row: Row): boolean {
+  return row.state === "ready" || row.state === "failed";
+}
+
 function discard(notes: DraftNote[]) {
   for (const note of notes) void api.discardDraft(note.id).catch(() => {});
 }
@@ -263,6 +274,7 @@ type Stored = {
   fromText: boolean;
   stemType: StemType | "auto";
   thinking: Thinking | "auto";
+  autoSave: boolean;
 };
 
 function stored(): Partial<Stored> {
@@ -288,6 +300,8 @@ class Session {
   thinking = $state<Thinking | "auto">(
     THINKING.includes(stored().thinking as Thinking) ? (stored().thinking as Thinking) : "auto",
   );
+  /** Picked rows go to Anki as soon as they're made, without problems. */
+  autoSave = $state(stored().autoSave ?? true);
   /** Whether an image model is set up: pictures and diagrams come with it. */
   imageAvailable = $state(true);
   /** Whether a speech model is set up: audio comes with it. */
@@ -315,6 +329,8 @@ class Session {
   readonly discardable = $derived(this.rows.filter(droppable).length);
   /** Made and not saved: what "Discard all" asks about first. */
   readonly unsavedCount = $derived(this.rows.filter((r) => r.state === "ready").length);
+  /** Made or failed, waiting for the user: to save, decide on, or make again. */
+  readonly pendingCount = $derived(this.rows.filter(pending).length);
 
   constructor() {
     $effect.root(() => {
@@ -324,6 +340,7 @@ class Session {
           fromText: this.fromText,
           stemType: this.stemType,
           thinking: this.thinking,
+          autoSave: this.autoSave,
         };
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
@@ -405,7 +422,7 @@ class Session {
         const key = JSON.stringify([item.kind, item.text, item.context]);
         return !seen.has(key) && (seen.add(key), true);
       })
-      .map((item) => new Row(item.kind, item.text, { context: item.context }));
+      .map((item) => new Row(item.kind, item.text, { context: item.context, picked: true }));
     this.#queue(rows);
     return rows.length;
   }
@@ -430,6 +447,13 @@ class Session {
     if (!this.selected || !this.selected.saveable) this.selectedId = row.id;
     this.#pump();
     return true;
+  }
+
+  /** Show the first row waiting for the user, unless one is shown already. */
+  selectPending() {
+    if (this.selected && pending(this.selected)) return;
+    const row = this.rows.find(pending);
+    if (row) this.selectedId = row.id;
   }
 
   select(row: Row) {
@@ -693,6 +717,7 @@ class Session {
       row.issuesKept = false;
       row.pick = 0;
       row.state = "ready";
+      if (row.picked && this.autoSave && !row.noticed) void this.save(row);
     } catch (error) {
       if (!this.rows.includes(row)) return;
       row.failure = failureOf(error, "generate");

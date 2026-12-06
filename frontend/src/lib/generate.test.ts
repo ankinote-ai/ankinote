@@ -353,4 +353,74 @@ describe("Generate session", () => {
     expect(session.selectedId).toBe(star!.id);
     expect(api.discardDraft.mock.calls).toEqual([["d1"], ["d2"]]);
   });
+
+  describe("words picked from a text", () => {
+    const saved = { note_id: 7, deck: "AINote::English", sync: null };
+    const picks = [
+      { kind: "word" as const, text: "moon", context: "The moon rose." },
+      { kind: "word" as const, text: "sun", context: "The sun set." },
+    ];
+
+    beforeEach(() => {
+      session.autoSave = true;
+      api.saveDraft.mockResolvedValue(saved);
+    });
+
+    it("go to Anki as soon as they are made, the pick being the confirmation", async () => {
+      api.generate.mockResolvedValueOnce({ notes: [note("d1")] }).mockResolvedValueOnce({ notes: [note("d2")] });
+
+      session.addPicks(picks);
+      await settle();
+      await settle();
+
+      expect(api.saveDraft.mock.calls).toEqual([["d1"], ["d2"]]);
+      expect(session.rows).toEqual([]);
+      expect(session.pendingCount).toBe(0);
+    });
+
+    it("stay in the list when the model saw a problem, or making them failed", async () => {
+      api.generate.mockResolvedValueOnce({ notes: [note("d1")], issues: [typo] }).mockRejectedValueOnce(new Error("429"));
+
+      session.addPicks(picks);
+      await settle();
+      await settle();
+
+      expect(api.saveDraft).not.toHaveBeenCalled();
+      expect(session.rows.map((r) => r.state)).toEqual(["ready", "failed"]);
+      expect(session.pendingCount).toBe(2);
+    });
+
+    it("wait to be saved by hand with the switch off", async () => {
+      session.autoSave = false;
+      api.generate.mockResolvedValue({ notes: [note("d1")] });
+
+      session.addPicks(picks.slice(0, 1));
+      await settle();
+
+      expect(api.saveDraft).not.toHaveBeenCalled();
+      expect(session.rows.map((r) => r.state)).toEqual(["ready"]);
+    });
+
+    it("never saves typed lines by itself", async () => {
+      session.kind = "word";
+      api.generate.mockResolvedValue({ notes: [note("d1")] });
+
+      session.add("moon");
+      await settle();
+
+      expect(api.saveDraft).not.toHaveBeenCalled();
+    });
+
+    it("selects the first row needing a look", async () => {
+      api.generate.mockResolvedValueOnce({ notes: [note("d1")] }).mockResolvedValueOnce({ notes: [note("d2")], issues: [typo] });
+
+      session.addPicks(picks);
+      await settle();
+      await settle();
+      session.selectedId = null;
+      session.selectPending();
+
+      expect(session.selected?.text).toBe("sun");
+    });
+  });
 });
