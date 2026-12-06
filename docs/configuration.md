@@ -28,10 +28,14 @@ AnkiNote only offers language pairs whose word, phrase, and sentence cards have 
 | --- | --- |
 | English (American) | Chinese (Simplified), Chinese (Traditional), Japanese, Korean, Spanish, and simple English (beta, word and phrase cards only) |
 | Spanish (Latin American) | English, Chinese (Simplified), Chinese (Traditional), Japanese, Korean |
+| French (France) | English, Chinese (Simplified), Chinese (Traditional) |
+| German (Germany) | English, Chinese (Simplified), Chinese (Traditional) |
+| Japanese | English, Chinese (Simplified), Chinese (Traditional) |
+| Korean | English, Chinese (Simplified), Chinese (Traditional) |
 
-Japanese is the next target language. Picking words **From text** works for English and Spanish only so far.
+More target languages follow once their cards pass review. Picking words **From text** works for English and Spanish only so far.
 
-- **Pronunciation accents:** English cards teach American English and Spanish cards Latin American Spanish. Google Cloud TTS uses a voice of that variety (its US Spanish voices for Latin American Spanish); OpenAI TTS sounds American in English; Gemini TTS chooses its own accent.
+- **Pronunciation accents:** English cards teach American English, Spanish cards Latin American Spanish, French cards the French of France and German cards the German of Germany. Google Cloud TTS uses a voice of that variety (its US Spanish voices for Latin American Spanish); OpenAI TTS sounds American in English; Gemini TTS chooses its own accent.
 
 ## System Requirements
 
