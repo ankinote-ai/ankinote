@@ -91,8 +91,8 @@
   textarea {
     flex: 1;
     min-width: 0;
-    min-height: 120px;
-    max-height: 30vh;
+    min-height: 200px;
+    max-height: 50vh;
     padding: 0;
     border: 0;
     background: none;
@@ -139,9 +139,9 @@
     font-size: 14px;
   }
 
-  @container app (max-width: 1000px) {
+  @container app (max-width: 600px) {
     textarea {
-      min-height: 72px;
+      min-height: 120px;
     }
   }
 </style>

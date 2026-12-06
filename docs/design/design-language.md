@@ -114,7 +114,7 @@ device type.
 | --- | --- | --- |
 | > 1000px | desktop, iPad landscape (1180) | left column 360px: input over queue; preview fills the right |
 | 601–1000px | iPad portrait (820) | input spans the top; queue 250px left, preview right |
-| ≤ 600px | phone | queue as a horizontal chip strip atop the preview, in the pane title's place (the title repeated the selected chip), the card at its full height, input at the bottom with a send button; the page scrolls as a whole, top bar included, and sending returns to the top |
+| ≤ 600px | phone | queue as a horizontal chip strip atop the preview, in the pane title's place (the title repeated the selected chip), the card at its full height, input at the bottom (Word and Phrase: one line with a send button; Sentence, From text and STEM: a box that wraps); the page scrolls as a whole, top bar included, and sending returns to the top |
 
 The top bar holds the brand, workspaces (`1 Generate`, `2 Note types`,
 `3 Settings`, switchable with the number keys) and the palette / mode /
@@ -191,6 +191,12 @@ card template (Sentence: Production) shows the template's name instead of
 a one-option switch. Keys: `Ctrl+S` saves the selected row (also from the
 text field), `R` regenerates, `↑`/`↓` select. The queue is per browser
 tab: a reload starts a new session.
+
+The input box (2026-12-06) is sans like the text in it; only the `>` mark is
+mono. Its height follows what goes in: Word and Phrase short (84px), Sentence
+140px, From text and STEM 200px (120px on a phone). Word, Phrase and Sentence
+share what's typed, so a line entered under the wrong kind follows the
+switch; STEM keeps its own question and picture, and From text its own text.
 
 **Text** input (2026-12-01): a fifth chip, between Sentence and STEM.
 The pasted text opens in the preview pane as a reader (sans 18px, line

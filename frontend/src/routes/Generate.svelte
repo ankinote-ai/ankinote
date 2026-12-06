@@ -17,6 +17,7 @@
   } from "../lib/api";
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
+  import { Drafts } from "../lib/drafts.svelte";
   import { picker } from "../lib/picker.svelte";
   import { PictureError, pictureIn, readPicture, type Picture } from "../lib/picture";
   import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
@@ -26,7 +27,9 @@
 
   void session.load();
 
-  let input = $state("");
+  const drafts = new Drafts();
+  /** What is typed in the input for the chosen kind (STEM keeps its own). */
+  const input = $derived(drafts.get(session.kind));
   let width = $state(1200);
   let field = $state<HTMLTextAreaElement | HTMLInputElement>();
   let queueList = $state<HTMLUListElement>();
@@ -44,8 +47,8 @@
   const phone = $derived(width <= 600);
   const fromText = $derived(session.fromText);
   const stem = $derived(!fromText && session.kind === "stem");
-  /** One line to type in; STEM and a text keep the big box. */
-  const compact = $derived(phone && !stem && !fromText);
+  /** One line to type in; a sentence, STEM and a text keep a box that wraps. */
+  const compact = $derived(phone && !stem && !fromText && session.kind !== "sentence");
   /** A single-line input would drop the line breaks of several lines. */
   const oneLine = $derived(compact && !input.includes("\n"));
   const lines = $derived(
@@ -144,13 +147,13 @@
     } else if (stem) {
       added = session.addStem(input, picture ?? undefined);
       if (added) {
-        input = "";
+        drafts.stem = "";
         picture = null;
         pictureError = "";
       }
     } else {
       added = session.add(input) > 0;
-      if (added) input = "";
+      if (added) drafts.language = "";
     }
     if (added && phone) {
       // The page scrolls on a phone: close the keyboard and go back to the
@@ -218,7 +221,7 @@
     event.preventDefault();
     const start = field.selectionStart ?? input.length;
     const end = field.selectionEnd ?? input.length;
-    input = input.slice(0, start) + text.replace(/\r\n?/g, "\n") + input.slice(end);
+    drafts.language = input.slice(0, start) + text.replace(/\r\n?/g, "\n") + input.slice(end);
     void tick().then(() => field?.focus());
   }
 
@@ -619,10 +622,7 @@
             onclick={async () => {
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
-              if (kind !== "stem") {
-                picture = null;
-                pictureError = "";
-              }
+              if (kind !== "stem") pictureError = "";
               await tick();
               if (kind === "text") {
                 view = "text";
@@ -649,7 +649,7 @@
         {#if oneLine}
           <input
             bind:this={field}
-            bind:value={input}
+            bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
             placeholder={session.kind === "stem" ? "" : t(`generate.placeholderPhone.${session.kind}`)}
@@ -660,12 +660,13 @@
         {:else}
           <textarea
             bind:this={field}
-            bind:value={input}
+            bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
             placeholder={t(`generate.placeholder.${session.kind}`)}
             aria-label={t("generate.input")}
             class:stem
+            class:sentence={!stem && session.kind === "sentence"}
             spellcheck="false"
           ></textarea>
         {/if}
@@ -1024,7 +1025,6 @@
     border: 0;
     background: none;
     outline: none;
-    font-family: var(--mono);
     line-height: 1.6;
   }
 
@@ -1032,6 +1032,11 @@
     min-height: 84px;
     max-height: 30vh;
     resize: vertical;
+  }
+
+  /* A sentence wraps over several lines: room for two or three of them. */
+  textarea.sentence {
+    min-height: 140px;
   }
 
   textarea.stem {
@@ -1661,6 +1666,10 @@
 
     textarea {
       min-height: 60px;
+    }
+
+    textarea.sentence {
+      min-height: 100px;
     }
   }
 
