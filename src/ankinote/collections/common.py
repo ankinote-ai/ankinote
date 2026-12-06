@@ -434,6 +434,10 @@ _ESCAPED_APOSTROPHE = re.compile(r"(?<!\\)((?:\\\\)*)\\'")
 # `["…", <割:わ>り<箸:ばし>, …]`); no JSON value starts with `<`.
 _UNQUOTED_ANNOTATED_ITEM = re.compile(r'([\[,]\s*)(<[^"\[\],\n]*?)(\s*[\],])')
 _UNOPENED_ANNOTATED_ITEM = re.compile(r"([\[,]\s*)<")
+# A key opening its line with a list dash or without its quotes (Gemini
+# flash-lite, Chinese: `- "core_meaning": {`, `core_meaning: {`); a JSON
+# string can't span lines, so such a line is always a key.
+_BROKEN_KEY_LINE = re.compile(r'^(\s*)(?:-\s*"(\w+)"|(\w+))\s*:', re.MULTILINE)
 
 
 def loads_model_json(text: str) -> object:
@@ -454,6 +458,7 @@ def loads_model_json(text: str) -> object:
         repaired = _ESCAPED_APOSTROPHE.sub(r"\1'", repaired)
         repaired = _UNQUOTED_ANNOTATED_ITEM.sub(r'\1"\2"\3', repaired)
         repaired = _UNOPENED_ANNOTATED_ITEM.sub(r'\1"<', repaired)
+        repaired = _BROKEN_KEY_LINE.sub(lambda m: f'{m[1]}"{m[2] or m[3]}":', repaired)
         if repaired == text:
             raise
         try:

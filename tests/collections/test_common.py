@@ -31,6 +31,15 @@ def test_loads_model_json_closes_a_string_missing_its_quote():
     assert loads_model_json(text) == {"pronunciation": "/laɪt/", "difficulty": "A1"}
 
 
+def test_loads_model_json_quotes_a_broken_key():
+    """Gemini flash-lite, Chinese word cards (3 of 45): the key after
+    ``"morphology": null`` came as ``- "core_meaning":`` or bare
+    ``core_meaning:``."""
+    for key in ('- "core_meaning"', "core_meaning"):
+        text = f'{{\n  "morphology": null,\n  {key}: {{\n    "a": 1\n  }}\n}}'
+        assert loads_model_json(text) == {"morphology": None, "core_meaning": {"a": 1}}
+
+
 def test_loads_model_json_leaves_valid_json_alone():
     text = '{\n  "definition": "red, blue,",\n  "note": "a \\"b\\", c"\n}'
 
