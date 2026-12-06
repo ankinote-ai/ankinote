@@ -135,10 +135,11 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
     ("patch", "code"),
     [
         # Taken out on 2026-12-01 until their cards are checked.
-        ({"target_language": "German"}, "not_target"),
+        ({"native_language": "German"}, "not_native"),
         ({"native_language": "French"}, "not_native"),
-        # French is learned by English and Chinese speakers only.
+        # French and German are learned by English and Chinese speakers only.
         ({"native_language": "Spanish", "target_language": "French"}, "not_target"),
+        ({"native_language": "Spanish", "target_language": "German"}, "not_target"),
         # Japanese is learned by English and Chinese speakers only.
         ({"native_language": "Korean", "target_language": "Japanese"}, "not_target"),
     ],
@@ -203,6 +204,7 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "English",
         "French",
         "Spanish",
+        "German",
         "Japanese",
         "Korean",
     ]
@@ -210,7 +212,7 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
     # Picking words from a text is checked for English and Spanish only.
     assert [t["id"] for t in body["targets"] if t["reading"]] == ["English", "Spanish"]
     both = ["English", "Spanish"]
-    every = ["English", "French", "Spanish", "Japanese", "Korean"]
+    every = ["English", "French", "German", "Spanish", "Japanese", "Korean"]
     assert body["pairs"] == {
         "English": every,
         "Chinese(Simplified)": every,
@@ -265,7 +267,7 @@ def test_languages_still_show_a_saved_pair_no_longer_offered(
 
     assert (body["native"], body["target"]) == ("German", "French")
     assert "German" not in body["natives"]
-    assert "German" not in body["pairs"]["English"]
+    assert "German" not in body["pairs"]
 
 
 def test_providers_lists_presets_with_recommended_first(client: TestClient) -> None:

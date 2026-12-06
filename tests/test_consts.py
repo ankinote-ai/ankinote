@@ -24,20 +24,20 @@ EN = Language.ENGLISH
 
 
 def test_only_checked_pairs_are_offered() -> None:
-    """English, French, Spanish, Japanese and Korean are learned by the
-    natives their cards were checked with (2026-12-01, 2026-12-03,
-    2026-12-04); German is taken out until checked."""
-    FR, ES = Language.FRENCH, Language.SPANISH
+    """English, French, German, Spanish, Japanese and Korean are learned by
+    the natives their cards were checked with (2026-12-01, 2026-12-03,
+    2026-12-04, 2026-12-06)."""
+    FR, DE, ES = Language.FRENCH, Language.GERMAN, Language.SPANISH
     JA, KO = Language.JAPANESE, Language.KOREAN
     assert LANGUAGE_PAIRS == {
-        EN: (EN, FR, ES, JA, KO),
-        Language.CHINESE_S: (EN, FR, ES, JA, KO),
-        Language.CHINESE_T: (EN, FR, ES, JA, KO),
+        EN: (EN, FR, DE, ES, JA, KO),
+        Language.CHINESE_S: (EN, FR, DE, ES, JA, KO),
+        Language.CHINESE_T: (EN, FR, DE, ES, JA, KO),
         JA: (EN, ES),
         KO: (EN, ES),
         ES: (EN,),
     }
-    assert offered_targets() == (EN, FR, ES, JA, KO)
+    assert offered_targets() == (EN, FR, ES, DE, JA, KO)
     assert native_languages() == tuple(LANGUAGE_PAIRS)
 
 
@@ -72,7 +72,7 @@ def test_languages_taken_out_are_no_native(native: Language, target: Language) -
     [
         (Language.SPANISH, Language.KOREAN),
         (Language.JAPANESE, Language.KOREAN),
-        (Language.CHINESE_S, Language.GERMAN),
+        (Language.SPANISH, Language.GERMAN),
         (Language.KOREAN, Language.JAPANESE),
         (Language.SPANISH, Language.JAPANESE),
         (Language.SPANISH, Language.FRENCH),
@@ -91,11 +91,11 @@ def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
     from ankinote import consts
 
     monkeypatch.setitem(
-        consts.LANGUAGE_PAIRS, Language.CHINESE_S, (EN, Language.GERMAN)
+        consts.LANGUAGE_PAIRS, Language.SPANISH, (EN, Language.JAPANESE)
     )
 
-    assert language_pair_error(Language.CHINESE_S, Language.GERMAN) is None
-    assert language_pair_error(Language.SPANISH, Language.GERMAN) == "not_target"
+    assert language_pair_error(Language.SPANISH, Language.JAPANESE) is None
+    assert language_pair_error(Language.KOREAN, Language.JAPANESE) == "not_target"
     assert offered_targets() == (
         EN,
         Language.FRENCH,

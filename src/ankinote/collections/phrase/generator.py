@@ -39,14 +39,13 @@ class PhraseMediaFiles:
     gaps: list[MediaGap] = field(default_factory=list)
 
 
-# One prompt per target language once it is checked, so tuning one never
-# changes another's cards; French, Spanish and German share a generic one
-# until their turn.
+# One prompt per target language, so tuning one never changes another's
+# cards.
 _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
     Language.FRENCH: "french.md",
     Language.SPANISH: "spanish.md",
-    Language.GERMAN: "latin_alphabet.md",
+    Language.GERMAN: "german.md",
     Language.JAPANESE: "japanese.md",
     Language.CHINESE_S: "chinese.md",
     Language.CHINESE_T: "chinese.md",

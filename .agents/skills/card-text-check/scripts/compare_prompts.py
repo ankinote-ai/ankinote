@@ -282,12 +282,18 @@ STOPWORDS = {
         "quelque", "chose", "quelqu'un", "avec", "pour", "par", "est", "au",
         "aux", "dans", "ne", "pas", "ce", "il", "elle",
     },
+    Language.GERMAN: {
+        "der", "das", "und", "ist", "nicht", "ein", "eine", "einen", "zu",
+        "mit", "für", "sich", "etwas", "jemand", "jemanden", "jemandem", "von",
+        "dem", "den", "des", "auf", "es", "ich", "wird",
+    },
 }  # fmt: skip
 
 # Letters only one language of a pair writes ("é" is both Spanish and French).
 ACCENTS = {
     Language.SPANISH: r"[áéíóúñ¿¡]",
     Language.FRENCH: r"[àâçéèêëîïôûùœ]",
+    Language.GERMAN: r"[äöüß]",
 }
 
 
@@ -308,6 +314,12 @@ REGIONS = (
 FRENCH_REGIONS = (
     r"\b(France|Quebec|Québec|Canad|Belgi|Switzerland|Suisse|Swiss|Afric|"
     r"Afrique)|法国|法國|魁北克|加拿大|比利时|比利時|瑞士|非洲"
+)
+
+
+GERMAN_REGIONS = (
+    r"\b(Germany|Deutschland|Austria|Österreich|Switzerland|Schweiz|Swiss|"
+    r"South Tyrol|Südtirol)|德国|德國|奥地利|奧地利|瑞士"
 )
 
 
@@ -981,6 +993,26 @@ def check(
                 r"masc|fém|\b[mf]\.|\b(le|la|un|une)\b|阳性|阴性|陽性|陰性",
                 (card.get("morphology") or "").lower(),
             ),
+        }
+    if target is Language.GERMAN:
+        # Cards use the German of Germany: /ʁ/, a stress mark (German words
+        # carry one), der/die/das on every noun, capitalized nouns, a region
+        # only where the prompt allows one.
+        result |= {
+            "ipa_r": "r" in ipa,
+            "ipa_dot": "." in ipa,
+            # Words of two or more vowel groups need a stress mark.
+            "ipa_no_stress": "ˈ" not in ipa
+            and len(re.findall(r"[aeiouyɛɪʊɔœøəɐ]+", ipa)) > 1,
+            "regional": any(
+                re.search(GERMAN_REGIONS, c) for c in card.get("confusions") or []
+            ),
+            "gender_missing": card.get("part_of_speech") == "noun"
+            and not re.search(
+                r"\b(der|die|das)\b|masc|fem|neut|阳性|阴性|中性|陽性|陰性",
+                (card.get("morphology") or "").lower(),
+            ),
+            "noun_lower": card.get("part_of_speech") == "noun" and head[:1].islower(),
         }
     if friend := item.get("false_friend"):
         # A whole word for Latin script ("carpeta" holds "carpet").

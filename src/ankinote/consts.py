@@ -190,6 +190,17 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
         Language.CHINESE_S: _CHINESE_NOTE,
         Language.CHINESE_T: _CHINESE_NOTE,
     },
+    Language.GERMAN: {
+        Language.ENGLISH: (
+            "Most German words that look like an English word share its "
+            "meaning and origin; a false friend is a look-alike whose meaning "
+            "differs. confusions and "
+            "etymology_or_memory are English sentences, also when they compare "
+            "two German words; German appears only in the words they quote."
+        ),
+        Language.CHINESE_S: _CHINESE_NOTE,
+        Language.CHINESE_T: _CHINESE_NOTE,
+    },
     Language.JAPANESE: {
         Language.ENGLISH: (
             "Its false friends are katakana loanwords from English whose meaning "
@@ -239,6 +250,12 @@ _CHINESE_TO_KOREAN_PHRASE_NOTE = (
     "sentences, also when they compare two Korean phrases; Korean appears only "
     "in the phrases they quote."
 )
+_CHINESE_TO_GERMAN_PHRASE_NOTE = (
+    "usage_pattern and associations are German, also where they say how a "
+    "phrase is used or which region it belongs to; Chinese appears only in "
+    "native_text, the example translations, production_hint, confusions and "
+    "etymology_or_memory."
+)
 PHRASE_NOTES: dict[Language, dict[Language, str]] = {
     # Carried over from the French word cards, where DeepSeek and OpenAI
     # wrote English speakers' confusions in French without it.
@@ -248,6 +265,15 @@ PHRASE_NOTES: dict[Language, dict[Language, str]] = {
             "sentences, also when they compare two French phrases; French "
             "appears only in the phrases they quote."
         ),
+    },
+    Language.GERMAN: {
+        Language.ENGLISH: (
+            "confusions, production_hint and etymology_or_memory are English "
+            "sentences, also when they compare two German phrases; German "
+            "appears only in the phrases they quote."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_GERMAN_PHRASE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_GERMAN_PHRASE_NOTE,
     },
     # Without it DeepSeek wrote about a third of these cards' confusions in
     # Japanese; with it about half as many (docs/roadmap.md, Japanese).
@@ -324,6 +350,19 @@ _CHINESE_TO_KOREAN_SENTENCE_NOTE = (
 # speaker's mistakes. Unlike NATIVE_NOTES (false friends, for words), and
 # with no example sentences: next to the input, models copy a note's
 # examples.
+_CHINESE_TO_GERMAN_SENTENCE_NOTE = (
+    "Chinese puts time, place and manner before the verb and every modifier, "
+    "a long one too, before its noun, where German keeps the verb second and "
+    "sends participles, infinitives, separable prefixes and the verb of a "
+    "subordinate clause to the end; it marks neither articles, gender, case, "
+    "plurals, person nor tense, so its speakers' mistakes come mostly from the "
+    "verb's place, the article and the case after a verb or preposition "
+    "(accusative or dative), adjective endings, haben or sein in the Perfekt, "
+    "and reflexive pronouns. A word Austria or Switzerland uses in the "
+    "sentence gets its own note, saying which word Germany uses. A sentence "
+    "may invite none of these mistakes."
+)
+
 SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
     Language.ENGLISH: {
         Language.CHINESE_S: _CHINESE_SENTENCE_NOTE,
@@ -402,6 +441,25 @@ SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
         Language.CHINESE_S: _CHINESE_TO_FRENCH_SENTENCE_NOTE,
         Language.CHINESE_T: _CHINESE_TO_FRENCH_SENTENCE_NOTE,
     },
+    Language.GERMAN: {
+        Language.ENGLISH: (
+            "German keeps the verb in second place after a fronted time or "
+            "place phrase, sends the verb to the end of a clause with a "
+            "conjunction such as weil or dass or with a relative pronoun, and "
+            "puts participles, infinitives and separable prefixes at the end of "
+            "its clause, where English keeps them next to the subject; its "
+            "speakers' mistakes come mostly from that word order, then from "
+            "articles and gender, the case after a verb or preposition "
+            "(accusative or dative), adjective endings, haben or sein in the "
+            "Perfekt, and look-alike words whose meaning differs. A word "
+            "Austria or Switzerland uses in the sentence gets its own note, "
+            "saying which word Germany uses. Notes are English sentences, also "
+            "when they compare two German words; German appears only in the "
+            "words they quote. A sentence may invite none of these mistakes."
+        ),
+        Language.CHINESE_S: _CHINESE_TO_GERMAN_SENTENCE_NOTE,
+        Language.CHINESE_T: _CHINESE_TO_GERMAN_SENTENCE_NOTE,
+    },
     Language.JAPANESE: {
         Language.ENGLISH: (
             "English puts the verb before its object and long modifiers after "
@@ -454,14 +512,15 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # else is refused, including a pair saved before it was taken out (German,
 # French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native
 # language offered can learn a target once that pair is checked (2026-12-03),
-# except Japanese, Korean and French: checked for English and Chinese speakers
-# only.
+# except Japanese, Korean, French and German: checked for English and Chinese
+# speakers only.
 # A pair of a language with itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
     Language.ENGLISH: (
         Language.ENGLISH,
         Language.FRENCH,
+        Language.GERMAN,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,
@@ -469,6 +528,7 @@ LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
     Language.CHINESE_S: (
         Language.ENGLISH,
         Language.FRENCH,
+        Language.GERMAN,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,
@@ -476,6 +536,7 @@ LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
     Language.CHINESE_T: (
         Language.ENGLISH,
         Language.FRENCH,
+        Language.GERMAN,
         Language.SPANISH,
         Language.JAPANESE,
         Language.KOREAN,

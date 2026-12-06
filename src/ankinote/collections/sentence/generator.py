@@ -42,7 +42,7 @@ _LANGUAGE_TO_FILENAME: dict[Language, str] = {
     Language.ENGLISH: "english.md",
     Language.FRENCH: "french.md",
     Language.SPANISH: "spanish.md",
-    Language.GERMAN: "latin_alphabet.md",
+    Language.GERMAN: "german.md",
     Language.JAPANESE: "japanese.md",
     Language.CHINESE_S: "chinese.md",
     Language.CHINESE_T: "chinese.md",
