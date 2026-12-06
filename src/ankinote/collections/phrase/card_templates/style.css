@@ -260,6 +260,22 @@ rt {
   font-weight: 600;
   color: var(--an-fg);
   line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* A Recall front asks one question: it sits on the card's centre line, like
+   the word cards' Recall and Spelling fronts and the phrase on the back. The
+   eyebrow stays top left, as a pane title; the hint box is as wide as its
+   text and centred, its lines left-aligned so a longer hint still reads. */
+.recall-card > :not(.eyebrow):not(.hint-box) {
+  text-align: center;
+}
+
+.recall-card .hint-box {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
 }
 
 /* Under the headword, pronunciation and pills share one row instead of two
