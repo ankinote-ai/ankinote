@@ -9,6 +9,7 @@
   background: var(--an-outer);
   color: var(--an-fg);
   min-height: 100vh;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 1rem 0.85rem 1.6rem;
   max-width: 42rem;

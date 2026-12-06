@@ -60,6 +60,24 @@ def test_card_css_uses_only_theme_tokens(package: str) -> None:
     assert hard_coded == []
 
 
+@pytest.mark.parametrize("package", PACKAGES)
+def test_card_fills_the_window_without_scrolling(package: str) -> None:
+    # A content-box `.card` of min-height 100vh plus its padding is taller
+    # than the window, so every card in Anki scrolled and showed a scrollbar.
+    card = _block(_rules(package), ".card {")
+    assert "min-height: 100vh" in card
+    assert "box-sizing: border-box" in card
+
+
+def test_answer_box_overrides_ankis_inline_field_font() -> None:
+    # Anki Desktop writes `<input id="typeans" style="font-family: 'Arial';
+    # font-size: 20px">` from the field's editor font: only !important wins.
+    for selector in ("input#typeans {", "code#typeans {"):
+        box = _block(_rules("word"), selector)
+        assert re.search(r"font-family: var\(--an-[a-z]+\) !important", box)
+        assert re.search(r"font-size: [^;]+ !important", box)
+
+
 def test_every_font_the_css_names_ships() -> None:
     urls = re.findall(r'url\("([^"]+)"\)', theme_css(card_theme.default_theme()))
     assert urls and set(urls) == set(font_files())

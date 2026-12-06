@@ -9,6 +9,7 @@
   background: var(--an-outer);
   color: var(--an-fg);
   min-height: 100vh;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 1rem 0.85rem 1.6rem;
   max-width: 42rem;
@@ -264,22 +265,57 @@ rt {
   background: transparent;
 }
 
-.type-area,
-#typeans {
-  margin-top: 1rem;
+.type-area {
+  margin-top: 1.2rem;
 }
 
-#typeans {
+/* Anki Desktop writes the answer box, and the comparison on the back, with
+   the field's editor font and size inline (Arial, 20px by default), so the
+   card's face and size need !important. The box is sized for a word, not
+   the card's width. */
+input#typeans {
+  display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 20rem;
+  margin: 0 auto;
   box-sizing: border-box;
-  font-size: 1.6rem;
-  padding: 0.55rem 0.7rem;
+  font-family: var(--an-sans) !important;
+  font-size: 1.5rem !important;
+  line-height: 1.4;
+  padding: 0.45rem 0.8rem;
   border-radius: 8px;
   border: 1px solid var(--an-border);
-  background: var(--an-sel);
+  background: var(--an-outer);
   color: var(--an-fg);
   text-align: center;
+  outline: none;
+}
+
+input#typeans:focus {
+  border-color: var(--an-accent);
+}
+
+/* The comparison: what was typed, an arrow, then the answer, letter under
+   letter, so it is mono and one tile rather than a border per line. */
+.type-result {
+  margin-bottom: 0.9rem;
+}
+
+code#typeans {
+  display: inline-block;
+  width: auto;
+  font-family: var(--an-mono) !important;
+  font-size: 1.3rem !important;
+  line-height: 1.6;
+  padding: 0.5rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--an-border);
+  background: var(--an-tile);
+  color: var(--an-fg);
+}
+
+#typearrow {
+  color: var(--an-muted);
 }
 
 .typeGood {
@@ -319,6 +355,17 @@ rt {
   font-weight: 600;
   color: var(--an-fg);
   line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* A Recall or Spelling front asks one question: it sits on the card's
+   centre line, like the headword of a Recognition front and the answer box
+   below it. Left-aligned, a wide desktop window left the prompt at the left
+   edge and the box in the middle. The eyebrow stays top left, as a pane
+   title. */
+.recall-card > :not(.eyebrow),
+.spelling-card > :not(.eyebrow) {
+  text-align: center;
 }
 
 /* Under the headword, pronunciation and pills share one row instead of two
