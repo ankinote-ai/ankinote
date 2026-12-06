@@ -604,7 +604,7 @@
         submit();
       }}
     >
-      <div class="kinds" role="radiogroup" aria-label={t("generate.kind")}>
+      <div class="kinds segments" role="radiogroup" aria-label={t("generate.kind")}>
         {#each INPUTS as kind (kind)}
           {@const on = kind === "text" ? fromText : !fromText && session.kind === kind}
           <button
@@ -951,27 +951,18 @@
     gap: 10px;
   }
 
+  /* The shared segmented control (app.css), stretched across the pane. */
   .kinds {
     display: flex;
-    flex-wrap: wrap;
     gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--outer);
   }
 
   /* Widths follow the labels, so a longer one ("文本取词") stays on one line. */
   .kinds button {
     flex: 1 1 auto;
-    min-height: 36px;
     white-space: nowrap;
     padding: 0 6px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
     color: var(--muted);
-    cursor: pointer;
   }
 
   .kinds button:hover:not(:disabled) {
@@ -981,6 +972,7 @@
   .kinds button:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+    box-shadow: none;
   }
 
   .kind-note {
@@ -990,8 +982,7 @@
   }
 
   .kinds button.on {
-    background: var(--sel);
-    color: var(--fg);
+    color: var(--accent);
   }
 
   .prompt {
@@ -1627,14 +1618,6 @@
   .view {
     align-self: flex-start;
     margin: -4px 0 12px;
-  }
-
-  .segments {
-    justify-self: start;
-  }
-
-  .segments button {
-    padding: 0 14px;
   }
 
   @media (prefers-reduced-motion: reduce) {
