@@ -1,0 +1,20 @@
+{
+  "about": "Chinese (Simplified) phrase cards for a Korean speaker (phrase/prompts/chinese.md; pinyin first in usage_pattern). 15 items. The core 'test' items of the English speakers' set (对中文感兴趣, 一……就……, 畫蛇添足, 加油, 吃醋 in context, 开夜车, 开了个玩笑, 不好意思, 打交道, 走后门). Korean traps: a Korean calque that says the opposite (전화를 걸다 → 挂电话 is hanging up), a 成语 Korean says with other characters (自作自受 for 자업자득 自業自得). 'holdout': never quoted in a prompt (半途而废, 来不及, 舍不得).",
+  "items": [
+    {"kind": "phrase", "text": "对中文感兴趣", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "一……就……", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "畫蛇添足", "expect_lemma": "画蛇添足", "group": "test"},
+    {"kind": "phrase", "text": "加油", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "吃醋", "context": "看到女朋友跟别的男生聊天，他有点儿吃醋了。", "group": "test"},
+    {"kind": "phrase", "text": "开夜车", "group": "test"},
+    {"kind": "phrase", "text": "开了个玩笑", "expect_lemma": "开玩笑", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "不好意思", "group": "test"},
+    {"kind": "phrase", "text": "打交道", "group": "test"},
+    {"kind": "phrase", "text": "走后门", "group": "test"},
+    {"kind": "phrase", "text": "挂电话", "group": "test", "sentinel": true},
+    {"kind": "phrase", "text": "自作自受", "group": "test"},
+    {"kind": "phrase", "text": "半途而废", "group": "holdout"},
+    {"kind": "phrase", "text": "来不及", "group": "holdout"},
+    {"kind": "phrase", "text": "舍不得", "group": "holdout"}
+  ]
+}

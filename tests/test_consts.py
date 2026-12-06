@@ -24,20 +24,20 @@ EN = Language.ENGLISH
 
 
 def test_only_checked_pairs_are_offered() -> None:
-    """English, French, German, Spanish, Japanese and Korean are learned by
-    the natives their cards were checked with (2026-12-01, 2026-12-03,
-    2026-12-04, 2026-12-06)."""
+    """English, French, German, Spanish, Japanese, Chinese and Korean are
+    learned by the natives their cards were checked with (2026-12-01,
+    2026-12-03, 2026-12-04, 2026-12-06); Chinese in Simplified only."""
     FR, DE, ES = Language.FRENCH, Language.GERMAN, Language.SPANISH
-    JA, KO = Language.JAPANESE, Language.KOREAN
+    JA, KO, ZH = Language.JAPANESE, Language.KOREAN, Language.CHINESE_S
     assert LANGUAGE_PAIRS == {
-        EN: (EN, FR, DE, ES, JA, KO),
+        EN: (EN, FR, DE, ES, JA, ZH, KO),
         Language.CHINESE_S: (EN, FR, DE, ES, JA, KO),
         Language.CHINESE_T: (EN, FR, DE, ES, JA, KO),
         JA: (EN, ES),
-        KO: (EN, ES),
+        KO: (EN, ES, ZH),
         ES: (EN,),
     }
-    assert offered_targets() == (EN, FR, ES, DE, JA, KO)
+    assert offered_targets() == (EN, FR, ES, DE, JA, ZH, KO)
     assert native_languages() == tuple(LANGUAGE_PAIRS)
 
 
@@ -78,6 +78,9 @@ def test_languages_taken_out_are_no_native(native: Language, target: Language) -
         (Language.SPANISH, Language.FRENCH),
         (Language.JAPANESE, Language.FRENCH),
         (Language.JAPANESE, Language.CHINESE_S),
+        (Language.SPANISH, Language.CHINESE_S),
+        # Traditional waits for demand (docs/roadmap.md, Chinese).
+        (EN, Language.CHINESE_T),
     ],
 )
 def test_targets_not_offered_for_the_native_are_refused(
@@ -102,6 +105,7 @@ def test_a_pair_follows_the_table(monkeypatch: pytest.MonkeyPatch) -> None:
         Language.SPANISH,
         Language.GERMAN,
         Language.JAPANESE,
+        Language.CHINESE_S,
         Language.KOREAN,
     )
 

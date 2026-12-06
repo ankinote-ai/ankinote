@@ -432,6 +432,120 @@ def korean_checks(kind: str, card: dict) -> dict:
     return result
 
 
+CHINESE = {Language.CHINESE_S, Language.CHINESE_T}
+HANZI = re.compile(r"[\u3400-\u9fff]")
+# Pinyin vowels with a tone mark: pinyin written into Chinese text.
+TONE_MARKED = re.compile(r"[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]")
+PINYIN = re.compile(r"[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü']+")
+PHRASE_PINYIN = re.compile(r"[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü' ,…]+")
+# Common characters written only in Traditional: a Simplified card with one
+# of these slipped into the other script. Not every one; a screen.
+TRADITIONAL = set(
+    "們個這來說話時會學東車書長門開關見對還過國後發點樣讓認識幾電語氣經頭與為"
+    "實現體從貓買賣錢愛聽寫讀遠進運動問題號歲歡漢義應單線紅紙網絡雙難頁風飛館"
+    "馬魚鳥麼黃齊龍劃區華師帶幫廣張當戰護邊週隊陽際雜雲響傳價優兒內兩農鄉醫廳"
+    "樂歷灣燈爾獨環產畫異盡監盤眾礎確視親記設該誰請課貝負財貨質貴費賽軍較輕輛"
+    "輸辦遲適選郵鄰鐘錯閱陳隨險雖雞離靜韓題顏類飯飲餓驗髮鬧鮮麗黨覺換壞鬆舊"
+)
+
+
+def hangul_share(text: str) -> float:
+    """Hangul's share of the text's letters (Hangul, CJK, Latin)."""
+    letters = len(CJK.findall(text)) + len(LATIN_LETTER.findall(text))
+    return len(HANGUL.findall(text)) / letters if letters else 0.0
+
+
+def chinese_native_ok(text: str, native: Language) -> bool:
+    """Whether a native field of a Chinese card is in ``native``: a Korean one
+    mostly Hangul (it quotes Chinese words), an English one not mostly CJK."""
+    if native is Language.KOREAN:
+        return hangul_share(text) >= 0.4
+    return not mostly_cjk(text)
+
+
+def phrase_pinyin(card: dict) -> tuple[str, str]:
+    """A Chinese phrase card's pinyin and the usage note after it: the prompt
+    puts the pinyin first in ``usage_pattern``, then " · " and the note."""
+    pinyin, _, note = (card.get("usage_pattern") or "").partition(" · ")
+    return pinyin.strip(), note.strip()
+
+
+def chinese_strings(kind: str, card: dict) -> dict[str, str]:
+    """A Chinese card's target-language strings, by field (no pinyin)."""
+    texts = korean_strings(kind, card)
+    if kind == "phrase":
+        texts["usage"] = phrase_pinyin(card)[1]
+    if kind != "sentence":
+        for i, e in enumerate(card.get("examples", [])):
+            texts |= {
+                f"highlight{i}.{j}": h for j, h in enumerate(e.get("highlights") or [])
+            }
+    return texts
+
+
+_PYPINYIN = None
+
+
+def pypinyin_reading(text: str) -> str | None:
+    """``text`` in toned pinyin by pypinyin, syllables joined; None without it."""
+    global _PYPINYIN
+    if _PYPINYIN is None:
+        try:
+            import pypinyin
+        except ImportError:
+            _PYPINYIN = False
+        else:
+            _PYPINYIN = pypinyin
+    if not _PYPINYIN:
+        return None
+    return "".join(_PYPINYIN.lazy_pinyin(text, style=_PYPINYIN.Style.TONE))
+
+
+def chinese_checks(kind: str, card: dict) -> dict:
+    """Pinyin, annotations or Traditional characters in Chinese strings; the
+    pronunciation's shape and pypinyin's reading (a list to read); leaks."""
+    texts = chinese_strings(kind, card)
+    result = {
+        "zh_annotated": [k for k, v in texts.items() if ANNOTATION.search(v)],
+        "zh_pinyin": [k for k, v in texts.items() if TONE_MARKED.search(v)],
+        "zh_traditional": sorted(
+            {c for v in texts.values() for c in v if c in TRADITIONAL}
+        ),
+        # Chinese fields written in the native language: Hangul, or more
+        # Latin letters than characters.
+        "zh_not_chinese": [
+            k
+            for k, v in texts.items()
+            if HANGUL.search(v)
+            or (v and len(LATIN_LETTER.findall(v)) > len(HANZI.findall(v)))
+        ],
+    }
+    if kind == "sentence":
+        return result
+    head = headword(card)
+    senses = " ".join(senses_of(kind, card))
+    if kind == "phrase":
+        # A phrase's parts between its slots; one character alone is no leak.
+        parts = [p for p in re.split(r"…+|某人|某事", head) if len(p) >= 2]
+        result["leaks"] = [p for p in parts if p in senses]
+    else:
+        result["leaks"] = [head] if head in senses else []
+    pron = (
+        phrase_pinyin(card)[0]
+        if kind == "phrase"
+        else (card.get("pronunciation") or "").strip()
+    )
+    # A phrase's pinyin may have spaces between words.
+    shape = PINYIN if kind == "word" else PHRASE_PINYIN
+    result["zh_pron_bad"] = not shape.fullmatch(pron)
+    theirs = pypinyin_reading("".join(HANZI.findall(head)))
+    ours = re.sub(r"[' ,…]", "", pron).lower()
+    result["zh_pron_differs"] = (
+        [f"{head}:{pron}≠{theirs}"] if theirs and ours != theirs else []
+    )
+    return result
+
+
 _SUDACHI = None
 
 
@@ -656,6 +770,19 @@ def native_checks(card: dict, native: Language | None, target: Language) -> dict
             "not_native": not_native,
             "hook_null": not hook,
         }
+    if target in CHINESE:
+        not_native = [
+            k for k, v in fields.items() if v and not chinese_native_ok(v, native)
+        ]
+        target_text = core.get("target_text") or ""
+        return {
+            "target_native": bool(HANGUL.search(target_text))
+            or not mostly_cjk(target_text),
+            "misaligned": len(split(core.get("target_text")))
+            != len(split(core.get("native_text"))),
+            "not_native": not_native,
+            "hook_null": not hook,
+        }
     if target is Language.JAPANESE:
         # Chinese and Japanese both write kanji: a Chinese field is wrong when
         # it reads as Japanese (kana), an English one when it is mostly CJK.
@@ -708,6 +835,8 @@ def is_native(text: str, native: Language, target: Language) -> bool:
     """Whether ``text`` looks written in the native language (see native_checks)."""
     if target is Language.KOREAN:
         return not mostly_hangul(text)
+    if target in CHINESE:
+        return chinese_native_ok(text, native)
     if target is Language.JAPANESE:
         if native in {Language.CHINESE_S, Language.CHINESE_T}:
             return bool(CJK.search(text)) and not looks_japanese(text)
@@ -737,7 +866,8 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
     kinds = sorted({i["kind"] for i in card.get("input_issues") or []})
     expected = [item["expect_issue"]] if item.get("expect_issue") else []
     japanese = target is Language.JAPANESE
-    if japanese:
+    no_spaces = japanese or target in CHINESE
+    if no_spaces:
         # Compared without readings; a "word" is a character (no spaces).
         sentence = plain(sentence)
         words_of = lambda t: set(CJK.findall(plain(t)))
@@ -752,7 +882,7 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
         "notes_b1": sum("B1" in n or "B2" in n for n in notes),
         "phrases": len(phrases),
         "phrase_single_word": 0
-        if japanese
+        if no_spaces
         else sum(len(words(p["phrase"])) < 2 for p in phrases),
         # A phrase not found as written (a lemma such as "put off" for
         # "putting off" counts here too: read those).
@@ -773,6 +903,8 @@ def check_sentence(card: dict, item: dict, native: Language, target: Language) -
         result |= japanese_checks("sentence", card)
     if target is Language.KOREAN:
         result |= korean_checks("sentence", card)
+    if target in CHINESE:
+        result |= chinese_checks("sentence", card)
     if friend := item.get("false_friend"):
         result["friend_translated"] = friend.lower() in card["native_sentence"].lower()
     return result
@@ -954,6 +1086,10 @@ def check(
         }
     if target is Language.KOREAN:
         result |= korean_checks(kind, card)
+    if target in CHINESE:
+        result |= chinese_checks(kind, card) | {
+            "longest_sense": max((len(s) for s in senses), default=0),
+        }
     if target is Language.SPANISH:
         # Cards use Latin American Spanish (the voice is es-US): /s/ for z
         # and c before e or i, never Spain's /θ/, and no vosotros or words
@@ -1199,6 +1335,7 @@ def summarize_sentences(name: str, results: list[dict]) -> None:
             print(f"{'':19}issue_wrong: {dict(wrong)}")
         summarize_japanese(checks)
         summarize_korean(checks)
+        summarize_chinese(checks)
         friends = [c for c in checks if "friend_translated" in c]
         if friends:
             print(
@@ -1308,6 +1445,29 @@ def summarize_korean(checks: list[dict]) -> None:
         print(f"{'':19}ko_hanja: {dict(seen)}")
 
 
+def summarize_chinese(checks: list[dict]) -> None:
+    """Chinese screens: pinyin, annotations or Traditional characters in the
+    text, the pronunciation's shape, and pypinyin's other readings."""
+    if not checks or "zh_pinyin" not in checks[0]:
+        return
+    print(
+        f"{'':19}zh_annotated={sum(bool(c['zh_annotated']) for c in checks)} "
+        f"zh_pinyin={sum(bool(c['zh_pinyin']) for c in checks)} "
+        f"zh_traditional={sum(bool(c['zh_traditional']) for c in checks)} "
+        f"zh_not_chinese={sum(bool(c['zh_not_chinese']) for c in checks)} "
+        f"zh_pron_bad={sum(c.get('zh_pron_bad', False) for c in checks)} "
+        f"zh_pron_differs={sum(bool(c.get('zh_pron_differs')) for c in checks)}"
+    )
+    for key in ("zh_pinyin", "zh_annotated", "zh_not_chinese"):
+        seen = Counter(re.sub(r"\d.*", "", k) for c in checks for k in c[key])
+        if seen:
+            print(f"{'':19}{key}: {dict(seen)}")
+    for key in ("zh_traditional", "zh_pron_differs"):
+        seen = Counter(w for c in checks for w in c.get(key) or [])
+        if seen:
+            print(f"{'':19}{key}: {dict(seen.most_common(30))}")
+
+
 def summarize(name: str, results: list[dict]) -> None:
     if results and results[0]["kind"] == "sentence":
         summarize_sentences(name, results)
@@ -1333,6 +1493,7 @@ def summarize(name: str, results: list[dict]) -> None:
             summarize_native(rows, checks)
         summarize_japanese(checks)
         summarize_korean(checks)
+        summarize_chinese(checks)
         # Items with an ``expect_lemma``: the first card's lemma, when it's another.
         expected = [r for r in rows if r.get("expect_lemma") and r.get("cards")]
         if expected:

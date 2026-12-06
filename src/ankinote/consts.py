@@ -19,12 +19,10 @@ class Language(StrEnum):
 
 # Targets whose prompts annotate characters with readings (<字:reading>), so
 # cards render that text as ruby. Korean isn't one: Hangul reads as written,
-# and its hanja go into the memory hook instead.
-RUBY_ANNOTATION_LANGUAGES = {
-    Language.JAPANESE,
-    Language.CHINESE_S,
-    Language.CHINESE_T,
-}
+# and its hanja go into the memory hook instead. Nor is Chinese: a character
+# mostly has one reading, so only the learned word's `pronunciation` carries
+# pinyin (docs/roadmap.md, Chinese).
+RUBY_ANNOTATION_LANGUAGES = {Language.JAPANESE}
 
 # Every target language the prompts cover, offered or not (`LANGUAGE_PAIRS`
 # says which pairs a user can choose). Keep in sync with the
@@ -137,6 +135,32 @@ _CHINESE_TO_KOREAN_NOTE = (
     "then confusions says nothing about Chinese."
 )
 
+# English borrows few Chinese words and Chinese few English ones, so an
+# English speaker's mistakes come from words, not look-alikes.
+_ENGLISH_TO_CHINESE_NOTE = (
+    "English and Chinese borrow few words from each other, so a false friend "
+    "is rare and most Chinese words have none. Its speakers' mistakes come "
+    "mostly from one English word that covers two or more Chinese words, and "
+    "from measure words. confusions and etymology_or_memory are English "
+    "sentences, also when they compare two Chinese words; Chinese appears "
+    "only in the words they quote."
+)
+# The mirror of _CHINESE_TO_KOREAN_NOTE: a Korean speaker reads a Chinese
+# word through the Sino-Korean word with the same hanja. A line saying a
+# rarer or narrower Sino-Korean word is no false friend cut the real ones
+# from 10 of 10 to 8 of 15 (新闻, 告诉, 汽车); some filler is accepted.
+_KOREAN_TO_CHINESE_NOTE = (
+    "Its false friends are Sino-Korean words whose hanja are the Chinese "
+    "word's characters, whose meaning differs; the false friend is that Korean "
+    "word, written in Hangul. native_text never just gives that Sino-Korean "
+    "word unless Korean uses it in the same meaning. Only a word Korean also "
+    "writes with these characters can have a false friend, and most have none: "
+    "most mean in Chinese what their Sino-Korean word means, and then "
+    "confusions says nothing about Korean. confusions and etymology_or_memory "
+    "are Korean sentences, also when they compare two Chinese words; Chinese "
+    "appears only in the words they quote."
+)
+
 # What a word card's user message says about each native language, per
 # target language (target → native → note): where that native speaker's
 # false friends and mistakes come from; `native_note_line` adds the list
@@ -211,6 +235,14 @@ NATIVE_NOTES: dict[Language, dict[Language, str]] = {
         Language.CHINESE_S: _CHINESE_TO_JAPANESE_NOTE,
         Language.CHINESE_T: _CHINESE_TO_JAPANESE_NOTE,
     },
+    Language.CHINESE_S: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_NOTE,
+    },
+    Language.CHINESE_T: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_NOTE,
+    },
     Language.KOREAN: {
         Language.ENGLISH: (
             "Its false friends are loanwords from English written in Hangul "
@@ -256,7 +288,27 @@ _CHINESE_TO_GERMAN_PHRASE_NOTE = (
     "native_text, the example translations, production_hint, confusions and "
     "etymology_or_memory."
 )
+# Carried over from the word cards' notes, as for French and German.
+_ENGLISH_TO_CHINESE_PHRASE_NOTE = (
+    "confusions, production_hint and etymology_or_memory are English "
+    "sentences, also when they compare two Chinese phrases; Chinese appears "
+    "only in the phrases they quote."
+)
+_KOREAN_TO_CHINESE_PHRASE_NOTE = (
+    "confusions, production_hint and etymology_or_memory are Korean "
+    "sentences, also when they compare two Chinese phrases; Chinese appears "
+    "only in the phrases they quote. usage_pattern is Chinese after its "
+    "pinyin."
+)
 PHRASE_NOTES: dict[Language, dict[Language, str]] = {
+    Language.CHINESE_S: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_PHRASE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_PHRASE_NOTE,
+    },
+    Language.CHINESE_T: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_PHRASE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_PHRASE_NOTE,
+    },
     # Carried over from the French word cards, where DeepSeek and OpenAI
     # wrote English speakers' confusions in French without it.
     Language.FRENCH: {
@@ -363,7 +415,42 @@ _CHINESE_TO_GERMAN_SENTENCE_NOTE = (
     "may invite none of these mistakes."
 )
 
+# Chinese answers a negative question by agreeing with it or not, as Korean
+# and Japanese do: stated the right way round, as for those (an answer "by
+# the fact" alone left a card with the answers reversed).
+_ENGLISH_TO_CHINESE_SENTENCE_NOTE = (
+    "English puts time and place after the verb, where Chinese puts them "
+    "before it, and long modifiers after the noun, where Chinese puts every "
+    "modifier, with 的, before it; English marks tense on the verb, where "
+    "Chinese shows whether something is done or has changed with 了 or 过, or "
+    "by time words alone. Its speakers' mistakes come mostly from that word "
+    "order, 了 put on every past action, 不 or 没, measure words, 是 before an "
+    "adjective, and answers to a negative question: Chinese says 对 to agree "
+    "with the question, so 对 means it didn't happen, where English says no. "
+    "Notes are English sentences, also when they compare two Chinese words; "
+    "Chinese appears only in the words they quote. A sentence may invite none "
+    "of these mistakes."
+)
+_KOREAN_TO_CHINESE_SENTENCE_NOTE = (
+    "Korean puts the verb last and marks who does what with particles, where "
+    "Chinese puts the verb before its object, a result or direction after the "
+    "verb, and has no such particles; both put time, place, and every modifier "
+    "before what they modify. Its speakers' mistakes come mostly from the "
+    "verb's place, 了 and 过 used like Korean tense endings, 不 or 没, measure "
+    "words, and Sino-Korean words used as Korean uses them. Notes are Korean "
+    "sentences, also when they compare two Chinese words; Chinese appears only "
+    "in the words they quote. A sentence may invite none of these mistakes."
+)
+
 SENTENCE_NOTES: dict[Language, dict[Language, str]] = {
+    Language.CHINESE_S: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_SENTENCE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_SENTENCE_NOTE,
+    },
+    Language.CHINESE_T: {
+        Language.ENGLISH: _ENGLISH_TO_CHINESE_SENTENCE_NOTE,
+        Language.KOREAN: _KOREAN_TO_CHINESE_SENTENCE_NOTE,
+    },
     Language.ENGLISH: {
         Language.CHINESE_S: _CHINESE_SENTENCE_NOTE,
         Language.CHINESE_T: _CHINESE_SENTENCE_NOTE,
@@ -513,7 +600,8 @@ def sentence_note_line(native: Language, target: Language) -> str | None:
 # French and Korean, 2026-12-01; Korean → English back 2026-12-03). Any native
 # language offered can learn a target once that pair is checked (2026-12-03),
 # except Japanese, Korean, French and German: checked for English and Chinese
-# speakers only.
+# speakers only; and Chinese (Simplified only), checked for English and Korean
+# speakers (2026-12-06).
 # A pair of a language with itself needs it in `MONOLINGUAL_TARGETS`. Read it at call time
 # (``consts.LANGUAGE_PAIRS``), so tests can swap it.
 LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
@@ -523,6 +611,7 @@ LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
         Language.GERMAN,
         Language.SPANISH,
         Language.JAPANESE,
+        Language.CHINESE_S,
         Language.KOREAN,
     ),
     Language.CHINESE_S: (
@@ -542,7 +631,7 @@ LANGUAGE_PAIRS: dict[Language, tuple[Language, ...]] = {
         Language.KOREAN,
     ),
     Language.JAPANESE: (Language.ENGLISH, Language.SPANISH),
-    Language.KOREAN: (Language.ENGLISH, Language.SPANISH),
+    Language.KOREAN: (Language.ENGLISH, Language.SPANISH, Language.CHINESE_S),
     Language.SPANISH: (Language.ENGLISH,),
 }
 
@@ -572,7 +661,7 @@ BETA_TARGET_LANGUAGES: frozenset[Language] = frozenset()
 # ``is_monolingual`` or ``consts.MONOLINGUAL_TARGETS`` at call time.
 MONOLINGUAL_TARGETS: frozenset[Language] = frozenset({Language.ENGLISH})
 
-_CHINESE = frozenset({Language.CHINESE_S, Language.CHINESE_T})
+CHINESE_TARGETS = frozenset({Language.CHINESE_S, Language.CHINESE_T})
 
 type PairError = Literal["not_native", "not_target", "same_language"]
 
@@ -605,6 +694,6 @@ def language_pair_error(native: Language, target: Language) -> PairError | None:
         return "not_native"
     if target in targets:
         return None
-    if native == target or {native, target} <= _CHINESE:
+    if native == target or {native, target} <= CHINESE_TARGETS:
         return "same_language"
     return "not_target"

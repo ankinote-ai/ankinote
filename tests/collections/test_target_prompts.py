@@ -47,8 +47,11 @@ def test_both_chinese_scripts_share_one_prompt(kind: str) -> None:
 
 
 @pytest.mark.parametrize("kind", LOADERS)
-def test_chinese_prompts_annotate_each_character_with_pinyin(kind: str) -> None:
-    assert "<汉:hàn><字:zì>" in LOADERS[kind](Language.CHINESE_S)
+def test_chinese_prompts_keep_pinyin_out_of_the_text(kind: str) -> None:
+    """Pinyin only in the learned item's pronunciation (docs/roadmap.md, Chinese)."""
+    assert "<汉:hàn>" not in LOADERS[kind](Language.CHINESE_S)
+    assert Language.CHINESE_S not in RUBY_ANNOTATION_LANGUAGES
+    assert Language.CHINESE_T not in RUBY_ANNOTATION_LANGUAGES
 
 
 @pytest.mark.parametrize("kind", LOADERS)

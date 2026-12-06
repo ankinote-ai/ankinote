@@ -57,7 +57,12 @@ Text only: pictures, audio and Anki stay off.
    errors (run with `uv run --with sudachipy --with sudachidict_core`),
    for Korean hanja or annotations in Korean strings, the pronunciation's
    shape, and field language by the share of Hangul (the Latin-script
-   phrase screens don't apply), and for English words above B1 by the CEFR-J and Octanove
+   phrase screens don't apply), for Chinese pinyin, annotations or
+   Traditional characters in Chinese strings, Chinese fields in another
+   language, the pinyin's shape (a phrase's from the start of
+   `usage_pattern`) and readings pypinyin gives differently, a list to read
+   (run with `uv run --with pypinyin`; it misses neutral tones and
+   polyphones), and for English words above B1 by the CEFR-J and Octanove
    lists) and miss wrong meanings, invented etymologies, odd hints and bad
    examples. The CEFR lists download on first use to
    `~/.cache/ankinote-card-text-check/`; never commit them (CEFR-J grants use

@@ -421,38 +421,33 @@ def test_convert_to_note_type_renders_ruby_for_japanese():
     assert "中文里常作招财摆件理解" in note["confusions"]
 
 
-def test_convert_to_note_type_renders_pinyin_ruby_for_chinese():
+def test_convert_to_note_type_keeps_chinese_as_plain_text():
+    """Pinyin is only the pronunciation; Chinese text is escaped, never ruby."""
     collection, _ = _build_collection(Language.CHINESE_S, native=Language.ENGLISH)
     note = collection._convert_to_note_type(
         WordModel(
             lemma="学习",
-            part_of_speech="动词",
+            part_of_speech="verb",
             pronunciation="xuéxí",
             difficulty="HSK1",
             morphology=None,
-            core_meaning=Sense(
-                target_text="<获:huò><得:dé><知:zhī><识:shi>",
-                native_text="to study",
-            ),
+            core_meaning=Sense(target_text="读书<获得>知识", native_text="to study"),
             examples=[
                 Example(
-                    sentence="<我:wǒ><在:zài><学:xué><习:xí><中:zhōng><文:wén>。",
+                    sentence="我在学习中文。",
                     translation="I am studying Chinese.",
-                    highlights=["<学:xué><习:xí>", "<中:zhōng><文:wén>"],
+                    highlights=["学习中文"],
                 )
             ],
-            collocations=["<学:xué><习:xí><中:zhōng><文:wén>"],
+            collocations=["学习中文"],
         ),
         MediaReferences(headword_audio=None, example_audios=[], images={}),
     )
 
     assert note["pronunciation"] == "xuéxí"
-    assert "<ruby>获<rt>huò</rt></ruby>" in note["core_meaning"]
-    assert (
-        "<span class='example-highlight'><ruby>中<rt>zhōng</rt></ruby>"
-        "<ruby>文<rt>wén</rt></ruby></span>"
-    ) in note["examples"]
-    assert "<ruby>文<rt>wén</rt></ruby>" in note["collocations"]
+    assert "<ruby>" not in note["core_meaning"] + note["examples"]
+    assert "读书&lt;获得&gt;知识" in note["core_meaning"]
+    assert "<span class='example-highlight'>学习中文</span>" in note["examples"]
 
 
 def test_convert_to_note_type_keeps_korean_as_plain_text():

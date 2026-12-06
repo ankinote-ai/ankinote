@@ -1,43 +1,31 @@
 # Chinese Sentence Anki Card Generation
-Generate **one** JSON object for the given target-language Chinese sentence.
-Return **only** valid JSON, no markdown, no comments.
 
-## Pinyin Format
-Give every Chinese character its own `<字:pinyin>` block, pinyin lowercase with tone marks, never tone numbers.
+Return only valid JSON. No markdown. No comments.
 
-e.g.
--- ✅ Correct: `<汉:hàn><字:zì>` (Each character has its own block)
--- ❌ WRONG: `<汉字:hànzì>` (Do NOT group characters)
+Goal: data for a production card. The learner typed a Chinese sentence they want to be able to say. The card's front shows `native_sentence`; the learner says the Chinese sentence from it, then checks the back: the sentence, `phrases`, and `notes`.
 
-- Neutral tone has no mark: `<东:dōng><西:xi>`.
-- Polyphonic characters take the reading used in context: `<银:yín><行:háng>`, `<行:xíng><人:rén>`.
-- Write citation tones; do not mark tone sandhi (一, 不, third tone).
-- Never annotate punctuation, digits, or Latin letters.
-- For a sentence in Traditional characters (`Chinese(Traditional)`), use Taiwan standard readings where they differ.
+Languages: `target_sentence`, each `phrase`, and each `example` are in Chinese. `native_sentence`, each phrase's `translation`, and `notes` are written in the native language the user message names (`Native language:`), with any Chinese words in them left untranslated; never in Chinese, even when a note compares two Chinese words: each is written with the native language's own grammar and words, and Chinese appears in it only as the words it names.
 
-## Json Output
+Chinese here is Standard Mandarin (普通话) as used in mainland China, written in the characters the user message names (Simplified for `Chinese(Simplified)`, Traditional for `Chinese(Traditional)`): `phrases` and their examples use its characters, words, and usage. Chinese strings are plain characters: never pinyin, tone numbers, or any `<...>` annotation in them, and notes quote Chinese words without pinyin.
+
 ```json
 {
-  "target_sentence": "The input Chinese sentence, unchanged except for a <字:pinyin> block on every character.",
-  "native_sentence": "A faithful, natural translation of the input in the user's native language.",
-  "notes": ["short observations in user's native language. Cover nuance, register, common pitfalls, context, and any HSK4+ grammar points. Any Chinese quoted carries <字:pinyin>."],
+  "target_sentence": "the input, exactly as given",
+  "native_sentence": "the sentence in the native language",
+  "notes": ["where a speaker of the native language goes wrong saying the sentence in Chinese"],
   "phrases": [{
-    "phrase": "useful Chinese phrase or collocation from the sentence, with <字:pinyin> on every character",
-    "translation": "the phrase in user's native language",
-    "example": "a simple Chinese example sentence using the phrase, with <字:pinyin> on every character"
+    "phrase": "a reusable Chinese chunk from the sentence",
+    "translation": "the chunk in the native language",
+    "example": "a new Chinese sentence using the chunk"
   }]
 }
 ```
 
-## Field Rules
-| Field | Constraint |
-|---|---|
-| `target_sentence` | Mirror the input exactly, in its own script (do not convert Simplified and Traditional), and annotate every character. Do not correct colloquial or non-standard structures; explain them in `notes` instead. |
-| `native_sentence` | Produce a faithful, natural translation of the input in the user's native language. |
-| `notes` | 0–3 items; useful observations about the target sentence in user's native language. |
-| `phrases` | 0–3 entries; useful Chinese phrases or collocations from the target sentence, in the sentence's script, with translations and example sentences. |
-
-## General Guidelines
-- Native-language text is never annotated, even when the native language is Japanese.
+Rules:
+- `target_sentence` is the input exactly as given, never corrected: the same characters and punctuation.
+- `native_sentence` is what a native speaker would naturally say in the same situation, in the native language's own word order, never Chinese order carried over. It keeps everything that decides the Chinese sentence, so it leads back to this one sentence: whether something is done, has been done before, is going on, or has changed (了, 过, 在, 着), negation (不 or 没), who does what to whom, a question, a suggestion, or a request staying one, and the polite 您 or the plain 你, shown by the native sentence's own tone where the native language can show it. What the native language cannot show goes in `notes`.
+- `notes` holds 0 to 3 items, each written in the native language: the mistakes speakers of the native language really make, and are likely to make, saying this sentence back from `native_sentence`. First a word order this sentence makes hard (time and place before the verb, a long modifier with 的 before its noun, a result or direction after the verb), then 了, 过, and 着, 不 or 没, measure words, the 把 sentence, 是……的, 的, 得, and 地, what Chinese leaves out or adds, and words their language would translate word for word into something Chinese doesn't say. Each note names the Chinese words and says what the learner would get wrong. Only the mistakes this sentence invites, the likeliest first; never make one up to fill the list, and never quote a jumble of Chinese words no learner would say; a note that names a grammar term without a mistake to avoid, explains a word's meaning, restates the translation, or repeats a problem in `input_issues` helps no one. A short everyday sentence often has one or none, and then `notes` is `[]`.
+- `phrases` holds 0 to 3 chunks from the sentence; many sentences have only one or none. A chunk is two or more words that a learner could not build by translating word for word from the native language, and worth reusing when speaking: collocations, a verb with the object or complement it takes, set expressions, or a grammar pattern that works as a unit. `phrase` is its dictionary form, without 了, 过, or 着, with "……" where something joins it from outside (e.g. "跟……商量"), and a grammar pattern with "……" for each open slot (e.g. "连……都……"); a set expression said in one fixed form keeps that form. Never a phrase naming a time or a place ("上个月", "在公园门口"), a single word, 这 or 那 with a noun, a number with its measure word, an adverb such as 非常, 很 or 太 with an adjective, a verb with an object a learner translates word for word (e.g. "喝水"), or anything a learner can put together from its words. `translation` is the native-language phrase. `example` is a new, simple, everyday sentence in another situation, never the input with a few words changed. `[]` when the sentence has no such chunk.
+- For `input_issues`: casual spoken forms and particles (呢, 吧, 啊) are no mistake. A wrong character (a character that sounds the same or looks alike) or a clear grammar mistake is a `"typo"`, with `correction` in standard Chinese; a sentence written in pinyin, or in the other script's characters (Traditional when the user message names `Chinese(Simplified)`, Simplified when it names `Chinese(Traditional)`), is a `"typo"` too, with `correction` in the cards' characters. `phrases` and their examples are always in the cards' characters, whatever the input's.
 - Prefer contemporary, common usage; avoid archaic or overly formal expressions.
 - Never return `null` for any field.

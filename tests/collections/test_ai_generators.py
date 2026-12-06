@@ -410,6 +410,43 @@ async def test_word_generator_keeps_one_record_per_lemma_and_part_of_speech():
     assert models[0].core_meaning.target_text == "poner algo en un lugar"
 
 
+def _xing(part_of_speech: str, pinyin: str) -> str:
+    return f"""{{
+  "lemma": "行",
+  "part_of_speech": "{part_of_speech}",
+  "pronunciation": "{pinyin}",
+  "difficulty": "HSK2",
+  "core_meaning": {{"target_text": "可以", "native_text": "OK"}},
+  "examples": [{{"sentence": "明天去，行吗？", "translation": "OK?"}}]
+}}"""
+
+
+@pytest.mark.asyncio
+async def test_chinese_word_keeps_one_reading():
+    """DeepSeek, 行: a verb record read xíng, then a measure word record read
+    háng (6 of 6, whatever the prompt said). Another reading is another word,
+    so a Chinese card keeps the first record's reading only."""
+    generator = WordGenerator(
+        tts_service=FakeSpeechSynthesizer(),
+        text_service=FakeTextService(
+            [
+                (
+                    f"[{_xing('verb', 'xíng')}, {_xing('measure word', 'háng')},"
+                    f" {_xing('adjective', 'xíng')}]"
+                )
+            ]
+        ),
+        image_service=FakeImageService(),
+        text_model="word-model",
+    )
+
+    models = await generator.generate_word_data(
+        "行", Language.CHINESE_S, Language.ENGLISH
+    )
+
+    assert [m.part_of_speech for m in models] == ["verb", "adjective"]
+
+
 @pytest.mark.asyncio
 async def test_word_generator_still_fails_on_a_broken_first_record():
     with pytest.raises(ValidationError):

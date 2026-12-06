@@ -17,7 +17,9 @@ memory hook, explained in the native language. French (France,
 ones: English and Chinese speakers only, `docs/roadmap.md` → French and
 German have their numbers. German adds a noun's article and plural, the
 case a verb or preposition takes, separable verbs (the infinitive's card
-for a typed-apart form) and sentence notes with word order first.
+for a typed-apart form) and sentence notes with word order first. Chinese
+(Simplified, 2026-12-06, English and Korean speakers) is the example for
+readings only on the learned item; see Pinyin below.
 
 ## Agree with the user first
 
@@ -86,7 +88,7 @@ Decide these up front from Spanish rather than rediscovering them:
   didn't happen where the target says no; "answers by the fact" alone
   left a card with the answers reversed.
 
-## Readings (Japanese; Korean or Chinese the same way)
+## Readings (Japanese)
 
 - The model writes them, one per run of kanji (`<朝刊:ちょうかん>`,
   `<食:た>べる`), okurigana and お/ご outside. One per kanji made models
@@ -108,6 +110,19 @@ Decide these up front from Spanish rather than rediscovering them:
 - Anything a sentence's translation must keep that the native marks
   differently (Japanese polite or plain) goes in a user-message line with
   the native's own marks (`JAPANESE_POLITENESS_MARKS`).
+
+## Pinyin only on the learned item (Chinese)
+
+- A word's reading goes in `pronunciation`; a phrase has no such field (a
+  new note field forces a full sync), so its reading opens
+  `usage_pattern` before " · ". Everything else is plain text, and the
+  target stays out of `RUBY_ANNOTATION_LANGUAGES`.
+- A character read two ways is two words: one card. Prompt wording didn't
+  stop DeepSeek adding a record for the other reading, so the word
+  generator drops records read unlike the first (`one_reading`).
+- Rules against filler false friends for a native that shares the
+  characters (Korean hanja) cut the real ones; rerun both prompts before
+  calling a drop a regression, since 2 runs of 5 items are noisy.
 
 ## Offer the pair
 

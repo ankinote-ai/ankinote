@@ -1,0 +1,20 @@
+{
+  "about": "Chinese (Simplified) sentence cards for a Korean speaker (sentence/prompts/chinese.md; no pinyin). 15 items. The 10 core items of the English speakers' set. Korean traps: 约好 where Korean says 약속하다 (约束 means restrain), the verb before its object and the means of travel before 去 (버스를 타고 회사에 가다). 'holdout': never quoted in a prompt, shared with the English set.",
+  "items": [
+    {"kind": "sentence", "text": "我昨天在学校门口等了你半个小时。", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "你借给我的那本书特别有意思。", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "我把手机忘在出租车上了。", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "我是坐地铁来的。", "group": "test"},
+    {"kind": "sentence", "text": "我学了三年中文了。", "group": "test"},
+    {"kind": "sentence", "text": "他汉语说得很流利。", "group": "test"},
+    {"kind": "sentence", "text": "你吃过北京烤鸭没有？", "group": "test"},
+    {"kind": "sentence", "text": "我明天在来看你。", "expect_issue": "typo", "sentinel": true, "group": "test"},
+    {"kind": "sentence", "text": "Wo jintian hen mang.", "expect_issue": "typo", "group": "test"},
+    {"kind": "sentence", "text": "我们一起去吃饭吧。", "group": "test"},
+    {"kind": "sentence", "text": "我们约好了明天下午见面。", "group": "test"},
+    {"kind": "sentence", "text": "我每天坐公交车去公司。", "group": "test"},
+    {"kind": "sentence", "text": "外面下着大雨，你带伞了吗？", "group": "holdout"},
+    {"kind": "sentence", "text": "我一到家就给你发消息。", "group": "holdout"},
+    {"kind": "sentence", "text": "这个问题连老师都不会。", "group": "holdout"}
+  ]
+}

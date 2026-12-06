@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from dataclasses import dataclass, field
 from functools import cache
 from importlib.resources import files
@@ -19,7 +20,12 @@ from ankinote.collections.common import (
     with_context,
     with_input_issues,
 )
-from ankinote.consts import Language, native_note_line, target_language_line
+from ankinote.consts import (
+    CHINESE_TARGETS,
+    Language,
+    native_note_line,
+    target_language_line,
+)
 from ankinote.services.ai import (
     DISABLE_REASONING,
     ImageGenerationService,
@@ -144,8 +150,15 @@ def _fit_lists(model_type: type[BaseModel], item: object) -> object:
     return fitted
 
 
+def _reading(model: AnyWordModel) -> str:
+    """A record's pinyin, compared without case, spaces or apostrophes."""
+    return re.sub(r"[\s']", "", (model.pronunciation or "").lower())
+
+
 def _validated_records(
-    model_type: type[WordModel | MonolingualWordModel], data: list[object]
+    model_type: type[WordModel | MonolingualWordModel],
+    data: list[object],
+    one_reading: bool = False,
 ) -> list[AnyWordModel]:
     """Validate the records; a broken one after the first is left out.
 
@@ -155,6 +168,10 @@ def _validated_records(
     repeating an earlier one's lemma and part of speech (DeepSeek, French
     "suis": être, then suivre, both verbs): media names derive from those two,
     so its audio would replace the earlier card's.
+
+    :param one_reading: Chinese: a record read differently from the first is
+        another word (行 háng after 行 xíng) and is left out; DeepSeek made
+        one whatever the prompt said (docs/roadmap.md, Chinese).
     """
     models: list[AnyWordModel] = []
     for index, item in enumerate(data):
@@ -168,6 +185,11 @@ def _validated_records(
         key = (model.lemma, model.part_of_speech)
         if any((m.lemma, m.part_of_speech) == key for m in models):
             logger.warning(f"Dropped word record {index + 1}: repeats {key}")
+            continue
+        if one_reading and models and _reading(model) != _reading(models[0]):
+            logger.warning(
+                f"Dropped word record {index + 1}: read {model.pronunciation}"
+            )
             continue
         models.append(model)
     return models
@@ -293,7 +315,9 @@ async def generate_word_data(
         data = _records(loaded)
 
         model_type = MonolingualWordModel if monolingual else WordModel
-        word_models = _validated_records(model_type, data)
+        word_models = _validated_records(
+            model_type, data, one_reading=target_language in CHINESE_TARGETS
+        )
 
         logger.success(
             f"Generated {len(word_models)} word model(s) for '{word}' "

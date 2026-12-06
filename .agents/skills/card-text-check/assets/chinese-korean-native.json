@@ -1,0 +1,20 @@
+{
+  "about": "Chinese (Simplified) word cards for a Korean speaker (word/prompts/chinese.md). 15 items. The core 'test' items of the English speakers' set (行, 还 in context, 吃了, 學習, 意思). Korean traps: Chinese words whose characters are a Sino-Korean word's hanja with another meaning (爱人 애인, 汽车 기차, 新闻 신문, 小心 소심, 告诉 고소; `false_friend` is that Korean word in Hangul), a Sino-Korean word with the same meaning that is no false friend (图书馆), one Korean word for two Chinese ones (认识: 알다 also covers 知道). 'holdout': never quoted in a prompt (便宜 with 편의, 放心 with 방심, 着急).",
+  "items": [
+    {"kind": "word", "text": "行", "expect_lemma": "行", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "还", "context": "我明天把书还给你。", "group": "test"},
+    {"kind": "word", "text": "吃了", "expect_lemma": "吃", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "學習", "expect_lemma": "学习", "group": "test"},
+    {"kind": "word", "text": "意思", "group": "test"},
+    {"kind": "word", "text": "爱人", "false_friend": "애인", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "汽车", "false_friend": "기차", "group": "test"},
+    {"kind": "word", "text": "新闻", "false_friend": "신문", "group": "test"},
+    {"kind": "word", "text": "小心", "false_friend": "소심", "group": "test"},
+    {"kind": "word", "text": "告诉", "false_friend": "고소", "group": "test"},
+    {"kind": "word", "text": "图书馆", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "认识", "group": "test", "sentinel": true},
+    {"kind": "word", "text": "便宜", "false_friend": "편의", "group": "holdout"},
+    {"kind": "word", "text": "放心", "false_friend": "방심", "group": "holdout"},
+    {"kind": "word", "text": "着急", "group": "holdout"}
+  ]
+}

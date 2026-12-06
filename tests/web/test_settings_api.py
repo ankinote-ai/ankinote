@@ -142,6 +142,15 @@ def test_patch_settings_rejects_unsupported_target(client: TestClient) -> None:
         ({"native_language": "Spanish", "target_language": "German"}, "not_target"),
         # Japanese is learned by English and Chinese speakers only.
         ({"native_language": "Korean", "target_language": "Japanese"}, "not_target"),
+        # Chinese is learned by English and Korean speakers, in Simplified only.
+        (
+            {"native_language": "Spanish", "target_language": "Chinese(Simplified)"},
+            "not_target",
+        ),
+        (
+            {"native_language": "English", "target_language": "Chinese(Traditional)"},
+            "not_target",
+        ),
     ],
 )
 def test_patch_settings_rejects_pairs_not_offered(
@@ -206,6 +215,7 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
         "Spanish",
         "German",
         "Japanese",
+        "Chinese(Simplified)",
         "Korean",
     ]
     assert [t["id"] for t in body["targets"] if t["beta"]] == []
@@ -214,11 +224,11 @@ def test_languages_lists_choices_and_the_saved_pair(client: TestClient) -> None:
     both = ["English", "Spanish"]
     every = ["English", "French", "German", "Spanish", "Japanese", "Korean"]
     assert body["pairs"] == {
-        "English": every,
+        "English": [*every[:5], "Chinese(Simplified)", "Korean"],
         "Chinese(Simplified)": every,
         "Chinese(Traditional)": every,
         "Japanese": both,
-        "Korean": both,
+        "Korean": [*both, "Chinese(Simplified)"],
         "Spanish": ["English"],
     }
 
