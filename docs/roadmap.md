@@ -74,8 +74,8 @@ don't define or extend card types (confirmed 2026-12-01).
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
 Korean came next after all (user, 2026-12-04, offered); French followed
-(2026-12-04, offered); German (2026-12-06, offered); Chinese next
-(2026-12-06). Each new
+(2026-12-04, offered); German (2026-12-06, offered); Chinese (2026-12-06,
+offered). Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -436,22 +436,78 @@ or separable prefix at the end).
   (`LANGUAGE_PAIRS`). From text stays off until a German sort prompt is
   checked (`READING_TARGETS`).
 
-**Chinese, next** (user, 2026-12-06): for English and Korean speakers.
-Not Latin-script, so as for Japanese the `add-target-language` skill
-covers checking and offering but not the script work. The old `chinese.md`
-prompts are rewritten on `english.md`'s structure. Decided (user,
-2026-12-06):
+**Chinese (Simplified), offered since 2026-12-06** (user): for English and
+Korean speakers; Spanish, Japanese and monolingual cards wait for demand;
+From text stays off. Not Latin-script, so as for Japanese the
+`add-target-language` skill covers checking and offering but not the script
+work. The old `chinese.md` prompts are rewritten on `english.md`'s
+structure, Korean's non-Latin choices kept (plain characters, no `<…>`).
+Decided (user, 2026-12-06):
 
-- Pinyin only on what is being learned: `pronunciation` holds the word's
-  or phrase's pinyin with tone marks (`yínháng`, citation tones, no
-  sandhi); example sentences, definitions and notes are plain characters.
-  The old prompts' `<字:pinyin>` on every character is dropped. Unlike
-  Japanese kanji, a Chinese character mostly has one reading, so readings
-  in the examples would mostly repeat what the learner already sees on the
-  card; polyphonic characters (行 háng/xíng, 长, 了) are read in the
-  headword's `pronunciation`.
+- Pinyin only on what is being learned: a word's `pronunciation` holds its
+  pinyin with tone marks (`yínháng`, citation tones: 一 yī, 不 bù, no
+  sandhi; neutral tone unmarked). A phrase has no `pronunciation` field (a
+  new one would force a full sync), so its pinyin opens `usage_pattern`
+  (`duì …… gǎn xìngqù · …`). Definitions, examples, notes and sentence
+  cards are plain characters; Chinese is no longer in
+  `RUBY_ANNOTATION_LANGUAGES`. Unlike Japanese kanji, a Chinese character
+  mostly has one reading, so readings in the examples would mostly repeat
+  what the learner already sees.
 - Simplified only (mainland Putonghua words and readings); Traditional
-  waits for demand (the old prompts wrote Taiwan words for it).
+  waits for demand (the old prompts wrote Taiwan words for it). Input in
+  pinyin or Traditional characters is `corrected` (words, phrases) or a
+  `typo` (sentences).
+- A character read two ways is two words: one card, for the reading the
+  context means or learners meet first, the other reading in `confusions`.
+  DeepSeek made a second record for the other reading whatever the prompt
+  said (行 háng, 地道 dìdào: 6 of 6 after two wordings), so code keeps only
+  records read as the first one (`one_reading`, as for French suis).
+- Notes: English speakers' mistakes come from one English word for several
+  Chinese ones and from measure words (few false friends); Korean speakers'
+  false friends are Sino-Korean words with the same hanja (애인 爱人, 기차
+  汽车, 신문 新闻, 소심 小心, 고소 告诉). Sentence notes put word order first;
+  a negative question is answered by agreeing with it (对 = it didn't
+  happen).
+
+Checked with 30 items per kind for English speakers and 15 for Korean
+speakers (`chinese-{english,korean}-native*.json`), on the main provider
+(first round 2 runs, one or two fix rounds, last round 3 runs), then every
+item once on the other three. No errors in the last rounds; every lemma and
+reading right (pypinyin disagrees only on neutral tones and polyphones,
+where the model was right).
+
+- Word cards. Fixed: the second-reading record (above); 两 now a number.
+  Accepted: 吃了 reported `corrected` (2 of 3, English speakers only, after
+  two wordings; the card is right); single-character words defined with a
+  compound holding them (打电话 for 打, about 1 in 10); invented character
+  parts in a hook (犹豫: "both characters contain 犭", 3 of 3); highlights
+  not contiguous in their sentence (about 1 in 9); Korean speakers' filler
+  false friends (행 行, 학습 学习, about 1 in 5). A line saying a rarer or
+  narrower Sino-Korean word is no false friend cut the real ones (10 of 10 →
+  8 of 15) and was dropped; reruns of both prompts miss about 3 of 15
+  (新闻, 放心, 小心). Other providers: Gemini broke the key after
+  `"morphology": null` the same way 3 times (a narrow repair in
+  `loads_model_json`) and wrote 4 of 30 English speakers' hooks in Chinese;
+  OpenAI wrote 6 of 30 English speakers' confusions in Chinese and almost no
+  Korean false friends; Haiku once wrote a definition in Korean and kept 看看.
+- Phrase cards: placeholders "……", 某人, 某事; grammar patterns
+  (一……就……) and 成语 as cards; `PHRASE_NOTES` for both natives. Fixed: a
+  Korean speaker's `usage_pattern` in Korean (1 of 24 → 0 of 45); invented
+  origins (加油, 吃醋) now images for English speakers. Accepted: lists of
+  grammar roles in `usage_pattern` (谓语、定语; about a quarter of cards
+  after two wordings), pinyin word spacing not always the same (yīlù
+  píng'ān, yī lù píng ān), Korean speakers' 吃醋 story garbled, few English
+  calques named. Other providers: Haiku writes the usage note after the
+  pinyin in the native language (8 of 30, 4 of 15); Gemini and OpenAI clean
+  but for a slip or two.
+- Sentence cards: `SENTENCE_NOTES` for both natives, no pinyin. Fixed: a
+  sentence in Traditional characters reported as a `typo` (0 of 2 → 3 of 3,
+  chunks in Simplified). Accepted, as for French and German: 2.3–2.5 notes
+  per card, some filler and a few wrong ("带伞 needs 一把伞"); trivial
+  chunks (很累, 吃饭, 半个小时) after one wording. Other providers: OpenAI
+  and Gemini write few notes (0.1–1.3); Haiku once reports the pinyin
+  sentence as `wrong_language` and once misses the Traditional one; Gemini
+  one JSON slip in 45.
 
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,

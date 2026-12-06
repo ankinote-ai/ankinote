@@ -145,9 +145,10 @@ web app's Languages step); without a settings file they default to
 English, explained in `Chinese(Simplified)`, `Chinese(Traditional)`,
 `Japanese`, `Korean`, `Spanish` or `English` itself; `Spanish`, explained
 in `English`, `Chinese(Simplified)`, `Chinese(Traditional)`, `Japanese` or
-`Korean`; and `French`, `German`, `Japanese` or `Korean`, explained in
-`English`, `Chinese(Simplified)` or `Chinese(Traditional)` (`--help` lists
-the choices). A pair saved before German and French were taken out is a usage
+`Korean`; `French`, `German`, `Japanese` or `Korean`, explained in
+`English`, `Chinese(Simplified)` or `Chinese(Traditional)`; and
+`Chinese(Simplified)`, explained in `English` or `Korean` (`--help` lists the
+choices). A pair saved before German and French were taken out is a usage
 error until another is chosen (German and French are back as targets).
 Batch commands also accept `--file` and `--rpm`. STEM commands accept
 `--llm`, and can additionally configure diagram generation with

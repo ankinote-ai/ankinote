@@ -32,6 +32,7 @@ AnkiNote only offers language pairs whose word, phrase, and sentence cards have 
 | German (Germany) | English, Chinese (Simplified), Chinese (Traditional) |
 | Japanese | English, Chinese (Simplified), Chinese (Traditional) |
 | Korean | English, Chinese (Simplified), Chinese (Traditional) |
+| Chinese (Simplified, Mandarin; pinyin on the word or phrase learned) | English, Korean |
 
 More target languages follow once their cards pass review. Picking words **From text** works for English and Spanish only so far.
 
