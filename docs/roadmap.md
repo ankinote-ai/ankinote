@@ -74,7 +74,8 @@ don't define or extend card types (confirmed 2026-12-01).
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
 Korean came next after all (user, 2026-12-04, offered); French followed
-(2026-12-04, offered); German (2026-12-06, offered). Each new
+(2026-12-04, offered); German (2026-12-06, offered); Chinese next
+(2026-12-06). Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -434,6 +435,23 @@ or separable prefix at the end).
 - **Offered since 2026-12-06**: German for English and Chinese speakers
   (`LANGUAGE_PAIRS`). From text stays off until a German sort prompt is
   checked (`READING_TARGETS`).
+
+**Chinese, next** (user, 2026-12-06): for English and Korean speakers.
+Not Latin-script, so as for Japanese the `add-target-language` skill
+covers checking and offering but not the script work. The old `chinese.md`
+prompts are rewritten on `english.md`'s structure. Decided (user,
+2026-12-06):
+
+- Pinyin only on what is being learned: `pronunciation` holds the word's
+  or phrase's pinyin with tone marks (`yínháng`, citation tones, no
+  sandhi); example sentences, definitions and notes are plain characters.
+  The old prompts' `<字:pinyin>` on every character is dropped. Unlike
+  Japanese kanji, a Chinese character mostly has one reading, so readings
+  in the examples would mostly repeat what the learner already sees on the
+  card; polyphonic characters (行 háng/xíng, 长, 了) are read in the
+  headword's `pronunciation`.
+- Simplified only (mainland Putonghua words and readings); Traditional
+  waits for demand (the old prompts wrote Taiwan words for it).
 
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,
