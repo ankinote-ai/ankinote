@@ -260,3 +260,38 @@ rt {
   color: var(--an-fg);
   line-height: 1.35;
 }
+
+/* Under the headword, pronunciation and pills share one row instead of two
+   stacked ones, so a back reaches its first section sooner on a short
+   desktop window. */
+.stage-card:not(.recall-card):not(.spelling-card) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 0.7rem;
+}
+
+.stage-card:not(.recall-card):not(.spelling-card) > * {
+  flex-basis: 100%;
+}
+
+.stage-card:not(.recall-card):not(.spelling-card) > .pronunciation-row,
+.stage-card:not(.recall-card):not(.spelling-card) > .meta-row {
+  flex-basis: auto;
+  margin-bottom: 0;
+}
+
+.stage-card:not(.recall-card):not(.spelling-card) > .pronunciation-row {
+  order: 1;
+}
+
+.stage-card:not(.recall-card):not(.spelling-card) > .meta-row {
+  order: 2;
+}
+
+/* Once the answer shows, the production hint has done its job: the back
+   keeps the gloss as the question and drops the hint. */
+.recall-card:has(~ .answer-card) .hint-box {
+  display: none;
+}
