@@ -74,7 +74,7 @@ don't define or extend card types (confirmed 2026-12-01).
 Order (user, 2026-12-03, revised the same day): Spanish, then Japanese
 (both offered); German and French move back, Korean and Chinese later.
 Korean came next after all (user, 2026-12-04, offered); French followed
-(2026-12-04, offered); German is next but not urgent (user, 2026-12-05). Each new
+(2026-12-04, offered); German (2026-12-06, offered). Each new
 target is learned by every native language offered except itself
 (English, Chinese, Japanese for Spanish, and Korean, added for Spanish;
 Simplified and Traditional share notes, so Simplified is checked), except
@@ -375,6 +375,66 @@ kind at a time, 30 items per kind and native
   (`LANGUAGE_PAIRS`). From text stays off until a French sort prompt is
   checked (`READING_TARGETS`).
 
+**German (Germany)**, started 2026-12-06 (user: English and Chinese
+speakers only, Simplified checked; no monolingual cards), on French's
+structure, one card kind at a time, 30 items per kind and native
+(`german-{english,chinese}-native*.json`). Decided with the user: nouns
+with their article and plural in `morphology` and capitalized (a noun typed
+in lower case is no problem, ss for ß is `corrected`); a separable verb typed
+apart (fängt an) gets the infinitive's card; the case a verb, adjective or
+preposition takes, and its preposition, goes in `morphology` (words) or
+`usage_pattern` (phrases); an Austrian or Swiss word typed keeps its card,
+Germany's word in `confusions` and no input problem; sentence notes put word
+order first (verb second, verb last in a subordinate clause, the participle
+or separable prefix at the end).
+
+- Word cards: `word/prompts/german.md`. Main provider done (2026-12-06,
+  30 × 2, one fix round, then 30 × 3 for each native, no errors): every
+  lemma right, every false friend found (bekommen, Gift, also, eventuell),
+  every inflected form on its own card (ging, geblieben, nimmt, arbeitete),
+  fängt an on anfangen. Fixed: invented false friends on English speakers'
+  cards (about 15 of 60 → 0–1 per round: "most look-alikes share meaning and
+  origin"), comparatives back to the base (wärmer → warm), inflected forms
+  and split verbs no longer `corrected` or `several`, regular verbs no
+  longer "unregelmäßig", two plurals for two senses (Bank). Accepted: Jänner
+  still reported (`corrected` or `wrong_language`, 6 of 6 even after two
+  wordings), schon with a second record for schön (9 of 11), definitions
+  and translations of different length on a few cards (anfangen, Mädchen,
+  trotzdem: a second wording of one sense after "; "; a rule against it cut
+  them from 10 to 7 of 18 Chinese speakers' cards), an obsolete sense of geil,
+  nimmt's confusions in German once. Other providers (all items once):
+  Gemini reports inflected forms as `corrected` and wrote 2 JSON slips in 60
+  cards; OpenAI writes hardly any memory hooks and leaves fängt an as the
+  lemma; Haiku turns ging and nimmt into their infinitives, reports
+  participles as `several` and misses highlights most.
+- Phrase cards: `phrase/prompts/german.md` (placeholders jemand, jemanden,
+  jemandem, etwas; a separable verb joined; `PHRASE_NOTES` for both
+  natives). Main provider done (2026-12-06, 30 × 2, one fix round, 30 × 3, no
+  errors): every phrase right, Jause kept as typed, the English speakers'
+  and Chinese speakers' traps named (eine Entscheidung machen, mir ist kalt,
+  Hunger haben). Fixed: phrase typed with ss for ß now `corrected` and written
+  with capitals (6 of 6), Chinese speakers' `usage_pattern` in Chinese
+  (7 of 60 → 0 of 90). Accepted: invented confusions and a few wrong facts
+  (nicht auf den Mund gefallen sein, Korb geben's origin); about a third of
+  cards without a memory hook. Other providers: Gemini 3 JSON slips in 60
+  and lower-case phrases; OpenAI's Chinese speakers' confusions in German
+  (6 of 30); Haiku's English speakers' `usage_pattern` in English (7 of 30)
+  and many highlights missing.
+- Sentence cards: `sentence/prompts/german.md`, `SENTENCE_NOTES` for both
+  natives. Main provider done (2026-12-06, 30 × 2, one fix round, 30 × 3, no
+  errors): every input problem right, Austrian words kept. Fixed: a wrong
+  Perfekt auxiliary is a `typo` (0 of 4 → 6 of 6), Austrian words get their
+  own note (Chinese speakers 0 of 2 → 3 of 3, English speakers 1 of 3 → 5 of 5
+  after the same line), fewer chunks that are a single word or an article
+  with a noun (not gone: sehr interessant, ein Geschenk, einkaufen). Accepted:
+  2.5–2.7 notes per card, some filler and a few wrong ("von dem Bahnhof"
+  corrected). Other providers: OpenAI and Gemini write 0.8–1.1 notes; Haiku
+  reports Austrian words as `typo` and misses the two-sentence input; OpenAI
+  misses it too; Gemini one JSON slip in 60 and one false `typo`.
+- **Offered since 2026-12-06**: German for English and Chinese speakers
+  (`LANGUAGE_PAIRS`). From text stays off until a German sort prompt is
+  checked (`READING_TARGETS`).
+
 **Spanish (Latin America)**, rebuilt from the English prompts, one card
 kind at a time (word → phrase → sentence), each kind checked for English,
 Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
@@ -455,8 +515,8 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
   gloss 144/144), Gemini 143, OpenAI 144, Haiku 144 items but 5 empty
   glosses (llamar put in volver a hacer algo, then freed); accepted. The
   English set gives the same items under the old and new `settle`.
-- The steps are written down for the next Latin-script target (German)
-  in the `add-target-language` skill.
+- The steps are written down for the next Latin-script target in the
+  `add-target-language` skill.
 
 ## Small follow-ups
 
@@ -722,8 +782,7 @@ Decisions:
 
 - One prompt per target language and card kind (`word/prompts/english.md`,
   `phrase/prompts/english.md`, `sentence/prompts/english.md`,
-  `word/prompts/spanish.md`); French and German share `latin_alphabet.md`
-  until their turn.
+  `word/prompts/spanish.md`); every offered target has its own file.
 - What depends on the native language goes in a user-message line, never in
   a shared prompt: `NATIVE_NOTES` (word cards: where false friends come from,
   the list mark), `SENTENCE_NOTES` (where word order and grammar differ),

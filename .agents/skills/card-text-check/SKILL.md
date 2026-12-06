@@ -49,7 +49,9 @@ Text only: pictures, audio and Anki stay off.
    missing from their sentence, field
    language, false friends, expected lemma, for Spanish /θ/, gender and
    regional notes, for French /r/ for /ʁ/, stress marks, syllable dots,
-   gender and regional notes, for Japanese the readings: kanji without one, readings
+   gender and regional notes, for German /ʁ/, a stress mark on words of
+   two syllables or more, syllable dots, article and plural, capitalized
+   nouns and regional notes, for Japanese the readings: kanji without one, readings
    not in kana, brackets around words without a reading (the card drops
    them), and words SudachiPy reads differently, a list to read, not
    errors (run with `uv run --with sudachipy --with sudachidict_core`),

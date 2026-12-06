@@ -13,8 +13,11 @@ example for a target written with reading annotations
 (`RUBY_ANNOTATION_LANGUAGES`); see Readings below. Korean (2026-12-04) is
 Japanese's structure without readings: plain Hangul, hanja only in the
 memory hook, explained in the native language. French (France,
-2026-12-04) is the latest Latin-script one: English and Chinese speakers
-only, `docs/roadmap.md` → French has its numbers.
+2026-12-04) and German (Germany, 2026-12-06) are the latest Latin-script
+ones: English and Chinese speakers only, `docs/roadmap.md` → French and
+German have their numbers. German adds a noun's article and plural, the
+case a verb or preposition takes, separable verbs (the infinitive's card
+for a typed-apart form) and sentence notes with word order first.
 
 ## Agree with the user first
 
@@ -45,8 +48,8 @@ For each kind:
    every native, each native's traps, holdouts, 5 sentinels. No prompt
    example may be an item.
 4. Before the first round, give `compare_prompts.py` the language's
-   screens where Spanish and French have their own (`target is
-   Language.SPANISH`/`FRENCH`: stopwords and accents for field language,
+   screens where Spanish, French and German have their own (`target is
+   Language.SPANISH`/`FRENCH`/`GERMAN`: stopwords and accents for field language,
    IPA, gender, regional and other-variety words).
 5. Check it with the card-text-check skill: rounds on the main provider,
    then once on the other three.
