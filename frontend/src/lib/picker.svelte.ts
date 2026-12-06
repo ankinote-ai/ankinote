@@ -86,7 +86,8 @@ class Picker {
     this.failure = null;
     try {
       const { items } = await api.sortMarks(request.sentences);
-      if (l !== this.layout) return;
+      // The text changed (or left the reader) meanwhile: the marks are gone.
+      if (l.text !== this.layout?.text) return;
       // Keep what the learner changed on an item sorted the same way again.
       const before = new Map((this.items ?? []).map((item) => [item.tiles.join(), item]));
       this.items = listItems(request, items).map((item) => {
@@ -94,7 +95,8 @@ class Picker {
         return old ? { ...item, text: old.text, kind: old.kind, on: old.on } : item;
       });
       const cards: Record<number, boolean> = {};
-      for (const item of this.items) cards[item.sentence] = this.sentenceCards[item.sentence] ?? true;
+      // Off until asked for: the picked words are what the learner came for.
+      for (const item of this.items) cards[item.sentence] = this.sentenceCards[item.sentence] ?? false;
       this.sentenceCards = cards;
       this.#sortedMarks = JSON.stringify(marks);
     } catch (error) {

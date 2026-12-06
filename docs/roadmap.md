@@ -793,8 +793,10 @@ word and phrase items in dictionary form with a short native-language gloss
   something" for "going") becomes the word itself. Bases are ignored when
   the model only copied the words (Gemini).
 - The learner checks the list before generating (uncheck, edit, word ↔
-  phrase); each sentence with marks offers a sentence card, checked by
+  phrase); each sentence with marks offers a sentence card, unchecked by
   default (none for a monolingual pair or a sentence over 300 characters).
+  Picked cards go to Anki as soon as they're made, unless the model flagged
+  them (a switch under the list; on by default).
 - Each item is made with only its sentence as context, so the card prompts
   are unchanged. Sentences and words come from `Intl.Segmenter`.
 - Web only: the CLI already takes one context per item (`batch --format
