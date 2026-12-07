@@ -6,6 +6,7 @@
   import { t } from "../lib/i18n.svelte";
   import { setupErrorText } from "../lib/messages";
   import { noteTypes } from "../lib/noteTypes.svelte";
+  import { needsSetUp, openingType } from "../lib/noteTypeStatus";
   import { link, router } from "../lib/router.svelte";
   import { sectionFor } from "../lib/settings";
   import { cardTheme } from "../lib/cardTheme.svelte";
@@ -24,7 +25,27 @@
   const types = $derived(noteTypes.types ?? []);
   const wanted = $derived(router.path.replace(/^\/notetypes\/?/, "").split("/")[0] ?? "");
   const showTheme = $derived(wanted === THEME);
-  const info = $derived(showTheme ? undefined : (types.find((n) => n.key === wanted) ?? types[0]));
+  /** With no type in the address, the one to open, picked once Anki first answers
+      (later picks would jump away from a type the moment it's set up). */
+  let opening = $state<string>();
+  $effect(() => {
+    if (opening === undefined && noteTypes.status && types.length) {
+      opening = openingType(
+        types.map((type) => type.key),
+        noteTypes.status,
+      );
+    }
+  });
+  const info = $derived(
+    showTheme
+      ? undefined
+      : (types.find((n) => n.key === wanted) ?? types.find((n) => n.key === opening) ?? types[0]),
+  );
+
+  // On a phone the types are a scrolling strip: keep the open one in sight.
+  $effect(() => {
+    if (info) list?.querySelector(`[data-key="${info.key}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
   const themeLabel = $derived.by(() => {
     const saved = cardTheme.saved;
     if (!saved) return "";
@@ -55,10 +76,6 @@
 
   function fullName(type: NoteTypeInfo): string {
     return type.stem_type ? `${t("generate.kind.stem")} · ${name(type)}` : name(type);
-  }
-
-  function needsSetUp(item: NoteTypeItem): boolean {
-    return item.state !== "synced" || !item.deck_exists;
   }
 
   /** The list's status mark: ✓ up to date, ! needs an update, + not created. */

@@ -4,6 +4,7 @@
  * sample note of each, and setting one or all of them up.
  */
 import { api, type ApiFailure, type DraftNote, failureOf, type NoteTypeInfo, type NoteTypeItem } from "./api";
+import { needsSetUp } from "./noteTypeStatus";
 
 export type Failure = ApiFailure;
 
@@ -26,7 +27,7 @@ class NoteTypes {
   samples = $state<Record<string, DraftNote | "failed">>({});
 
   readonly pending = $derived(
-    this.status ? Object.values(this.status).filter((s) => s.state !== "synced" || !s.deck_exists) : [],
+    this.status ? Object.values(this.status).filter(needsSetUp) : [],
   );
 
   /** Called on each visit: the list once, Anki's state every time. */
