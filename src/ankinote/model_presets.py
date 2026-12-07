@@ -59,9 +59,12 @@ PRESETS: dict[str, Preset] = {
             litellm_provider="gemini",
             model_prefix="gemini/",
             models={
-                # Thinks at "minimal" by default, as cards need; 2.5x
-                # cheaper output than gemini-3.8-flash (checked 2026-11-25).
-                "text": "gemini/gemini-3.5-flash-lite",
+                # Not gemini-3.5-flash-lite, though its output is 2.5x
+                # cheaper: it swaps a sentence's phrase for a different
+                # dictionary phrase ("talk down on" → "talk down to", 5 of
+                # 10 cards; 3.8-flash 0 of 10) and leaves Japanese readings
+                # out (docs/roadmap.md, 2026-12-07).
+                "text": "gemini/gemini-3.8-flash",
                 "image": "gemini/gemini-3.1-flash-lite-image",
                 "speech": "gemini/gemini-3.8-flash-lite-tts",
             },

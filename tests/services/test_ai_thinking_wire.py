@@ -203,9 +203,10 @@ async def test_gemini_preset_turns_thinking_down_to_its_floor(
 ) -> None:
     body = await _send(provider_server, GEMINI_TEXT, DISABLE_REASONING)
 
-    # Gemini 3 models cannot switch thinking off; "minimal" is the lowest level.
+    # Gemini 3 models cannot switch thinking off; "low" is gemini-3.8-flash's
+    # lowest level (it has no "minimal", unlike flash-lite).
     thinking = body["generationConfig"]["thinkingConfig"]
-    assert thinking["thinkingLevel"] == "minimal"
+    assert thinking["thinkingLevel"] == "low"
     assert thinking["includeThoughts"] is False
 
 

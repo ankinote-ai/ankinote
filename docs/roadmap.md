@@ -260,8 +260,11 @@ the text model (Settings → Languages and → Models, wizard too): Japanese
 cards come out better with `gemini-3.8-flash`, same key. The rule is
 `BETTER_TEXT_MODELS` in `consts.py` (target → weak model → suggested), so
 another weak pair is one more line; nothing is switched. The Gemini
-preset's default text model stays `gemini-3.5-flash-lite` (user,
-2026-12-03).
+preset's default text model is `gemini-3.8-flash` since 2026-12-07
+(user): flash-lite also swapped a sentence card's phrase for another
+dictionary phrase ("talks down on" → "talk down to someone", 5 of 10;
+3.8-flash 0 of 10), and wrong cards mislead a learner more than the
+price saves. 3.8-flash has no "minimal" thinking, so it runs at "low".
 
 **Korean speakers learning English** (user, 2026-12-03, first): only
 the Korean lines in `NATIVE_NOTES` and `SENTENCE_NOTES` (Hangul loanwords;
