@@ -4,8 +4,10 @@
  * ticking sentences to make sentence cards of (Generate → Sentence). A photo
  * is the other way in, instead of typing: while one is in use it takes the
  * text box's place. It stays in view while it's read and after, so the
- * learner can check what the model read. Like the picker, each lives at
- * module level, so switching workspaces keeps it.
+ * learner can check what the model read. A STEM question's photo isn't read
+ * here: it goes with the question to the card model as it is, beside what's
+ * typed. Like the picker, each lives at module level, so switching
+ * workspaces keeps it.
  */
 import { api, failureOf, type ApiFailure, type Transcript } from "./api";
 import { layout } from "./picks";
@@ -58,9 +60,13 @@ export class Photo {
   /** Counts takes, so the answer about a photo since replaced is dropped. */
   #take = 0;
 
+  /** `reads`: have the main model read the photo into text; otherwise only shrink and keep it. */
+  constructor(readonly reads = true) {}
+
   /**
    * Shrink the photo, show it, and have it read. True once its text is in
-   * `text`; false when it couldn't be read, or another photo replaced it.
+   * `text` (or, when it isn't read, once it's kept); false when it couldn't
+   * be read, or another photo replaced it.
    */
   async take(file: File): Promise<boolean> {
     const take = ++this.#take;
@@ -78,6 +84,10 @@ export class Photo {
     }
     if (take !== this.#take) return false;
     this.picture = picture;
+    if (!this.reads) {
+      this.state = null;
+      return true;
+    }
     try {
       const transcript = await api.transcribe({ data: picture.data, mime: picture.mime });
       if (take !== this.#take) return false;
@@ -127,3 +137,5 @@ export class Photo {
 export const textPhoto = new Photo();
 /** The photo sentences are picked from (Generate → Sentence). */
 export const sentencePhoto = new Photo();
+/** The photo of a STEM question: sent with what's typed, not read into text. */
+export const stemPhoto = new Photo(false);

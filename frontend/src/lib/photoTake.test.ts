@@ -52,4 +52,14 @@ describe("Photo.take", () => {
     expect(await first).toBe(false);
     expect(photo.active).toBe(false);
   });
+
+  it("only keeps a STEM question's photo: the card model reads it, not the transcriber", async () => {
+    const photo = new Photo(false);
+
+    expect(await photo.take(FILE)).toBe(true);
+    expect(api.transcribe).not.toHaveBeenCalled();
+    expect(photo.picture?.mime).toBe("image/jpeg");
+    expect(photo.state).toBeNull();
+    expect(photo.active).toBe(true);
+  });
 });

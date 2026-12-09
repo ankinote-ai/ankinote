@@ -21,9 +21,9 @@
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
   import { Drafts } from "../lib/drafts.svelte";
-  import { sentencePhoto } from "../lib/photo.svelte";
+  import { sentencePhoto, stemPhoto } from "../lib/photo.svelte";
   import { picker } from "../lib/picker.svelte";
-  import { PictureError, pictureIn, readPicture, type Picture } from "../lib/picture";
+  import { pictureIn } from "../lib/picture";
   import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
   import { composing } from "../lib/keys";
   import { gapText, syncText } from "../lib/messages";
@@ -38,15 +38,11 @@
   let width = $state(1200);
   let field = $state<HTMLTextAreaElement | HTMLInputElement>();
   let queueList = $state<HTMLUListElement>();
-  let fileInput = $state<HTMLInputElement>();
   let workEl = $state<HTMLDivElement>();
   let textInput = $state<ReturnType<typeof TextInput>>();
   let reader = $state<ReturnType<typeof Reader>>();
   /** Text input: the big pane shows the text to mark, or a card's preview. */
   let view = $state<"text" | "card">("text");
-  /** STEM: the picture of the question, if one is attached. */
-  let picture = $state<Picture | null>(null);
-  let pictureError = $state("");
 
   /** Matches the CSS container query: a phone gets a single-line input. */
   const phone = $derived(width <= 600);
@@ -75,7 +71,7 @@
     fromText
       ? Number(!!picker.text.trim())
       : stem
-        ? input.trim() || picture
+        ? input.trim() || stemPhoto.picture
           ? 1
           : 0
         : fromPhoto
@@ -167,11 +163,10 @@
       readText();
       return;
     } else if (stem) {
-      added = session.addStem(input, picture ?? undefined);
+      added = session.addStem(input, stemPhoto.picture ?? undefined);
       if (added) {
         drafts.stem = "";
-        picture = null;
-        pictureError = "";
+        stemPhoto.clear();
       }
     } else if (fromPhoto) {
       // What was typed stays for when the photo is removed.
@@ -214,24 +209,14 @@
     }
   }
 
-  async function attach(file: File | null) {
-    if (!file) return;
-    pictureError = "";
-    if (!canPicture) {
-      pictureError = t("generate.picture.noVision");
-      return;
-    }
-    try {
-      picture = await readPicture(file);
-    } catch (error) {
-      const code = error instanceof PictureError ? error.code : "read";
-      pictureError = t(`generate.picture.err.${code}` as MessageKey);
-    }
-  }
-
   /** Sentence: read the photo; its sentences take the text box's place, to tick. */
   function takeSentences(file: File) {
     void sentencePhoto.take(file);
+  }
+
+  /** STEM: the photo goes with the question, beside what's typed. */
+  function takeStem(file: File) {
+    void stemPhoto.take(file);
   }
 
   /** A picture pasted or dropped: STEM attaches it, Sentence reads it. True if there was one. */
@@ -240,8 +225,9 @@
     const file = pictureIn(files);
     if (!file) return false;
     event.preventDefault();
-    if (stem) void attach(file);
-    else if (canPicture) void takeSentences(file);
+    if (!canPicture) return true;
+    if (stem) takeStem(file);
+    else takeSentences(file);
     return true;
   }
 
@@ -269,11 +255,6 @@
 
   function onDragOver(event: DragEvent) {
     if ((stem || sentenceInput) && event.dataTransfer?.types.includes("Files")) event.preventDefault();
-  }
-
-  function onPicked(event: Event & { currentTarget: HTMLInputElement }) {
-    void attach(event.currentTarget.files?.[0] ?? null);
-    event.currentTarget.value = "";
   }
 
   function failureText(r: Row): string {
@@ -656,7 +637,6 @@
             onclick={async () => {
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
-              if (kind !== "stem") pictureError = "";
               await tick();
               if (kind === "text") {
                 view = "text";
@@ -706,10 +686,11 @@
             bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
-            placeholder={t(`generate.placeholder.${session.kind}`)}
+            placeholder={stem && stemPhoto.picture ? t("generate.placeholder.stemPhoto") : t(`generate.placeholder.${session.kind}`)}
             enterkeyhint={enterSends ? "send" : undefined}
             aria-label={t("generate.input")}
             class:stem
+            class:with-photo={stem && !!stemPhoto.picture}
             class:sentence={!stem && session.kind === "sentence"}
             class:one={!stem && session.kind !== "sentence"}
             spellcheck="false"
@@ -730,48 +711,8 @@
       {/if}
 
       {#if stem}
-        <div class="attach">
-          {#if picture}
-            <div class="thumb">
-              <img src={picture.url} alt={t("generate.picture.alt")} />
-              <button
-                type="button"
-                class="x"
-                aria-label={t("generate.picture.remove")}
-                title={t("generate.picture.remove")}
-                onclick={() => (picture = null)}
-              >
-                ✕
-              </button>
-            </div>
-          {:else}
-            <button
-              type="button"
-              class="secondary small"
-              disabled={!canPicture}
-              onclick={() => fileInput?.click()}
-            >
-              {t("generate.picture.add")}
-            </button>
-          {/if}
-          <input
-            bind:this={fileInput}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            hidden
-            onchange={onPicked}
-          />
-          {#if !canPicture}
-            <span class="note off">
-              {t("generate.picture.noVision")}
-              <a class="go" href="/settings/models" onclick={link}>
-                {t("settings.open", { section: t("settings.section.models") })}
-              </a>
-            </span>
-          {:else if pictureError}
-            <span class="note off" role="alert">{pictureError}</span>
-          {/if}
-        </div>
+        <!-- The photo goes with the question: what's typed stays, to say which part or what to explain. -->
+        <PhotoView photo={stemPhoto} canRead={canPicture} target={session.target} mode="stem" />
 
         <div class="types">
           <div class="chips" role="radiogroup" aria-label={t("generate.stemType")}>
@@ -812,16 +753,14 @@
       {/if}
 
       {#if !compact && !(fromText && picker.reading)}
-        <!-- Every input: photo buttons or the hint at the start, the main button at the end.
-             Sentence and Text need no hint: their placeholders say it. -->
+        <!-- Every input: photo buttons (Sentence, Text, STEM) at the start, the main button at the end.
+             No hint beside them: the placeholders say it. -->
         <div class="row">
-          {#if sentenceInput || fromText}
+          {#if sentenceInput || fromText || stem}
             <PhotoPick
               canRead={canPicture}
-              ontake={(file) => (fromText ? void textInput?.take(file) : void takeSentences(file))}
+              ontake={(file) => (fromText ? void textInput?.take(file) : stem ? takeStem(file) : takeSentences(file))}
             />
-          {:else if stem}
-            <span class="note">{t("generate.stemHint")}</span>
           {/if}
           <button class="primary go-button" type="submit" disabled={!lines}>
             {#if fromText}
@@ -1110,46 +1049,13 @@
     max-height: 50vh;
   }
 
+  /* With a photo, what's typed is a short note on it (which part, what to explain). */
+  textarea.stem.with-photo {
+    min-height: 96px;
+  }
+
   .prompt.stem {
     align-items: flex-start;
-  }
-
-  .attach {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-  }
-
-  .thumb {
-    position: relative;
-    display: inline-block;
-  }
-
-  .thumb img {
-    display: block;
-    max-width: 200px;
-    max-height: 120px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: #fff;
-  }
-
-  .thumb .x {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--outer);
-    color: var(--fg);
-    font-size: 11px;
-    cursor: pointer;
   }
 
   textarea::placeholder,
@@ -1213,13 +1119,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-  }
-
-  /* The hint shares the line with the button, wrapping within itself. */
-  .row .note {
-    flex: 1 1 0;
-    min-width: 8em;
-    margin: 0;
   }
 
   .row .go-button {

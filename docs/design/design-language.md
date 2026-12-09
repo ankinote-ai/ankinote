@@ -255,12 +255,13 @@ deeper takes longer and costs more, so it never reads as part of Diagrams; there
 is no audio. Unlike the other kinds the input is one
 large box and one request makes one card, not one per line; a question may
 be up to 4000 characters (words, phrases and sentences 300). A picture of the
-question can go with it or replace the text: paste with Ctrl+V, drop it on
-the box, or "Add a picture" (one picture; PNG, JPEG or WebP, shrunk in the
+question can go with it or replace the text: the camera and picture icons
+beside Generate (`PhotoPick`, as Sentence and From text), paste with Ctrl+V,
+or drop it on the box (one picture; PNG, JPEG or WebP, shrunk in the
 browser to 2000 px and at most 5 MB). The main model reads it, and a rewrite
 or Fix-LaTeX reads it again (the draft keeps the picture). Whether the model
 can read pictures comes from litellm's catalog (`vision` on the text route:
-yes, no or unknown); on "no" the paste, drop and button are off with the
+yes, no or unknown); on "no" the paste, drop and icons are off with the
 reason beside them, and "unknown" (a model of the user's own) is let try.
 The preview typesets math with MathJax 3 (bundled, `tex-svg-full`, the
 `\( \)` / `\[ \]` delimiters Anki uses) inside the sandboxed frame, and

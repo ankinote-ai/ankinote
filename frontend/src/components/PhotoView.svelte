@@ -1,8 +1,9 @@
 <!--
-  The photo of a page being read (Generate → Sentence and Text), taken with
-  `PhotoPick`: it stays in view (tap it to see it large) with what became of
-  it. Remove photo goes back to typing; another photo from `PhotoPick`
-  replaces it. Without a main model that reads pictures, says so instead.
+  A photo taken with `PhotoPick`: of a page being read (Generate → Sentence
+  and Text), or of a STEM question, which goes with what's typed. It stays
+  in view (tap it to see it large) with what became of it. Remove photo goes
+  back to typing alone; another photo from `PhotoPick` replaces it. Without
+  a main model that reads pictures, says so instead.
 -->
 <script lang="ts">
   import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
@@ -16,8 +17,11 @@
     mode,
   }: {
     photo: Photo;
-    /** Where unreadable words end up: greyed sentences, or `…` in the reader's text. */
-    mode: "sentence" | "text";
+    /**
+     * Sentence and Text: where unreadable words end up, greyed sentences or
+     * `…` in the reader's text. STEM: the photo goes with the question as it is.
+     */
+    mode: "sentence" | "text" | "stem";
     /** The main model may read pictures (not listed without vision). */
     canRead: boolean;
     /** The target language (`Language` value), for "no {language} text". */
@@ -82,7 +86,7 @@
   </div>
 {:else if !canRead}
   <p class="note">
-    {t("photo.noVision")}
+    {t(mode === "stem" ? "generate.picture.noVision" : "photo.noVision")}
     <a class="go" href="/settings/models" onclick={link}>
       {t("settings.open", { section: t("settings.section.models") })}
     </a>

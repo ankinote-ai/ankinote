@@ -1,7 +1,8 @@
 # Photos of STEM Questions
 
 Decided 2026-12-09 (user); after [Photos of Text](photo-text.md), which
-builds the camera button this reuses. Not started.
+builds the camera button this reuses. The icons are built (2026-12-09);
+refusing an unusable photo is next.
 
 ## Product decisions
 
@@ -9,7 +10,10 @@ builds the camera button this reuses. Not started.
   picture" becomes the two icon buttons beside Generate, the camera
   (`capture="environment"`) and a picture already on the device (a
   screenshot); a computer shows the picture button only, plus paste and
-  drop.
+  drop. The thumbnail (`PhotoView`) sits under the text box, which shrinks
+  and asks "Anything to add?": the photo is the question, the text a note on
+  it. The "One card per request" hint beside Generate is gone, as Sentence
+  and Text have none.
 - **Not automatic.** A STEM photo often needs a line of its own ("question
   3", "only part b", "explain the method, not the answer"), so taking the
   photo only attaches it; the learner adds text if needed and makes the
