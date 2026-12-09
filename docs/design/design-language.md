@@ -246,19 +246,20 @@ On a phone the input pane is hidden while editing, to give the form room.
 `Undo` (`U`) under the preview puts back the card as it was before its last
 edit (or rewrite, below); the server keeps the last 20 versions of a draft.
 
-STEM, built 2026-11-13: the fourth kind. Under the input, type chips (Auto,
-Concept, Formula, Problem; Auto lets the model choose, and picks Procedure
-too, which has no chip of its own) and a Diagrams switch ("Drawn only when a
-diagram helps"), and on its own row below a Thinking depth select (Auto
-(medium), Off, Low, Medium, High, Model default) with a visible note that
-deeper takes longer and costs more, so it never reads as part of Diagrams; there
-is no audio. Unlike the other kinds the input is one
-large box and one request makes one card, not one per line; a question may
-be up to 4000 characters (words, phrases and sentences 300). A picture of the
-question can go with it or replace the text: the camera and picture icons
-beside Generate (`PhotoPick`, as Sentence and From text), paste with Ctrl+V,
-or drop it on the box (one picture; PNG, JPEG or WebP, shrunk in the
-browser to 2000 px and at most 5 MB). The main model reads it, and a rewrite
+STEM, built 2026-11-13: the fourth kind. Unlike the other kinds, the input is
+one unified composer box (`.stem-box`) and one request makes one card, not one
+per line; a question may be up to 4000 characters (words, phrases and sentences
+300). A picture of the question goes with it or replaces the text: compact
+camera and picture icons (`PhotoPick`, camera on any touch device via
+`any-pointer: coarse`) sit in the composer's own bottom bar, right under the
+text and attached thumbnail (`PhotoView`), or paste with Ctrl+V / drop anywhere
+on the box (one picture; PNG, JPEG or WebP, shrunk in the browser to 2000 px
+and at most 5 MB). Below the composer sit type chips (Auto, Concept, Formula,
+Problem; Auto lets the model choose, and picks Procedure too, which has no chip
+of its own), and in the bottom action bar Thinking depth (Auto (medium), Off,
+Low, Medium, High, Model default; full explanation in its tooltip, cost note
+shown when High is picked) sits beside Generate; there is no audio. The main
+model reads the photo, and a rewrite
 or Fix-LaTeX reads it again (the draft keeps the picture). A new card from a
 photo the model can't use (unreadable, no question, or several questions
 without saying which) fails with the reason and **Back to the photo** instead

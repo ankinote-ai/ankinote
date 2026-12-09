@@ -10,10 +10,13 @@
 
   let {
     canRead,
+    compact = false,
     ontake,
   }: {
     /** The main model may read pictures (not listed without vision). */
     canRead: boolean;
+    /** Inside a composer box (STEM): tighter icon buttons than the main submit bar. */
+    compact?: boolean;
     /** A photo was taken or a picture chosen. */
     ontake: (file: File) => void;
   } = $props();
@@ -21,8 +24,8 @@
   let camera = $state<HTMLInputElement>();
   let library = $state<HTMLInputElement>();
 
-  /** A touch screen has a camera to take the photo with. */
-  const touch = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  /** Any touch input (phone, or tablet with a keyboard) has a camera to take the photo with. */
+  const touch = typeof matchMedia === "function" && matchMedia("(any-pointer: coarse)").matches;
 
   function onPicked(event: Event & { currentTarget: HTMLInputElement }) {
     const file = event.currentTarget.files?.[0];
@@ -31,7 +34,7 @@
   }
 </script>
 
-<div class="pick">
+<div class="pick" class:compact>
   {#if touch}
     <button
       type="button"
@@ -85,6 +88,25 @@
     width: 48px;
     min-height: 44px;
     padding: 0;
+  }
+
+  .pick.compact {
+    align-self: auto;
+    gap: 6px;
+  }
+
+  .pick.compact .icon {
+    width: 36px;
+    min-height: 36px;
+    border-radius: 6px;
+    background: var(--tile);
+  }
+
+  @media (any-pointer: coarse) {
+    .pick.compact .icon {
+      width: 42px;
+      min-height: 40px;
+    }
   }
 
   .secondary:disabled {

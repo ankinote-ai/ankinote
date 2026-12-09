@@ -690,8 +690,35 @@
             <PhotoSentences photo={sentencePhoto} />
           </div>
         {/if}
+      {:else if stem}
+        <!-- STEM composer: text, attached photo and its buttons share one box. -->
+        <div class="stem-box" ondragover={onDragOver} ondrop={onDrop} role="presentation">
+          <label class="stem-field">
+            <span class="mark" aria-hidden="true">&gt;</span>
+            <textarea
+              bind:this={field}
+              bind:value={() => input, (v) => drafts.set(session.kind, v)}
+              onkeydown={onFieldKey}
+              onpaste={onPaste}
+              placeholder={stemPhoto.picture ? t("generate.placeholder.stemPhoto") : t("generate.placeholder.stem")}
+              enterkeyhint={enterSends ? "send" : undefined}
+              aria-label={t("generate.input")}
+              class="stem"
+              class:with-photo={!!stemPhoto.picture}
+              spellcheck="false"
+            ></textarea>
+          </label>
+          {#if stemPhoto.picture || stemPhoto.state || !canPicture}
+            <div class="stem-attach">
+              <PhotoView photo={stemPhoto} canRead={canPicture} target={session.target} mode="stem" />
+            </div>
+          {/if}
+          <div class="stem-bar">
+            <PhotoPick canRead={canPicture} compact ontake={takeStem} />
+          </div>
+        </div>
       {:else}
-      <label class="prompt" class:stem ondragover={onDragOver} ondrop={onDrop}>
+      <label class="prompt" ondragover={onDragOver} ondrop={onDrop}>
         <span class="mark" aria-hidden="true">&gt;</span>
         {#if compact}
           <input
@@ -699,7 +726,7 @@
             bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
-            placeholder={session.kind === "stem" ? "" : t(`generate.placeholder.${session.kind}`)}
+            placeholder={t(`generate.placeholder.${session.kind}`)}
             aria-label={t("generate.input")}
             enterkeyhint="send"
             autocomplete="off"
@@ -711,13 +738,11 @@
             bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
-            placeholder={stem && stemPhoto.picture ? t("generate.placeholder.stemPhoto") : t(`generate.placeholder.${session.kind}`)}
+            placeholder={t(`generate.placeholder.${session.kind}`)}
             enterkeyhint={enterSends ? "send" : undefined}
             aria-label={t("generate.input")}
-            class:stem
-            class:with-photo={stem && !!stemPhoto.picture}
-            class:sentence={!stem && session.kind === "sentence"}
-            class:one={!stem && session.kind !== "sentence"}
+            class:sentence={session.kind === "sentence"}
+            class:one={session.kind !== "sentence"}
             spellcheck="false"
           ></textarea>
         {/if}
@@ -736,9 +761,6 @@
       {/if}
 
       {#if stem}
-        <!-- The photo goes with the question: what's typed stays, to say which part or what to explain. -->
-        <PhotoView photo={stemPhoto} canRead={canPicture} target={session.target} mode="stem" />
-
         <div class="types">
           <div class="chips" role="radiogroup" aria-label={t("generate.stemType")}>
             {#each ["auto", ...STEM_TYPES.filter((type) => type !== "procedure")] as type (type)}
@@ -762,30 +784,25 @@
         <p class="note off">{t("generate.diagramHint")}</p>
       {/if}
 
-      {#if stem}
-        <div class="opts">
-          <label title={t("generate.thinkingHint")}>
-            {t("generate.thinking")}
-            <select class="input thinking" bind:value={session.thinking}>
-              <option value="auto">{t("generate.thinking.auto")}</option>
-              {#each THINKING as level (level)}
-                <option value={level}>{t(`generate.thinking.${level}`)}</option>
-              {/each}
-            </select>
-          </label>
-          <span class="note off">{t("generate.thinkingNote")}</span>
-        </div>
-      {/if}
-
       {#if !compact && !(fromText && picker.reading)}
-        <!-- Every input: photo buttons (Sentence, Text, STEM) at the start, the main button at the end.
-             No hint beside them: the placeholders say it. -->
+        <!-- Sentence and Text: photo buttons at the start, main button at the end.
+             STEM: photo buttons live inside the composer above; thinking depth sits on the left. -->
         <div class="row">
-          {#if sentenceInput || fromText || stem}
+          {#if sentenceInput || fromText}
             <PhotoPick
               canRead={canPicture}
-              ontake={(file) => (fromText ? void textInput?.take(file) : stem ? takeStem(file) : takeSentences(file))}
+              ontake={(file) => (fromText ? void textInput?.take(file) : takeSentences(file))}
             />
+          {:else if stem}
+            <label class="thinking-pick" title={t("generate.thinkingHint")}>
+              <span>{t("generate.thinking")}</span>
+              <select class="input thinking" bind:value={session.thinking}>
+                <option value="auto">{t("generate.thinking.auto")}</option>
+                {#each THINKING as level (level)}
+                  <option value={level}>{t(`generate.thinking.${level}`)}</option>
+                {/each}
+              </select>
+            </label>
           {/if}
           <button class="primary go-button" type="submit" disabled={!lines}>
             {#if fromText}
@@ -796,6 +813,9 @@
             {#if !phone}<kbd class="hint">↵</kbd>{/if}
           </button>
         </div>
+        {#if stem && session.thinking === "high"}
+          <p class="note off">{t("generate.thinkingNote")}</p>
+        {/if}
       {/if}
 
     </form>
@@ -1070,17 +1090,46 @@
   }
 
   textarea.stem {
-    min-height: 200px;
-    max-height: 50vh;
+    min-height: 140px;
+    max-height: 45vh;
+    resize: none;
   }
 
   /* With a photo, what's typed is a short note on it (which part, what to explain). */
   textarea.stem.with-photo {
-    min-height: 96px;
+    min-height: 76px;
   }
 
-  .prompt.stem {
+  .stem-box {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--outer);
+  }
+
+  .stem-box:focus-within {
+    border-color: var(--accent);
+  }
+
+  .stem-field {
+    display: flex;
+    gap: 10px;
     align-items: flex-start;
+    padding: 10px 12px 6px;
+  }
+
+  .stem-attach {
+    padding: 2px 12px 10px;
+  }
+
+  .stem-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
   }
 
   textarea::placeholder,
@@ -1111,26 +1160,21 @@
     align-items: center;
   }
 
-  .opts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 16px;
-  }
-
-  .opts label {
+  .thinking-pick {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 36px;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 13px;
     color: var(--muted);
     cursor: pointer;
   }
 
-  .opts .thinking {
+  .thinking-pick .thinking {
     width: auto;
     min-height: 36px;
-    padding: 5px 10px;
+    padding: 4px 6px;
+    font-size: 14px;
     color: var(--fg);
   }
 
@@ -1698,7 +1742,7 @@
     }
 
     textarea.stem {
-      min-height: 120px;
+      min-height: 100px;
     }
 
     .queue {
