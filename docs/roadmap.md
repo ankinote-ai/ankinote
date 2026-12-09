@@ -607,8 +607,9 @@ sentences from the page), From text for English and Spanish.
 
 Decided 2026-12-09 (user), after 2: [Photos of STEM Questions](plans/photo-stem.md).
 The same camera and picture icons, not automatic (a photo often needs a
-line of text), and the model may refuse a photo it can't use. Icons built
-2026-12-09; the refusal is left.
+line of text), and the model may refuse a photo it can't use. Built and
+checked 2026-12-09 (icons, refusal with Back to the photo, and real-model
+photo checks across all four vision providers).
 
 ## Small follow-ups
 
