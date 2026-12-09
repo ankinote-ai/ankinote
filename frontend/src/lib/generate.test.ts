@@ -424,3 +424,33 @@ describe("Generate session", () => {
     });
   });
 });
+
+describe("a STEM photo the model turns down", () => {
+  const picture = { data: "eA==", mime: "image/jpeg" as const, url: "data:image/jpeg;base64,eA==" };
+
+  it("names the reason, and goes back to the input with its question", async () => {
+    const { ApiError } = await import("./api");
+    api.generate.mockRejectedValueOnce(new ApiError(422, "picture_unusable", "several"));
+    session.addStem("Explain the method", picture);
+    await settle();
+    await settle();
+
+    const [row] = session.rows;
+    expect(row!.failure?.code).toBe("picture_several");
+
+    const back = session.takeBack(row!);
+    expect(back).toMatchObject({ text: "Explain the method", picture, failure: { code: "picture_several" } });
+    expect(session.rows).toEqual([]);
+  });
+
+  it("is the only failure taken back: others are made again", async () => {
+    const { ApiError } = await import("./api");
+    api.generate.mockRejectedValueOnce(new ApiError(504, "timeout", ""));
+    session.addStem("", picture);
+    await settle();
+    await settle();
+
+    expect(session.takeBack(session.rows[0]!)).toBeNull();
+    expect(session.rows).toHaveLength(1);
+  });
+});

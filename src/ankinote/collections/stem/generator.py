@@ -5,7 +5,7 @@ import json
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import cast
+from typing import Literal, cast, get_args
 
 from loguru import logger
 
@@ -28,6 +28,34 @@ def _load_system_prompt(card_type: CardType) -> str:
     specific = common.read_prompt(_PACKAGE, f"{card_type}.md")
     schema = json.dumps(MODEL_TYPES[card_type].model_json_schema())
     return f"{shared}\n\n{specific}\n\nReturn JSON matching this schema:\n{schema}"
+
+
+type PictureProblem = Literal["unreadable", "no_question", "several"]
+
+_PICTURE_PROBLEMS: dict[str, str] = {
+    "unreadable": "the question in it can't be read; retake it sharp and whole",
+    "no_question": "there is no question in it to make a card of",
+    "several": "it holds several questions; say in the topic which one to take",
+}
+assert set(_PICTURE_PROBLEMS) == set(get_args(PictureProblem.__value__))
+
+
+class PictureUnusable(Exception):
+    """The model turned down the picture a new card was to be made from."""
+
+    def __init__(self, reason: PictureProblem) -> None:
+        self.reason: PictureProblem = reason
+        super().__init__(f"The picture can't be used: {_PICTURE_PROBLEMS[reason]}.")
+
+
+def _picture_problem(data: object) -> PictureProblem | None:
+    """The reason in a refusal (``{"picture_problem": …}``); None for a card."""
+    if not isinstance(data, dict):
+        return None
+    reason = cast(dict[str, object], data).get("picture_problem")
+    if isinstance(reason, str) and reason in _PICTURE_PROBLEMS:
+        return cast(PictureProblem, reason)
+    return None
 
 
 def _load_image_prompt() -> str:
@@ -192,7 +220,11 @@ def _build_user_message(
     reference_image_mime: str,
     rewrite: str = "",
 ) -> TextMessage:
-    """Build the user message, attaching a reference image when supplied."""
+    """Build the user message, attaching a reference image when supplied.
+
+    A new card from a picture may be refused (``_picture.md``); a rewrite
+    starts from a card already made, so it may not.
+    """
     # A picture alone is a request: its problem or topic is what to make a card of.
     shown = topic or "(see the attached picture)"
     text = f"STEM flashcard request:\n\nTopic: {shown}"
@@ -200,6 +232,8 @@ def _build_user_message(
         text = f"{text}\n\n{rewrite}"
     if reference_image is None:
         return {"role": "user", "content": text}
+    if not rewrite:
+        text = f"{text}\n\n{common.read_prompt(_PACKAGE, '_picture.md')}"
 
     b64 = base64.b64encode(reference_image).decode("ascii")
     return {
@@ -235,7 +269,11 @@ async def generate_stem_data(
     and solve from (e.g. a photographed textbook problem) — it requires a
     vision-capable text model. It is unrelated to the AI's own
     ``image_description`` output, which requests a generated diagram.
+
+    :raises PictureUnusable: a new card's picture can't be used (blurred, no
+        question in it, several questions and the topic doesn't say which).
     """
+    may_refuse = reference_image is not None and not rewrite
     user_message = _build_user_message(
         topic, reference_image, reference_image_mime, rewrite
     )
@@ -260,6 +298,8 @@ async def generate_stem_data(
         classification_data = cast(
             dict[str, str], _loads(_strip_json_fences(classification))
         )
+        if may_refuse and (reason := _picture_problem(classification_data)):
+            raise PictureUnusable(reason)
         card_type = CardType(classification_data["card_type"])
     system_prompt = _load_system_prompt(card_type)
 
@@ -286,12 +326,17 @@ async def generate_stem_data(
             logger.debug(f"Response content: {content[:500]}...")
             raise RuntimeError(f"AI returned invalid JSON: {e}") from e
 
+        if may_refuse and (reason := _picture_problem(data)):
+            raise PictureUnusable(reason)
         stem_model = MODEL_TYPES[card_type].model_validate(
             _single_escaped(_without_empty_extras(data, card_type))
         )
         logger.success(f"Generated {stem_model.card_type} card for '{topic}'")
         return stem_model
 
+    except PictureUnusable as e:
+        logger.info(f"Picture turned down for '{topic}': {e.reason}")
+        raise
     except Exception as e:
         logger.error(f"Failed to generate STEM data for '{topic}': {e}")
         raise

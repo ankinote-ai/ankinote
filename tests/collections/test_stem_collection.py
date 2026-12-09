@@ -14,7 +14,11 @@ from ankinote.collections.stem.collection import (
     StemCollection,
     StemMedia,
 )
-from ankinote.collections.stem.generator import LatexProblem, StemGenerator
+from ankinote.collections.stem.generator import (
+    LatexProblem,
+    PictureUnusable,
+    StemGenerator,
+)
 from ankinote.collections.stem.models import (
     CARD_ADAPTER,
     NOTE_FIELDS,
@@ -376,6 +380,33 @@ async def test_generator_without_reference_image_sends_plain_text():
 
 
 # -- generate_model / add_note split ---------------------------------------------
+
+
+@pytest.mark.asyncio
+async def test_a_photo_turned_down_says_why_for_the_cli():
+    """The CLI reports the exception's text as the item's error."""
+    text_service = _RecordingTextService('{"picture_problem": "several"}')
+    generator = StemGenerator(
+        text_service=cast(TextGenerationService, text_service), text_model="m"
+    )
+
+    with pytest.raises(PictureUnusable) as raised:
+        await generator.generate("", reference_image=b"png", card_type=CardType.EXAMPLE)
+
+    assert raised.value.reason == "several"
+    assert "say in the topic which one" in str(raised.value)
+
+
+@pytest.mark.asyncio
+async def test_a_rewrite_of_a_photo_card_is_never_turned_down():
+    text_service = _RecordingTextService('{"picture_problem": "unreadable"}')
+    generator = StemGenerator(
+        text_service=cast(TextGenerationService, text_service), text_model="m"
+    )
+    current = CARD_ADAPTER.validate_json(_CONCEPT_PAYLOAD)
+
+    with pytest.raises(ValidationError):
+        await generator.rewrite("", current, "shorter", reference_image=b"png")
 
 
 class _RecordingTextService:

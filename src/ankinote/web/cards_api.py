@@ -46,7 +46,7 @@ from ankinote.collections.sentence import templates as sentence_templates
 from ankinote.collections.sentence.collection import SentenceCollection
 from ankinote.collections.stem import templates as stem_templates
 from ankinote.collections.stem.collection import StemCollection
-from ankinote.collections.stem.generator import LatexProblem
+from ankinote.collections.stem.generator import LatexProblem, PictureUnusable
 from ankinote.collections.stem.models import EDIT_FORMS as STEM_FORMS
 from ankinote.collections.stem.models import CardType
 from ankinote.collections.word import models as word_models
@@ -410,6 +410,24 @@ def _draft_out(draft: Draft, collection: CardCollection) -> dict:
     }
 
 
+async def _cards_for(
+    collection: CardCollection,
+    kind: Kind,
+    body: GenerateIn,
+    source: str,
+    picture: bytes | None,
+) -> Sequence[Any]:
+    """The cards ``collection`` makes of the request: its text, and what goes with it."""
+    if isinstance(collection, StemCollection):
+        return await collection.generate_cards(source, picture, _mime(body))
+    if kind in _CONTEXT_KINDS:
+        maker = cast(ContextCollection, collection)
+        return await maker.generate_cards(
+            source, context=_context(body), as_typed=body.as_typed
+        )
+    return await collection.generate_cards(source)
+
+
 router = APIRouter(prefix="/api/cards")
 
 
@@ -418,6 +436,8 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     """Generate the notes for ``text`` (a word: one per part of speech), unsaved.
 
     ``issues`` lists the problems the model saw in the input; empty for STEM.
+    422 ``picture_unusable`` when the model turns down a STEM picture, the
+    detail its reason: ``unreadable``, ``no_question`` or ``several``.
     409 ``monolingual_sentence`` for a sentence with a monolingual pair
     (e.g. English → English): sentence cards translate.
     """
@@ -463,21 +483,11 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
     )
     try:
         async with asyncio.timeout(_timeout(kind)):
-            if isinstance(collection, StemCollection):
-                cards = await collection.generate_cards(
-                    source,
-                    picture,
-                    _mime(body),
-                )
-            elif kind in _CONTEXT_KINDS:
-                maker = cast(ContextCollection, collection)
-                cards = await maker.generate_cards(
-                    source, context=_context(body), as_typed=body.as_typed
-                )
-            else:
-                cards = await collection.generate_cards(source)
+            cards = await _cards_for(collection, kind, body, source, picture)
     except TimeoutError as exc:
         raise _fail(504, "timeout") from exc
+    except PictureUnusable as exc:
+        raise _fail(422, "picture_unusable", exc.reason) from exc
     except Exception as exc:
         logger.warning("{} generation failed: {}", kind.capitalize(), exc)
         raise _generation_error(

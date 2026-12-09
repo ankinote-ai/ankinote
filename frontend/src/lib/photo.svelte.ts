@@ -117,6 +117,15 @@ export class Photo {
     return lines;
   }
 
+  /** Show a photo turned down elsewhere (a STEM card's), with why. */
+  refused(picture: Picture, failure: ApiFailure) {
+    this.#take += 1;
+    this.#reset();
+    this.picture = picture;
+    this.state = "failed";
+    this.failure = failure;
+  }
+
   /** Drop the photo; a reading still under way is ignored. */
   clear() {
     this.#take += 1;

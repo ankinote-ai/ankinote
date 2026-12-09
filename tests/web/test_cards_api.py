@@ -1348,6 +1348,73 @@ async def test_a_rewrite_leaves_the_picture_out_once_the_model_cannot_read_it(
     assert _attached(models["calls"][-1]) == []
 
 
+@pytest.mark.parametrize("reason", ["unreadable", "no_question", "several"])
+async def test_a_photo_the_model_cannot_use_is_refused_with_the_reason(
+    api: httpx.AsyncClient, models: dict[str, Any], reason: str
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps({"picture_problem": reason})
+
+    response = await _post_picture(api, card_type="example")
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == {"code": "picture_unusable", "detail": reason}
+    assert (await api.get("/api/cards/drafts")).json()["rows"] == []
+
+
+async def test_auto_refuses_the_photo_before_making_the_card(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps({"picture_problem": "several"})
+
+    response = await _post_picture(api)
+
+    assert response.json()["detail"] == {
+        "code": "picture_unusable",
+        "detail": "several",
+    }
+    assert len(models["calls"]) == 1  # the classification; no card asked for
+
+
+async def test_only_a_new_card_from_a_photo_may_be_refused(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps(NEWTON)
+    note = (await _post_picture(api, card_type="formula")).json()["notes"][0]
+    await api.post(
+        f"/api/cards/drafts/{note['id']}/rewrite", json={"instruction": "shorter"}
+    )
+    await _stem(api, models, card_type="formula")
+
+    first, rewrite, typed = (_text_of(prompt) for prompt in models["prompts"])
+    assert "picture_problem" in first
+    assert "picture_problem" not in rewrite
+    assert "picture_problem" not in typed
+
+
+async def test_a_refusal_without_a_photo_is_a_bad_answer(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps({"picture_problem": "unreadable"})
+
+    response = await api.post(
+        "/api/cards/stem", json={"text": "F=ma", "card_type": "formula"}
+    )
+
+    assert response.status_code == 502
+    assert response.json()["detail"]["code"] == "bad_output"
+
+
+def _text_of(prompt: str | list[dict[str, Any]]) -> str:
+    """A user message's text, with or without a picture beside it."""
+    if isinstance(prompt, str):
+        return prompt
+    return "".join(part.get("text", "") for part in prompt)
+
+
 # -- Drafts kept across reloads and restarts ---------------------------------
 
 

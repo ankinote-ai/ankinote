@@ -61,6 +61,11 @@ const STORAGE_KEY = "ankinote.generate";
 export type RowState = "queued" | "generating" | "ready" | "saving" | "saved" | "failed";
 export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
 
+/** The model turned down the row's photo (blurred, no question, several): go back to it, not Regenerate. */
+export function refusedPhoto(row: { failure: Failure | null }): boolean {
+  return row.failure?.during === "generate" && row.failure.code.startsWith("picture_");
+}
+
 /** Wait this long after the last keystroke before previewing an edit. */
 const LIVE_DELAY_MS = 300;
 
@@ -511,6 +516,16 @@ class Session {
     this.#drop(row);
   }
 
+  /**
+   * A STEM row whose photo the model turned down, taken off the list: its
+   * question and photo, to go back to the input with the reason.
+   */
+  takeBack(row: Row): { text: string; picture: Picture; failure: Failure } | null {
+    if (row.state !== "failed" || !row.picture || !refusedPhoto(row)) return null;
+    this.#drop(row);
+    return { text: row.text, picture: row.picture, failure: row.failure! };
+  }
+
   /** Take a row not made yet off the list; one being generated is let go, and what it makes discarded. */
   cancel(row: Row) {
     if (!row.cancellable) return;
@@ -723,7 +738,10 @@ class Session {
       if (row.picked && this.autoSave && !row.noticed) void this.save(row);
     } catch (error) {
       if (!this.rows.includes(row)) return;
-      row.failure = failureOf(error, "generate");
+      const failure = failureOf(error, "generate");
+      // A STEM photo the model turned down: its reason is the code (`picture_several`).
+      if (failure.code === "picture_unusable") failure.code = `picture_${failure.detail}`;
+      row.failure = failure;
       row.state = "failed";
     }
     this.#pump();

@@ -19,7 +19,7 @@
     type StemType,
   } from "../lib/api";
   import { editErrorText } from "../lib/editText";
-  import { session, type Row } from "../lib/generate.svelte";
+  import { refusedPhoto, session, type Row } from "../lib/generate.svelte";
   import { Drafts } from "../lib/drafts.svelte";
   import { sentencePhoto, stemPhoto } from "../lib/photo.svelte";
   import { picker } from "../lib/picker.svelte";
@@ -217,6 +217,25 @@
   /** STEM: the photo goes with the question, beside what's typed. */
   function takeStem(file: File) {
     void stemPhoto.take(file);
+  }
+
+  /**
+   * A STEM photo the model turned down: back to the input with its question
+   * and the reason, to say which question or retake it.
+   */
+  async function backToPhoto(r: Row) {
+    const back = session.takeBack(r);
+    if (!back) return;
+    session.fromText = false;
+    session.kind = "stem";
+    drafts.stem = back.text;
+    stemPhoto.refused(back.picture, back.failure);
+    await tick();
+    field?.focus();
+    if (phone) {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      field?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
   }
 
   /** A picture pasted or dropped: STEM attaches it, Sentence reads it. True if there was one. */
@@ -508,7 +527,13 @@
         <div class="buttons">
           <!-- The way on comes first (Save, or Regenerate for a failed row); Discard
                beside it, since whether to keep a card is decided looking at it. -->
-          {#if row.state === "failed"}
+          {#if row.state === "failed" && refusedPhoto(row)}
+            <!-- The same photo would be turned down again: back to it, to say which question or retake it. -->
+            <button class="primary" onclick={() => backToPhoto(row)}>{t("generate.backToPhoto")}</button>
+            <button class="secondary" onclick={() => session.remove(row)} disabled={row.busy}>
+              {t("generate.discard")} <kbd class="hint">Del</kbd>
+            </button>
+          {:else if row.state === "failed"}
             <button class="primary" onclick={() => session.regenerate(row)} disabled={row.busy}>
               {t("generate.regen")} <kbd class="hint">R</kbd>
             </button>

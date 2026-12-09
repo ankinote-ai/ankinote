@@ -259,7 +259,13 @@ question can go with it or replace the text: the camera and picture icons
 beside Generate (`PhotoPick`, as Sentence and From text), paste with Ctrl+V,
 or drop it on the box (one picture; PNG, JPEG or WebP, shrunk in the
 browser to 2000 px and at most 5 MB). The main model reads it, and a rewrite
-or Fix-LaTeX reads it again (the draft keeps the picture). Whether the model
+or Fix-LaTeX reads it again (the draft keeps the picture). A new card from a
+photo the model can't use (unreadable, no question, or several questions
+without saying which) fails with the reason and **Back to the photo** instead
+of Regenerate; selecting it removes the row and puts the question and photo
+back in the STEM input with the reason beside the thumbnail (not automatic,
+since on a phone the preview sits above the input and a vanishing row would be
+lost). Whether the model
 can read pictures comes from litellm's catalog (`vision` on the text route:
 yes, no or unknown); on "no" the paste, drop and icons are off with the
 reason beside them, and "unknown" (a model of the user's own) is let try.

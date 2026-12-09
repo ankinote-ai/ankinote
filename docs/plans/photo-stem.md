@@ -1,8 +1,7 @@
 # Photos of STEM Questions
 
 Decided 2026-12-09 (user); after [Photos of Text](photo-text.md), which
-builds the camera button this reuses. The icons are built (2026-12-09);
-refusing an unusable photo is next.
+builds the camera button this reuses. Built and checked 2026-12-09.
 
 ## Product decisions
 
@@ -23,15 +22,23 @@ refusing an unusable photo is next.
 
 ## When the photo isn't usable
 
-Today the STEM model makes some card from any picture. The model's JSON
-gets a way to refuse instead (a field such as `picture_problem`), and the
-request fails with 422 `picture_unusable`, its detail the reason:
+A new card from a picture may be refused: the user message carries
+`stem/prompts/_picture.md` (only with a picture, never on a rewrite or
+Fix LaTeX), and the model answers `{"picture_problem": "<reason>"}` instead
+of the card, in the Auto classification call or the card call. The request
+fails with 422 `picture_unusable`, its detail the reason:
 
 | reason | the page |
 | --- | --- |
 | `unreadable` (blur, glare, cut off) | "Couldn't read the question in the photo" |
 | `no_question` (nothing to learn in it) | "No question found in the photo" |
-| `several` (more than one, and the text doesn't say which) | "The photo has several questions: say which one in the box"; the photo stays |
+| `several` (more than one, and the text doesn't say which) | "The photo has several questions. Say which one in the box" |
+
+The failed row shows the reason with **Back to the photo** (instead of
+Regenerate, which would be turned down again) and Discard: it takes the row
+off the list and puts its question and photo back in the STEM input, the
+thumbnail showing the reason. Not automatic: on a phone the preview sits
+above the input, and a row vanishing from it would be lost on the learner.
 
 The text box can still be left empty when the photo holds the question.
 
@@ -39,6 +46,31 @@ The text box can still be left empty when the photo holds the question.
 
 - A STEM prompt change: card-text-check on a STEM item set with pictures,
   that normal questions are never refused and the three bad kinds are.
-- The CLI's `stem add --image` gets the new `--json` error code (added
-  only, per the compatibility rules); the `ankinote-cli` skill's
-  `references/stem.md` says so.
+- The CLI's `--json` results carry no error codes, only an `error` message:
+  `stem add --image` reports the exception's text ("The picture can't be
+  used: …", `PictureUnusable` in `stem/generator.py`). The `ankinote-cli`
+  skill's `references/stem.md` should say what to do with it.
+
+### Results (2026-12-09)
+
+11 items over 7 rendered STEM pages (single calculus problem, geometry
+problem with right-triangle diagram, multi-part (a)/(b) kinematics problem
+with empty text and with `"only (b)"`, two-problem worksheet under Auto and
+Problem with empty text and under Auto with `"question 2"`, blurred, cut
+off, landscape with no question, and typed `"What is Bayes' theorem?"` with
+the landscape picture):
+
+- DeepSeek v4.1-flash (main, custom endpoint), 2 runs: 22/22 right — 0
+  normal photos refused, every bad photo refused with the expected reason
+  (including Auto refusing `two_problems` before the card call), `"only (b)"`
+  and `"question 2"` answered only the asked part.
+- GPT-6 luna, 1 run: 11/11 right.
+- Gemini 3.5 flash-lite, 1 run: 10/11 right — 0 normal photos refused; only
+  miss was solving problem 1 instead of refusing `several` when `card_type`
+  was set explicitly to `example` (Auto refused `several`).
+- Claude Haiku 5.5, 1 run: 10/11 right — 0 normal photos refused, every bad
+  photo refused with the expected reason (1 unrelated schema validation error
+  on `multipart_empty` where it echoed `additionalProperties: false`).
+
+No prompt tuning needed for `_picture.md`. UI screenshots checked at 393,
+768, 1280 and dark mode for both the refused row and Back to the photo.

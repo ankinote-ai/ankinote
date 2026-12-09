@@ -139,7 +139,10 @@ formula to remember, or a problem you got wrong.
 of a problem: the camera icon beside **Generate** opens the phone's camera,
 the picture icon takes a screenshot (on a computer, choose a picture, or
 paste or drop one). The photo goes with what you type, so the box can say
-which part or what to explain (*only 3(b)*), or stay empty. It needs a main
+which part or what to explain (*only 3(b)*), or stay empty. A photo the model
+can't use (unreadable, no question, or several questions without saying which)
+is turned down with the reason; **Back to the photo** puts it and your text
+back in the box to say which question or retake it. It needs a main
 model that can read pictures. One card per request. The card is written in the language you ask
 in; its tags are always English.
 
