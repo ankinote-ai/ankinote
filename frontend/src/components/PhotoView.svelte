@@ -64,6 +64,7 @@
       <button
         type="button"
         class="thumb"
+        class:whole={mode === "stem"}
         aria-label={t("photo.enlarge")}
         title={t("photo.enlarge")}
         onclick={() => large?.showModal()}
@@ -134,6 +135,17 @@
     width: 72px;
     height: 96px;
     object-fit: cover;
+  }
+
+  /* A STEM question is often a wide crop of one problem: show all of it, in
+     its own shape, so it can be checked at a glance (a page's top is enough
+     for Sentence and Text). */
+  .thumb.whole img {
+    width: auto;
+    height: auto;
+    max-width: min(200px, 50vw);
+    max-height: 96px;
+    object-fit: contain;
   }
 
   .side {

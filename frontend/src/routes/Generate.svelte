@@ -713,8 +713,13 @@
               <PhotoView photo={stemPhoto} canRead={canPicture} target={session.target} mode="stem" />
             </div>
           {/if}
+          <!-- The whole request is in this box: photo buttons at the start, Generate at the end. -->
           <div class="stem-bar">
             <PhotoPick canRead={canPicture} compact ontake={takeStem} />
+            <button class="primary go-button" type="submit" disabled={!lines}>
+              {t("generate.submit")}
+              {#if !phone}<kbd class="hint">↵</kbd>{/if}
+            </button>
           </div>
         </div>
       {:else}
@@ -777,6 +782,17 @@
           </div>
           {#if session.stemType === "auto"}<span class="note">{t("generate.stemTypeHint")}</span>{/if}
         </div>
+
+        <label class="thinking-pick" title={t("generate.thinkingHint")}>
+          {t("generate.thinking")}
+          <select class="input thinking" bind:value={session.thinking}>
+            <option value="auto">{t("generate.thinking.auto")}</option>
+            {#each THINKING as level (level)}
+              <option value={level}>{t(`generate.thinking.${level}`)}</option>
+            {/each}
+          </select>
+          {#if session.thinking === "high"}<span class="note off">{t("generate.thinkingNote")}</span>{/if}
+        </label>
       {/if}
 
       <!-- Pictures and audio off is a choice made in Settings → Models: nothing to say here. -->
@@ -784,25 +800,15 @@
         <p class="note off">{t("generate.diagramHint")}</p>
       {/if}
 
-      {#if !compact && !(fromText && picker.reading)}
-        <!-- Sentence and Text: photo buttons at the start, main button at the end.
-             STEM: photo buttons live inside the composer above; thinking depth sits on the left. -->
+      {#if !compact && !stem && !(fromText && picker.reading)}
+        <!-- Every input but STEM (its composer has its own bar): photo buttons
+             (Sentence, Text) at the start, the main button at the end. -->
         <div class="row">
           {#if sentenceInput || fromText}
             <PhotoPick
               canRead={canPicture}
               ontake={(file) => (fromText ? void textInput?.take(file) : takeSentences(file))}
             />
-          {:else if stem}
-            <label class="thinking-pick" title={t("generate.thinkingHint")}>
-              <span>{t("generate.thinking")}</span>
-              <select class="input thinking" bind:value={session.thinking}>
-                <option value="auto">{t("generate.thinking.auto")}</option>
-                {#each THINKING as level (level)}
-                  <option value={level}>{t(`generate.thinking.${level}`)}</option>
-                {/each}
-              </select>
-            </label>
           {/if}
           <button class="primary go-button" type="submit" disabled={!lines}>
             {#if fromText}
@@ -813,9 +819,6 @@
             {#if !phone}<kbd class="hint">↵</kbd>{/if}
           </button>
         </div>
-        {#if stem && session.thinking === "high"}
-          <p class="note off">{t("generate.thinkingNote")}</p>
-        {/if}
       {/if}
 
     </form>
@@ -1095,9 +1098,11 @@
     resize: none;
   }
 
-  /* With a photo, what's typed is a short note on it (which part, what to explain). */
+  /* With a photo, what's typed is a short note on it (which part, what to
+     explain): two lines, growing with what's typed. */
   textarea.stem.with-photo {
-    min-height: 76px;
+    min-height: 3.2em;
+    field-sizing: content;
   }
 
   .stem-box {
@@ -1128,8 +1133,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 8px;
+    padding: 6px 6px 6px 8px;
     border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+
+  /* Generate sits in the composer's bar: as tall as the photo buttons beside it. */
+  .stem-bar .go-button {
+    min-height: 36px;
+    padding: 6px 14px;
+    margin-left: auto;
+  }
+
+  @media (any-pointer: coarse) {
+    .stem-bar .go-button {
+      min-height: 40px;
+    }
   }
 
   textarea::placeholder,
@@ -1162,10 +1180,9 @@
 
   .thinking-pick {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    font-size: 13px;
+    gap: 4px 8px;
     color: var(--muted);
     cursor: pointer;
   }
@@ -1173,9 +1190,12 @@
   .thinking-pick .thinking {
     width: auto;
     min-height: 36px;
-    padding: 4px 6px;
-    font-size: 14px;
+    padding: 5px 10px;
     color: var(--fg);
+  }
+
+  .thinking-pick .note {
+    margin: 0;
   }
 
   .note.off {
