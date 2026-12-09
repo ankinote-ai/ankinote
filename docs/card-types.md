@@ -8,8 +8,9 @@ what the card holds, and how to use the less obvious ones.
 
 Every way in works the same around the card:
 
-- **One item per line**: paste a list and each line becomes its own row in the
-  queue. Generating never blocks; keep typing while earlier rows finish.
+- **One at a time**: type it and press Enter. Each becomes its own row in the
+  queue; generating never blocks, so type the next while earlier rows finish.
+  (For a whole word list, the CLI's `batch --file` takes one per line.)
 - **Check before you save**: the preview shows the real card, front and back,
   in the theme Anki will use. **Edit fields** changes any field,
   **Regenerate** makes the card again, **Save to Anki** saves it.
@@ -23,7 +24,7 @@ Every way in works the same around the card:
 
 ## Word
 
-**Type** one word per line, the way you met it. A regular form (*walked*,
+**Type** a word the way you met it. A regular form (*walked*,
 *boxes*, *busier*) gets the card for its dictionary form; an irregular form
 (*went*, *teeth*, *worse*) keeps a card of its own that says what it is a form
 of and lists all the forms (*go – went – gone*). A clear misspelling is
@@ -56,8 +57,7 @@ see [Anki Deck & FSRS Setup](anki-setup.md).
 
 ## Phrase
 
-**Type** an idiom, a phrasal verb, or a fixed expression, one per line, in any
-form: *lost track of time* becomes the card for *lose track of*. Where an
+**Type** an idiom, a phrasal verb, or a fixed expression, in any form: *lost track of time* becomes the card for *lose track of*. Where an
 object goes, the phrase says *someone* or *something* (*talk someone into
 something*).
 
@@ -76,8 +76,19 @@ For sentences you want to be able to say yourself, not only understand: a line
 from a show, something a native speaker said, a sentence you keep getting
 wrong.
 
-**Type** the sentence in the language you're learning, one per line. Keep each
-one short: one sentence, one card.
+**Type** a sentence in the language you're learning. Keep it short: one
+sentence, one card.
+
+**Or take a photo** of the page you're reading: the camera icon beside
+**Generate** opens the phone's camera, the picture icon takes a picture
+already on it, such as a screenshot (on a computer, choose a picture or
+paste a screenshot). The
+main model reads the text, and its sentences take the place of the box: tick
+the ones worth a card and generate. The photo stays in view, so you can check
+what was read; a sentence with words it couldn't make out can't be ticked
+(retake the photo to get it), and a photo without text in the language you're
+learning is turned down with the reason. **Remove photo** goes back to typing.
+It needs a main model that can read pictures.
 
 **The card** is a production card. The front shows the sentence in your native
 language; you say it in the language you're learning. The back shows the
@@ -100,7 +111,9 @@ English, beta), use word and phrase cards.
 Pick words out of something you're reading instead of typing them.
 
 1. Switch **Generate** to **From text**, paste a sentence or a paragraph, and
-   select **Mark words**.
+   select **Mark words**. Or take a photo of the page with the camera or
+   picture icon beside it: the text read from it goes straight to step 2,
+   with the photo kept beside it.
 2. Tap the words and phrases you don't know. For a phrase, tapping all its
    words is surest; tapping one also works (*track* in *I lost track of time*
    finds *lose track of*). On a keyboard, ← → move and Space marks.

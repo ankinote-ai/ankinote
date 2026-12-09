@@ -43,6 +43,7 @@ is Rosé Pine; default mode follows the system.
 | `--ok` / `--warn` / `--err` | saved / in progress / failed |
 | `--sel` | selected list row, chip fill (an active segment is `--tile` with an accent edge: `--sel` equals `--outer` in some light palettes) |
 | `--on-accent` | text on `--accent` fills |
+| `--placeholder` | placeholder text; derived in `app.css` (`--muted` mixed 70% into `--outer`), not a palette value: `--muted` is about as dark as `--fg` in the light palettes, so an empty box read as filled (2026-12-09) |
 
 The values are in
 [`src/ankinote/themes/palettes.json`](../../src/ankinote/themes/palettes.json)
@@ -145,8 +146,8 @@ a label in a language you can't read was misread as the current state.
 ## Interaction conventions
 
 - Generating never blocks: each request becomes a queue row (glyph + word +
-  status), and the preview follows the selected row. Batch input is one item
-  per line.
+  status), and the preview follows the selected row. Input is one item at a
+  time; batches of them are the CLI's (`batch --file`).
 - Preview shows the real card templates (Recognition / Recall / Spelling) and
   front/back, rendered with the same CSS that goes into Anki.
 - Save, Regenerate and Edit stay visible under the preview at every size:
@@ -170,10 +171,16 @@ a label in a language you can't read was misread as the current state.
   saved card's "Remove from list" is an ✕, since its note stays in Anki),
   their names as label and tooltip: as words they took two rows, and in
   German or French no single row fits them.
-- Keys on desktop and tablet: `Ctrl+Enter` generates (plain `Enter` is a new
-  line, because batch input is multi-line); `1`–`3` switch workspaces when
-  focus is not in a text field. On phone, `Enter` in the single-line input
-  generates.
+- Keys in the Generate input follow chat boxes (2026-12-09): `Enter`
+  generates, so no one has to remember a second rule. A word, phrase or
+  sentence is one item at a time (the placeholder says "A word to learn"):
+  no line break can be typed, and a pasted one becomes a space (a sentence
+  copied from a PDF breaks mid-line). A STEM question and From text may run
+  to several lines: `Shift+Enter` is a new line there, and on a phone
+  `Enter` is one (phone chat apps do) and the button generates. `Ctrl+Enter` generates everywhere. The
+  `Enter` that confirms an input method's candidate never generates
+  (`lib/keys.ts`; Safari gives it keyCode 229). `1`–`3` switch workspaces
+  when focus is not in a text field.
 - Missing capabilities degrade visibly, not silently: a picture or clip
   that failed says so on the card. A route that is off is a choice made in
   Settings → Models, where pictures and audio are recommended; Generate and

@@ -595,9 +595,31 @@ Chinese, Japanese and Korean speakers (item sets 30, 30, 15, 15):
 - The steps are written down for the next Latin-script target in the
   `add-target-language` skill.
 
+### 2. Photos of text for sentence cards and From text
+
+Decided 2026-12-09 (user), in progress: [Photos of Text](plans/photo-text.md).
+Camera and picture icons beside Generate (a screenshot comes from the
+picture one; no photo library permission either way), the photo stays in
+view, reading starts at once; sentence mode for every target (pick
+sentences from the page), From text for English and Spanish.
+
+### 3. Photos of STEM questions
+
+Decided 2026-12-09 (user), after 2: [Photos of STEM Questions](plans/photo-stem.md).
+The same camera and picture icons, not automatic (a photo often needs a
+line of text), and the model may refuse a photo it can't use.
+
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.
+
+### Keep what's typed across a reload (2026-12-09)
+
+A made card survives a reload (the server keeps unsaved drafts), what's
+typed doesn't (`Drafts` lives in the page). Since a word, phrase or
+sentence is one Enter each, little is at risk there; a long STEM question
+or a pasted text for From text is lost whole. Likely way: keep the input
+in browser storage per kind, cleared when it's sent.
 
 ### Part of speech on the recall card's front (2026-12-04)
 

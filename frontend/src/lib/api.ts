@@ -297,6 +297,12 @@ export type KeptRow = {
   notes: DraftNote[];
 };
 
+/**
+ * What a photo of a page holds. `partial`: `…` stands where words couldn't
+ * be read; `no_text` and `wrong_language` come with empty text.
+ */
+export type Transcript = { status: "ok" | "partial" | "no_text" | "wrong_language"; text: string };
+
 /** A 422 from the server about one route's draft (unknown provider, missing key…). */
 export class DraftError extends Error {
   constructor(
@@ -409,6 +415,9 @@ export const api = {
       text,
       ...options,
     }),
+  /** The saved target language's text in a photo of a page (`photo.svelte.ts`). */
+  transcribe: (picture: { data: string; mime: string }) =>
+    request<Transcript>("POST", "/api/reading/transcribe", { picture }),
   /** What to learn from the words marked in a text: one item per card (`picks.ts`). */
   sortMarks: (sentences: SortRequest["sentences"]) =>
     request<{ items: SortedItem[] }>("POST", "/api/reading/sort", { sentences }),

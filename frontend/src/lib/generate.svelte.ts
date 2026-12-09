@@ -312,6 +312,8 @@ class Session {
   monolingual = $state(false);
   /** Words of the saved target can be picked from a text (English only so far). */
   readingOffered = $state(true);
+  /** The saved target language (`Language` value), once known. */
+  target = $state("");
   /** The row saved last, gone from the list: the preview says where it went. */
   lastSaved = $state<{ row: Row; saved: SavedNote } | null>(null);
   /** Ticks every second while something generates, for elapsed times. */
@@ -374,6 +376,7 @@ class Session {
       // Sentence cards translate; a sentence choice saved before falls back.
       if (this.monolingual && this.kind === "sentence") this.kind = "word";
       this.readingOffered = languages.targets.find((t) => t.id === languages.target)?.reading ?? false;
+      this.target = languages.target;
       // The Text input saved before falls back for a target it can't read.
       if (!this.readingOffered) this.fromText = false;
     } catch {

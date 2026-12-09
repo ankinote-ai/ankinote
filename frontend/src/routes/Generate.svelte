@@ -4,6 +4,9 @@
   import CardPreview from "../components/CardPreview.svelte";
   import FieldEditor from "../components/FieldEditor.svelte";
   import Pane from "../components/Pane.svelte";
+  import PhotoPick from "../components/PhotoPick.svelte";
+  import PhotoView from "../components/PhotoView.svelte";
+  import PhotoSentences from "../components/PhotoSentences.svelte";
   import Reader from "../components/Reader.svelte";
   import TextInput from "../components/TextInput.svelte";
   import {
@@ -18,9 +21,11 @@
   import { editErrorText } from "../lib/editText";
   import { session, type Row } from "../lib/generate.svelte";
   import { Drafts } from "../lib/drafts.svelte";
+  import { sentencePhoto } from "../lib/photo.svelte";
   import { picker } from "../lib/picker.svelte";
   import { PictureError, pictureIn, readPicture, type Picture } from "../lib/picture";
   import { t, tCode, type MessageKey } from "../lib/i18n.svelte";
+  import { composing } from "../lib/keys";
   import { gapText, syncText } from "../lib/messages";
   import { link } from "../lib/router.svelte";
   import { sectionFor } from "../lib/settings";
@@ -47,10 +52,25 @@
   const phone = $derived(width <= 600);
   const fromText = $derived(session.fromText);
   const stem = $derived(!fromText && session.kind === "stem");
+  const sentenceInput = $derived(!fromText && session.kind === "sentence");
+  /** Sentence from a photo: it takes the text box's place, and Generate makes the ticked sentences. */
+  const fromPhoto = $derived(sentenceInput && sentencePhoto.active);
+  /**
+   * A word, phrase or sentence: one at a time, one card per Enter. Lists of
+   * them are the CLI's (`batch --file words.txt`); here a line break can't
+   * be typed, and a pasted one becomes a space (a sentence copied from a
+   * PDF breaks mid-line).
+   */
+  const single = $derived(!stem && !fromText);
   /** One line to type in; a sentence, STEM and a text keep a box that wraps. */
-  const compact = $derived(phone && !stem && !fromText && session.kind !== "sentence");
-  /** A single-line input would drop the line breaks of several lines. */
-  const oneLine = $derived(compact && !input.includes("\n"));
+  const compact = $derived(phone && single && session.kind !== "sentence");
+  /**
+   * Enter generates, as in a chat box. A STEM question may run to several
+   * lines: Shift+Enter is a new line, and on a phone Enter is one (as in
+   * phone chat apps) and the button generates. Ctrl+Enter generates
+   * everywhere.
+   */
+  const enterSends = $derived(!stem || !phone);
   const lines = $derived(
     fromText
       ? Number(!!picker.text.trim())
@@ -58,7 +78,9 @@
         ? input.trim() || picture
           ? 1
           : 0
-        : input.split("\n").filter((line) => line.trim()).length,
+        : fromPhoto
+          ? sentencePhoto.count
+          : Number(!!input.trim()),
   );
   const canPicture = $derived(session.vision !== "no");
   const row = $derived(session.selected);
@@ -151,6 +173,9 @@
         picture = null;
         pictureError = "";
       }
+    } else if (fromPhoto) {
+      // What was typed stays for when the photo is removed.
+      added = session.add(sentencePhoto.takeChecked().join("\n")) > 0;
     } else {
       added = session.add(input) > 0;
       if (added) drafts.language = "";
@@ -204,37 +229,46 @@
     }
   }
 
-  /** Ctrl+V with a picture on the clipboard attaches it; text pastes as usual. */
-  function onPaste(event: ClipboardEvent) {
-    if (oneLine) return pasteLines(event);
-    if (!stem) return;
-    const file = pictureIn(event.clipboardData?.files);
-    if (!file) return;
-    event.preventDefault();
-    void attach(file);
+  /** Sentence: read the photo; its sentences take the text box's place, to tick. */
+  function takeSentences(file: File) {
+    void sentencePhoto.take(file);
   }
 
-  /** Several lines pasted on a phone: keep them, and show them in a box. */
-  function pasteLines(event: ClipboardEvent) {
-    const text = event.clipboardData?.getData("text/plain") ?? "";
-    if (!text.includes("\n") || !(field instanceof HTMLInputElement)) return;
+  /** A picture pasted or dropped: STEM attaches it, Sentence reads it. True if there was one. */
+  function pictureFrom(event: Event, files: FileList | undefined | null): boolean {
+    if (!stem && !sentenceInput) return false;
+    const file = pictureIn(files);
+    if (!file) return false;
     event.preventDefault();
+    if (stem) void attach(file);
+    else if (canPicture) void takeSentences(file);
+    return true;
+  }
+
+  /** Ctrl+V with a picture on the clipboard attaches it; text pastes as usual. */
+  function onPaste(event: ClipboardEvent) {
+    if (pictureFrom(event, event.clipboardData?.files)) return;
+    if (single) pasteOneLine(event);
+  }
+
+  /** One item at a time: a pasted line break becomes a space. */
+  function pasteOneLine(event: ClipboardEvent) {
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    if (!/[\r\n]/.test(text) || !field) return;
+    event.preventDefault();
+    const joined = text.trim().replace(/\s*[\r\n]+\s*/g, " ");
     const start = field.selectionStart ?? input.length;
     const end = field.selectionEnd ?? input.length;
-    drafts.language = input.slice(0, start) + text.replace(/\r\n?/g, "\n") + input.slice(end);
-    void tick().then(() => field?.focus());
+    drafts.set(session.kind, input.slice(0, start) + joined + input.slice(end));
+    void tick().then(() => field?.setSelectionRange(start + joined.length, start + joined.length));
   }
 
   function onDrop(event: DragEvent) {
-    if (!stem) return;
-    const file = pictureIn(event.dataTransfer?.files);
-    if (!file) return;
-    event.preventDefault();
-    void attach(file);
+    pictureFrom(event, event.dataTransfer?.files);
   }
 
   function onDragOver(event: DragEvent) {
-    if (stem && event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    if ((stem || sentenceInput) && event.dataTransfer?.types.includes("Files")) event.preventDefault();
   }
 
   function onPicked(event: Event & { currentTarget: HTMLInputElement }) {
@@ -286,11 +320,11 @@
   }
 
   function onFieldKey(event: KeyboardEvent) {
-    const send = compact ? !event.shiftKey : event.ctrlKey || event.metaKey;
-    if (event.key === "Enter" && send && !event.isComposing) {
-      event.preventDefault();
-      submit();
-    }
+    if (event.key !== "Enter" || composing(event)) return;
+    const send = event.ctrlKey || event.metaKey || (enterSends && !event.shiftKey);
+    // One item at a time: Shift+Enter makes no second line either.
+    if (send || single) event.preventDefault();
+    if (send) submit();
   }
 
   function inTextField(target: EventTarget | null): boolean {
@@ -642,18 +676,27 @@
       {/if}
 
       {#if fromText}
-        <TextInput bind:this={textInput} onread={readText} />
+        <TextInput bind:this={textInput} onread={readText} enterSends={!phone} />
+      {:else if fromPhoto}
+        <PhotoView photo={sentencePhoto} canRead={canPicture} target={session.target} mode="sentence" />
+        {#if sentencePhoto.read}
+          <!-- Enter generates here too, as in the text box it replaces. -->
+          <div class="photo-picks" onkeydown={onFieldKey} role="presentation">
+            <PhotoSentences photo={sentencePhoto} />
+          </div>
+        {/if}
       {:else}
       <label class="prompt" class:stem ondragover={onDragOver} ondrop={onDrop}>
         <span class="mark" aria-hidden="true">&gt;</span>
-        {#if oneLine}
+        {#if compact}
           <input
             bind:this={field}
             bind:value={() => input, (v) => drafts.set(session.kind, v)}
             onkeydown={onFieldKey}
             onpaste={onPaste}
-            placeholder={session.kind === "stem" ? "" : t(`generate.placeholderPhone.${session.kind}`)}
+            placeholder={session.kind === "stem" ? "" : t(`generate.placeholder.${session.kind}`)}
             aria-label={t("generate.input")}
+            enterkeyhint="send"
             autocomplete="off"
             spellcheck="false"
           />
@@ -664,9 +707,11 @@
             onkeydown={onFieldKey}
             onpaste={onPaste}
             placeholder={t(`generate.placeholder.${session.kind}`)}
+            enterkeyhint={enterSends ? "send" : undefined}
             aria-label={t("generate.input")}
             class:stem
             class:sentence={!stem && session.kind === "sentence"}
+            class:one={!stem && session.kind !== "sentence"}
             spellcheck="false"
           ></textarea>
         {/if}
@@ -678,6 +723,10 @@
           </button>
         {/if}
       </label>
+      {/if}
+
+      {#if sentenceInput && !fromPhoto && !canPicture}
+        <PhotoView photo={sentencePhoto} canRead={false} target={session.target} mode="sentence" />
       {/if}
 
       {#if stem}
@@ -763,22 +812,25 @@
       {/if}
 
       {#if !compact && !(fromText && picker.reading)}
+        <!-- Every input: photo buttons or the hint at the start, the main button at the end.
+             Sentence and Text need no hint: their placeholders say it. -->
         <div class="row">
-          <button class="primary" type="submit" disabled={!lines}>
+          {#if sentenceInput || fromText}
+            <PhotoPick
+              canRead={canPicture}
+              ontake={(file) => (fromText ? void textInput?.take(file) : void takeSentences(file))}
+            />
+          {:else if stem}
+            <span class="note">{t("generate.stemHint")}</span>
+          {/if}
+          <button class="primary go-button" type="submit" disabled={!lines}>
             {#if fromText}
               {t("reading.read")}
             {:else}
               {lines > 1 ? t("generate.submitN", { n: lines }) : t("generate.submit")}
             {/if}
-            {#if !phone}<kbd class="hint">Ctrl ↵</kbd>{/if}
+            {#if !phone}<kbd class="hint">↵</kbd>{/if}
           </button>
-          <span class="note">
-            {#if fromText}
-              {t("reading.readHint")}
-            {:else}
-              {t(stem ? "generate.stemHint" : "generate.lineHint")}
-            {/if}
-          </span>
         </div>
       {/if}
 
@@ -963,6 +1015,12 @@
     gap: 10px;
   }
 
+  /* A long input (sentences read from a photo) scrolls inside its pane. */
+  .work > :global([data-area="input"]) {
+    overflow-y: auto;
+  }
+
+
   /* The shared segmented control (app.css), stretched across the pane. */
   .kinds {
     display: flex;
@@ -1034,6 +1092,14 @@
     resize: vertical;
   }
 
+  /* A word or phrase is one line: the box says one at a time. It grows with
+     pasted lines where the browser can size it to its content. */
+  textarea.one {
+    min-height: 1.6em;
+    field-sizing: content;
+    resize: none;
+  }
+
   /* A sentence wraps over several lines: room for two or three of them. */
   textarea.sentence {
     min-height: 140px;
@@ -1088,7 +1154,7 @@
 
   textarea::placeholder,
   .prompt input::placeholder {
-    color: var(--muted);
+    color: var(--placeholder);
   }
 
   .send {
@@ -1149,8 +1215,15 @@
     gap: 8px;
   }
 
+  /* The hint shares the line with the button, wrapping within itself. */
   .row .note {
+    flex: 1 1 0;
+    min-width: 8em;
     margin: 0;
+  }
+
+  .row .go-button {
+    margin-left: auto;
   }
 
   .primary:disabled,

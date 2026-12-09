@@ -1,4 +1,4 @@
-/** A picture of a STEM question, ready to send: shrunk, and as base64. */
+/** A picture (a STEM question, a photo of a page), ready to send: shrunk, and as base64. */
 export type Picture = {
   /** Base64, without the `data:` prefix. */
   data: string;
@@ -22,8 +22,13 @@ const MAX_EDGE = 2000;
 /** Left as it is when it's small and already within the edge limit. */
 const KEEP_BYTES = 1.5 * 1024 * 1024;
 
-export function isPicture(file: File): boolean {
+/** The types sent as they are; any other picture is turned into a JPEG. */
+function sendable(file: File): boolean {
   return (TYPES as readonly string[]).includes(file.type);
+}
+
+export function isPicture(file: File): boolean {
+  return file.type.startsWith("image/");
 }
 
 /** The first picture in a paste or drop, if there is one. */
@@ -45,7 +50,7 @@ async function shrink(file: File): Promise<Blob> {
     throw new PictureError("read");
   });
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  if (scale === 1 && file.size <= KEEP_BYTES) {
+  if (scale === 1 && file.size <= KEEP_BYTES && sendable(file)) {
     bitmap.close();
     return file;
   }

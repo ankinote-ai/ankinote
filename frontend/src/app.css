@@ -13,6 +13,10 @@
   --sans: "Source Sans 3", var(--cjk), sans-serif;
   --mono: "IBM Plex Mono", var(--cjk), monospace;
   --gap: 10px;
+  /* Placeholder text: muted, a step lighter still, so an empty box never
+     reads as one already filled in (muted and fg are close in the light
+     palettes). Derived, so palettes.json stays the only source of colours. */
+  --placeholder: color-mix(in srgb, var(--muted) 70%, var(--outer));
   /* The palette roles before JS runs come from palettes.json, in a <style>
      that vite.config.ts puts in index.html. */
 }
@@ -160,7 +164,7 @@ kbd {
 }
 
 .input::placeholder {
-  color: var(--muted);
+  color: var(--placeholder);
 }
 
 .input:hover {

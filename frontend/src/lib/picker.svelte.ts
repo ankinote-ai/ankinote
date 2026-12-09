@@ -10,7 +10,7 @@ import { layout, listItems, sortRequest, type Layout, type ListItem } from "./pi
 /** The server sorts at most this many marks at once. */
 export const MARK_LIMIT = 60;
 /** Longer sentences can't be sentence cards (the server's text limit). */
-const SENTENCE_LIMIT = 300;
+export const SENTENCE_LIMIT = 300;
 
 export type QueueItem = { kind: Kind; text: string; context?: string };
 
