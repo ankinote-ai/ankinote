@@ -11,7 +11,7 @@ settled items and the graded marks; per-group totals are printed.
 
     uv run --env-file .env python .agents/skills/card-text-check/scripts/check_sort.py \
         --items .agents/skills/card-text-check/assets/reading-sort-english-chinese.json \
-        --out <dir> (--profile <name> | --model gemini/gemini-3.5-flash-lite)
+        --out <dir> (--profile <name> | --model gemini/gemini-3.8-flash)
 """
 
 import argparse

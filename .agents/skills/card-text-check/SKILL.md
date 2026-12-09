@@ -73,7 +73,7 @@ Text only: pictures, audio and Anki stay off.
    (kept in the output as `raw` for a failed item). Instructions inside the
    JSON schema of a prompt have broken the model's JSON before.
 6. Only once the main provider is nearly done (see Done), run every item
-   once on each of `gemini/gemini-3.5-flash-lite`, `openai/gpt-6-luna` and
+   once on each of `gemini/gemini-3.8-flash`, `openai/gpt-6-luna` and
    `anthropic/claude-haiku-5-5` (`--model`, keys from `.env` via
    `uv run --env-file .env …`) and compare them with the main provider's
    final cards. Never tune on these providers before the main one is done.

@@ -1551,7 +1551,7 @@ async def main() -> None:
         "--profile", help="text provider saved in settings.json; default: env keys"
     )
     parser.add_argument(
-        "--model", help="default: the profile's model, or gemini-3.5-flash-lite"
+        "--model", help="default: the profile's model, or gemini-3.8-flash"
     )
     parser.add_argument("--concurrency", type=int, default=6)
     parser.add_argument(
@@ -1575,7 +1575,7 @@ async def main() -> None:
         args.model = args.model or profile.model
         args.text_service = lambda: build_text_service(profile)
         args.stem_effort = stem_reasoning_effort(None, profile)
-    args.model = args.model or "gemini/gemini-3.5-flash-lite"
+    args.model = args.model or "gemini/gemini-3.8-flash"
     if args.stem_thinking:
         args.stem_effort = args.stem_thinking
 
