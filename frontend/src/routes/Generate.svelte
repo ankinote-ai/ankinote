@@ -44,6 +44,12 @@
   /** Text input: the big pane shows the text to mark, or a card's preview. */
   let view = $state<"text" | "card">("text");
 
+  /**
+   * A touch screen first (phone, tablet; not a laptop that also has one):
+   * focusing a text box there opens the keyboard over half the page.
+   */
+  const touchFirst = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
   /** Matches the CSS container query: a phone gets a single-line input. */
   const phone = $derived(width <= 600);
   const fromText = $derived(session.fromText);
@@ -231,7 +237,8 @@
     drafts.stem = back.text;
     stemPhoto.refused(back.picture, back.failure);
     await tick();
-    field?.focus();
+    // The reason sits by the photo: a keyboard would cover it.
+    if (!touchFirst) field?.focus();
     if (phone) {
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       field?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
@@ -663,8 +670,12 @@
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
               await tick();
+              if (kind === "text") view = "text";
+              // On a touch screen only Word and Phrase, which are typed, open
+              // the keyboard: Sentence, From text and STEM may start from a
+              // photo, and the keyboard would cover its buttons.
+              if (touchFirst && kind !== "word" && kind !== "phrase") return;
               if (kind === "text") {
-                view = "text";
                 if (picker.reading) void reader?.focus();
                 else textInput?.focus();
               } else field?.focus();
@@ -713,13 +724,9 @@
               <PhotoView photo={stemPhoto} canRead={canPicture} target={session.target} mode="stem" />
             </div>
           {/if}
-          <!-- The whole request is in this box: photo buttons at the start, Generate at the end. -->
+          <!-- What the question is made of: its photo buttons stay with it. -->
           <div class="stem-bar">
             <PhotoPick canRead={canPicture} compact ontake={takeStem} />
-            <button class="primary go-button" type="submit" disabled={!lines}>
-              {t("generate.submit")}
-              {#if !phone}<kbd class="hint">↵</kbd>{/if}
-            </button>
           </div>
         </div>
       {:else}
@@ -782,17 +789,6 @@
           </div>
           {#if session.stemType === "auto"}<span class="note">{t("generate.stemTypeHint")}</span>{/if}
         </div>
-
-        <label class="thinking-pick" title={t("generate.thinkingHint")}>
-          {t("generate.thinking")}
-          <select class="input thinking" bind:value={session.thinking}>
-            <option value="auto">{t("generate.thinking.auto")}</option>
-            {#each THINKING as level (level)}
-              <option value={level}>{t(`generate.thinking.${level}`)}</option>
-            {/each}
-          </select>
-          {#if session.thinking === "high"}<span class="note off">{t("generate.thinkingNote")}</span>{/if}
-        </label>
       {/if}
 
       <!-- Pictures and audio off is a choice made in Settings → Models: nothing to say here. -->
@@ -800,15 +796,26 @@
         <p class="note off">{t("generate.diagramHint")}</p>
       {/if}
 
-      {#if !compact && !stem && !(fromText && picker.reading)}
-        <!-- Every input but STEM (its composer has its own bar): photo buttons
-             (Sentence, Text) at the start, the main button at the end. -->
+      {#if !compact && !(fromText && picker.reading)}
+        <!-- Every input ends here, the main button last: Sentence and Text
+             start the row with their photo buttons, STEM with how deep the
+             model thinks (its photo buttons are in its box, with the question). -->
         <div class="row">
           {#if sentenceInput || fromText}
             <PhotoPick
               canRead={canPicture}
               ontake={(file) => (fromText ? void textInput?.take(file) : takeSentences(file))}
             />
+          {:else if stem}
+            <label class="thinking-pick" title={t("generate.thinkingHint")}>
+              {t("generate.thinking")}
+              <select class="input thinking" bind:value={session.thinking}>
+                <option value="auto">{t("generate.thinking.auto")}</option>
+                {#each THINKING as level (level)}
+                  <option value={level}>{t(`generate.thinking.${level}`)}</option>
+                {/each}
+              </select>
+            </label>
           {/if}
           <button class="primary go-button" type="submit" disabled={!lines}>
             {#if fromText}
@@ -819,6 +826,9 @@
             {#if !phone}<kbd class="hint">↵</kbd>{/if}
           </button>
         </div>
+        {#if stem && session.thinking === "high"}
+          <p class="note off thinking-note">{t("generate.thinkingNote")}</p>
+        {/if}
       {/if}
 
     </form>
@@ -1133,21 +1143,8 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 6px 6px 8px;
+    padding: 6px 8px;
     border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
-  }
-
-  /* Generate sits in the composer's bar: as tall as the photo buttons beside it. */
-  .stem-bar .go-button {
-    min-height: 36px;
-    padding: 6px 14px;
-    margin-left: auto;
-  }
-
-  @media (any-pointer: coarse) {
-    .stem-bar .go-button {
-      min-height: 40px;
-    }
   }
 
   textarea::placeholder,
@@ -1180,22 +1177,27 @@
 
   .thinking-pick {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: 8px;
+    /* An option, like the type chips above it: their size, not the input's. */
+    font-size: 14px;
     color: var(--muted);
+    white-space: nowrap;
     cursor: pointer;
   }
 
   .thinking-pick .thinking {
     width: auto;
     min-height: 36px;
-    padding: 5px 10px;
+    padding: 5px 8px;
+    /* 16px like every field: below it iOS zooms the page when it opens. */
+    font-size: 16px;
     color: var(--fg);
   }
 
-  .thinking-pick .note {
-    margin: 0;
+  /* Under the row it explains, not floating between options. */
+  .thinking-note {
+    margin-top: -4px;
   }
 
   .note.off {

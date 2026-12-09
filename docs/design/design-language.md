@@ -22,7 +22,11 @@ preview they generated them in.
   names, keys and pane titles are mono; everything a person reads or writes
   as language is sans.
 - **Keyboard first on desktop, thumb first on phone.** Keyboard hints are
-  shown on desktop and tablet and hidden on phone.
+  shown on desktop and tablet and hidden on phone. Picking a Generate kind
+  focuses its text box, except on a touch screen (`pointer: coarse`) for
+  the kinds that may start from a photo (Sentence, From text, STEM): the
+  keyboard would cover the photo buttons. Word and Phrase are typed, so
+  they still focus.
 - **Errors say what happened and what to do next**, in the interface's voice
   ("The model didn't respond within 30 seconds. Select Regenerate to try
   again."). Empty states invite the next action.
@@ -249,10 +253,11 @@ edit (or rewrite, below); the server keeps the last 20 versions of a draft.
 STEM, built 2026-11-13: the fourth kind. Unlike the other kinds, the input is
 one unified composer box (`.stem-box`) and one request makes one card, not one
 per line; a question may be up to 4000 characters (words, phrases and sentences
-300). The whole request is in the box, so its bottom bar holds both ends:
-compact camera and picture icons at the start (`PhotoPick`, camera on any
-touch device via `any-pointer: coarse`) and Generate at the end; the other
-kinds keep their photo icons and main button in a bar below the input. A
+300). The question is what's in the box, text and photo, so the box's own
+bottom bar holds the compact camera and picture icons (`PhotoPick`, camera on
+any touch device via `any-pointer: coarse`). Generate stays outside, at the
+bottom right as in every kind, after the options it uses: the request reads
+top to bottom, question, type, thinking depth, Generate. A
 picture of the question goes with the text or replaces it: the icons, paste
 with Ctrl+V, or drop anywhere on the box (one picture; PNG, JPEG or WebP,
 shrunk in the browser to 2000 px and at most 5 MB). Its thumbnail (`PhotoView`)
@@ -260,9 +265,11 @@ sits between the text and the bar, whole and in its own shape (a question is
 often a wide crop; a page's thumbnail is cropped portrait), and with a photo
 the text shrinks to two lines that grow with typing. Below the box sit type
 chips (Auto, Concept, Formula, Problem; Auto lets the model choose, and picks
-Procedure too, which has no chip of its own), then Thinking depth (Auto
-(medium), Off, Low, Medium, High, Model default; full explanation in its
-tooltip, cost note beside it when High is picked); there is no audio. The main
+Procedure too, which has no chip of its own), then the last row: Thinking
+depth on the left (Auto (medium), Off, Low, Medium, High, Model default; full
+explanation in its tooltip; its label at the chips' 14px, the select at 16px
+like every field so iOS doesn't zoom), Generate on the right, and under them
+the cost note when High is picked; there is no audio. The main
 model reads the photo, and a rewrite
 or Fix-LaTeX reads it again (the draft keeps the picture). A new card from a
 photo the model can't use (unreadable, no question, or several questions
