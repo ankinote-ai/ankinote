@@ -611,6 +611,45 @@ line of text), and the model may refuse a photo it can't use. Built and
 checked 2026-12-09 (icons, refusal with Back to the photo, and real-model
 photo checks across all four vision providers).
 
+### 4. One-key presets for mainland China: Bailian and Volcengine
+
+Decided 2026-12-10 (user), not started. Gemini, OpenAI and Claude can't be
+reached from mainland China, so add two presets in `model_presets.py`, each
+filling every route it can from one key (the frontend lists presets from
+the backend):
+
+- **Bailian** (Alibaba Cloud Model Studio, Beijing region,
+  `dashscope.aliyuncs.com`): text through the OpenAI-compatible
+  `compatible-mode/v1`, images through LiteLLM's `dashscope/` image
+  provider (its default base is the Singapore region, so pass the Beijing
+  one), speech through DashScope's native API. LiteLLM has no speech
+  transformation for it, so it needs a speech service like
+  `GeminiSpeechService`.
+- **Volcengine** (Ark, `ark.cn-beijing.volces.com/api/v3`): text through
+  LiteLLM's `volcengine/` provider, images (Seedream) through Ark's
+  OpenAI-style `images/generations` (`b64_json`, or the URL, which expires
+  after 24 h). Speech is Doubao Voice (`openspeech.bytedance.com`,
+  `X-Api-Key` and `X-Api-Resource-Id: seed-tts-2.0`), a separate product.
+  Whether an Ark key works there isn't documented. Test it once with a real
+  key: if it works, the preset covers speech; if not, the preset is text
+  and images only, and the speech route says the key can't serve it.
+- **Recommended**: with the UI in Simplified Chinese, Bailian is listed
+  first and recommended (one key covers all three routes), then Volcengine.
+  Every other UI language keeps Gemini. `Preset.recommended` is one flag
+  today, so it needs to depend on the language.
+- **Text checks**: the two text models join the tested providers once each
+  card type has had one 30 × 1 run (`card-text-check`), plus an image and
+  speech smoke test. Update the "Four text providers" principle afterwards.
+- Candidate ids from LiteLLM's catalog: text `qwen3.8-flash`,
+  `doubao-seed-2-1-lite-260915`; images `qwen-image-3.0`,
+  `doubao-seedream-5-0-flash-260915`; speech `qwen-audio-3.1-tts-flash`.
+  Check them against the providers' model pages, and have the user confirm
+  them before any real run.
+- Compatibility: save the profiles so older installs still read them (as
+  DeepSeek is saved: `CUSTOM_VENDOR` plus the base URL, or a new vendor that
+  an older release ignores without breaking); see the compatibility rules.
+  Add both presets to the README configuration.
+
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.
