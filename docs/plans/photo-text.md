@@ -25,7 +25,10 @@ photos are a separate plan: [Photos of STEM Questions](photo-stem.md).
   Retake"; back on the page, a thumbnail stays beside the input while the
   text is read and after (tap to see it large), with Remove, so the
   learner can always check what the model read. Another photo from the
-  buttons beside Generate replaces it.
+  buttons beside Generate replaces it. In Sentence, once every card made
+  from the photo is saved, the photo goes (user, 2026-12-11: removing it
+  by hand after each page was a chore); until then more can be ticked.
+  Discarded cards leave it in place.
 - **Reading starts at once** after the photo is taken; another photo or
   Remove drops a reading still running (its answer is ignored).
 - **The main text model reads it.** Not a local OCR: heavy, poor on phone

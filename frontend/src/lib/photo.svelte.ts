@@ -4,12 +4,14 @@
  * ticking sentences to make sentence cards of (Generate → Sentence). A photo
  * is the other way in, instead of typing: while one is in use it takes the
  * text box's place. It stays in view while it's read and after, so the
- * learner can check what the model read. A STEM question's photo isn't read
+ * learner can check what the model read, and tick more sentences while the
+ * cards made from it wait; once the last of them is saved, it goes. A STEM question's photo isn't read
  * here: it goes with the question to the card model as it is, beside what's
  * typed. Like the picker, each lives at module level, so switching
  * workspaces keeps it.
  */
 import { api, failureOf, type ApiFailure, type Transcript } from "./api";
+import type { Source } from "./generate.svelte";
 import { layout } from "./picks";
 import { PictureError, readPicture, type Picture } from "./picture";
 import { SENTENCE_LIMIT } from "./picker.svelte";
@@ -59,6 +61,17 @@ export class Photo {
 
   /** Counts takes, so the answer about a photo since replaced is dropped. */
   #take = 0;
+  #source: Source | null = null;
+
+  /**
+   * Given to the cards made from this photo: once the last is saved, the
+   * photo has done its job and goes. One taken since stays.
+   */
+  get source(): Source {
+    const take = this.#take;
+    this.#source ??= { saved: () => take === this.#take && this.clear() };
+    return this.#source;
+  }
 
   /** `reads`: have the main model read the photo into text; otherwise only shrink and keep it. */
   constructor(readonly reads = true) {}
@@ -139,6 +152,7 @@ export class Photo {
     this.failure = null;
     this.checked = {};
     this.made = {};
+    this.#source = null;
   }
 }
 

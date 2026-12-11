@@ -16,6 +16,7 @@ vi.mock("./api", async (original) => ({
 }));
 
 const { session } = await import("./generate.svelte");
+const { Photo } = await import("./photo.svelte");
 
 const note = (id: string): DraftNote => ({
   id,
@@ -452,5 +453,70 @@ describe("a STEM photo the model turns down", () => {
 
     expect(session.takeBack(session.rows[0]!)).toBeNull();
     expect(session.rows).toHaveLength(1);
+  });
+});
+
+describe("sentences ticked from a photo", () => {
+  const saved = { note_id: 7, deck: "AINote::English", sync: null };
+
+  /** A photo read into three sentences, the first two made into cards. */
+  async function madeFrom(photo: InstanceType<typeof Photo>) {
+    photo.state = "ok";
+    photo.text = "It rained all day. We stayed home. Nobody minded.";
+    photo.checked = { 0: true, 1: true };
+    session.kind = "sentence";
+    api.generate.mockResolvedValueOnce({ notes: [note("d1")] }).mockResolvedValueOnce({ notes: [note("d2")] });
+    api.saveDraft.mockResolvedValue(saved);
+    session.add(photo.takeChecked().join("\n"), photo.source);
+    await settle();
+    return session.rows.slice();
+  }
+
+  it("lets the photo go once every card made from it is in Anki", async () => {
+    const photo = new Photo();
+    const [first, second] = await madeFrom(photo);
+
+    await session.save(first!);
+    // A card from it still waits: more can be ticked meanwhile.
+    expect(photo.active).toBe(true);
+
+    await session.save(second!);
+    expect(photo.active).toBe(false);
+    expect(photo.text).toBe("");
+  });
+
+  it("keeps a photo taken since", async () => {
+    const photo = new Photo();
+    const [first, second] = await madeFrom(photo);
+    photo.clear();
+    photo.state = "ok";
+    photo.text = "A new page.";
+
+    await session.save(first!);
+    await session.save(second!);
+
+    expect(photo.text).toBe("A new page.");
+  });
+
+  it("keeps the photo when its cards were discarded, not saved", async () => {
+    const photo = new Photo();
+    await madeFrom(photo);
+
+    session.discardAll();
+
+    expect(photo.active).toBe(true);
+  });
+
+  it("follows a line made again in parts", async () => {
+    const photo = new Photo();
+    const [first, second] = await madeFrom(photo);
+    api.generate.mockResolvedValueOnce({ notes: [note("d3")] });
+    session.replaceLine(first!, ["It rained all day."]);
+    await settle();
+
+    await session.save(second!);
+    expect(photo.active).toBe(true);
+    await session.save(session.rows[0]!);
+    expect(photo.active).toBe(false);
   });
 });

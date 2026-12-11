@@ -57,6 +57,12 @@ import {
 const CONCURRENCY = 2;
 const STORAGE_KEY = "ankinote.generate";
 
+/**
+ * Where rows came from (a photo's sentences), told once the last of them is
+ * in Anki: its job is done.
+ */
+export type Source = { saved(): void };
+
 /** Only a STEM row is ever "saved": the others leave the list once saved. */
 export type RowState = "queued" | "generating" | "ready" | "saving" | "saved" | "failed";
 export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
@@ -187,6 +193,8 @@ export class Row {
   readonly asTyped: boolean;
   /** Checked in a text's list (`addPicks`): may be saved as soon as it's made. */
   readonly picked: boolean;
+  /** Where the line came from, told once it and the rest from there are saved. */
+  readonly source?: Source;
 
   constructor(
     readonly kind: Kind,
@@ -198,6 +206,7 @@ export class Row {
       context?: string;
       asTyped?: boolean;
       picked?: boolean;
+      source?: Source;
     } = {},
   ) {
     this.cardType = extra.cardType;
@@ -206,6 +215,7 @@ export class Row {
     this.context = extra.context;
     this.asTyped = extra.asTyped ?? false;
     this.picked = extra.picked ?? false;
+    this.source = extra.source;
   }
 
   get note(): DraftNote | null {
@@ -410,14 +420,17 @@ class Session {
     return true;
   }
 
-  /** Queue one row per non-empty line, as typed; returns how many were added. */
-  add(input: string): number {
+  /**
+   * Queue one row per non-empty line, as typed; returns how many were added.
+   * `source` is told once the last of them is saved.
+   */
+  add(input: string, source?: Source): number {
     const seen = new Set<string>();
     const rows = input
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line && !seen.has(line) && (seen.add(line), true))
-      .map((line) => new Row(this.kind, line));
+      .map((line) => new Row(this.kind, line, { source }));
     this.#queue(rows);
     return rows.length;
   }
@@ -502,7 +515,7 @@ class Session {
     const lines = texts.map((text) => text.trim()).filter(Boolean);
     if (row.busy || row.state === "saved" || !lines.length) return;
     row.editing?.stop();
-    const rows = lines.map((text) => new Row(row.kind, text, { context: row.context, asTyped }));
+    const rows = lines.map((text) => new Row(row.kind, text, { context: row.context, asTyped, source: row.source }));
     this.rows.splice(this.rows.indexOf(row), 1, ...rows);
     discard(row.notes);
     if (this.selectedId === row.id) this.selectedId = rows[0]!.id;
@@ -677,6 +690,7 @@ class Session {
         } else {
           this.lastSaved = { row, saved: last! };
           this.#drop(row);
+          if (row.source && !this.rows.some((r) => r.source === row.source)) row.source.saved();
         }
       } catch (error) {
         row.failure = failureOf(error, "save");

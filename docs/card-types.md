@@ -85,7 +85,8 @@ already on it, such as a screenshot (on a computer, choose a picture or
 paste a screenshot). The
 main model reads the text, and its sentences take the place of the box: tick
 the ones worth a card and generate. The photo stays in view, so you can check
-what was read; a sentence with words it couldn't make out can't be ticked
+what was read and tick more while its cards wait; once they're all saved it
+goes, ready for the next page. A sentence with words it couldn't make out can't be ticked
 (retake the photo to get it), and a photo without text in the language you're
 learning is turned down with the reason. **Remove photo** goes back to typing.
 It needs a main model that can read pictures.

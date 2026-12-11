@@ -175,8 +175,9 @@
         stemPhoto.clear();
       }
     } else if (fromPhoto) {
-      // What was typed stays for when the photo is removed.
-      added = session.add(sentencePhoto.takeChecked().join("\n")) > 0;
+      // What was typed stays for when the photo is removed; the photo goes
+      // once the cards made from it are saved.
+      added = session.add(sentencePhoto.takeChecked().join("\n"), sentencePhoto.source) > 0;
     } else {
       added = session.add(input) > 0;
       if (added) drafts.language = "";

@@ -3,7 +3,8 @@
   place: tap a sentence to tick it, and Generate makes a card of each ticked
   one. Nothing is ticked unless the photo holds a single usable sentence.
   A sentence that can't be a card says why and can't be ticked; one already
-  made says so, so the learner can come back for more from the same photo.
+  made says so, so the learner can come back for more from the same photo
+  until its cards are saved (then the photo goes).
 -->
 <script lang="ts">
   import { t } from "../lib/i18n.svelte";
