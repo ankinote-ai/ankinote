@@ -615,7 +615,7 @@ photo checks across all four vision providers).
 
 ### 4. One-key presets for mainland China: Bailian and Volcengine
 
-Decided 2026-12-10 (user); Bailian first, in progress 2026-12-11. Gemini, OpenAI and Claude can't be
+Decided 2026-12-10 (user); Bailian shipped in 1.4.10 (2026-12-11); Volcengine on hold (user, 2026-12-11). Gemini, OpenAI and Claude can't be
 reached from mainland China, so add two presets in `model_presets.py`, each
 filling every route it can from one key (the frontend lists presets from
 the backend):
