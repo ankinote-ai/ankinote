@@ -2,6 +2,7 @@
 
 import asyncio
 import functools
+import itertools
 import json
 import re
 from collections.abc import Callable, Iterable
@@ -438,6 +439,24 @@ _UNOPENED_ANNOTATED_ITEM = re.compile(r"([\[,]\s*)<")
 # flash-lite, Chinese: `- "core_meaning": {`, `core_meaning: {`); a JSON
 # string can't span lines, so such a line is always a key.
 _BROKEN_KEY_LINE = re.compile(r'^(\s*)(?:-\s*"(\w+)"|(\w+))\s*:', re.MULTILINE)
+# An ASCII quote used as a Chinese one inside a string, unescaped (qwen,
+# Chinese STEM cards: `把"记住"了`, `"落在 [0,1]"的`): one side touches
+# Chinese text and the other can't be a string's edge. An opening quote
+# follows space, `,`, `:`, `[` or `{`; a closing one is followed by space,
+# `,`, `:`, `]` or `}`.
+_CJK = r"\u3000-\u303f\u3400-\u9fff\uff00-\uffef"
+_NOT_BEFORE_OPENING = r'[^\s,:\[{"\\]'
+_NOT_AFTER_CLOSING = r'[^\s,:\]}"]'
+_INNER_QUOTE = re.compile(
+    rf'(?<=[{_CJK}])"(?={_NOT_AFTER_CLOSING})'
+    rf'|(?<={_NOT_BEFORE_OPENING})"(?=[{_CJK}])'
+)
+
+
+def _chinese_quotes(text: str) -> str:
+    """Turn inner ASCII quotes into “ and ”, taking turns."""
+    turn = itertools.count()
+    return _INNER_QUOTE.sub(lambda _: "”" if next(turn) % 2 else "“", text)
 
 
 def loads_model_json(text: str) -> object:
@@ -459,6 +478,7 @@ def loads_model_json(text: str) -> object:
         repaired = _UNQUOTED_ANNOTATED_ITEM.sub(r'\1"\2"\3', repaired)
         repaired = _UNOPENED_ANNOTATED_ITEM.sub(r'\1"<', repaired)
         repaired = _BROKEN_KEY_LINE.sub(lambda m: f'{m[1]}"{m[2] or m[3]}":', repaired)
+        repaired = _chinese_quotes(repaired)
         if repaired == text:
             raise
         try:

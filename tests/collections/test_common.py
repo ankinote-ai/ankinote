@@ -60,6 +60,25 @@ def test_loads_model_json_closes_a_list_item_missing_its_quote():
     }
 
 
+def test_loads_model_json_reads_ascii_quotes_inside_chinese_text():
+    """qwen3.8-flash, Chinese STEM cards: ASCII quotes used as Chinese ones,
+    unescaped, end the string early (14 of 83 cards, 2026-12-11)."""
+    text = (
+        '{"back_brief": "把久期等同于"还有多少年到期"。",'
+        '"explanation": "看到"光滑"二字，先问",'
+        '"tags": ["统计","熵"],\n"detail": "**直觉**：每次"抽样"你能收获多少信息？",'
+        '"misread": "把缩放当作"让数值落在 [0,1]"的归一化"}'
+    )
+
+    assert loads_model_json(text) == {
+        "back_brief": "把久期等同于“还有多少年到期”。",
+        "explanation": "看到“光滑”二字，先问",
+        "tags": ["统计", "熵"],
+        "detail": "**直觉**：每次“抽样”你能收获多少信息？",
+        "misread": "把缩放当作“让数值落在 [0,1]”的归一化",
+    }
+
+
 def test_loads_model_json_still_rejects_other_broken_json():
     with pytest.raises(json.JSONDecodeError):
         loads_model_json('{"lemma": "light",}')
