@@ -1,8 +1,10 @@
 """Provider presets: one pasted key fills the text, image and speech routes.
 
-The wizard recommends Gemini: one AI Studio key serves all three routes. The
-other presets are offered under "Advanced", per route, matching what 0.x
-offered (plus DeepSeek and the OpenAI/Gemini speech models).
+The wizard recommends Gemini: one AI Studio key serves all three routes. With
+the interface in Simplified Chinese it recommends Bailian instead, since
+Gemini, OpenAI and Claude can't be reached from mainland China. The other
+presets are offered under "Advanced", per route, matching what 0.x offered
+(plus DeepSeek, Bailian and the OpenAI/Gemini speech models).
 
 Recommended models are the cheapest that make a good card. The ids are
 release data, checked against each provider's model page on 2026-11-13. A saved route whose profile names a preset (see
@@ -27,6 +29,11 @@ CUSTOM_PRESET = "custom"
 # rather than the default (checked 2026-11-25).
 GOOGLE_TTS_VENDOR = "Google Cloud TTS"
 FAL_VENDOR = "Fal"
+# Alibaba Cloud Model Studio, Beijing region. Text goes through the
+# OpenAI-compatible base saved on the profile; images and speech through
+# DashScope's own API on the same host (``/api/v1``). The public host takes a
+# key from any workspace (checked 2026-12-11).
+BAILIAN_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +41,9 @@ class Preset:
     """One provider the wizard offers, with its recommended model per route.
 
     A route missing from ``models`` is one the provider cannot serve with the
-    same key; the wizard says so up front.
+    same key; the wizard says so up front. ``recommended`` marks the wizard's
+    pick; ``recommended_locales`` lists interface languages where this preset
+    is the pick instead.
     """
 
     id: str
@@ -46,6 +55,7 @@ class Preset:
     models: dict[Route, str] = field(default_factory=dict)
     key_url: str = ""
     recommended: bool = False
+    recommended_locales: frozenset[str] = frozenset()
 
 
 PRESETS: dict[str, Preset] = {
@@ -107,6 +117,28 @@ PRESETS: dict[str, Preset] = {
             litellm_provider="anthropic",
             models={"text": "claude-haiku-5-5"},
             key_url="https://console.anthropic.com/settings/keys",
+        ),
+        Preset(
+            id="bailian",
+            label="Alibaba Cloud Bailian",
+            # Saved as an OpenAI-compatible profile, like DeepSeek: an older
+            # release still writes cards with it (its pictures and audio fail).
+            vendor=CUSTOM_VENDOR,
+            base_url=BAILIAN_BASE_URL,
+            litellm_provider="dashscope",
+            models={
+                # Not deepseek-v4.1-flash, which Bailian sells at DeepSeek's
+                # own prices: its output costs 1.5-3x more (2026-12-11).
+                "text": "qwen3.8-flash",
+                # 0.18 元 an image; z-image-turbo (0.1 元) drew a flatter
+                # picture of "hesitate" in the 2026-12-11 smoke test.
+                "image": "qwen-image-3.0",
+                # Billed by token, about 0.0005 元 a sentence: 8x less than
+                # qwen3-tts-flash, which is billed by character.
+                "speech": "qwen-audio-3.1-tts-flash",
+            },
+            key_url="https://bailian.console.aliyun.com/cn-beijing/?tab=model#/api-key",
+            recommended_locales=frozenset({"zh-CN"}),
         ),
         Preset(
             id="fal",

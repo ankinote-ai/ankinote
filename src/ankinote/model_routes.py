@@ -95,9 +95,10 @@ def _profile_preset(profile: ProviderProfile) -> str:
 
 type Vision = Literal["yes", "no", "unknown"]
 
-# DeepSeek ids are saved without a provider prefix ("deepseek-flash"), but
-# litellm's catalog lists its models as "deepseek/<id>".
-_CATALOG_PREFIX = {"deepseek": "deepseek/"}
+# DeepSeek and Bailian ids are saved without a provider prefix
+# ("deepseek-flash", "qwen3.8-flash"), but litellm's catalog lists them as
+# "deepseek/<id>" and "dashscope/<id>".
+_CATALOG_PREFIX = {"deepseek": "deepseek/", "bailian": "dashscope/"}
 
 
 def vision_support(profile: ProviderProfile) -> Vision:

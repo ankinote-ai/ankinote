@@ -8,10 +8,16 @@ from dataclasses import dataclass, replace
 from typing import Literal, Protocol, cast, get_args
 
 import httpx
+import litellm
 from litellm import BadRequestError, ModelResponse, acompletion, aimage_generation
 from loguru import logger
 
 from ankinote.utils.img import resize_to_max_edge
+
+# LiteLLM prints hints to stdout ("Provider List: …", "Give Feedback / Get
+# Help"), e.g. once per Bailian card: with reasoning_effort "none" it looks the
+# model up without its "dashscope/" prefix. Errors still reach us as raised.
+litellm.suppress_debug_info = True
 
 TextMessageContent = str | list[dict[str, object]]
 TextMessage = dict[str, TextMessageContent]

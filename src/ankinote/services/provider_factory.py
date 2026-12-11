@@ -10,8 +10,13 @@ from ankinote.services.ai import (
     Thinking,
     resolve_thinking,
 )
+from ankinote.services.dashscope import DashScopeImageService
 from ankinote.services.fal import FalImageService
-from ankinote.services.speech import GeminiSpeechService, OpenAISpeechService
+from ankinote.services.speech import (
+    BailianSpeechService,
+    GeminiSpeechService,
+    OpenAISpeechService,
+)
 from ankinote.services.tts import GoogleTTSService, SpeechService, google_tts_locale
 from ankinote.settings import CUSTOM_VENDOR, ProviderProfile, Settings, active_profile
 
@@ -41,34 +46,51 @@ def _completion_base(profile: ProviderProfile) -> str | None:
     return base or None
 
 
-def _is_deepseek(profile: ProviderProfile) -> bool:
-    """A DeepSeek profile: saved from the preset, or an OpenAI-compatible one
-    at DeepSeek's base URL (a model the user picked clears the preset)."""
-    return profile.preset == "deepseek" or (
-        profile.vendor == CUSTOM_VENDOR
-        and preset_for(profile.vendor, profile.base_url).id == "deepseek"
-    )
+# Presets saved as OpenAI-compatible profiles that are known vendors, each
+# called through LiteLLM's own provider for it.
+_COMPATIBLE_PRESETS = ("deepseek", "bailian")
+
+
+def _compatible_preset(profile: ProviderProfile) -> str:
+    """The known vendor behind an OpenAI-compatible profile, else ``""``.
+
+    Saved from its preset, or found by base URL (a model the user picked
+    clears the preset).
+    """
+    if profile.preset in _COMPATIBLE_PRESETS:
+        return profile.preset
+    if profile.vendor != CUSTOM_VENDOR:
+        return ""
+    found = preset_for(profile.vendor, profile.base_url).id
+    return found if found in _COMPATIBLE_PRESETS else ""
+
+
+def _is_bailian(profile: ProviderProfile) -> bool:
+    return _compatible_preset(profile) == "bailian"
 
 
 def _is_custom(profile: ProviderProfile) -> bool:
     """An OpenAI-compatible endpoint of the user's own: routed as OpenAI, and
     sent no ``reasoning_effort`` it didn't ask for (a local server may reject
-    the parameter). DeepSeek is saved like one but is a known vendor."""
-    return profile.vendor == CUSTOM_VENDOR and not _is_deepseek(profile)
+    the parameter). DeepSeek and Bailian are saved like one but are known
+    vendors."""
+    return profile.vendor == CUSTOM_VENDOR and not _compatible_preset(profile)
 
 
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     """Assemble a text service from the active text provider profile.
 
-    DeepSeek goes through LiteLLM's own provider (``deepseek/<model>``), which
-    knows its prices and cached-token counts, unlike the OpenAI route.
+    DeepSeek and Bailian go through LiteLLM's own providers
+    (``deepseek/<model>``, ``dashscope/<model>``), which know their prices and
+    cached-token counts and pass ``reasoning_effort`` on, unlike the OpenAI
+    route.
     """
-    deepseek = _is_deepseek(profile)
+    preset = _compatible_preset(profile)
     return LiteLLMTextService(
         api_base=_completion_base(profile),
         api_key=_api_key(profile),
         force_openai_route=_is_custom(profile),
-        model_prefix=f"{PRESETS['deepseek'].litellm_provider}/" if deepseek else "",
+        model_prefix=f"{PRESETS[preset].litellm_provider}/" if preset else "",
     )
 
 
@@ -97,6 +119,13 @@ def build_image_service(
 ) -> ImageGenerationService:
     """Use the selected profile and optional page-specific model override."""
     selected_model = model or profile.model
+    if _is_bailian(profile):
+        return DashScopeImageService(
+            model=selected_model,
+            image_size=image_size,
+            api_key=profile.api_key,
+            base_url=profile.base_url,
+        )
     if profile.vendor == FAL_VENDOR:
         return FalImageService(
             model=selected_model,
@@ -115,6 +144,13 @@ def build_image_service(
 
 def build_speech_service(profile: ProviderProfile, language: Language) -> SpeechService:
     """Assemble a speech service from a speech-route profile."""
+    if _is_bailian(profile):
+        return BailianSpeechService(
+            model=profile.model,
+            api_key=profile.api_key,
+            base_url=profile.base_url,
+            language=language,
+        )
     match profile.vendor:
         case "Gemini":
             # Gemini TTS takes no language or accent setting: it detects the

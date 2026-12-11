@@ -45,7 +45,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 
 - **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et exercices STEM : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
 - **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen ; le français de France, l’allemand d’Allemagne, le japonais ou le coréen, expliqués en anglais ou en chinois ; ou le chinois mandarin (caractères simplifiés, pinyin sur le mot appris), expliqué en anglais ou en coréen. D’autres langues suivront une à une une fois leurs cartes validées.
-- **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek et Claude (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
+- **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek, Claude et Alibaba Cloud Bailian (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.
 - **Compatible avec votre Anki existant** — Écrit directement dans Anki Desktop via AnkiConnect sans dupliquer votre collection, ou utilise Anki intégré avec synchronisation AnkiWeb sur un serveur domestique ou un NAS.
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 Ouvrez **<http://127.0.0.1:8000>** dans votre navigateur. Au premier lancement, l’**Assistant de configuration** vous guide pas à pas :
 
-1. **Fournisseur d’IA** — Collez une seule clé API Gemini (couvre texte, images et voix), ou choisissez OpenAI, Claude, DeepSeek ou un endpoint personnalisé, et configurez les images et l’audio depuis leur propre ligne (fal.ai, Google Cloud TTS…).
+1. **Fournisseur d’IA** — Collez une seule clé API Gemini (couvre texte, images et voix ; en Chine continentale, une clé Alibaba Cloud Bailian fait de même), ou choisissez OpenAI, Claude, DeepSeek ou un endpoint personnalisé, et configurez les images et l’audio depuis leur propre ligne (fal.ai, Google Cloud TTS…).
 2. **Connexion à Anki** — Ouvrez Anki Desktop avec le greffon [AnkiConnect](https://ankiweb.net/shared/info/2055492159) ; l’assistant se connecte et crée les types de note. *(Sur un serveur sans Anki Desktop, choisissez **Anki intégré** et connectez-vous à AnkiWeb.)*
 3. **Langues, thème et première carte** — Choisissez vos langues et votre palette, puis générez et enregistrez votre première carte dans l’assistant.
 
@@ -170,9 +170,9 @@ ankinote word batch --file words.txt --rpm 30
 
 | Capacité | Préréglages intégrés et compatibilité |
 | --- | --- |
-| **Génération de texte** | Gemini, OpenAI, Claude, DeepSeek ou tout endpoint compatible OpenAI (via `litellm`) |
-| **Génération d’images** | Gemini, OpenAI (`gpt-image`), fal.ai |
-| **Synthèse vocale (TTS)** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+| **Génération de texte** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian ou tout endpoint compatible OpenAI (via `litellm`) |
+| **Génération d’images** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, fal.ai |
+| **Synthèse vocale (TTS)** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Google Cloud TTS |
 
 Toutes les clés API et réglages restent localement dans `~/.config/ankinote/settings.json`. Pour les paires de langues prises en charge, les accents TTS, la configuration Google Cloud TTS, les prérequis système et les variables d’environnement, consultez [Configuration, fournisseurs et langues](docs/configuration.md).
 

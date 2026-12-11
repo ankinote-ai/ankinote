@@ -45,7 +45,7 @@
 
 - **四種模式，一卡一事** — 涵蓋單字、片語、句子與 STEM 題目。卡片簡短、準確、不爆雷；像 *went* 這樣的不規則變化還會獨立成卡（*go – went – gone*）。
 - **依你的母語來寫** — 易混詞與註解針對中文母語者真正容易犯的錯（例如中文一個「借」同時對應 *borrow* 與 *lend*，卡片會幫你分清楚）。可以學美式英語，講解語言支援簡體中文、繁體中文、日語、韓語、西班牙語，或簡單英語（測試版，僅單字與片語卡）；也可以學拉美西班牙語，講解語言支援英語、中文、日語、韓語；學法語（法國）、德語（德國）、日語、韓語，講解語言支援英語、中文；或者學中文（簡體字，所學詞語標註拼音），講解語言支援英語、韓語。更多目標語言會在卡片通過審核後陸續加入。
-- **在真實卡片上驗過，不只是寫提示詞** — 每種卡型都以 Gemini、OpenAI、DeepSeek、Claude 實際產出的卡片逐一檢驗（涵蓋各家最實惠的模型），每個語言對通過審核後才開放。
+- **在真實卡片上驗過，不只是寫提示詞** — 每種卡型都以 Gemini、OpenAI、DeepSeek、Claude、阿里雲百煉實際產出的卡片逐一檢驗（涵蓋各家最實惠的模型），每個語言對通過審核後才開放。
 - **即時預覽、行內編輯與多套深色主題** — 儲存前可翻轉正反面與淺／深色、直接編輯欄位，或一鍵修復損壞的 LaTeX 公式。內建 **Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** 四套配色，卡片在桌面版、AnkiDroid 與 AnkiMobile 上皆自動跟隨 Anki 夜間模式。
 - **無縫融入你現有的 Anki** — 電腦本機透過 AnkiConnect 直連 Anki 桌面版，不額外建立牌組庫；也可在家用伺服器或 NAS 上啟用內建 Anki 同步 AnkiWeb，手機隨時製卡。
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 在瀏覽器開啟 **<http://127.0.0.1:8000>**，首次啟動的**設定精靈**會帶你完成：
 
-1. **AI 服務** — 貼上一個 Gemini API Key 即可同時涵蓋文字、配圖與語音，也可以選 OpenAI、Claude、DeepSeek 或自訂服務，圖片和音訊在各自那一列另外設定（fal.ai、Google Cloud TTS 等）。
+1. **AI 服務** — 貼上一個 Gemini API Key 即可同時涵蓋文字、配圖與語音（在中國大陸，用一個阿里雲百煉的 Key 也一樣），也可以選 OpenAI、Claude、DeepSeek 或自訂服務，圖片和音訊在各自那一列另外設定（fal.ai、Google Cloud TTS 等）。
 2. **連接 Anki** — 開啟已安裝 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) 外掛的 Anki 桌面版，精靈會自動連線並建立模板。*（無桌面版的伺服器可選擇**內建 Anki** 並登入 AnkiWeb。）*
 3. **語言、主題與首張卡片** — 選好學習語言與配色主題，在精靈中直接生成並儲存你的第一張卡。
 
@@ -170,9 +170,9 @@ ankinote word batch --file words.txt --rpm 30
 
 | 能力 | 內建預設與相容服務 |
 | --- | --- |
-| **文字生成** | Gemini、OpenAI、Claude、DeepSeek，或任何 OpenAI 相容端點（基於 `litellm`） |
-| **圖像生成** | Gemini、OpenAI (`gpt-image`)、fal.ai |
-| **語音合成 (TTS)** | Gemini TTS、OpenAI TTS、Google Cloud TTS |
+| **文字生成** | Gemini、OpenAI、Claude、DeepSeek、阿里雲百煉，或任何 OpenAI 相容端點（基於 `litellm`） |
+| **圖像生成** | Gemini、OpenAI (`gpt-image`)、阿里雲百煉、fal.ai |
+| **語音合成 (TTS)** | Gemini TTS、OpenAI TTS、阿里雲百煉、Google Cloud TTS |
 
 所有 API Key 與設定皆僅儲存於本機 `~/.config/ankinote/settings.json`。支援語言對、發音口音、Google Cloud TTS 設定說明、系統需求與環境變數詳見 [設定、服務商與語言說明](docs/configuration.md)。
 

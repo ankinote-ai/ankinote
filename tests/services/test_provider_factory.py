@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from pytest_mock import MockerFixture
 
-from ankinote.model_presets import CUSTOM_VENDOR
+from ankinote.model_presets import BAILIAN_BASE_URL, CUSTOM_VENDOR
 from ankinote.services.ai import DISABLE_REASONING
 from ankinote.services.provider_factory import (
     NO_KEY,
@@ -69,6 +69,41 @@ async def test_a_saved_deepseek_profile_with_its_own_model_is_recognized(
     kwargs = await _call(mocker, profile, DISABLE_REASONING)
 
     assert kwargs["model"] == "deepseek/deepseek-pro"
+
+
+@pytest.mark.asyncio
+async def test_bailian_preset_uses_litellms_own_dashscope_provider(
+    mocker: MockerFixture,
+):
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="qwen3.8-flash",
+        base_url=BAILIAN_BASE_URL,
+        api_key="sk-k",
+        preset="bailian",
+    )
+
+    kwargs = await _call(mocker, profile, DISABLE_REASONING)
+
+    assert kwargs["model"] == "dashscope/qwen3.8-flash"
+    assert kwargs["api_base"] == BAILIAN_BASE_URL
+    assert kwargs["reasoning_effort"] == DISABLE_REASONING
+
+
+@pytest.mark.asyncio
+async def test_a_saved_bailian_profile_with_its_own_model_is_recognized(
+    mocker: MockerFixture,
+):
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="qwen3.7-flash",
+        base_url=BAILIAN_BASE_URL + "/",
+        api_key="sk-k",
+    )
+
+    kwargs = await _call(mocker, profile, DISABLE_REASONING)
+
+    assert kwargs["model"] == "dashscope/qwen3.7-flash"
 
 
 @pytest.mark.asyncio

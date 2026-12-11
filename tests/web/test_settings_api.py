@@ -289,6 +289,17 @@ def test_providers_lists_presets_with_recommended_first(client: TestClient) -> N
     assert set(deepseek["models"]) == {"text"}
 
 
+def test_providers_recommend_bailian_in_simplified_chinese(client: TestClient) -> None:
+    # Gemini can't be reached from mainland China; the page picks by its locale.
+    body = client.get("/api/models/providers").json()
+
+    bailian = next(p for p in body if p["id"] == "bailian")
+    assert bailian["recommended"] is False
+    assert bailian["recommended_locales"] == ["zh-CN"]
+    assert set(bailian["models"]) == {"text", "image", "speech"}
+    assert body[0]["recommended_locales"] == []
+
+
 # ---- saving routes --------------------------------------------------------
 
 
@@ -604,6 +615,41 @@ def test_connection_check_reports_every_route(
     assert body["speech"]["status"] == "ok"
     # Testing never saves.
     assert "Gemini" not in load_settings().text_providers
+
+
+def test_connection_check_speaks_a_word_for_bailian_speech(
+    client: TestClient, provider: dict[str, Any]
+) -> None:
+    # Bailian's model list leaves its speech models out.
+    bailian = PRESETS["bailian"]
+    provider["routes"] |= {
+        "dashscope.aliyuncs.com/compatible-mode/v1/models": (
+            200,
+            {"data": [{"id": "qwen3.8-flash"}, {"id": "qwen-image-3.0"}]},
+        ),
+        "dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer": (
+            200,
+            {"output": {"audio": {"url": "https://oss.test/a.mp3"}}},
+        ),
+        "oss.test/a.mp3": (200, "ID3"),
+    }
+    route = {"provider": "bailian", "api_key": "sk-test-key-1234"}
+    routes = {
+        r: {**route, "model": bailian.models[r]} for r in ("text", "image", "speech")
+    }
+
+    body = client.post("/api/models/test", json=routes).json()
+
+    assert body["text"]["status"] == "ok"
+    assert provider["completions"][0]["model"] == "dashscope/qwen3.8-flash"
+    assert body["image"]["checked"] == "listed"
+    assert body["speech"]["status"] == "ok"
+    assert body["speech"]["checked"] == "generated"
+    spoken = next(
+        r for r in provider["requests"] if r.url.path.endswith("SpeechSynthesizer")
+    )
+    assert json.loads(spoken.content)["input"]["text"] == "OK"
+    assert spoken.headers["Authorization"] == "Bearer sk-test-key-1234"
 
 
 def test_connection_check_uses_the_pasted_key(

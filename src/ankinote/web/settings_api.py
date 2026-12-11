@@ -206,6 +206,7 @@ async def providers() -> list[dict]:
             "id": p.id,
             "label": p.label,
             "recommended": p.recommended,
+            "recommended_locales": sorted(p.recommended_locales),
             "models": p.models,
             "base_url": p.base_url,
             "key_url": p.key_url,

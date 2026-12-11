@@ -59,8 +59,10 @@ don't define or extend card types (confirmed 2026-12-01).
   offered to every native language already offered except itself (user,
   2026-12-03: Japanese speakers learn English, so they can learn Spanish
   too); no monolingual cards for it unless asked for.
-- **Four text providers are tested** (2026-11-30): Gemini, OpenAI, DeepSeek
-  and Claude (Haiku only). Real-model checks cover only these; any
+- **Five text providers are tested** (2026-11-30; Bailian 2026-12-11):
+  Gemini, OpenAI, DeepSeek, Claude (Haiku only) and Bailian
+  (`qwen3.8-flash`, one 10 × 1 run per card type, English for Chinese
+  speakers and STEM). Real-model checks cover only these; any
   OpenAI-compatible endpoint still works but isn't measured. Adding a text
   provider waits for demand.
 - **Never break existing cards**: note type names and fields stay or get a
@@ -613,7 +615,7 @@ photo checks across all four vision providers).
 
 ### 4. One-key presets for mainland China: Bailian and Volcengine
 
-Decided 2026-12-10 (user), not started. Gemini, OpenAI and Claude can't be
+Decided 2026-12-10 (user); Bailian first, in progress 2026-12-11. Gemini, OpenAI and Claude can't be
 reached from mainland China, so add two presets in `model_presets.py`, each
 filling every route it can from one key (the frontend lists presets from
 the backend):
@@ -638,13 +640,32 @@ the backend):
   Every other UI language keeps Gemini. `Preset.recommended` is one flag
   today, so it needs to depend on the language.
 - **Text checks**: the two text models join the tested providers once each
-  card type has had one 30 × 1 run (`card-text-check`), plus an image and
-  speech smoke test. Update the "Four text providers" principle afterwards.
-- Candidate ids from LiteLLM's catalog: text `qwen3.8-flash`,
-  `doubao-seed-2-1-lite-260915`; images `qwen-image-3.0`,
-  `doubao-seedream-5-0-flash-260915`; speech `qwen-audio-3.1-tts-flash`.
-  Check them against the providers' model pages, and have the user confirm
-  them before any real run.
+  card type has had one 10 × 1 run (`card-text-check`; 10 items, not the
+  usual 30, decided 2026-12-11), plus an image and speech smoke test. Update the "Four text providers" principle afterwards.
+  Bailian done 2026-12-11 (`qwen3.8-flash`, DeepSeek on the same 10 items
+  for comparison): no errors on word, phrase and sentence cards. Chinese
+  STEM cards broke the JSON in 14 of 83 (ASCII quotes used as Chinese ones,
+  unescaped, `把"记住"了`); `loads_model_json` now turns those into “ ”, and
+  the 15 broken answers of both rounds all parse. Accepted weaker than
+  DeepSeek: sentence notes (one contradicts itself about dropping `that`;
+  "must go at the end" overstated), a phrase card's examples drifting to
+  another sense (`turn down` the music, `make up` an excuse), a muddled
+  confusion (`actually`), fewer memory hooks, an English STEM question
+  answered in Chinese (1 of 15), `$…$` math on a few STEM cards.
+- Bailian models, decided 2026-12-11 after a smoke test with a
+  pay-as-you-go key (Beijing prices): text `qwen3.8-flash` (0.8 / 2.7 元
+  per 1M tokens in / out; DeepSeek on Bailian costs the same as DeepSeek's
+  own, which is 2–3× the output price); images `qwen-image-3.0` (0.18 元,
+  showed "hesitate" more clearly than `z-image-turbo` at 0.1 元); speech
+  `qwen-audio-3.1-tts-flash` (about 12 output tokens per second, about
+  0.0005 元 per 3-second sentence; `qwen3-tts-flash` costs about 8× more).
+  English speaks in the American voices (the British ones are 4 of 15),
+  Spanish in the Mexican one. The public host `dashscope.aliyuncs.com`
+  serves all three routes with a key from any workspace. Token Plan and
+  Coding Plan keys (`sk-sp-…`) don't work: their terms forbid calls from an
+  app. Volcengine candidates, unchecked: text `doubao-seed-2-1-lite-260915`,
+  images `doubao-seedream-5-0-flash-260915`; have the user confirm them
+  before any real run.
 - Compatibility: save the profiles so older installs still read them (as
   DeepSeek is saved: `CUSTOM_VENDOR` plus the base URL, or a new vendor that
   an older release ignores without breaking); see the compatibility rules.

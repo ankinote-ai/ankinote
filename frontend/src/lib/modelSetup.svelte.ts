@@ -1,12 +1,13 @@
 /**
  * State for "Connect an AI model": the main provider is the one writing the
  * cards, and its one key serves every route it can (the wizard picks it from
- * tiles, Gemini recommended). Any route can point at another provider with
+ * tiles, Gemini recommended; Bailian in Simplified Chinese, as Gemini can't
+ * be reached from mainland China). Any route can point at another provider with
  * its own key, from its row in the plan. Pictures and audio each have an
  * on/off switch that keeps their provider and model while off. Shared by the
  * wizard and Settings → Models.
  */
-import { t } from "./i18n.svelte";
+import { i18n, known, t } from "./i18n.svelte";
 import {
   api,
   DraftError,
@@ -92,7 +93,11 @@ export class ModelSetup {
   readonly mainChoices = $derived(
     [...this.providers]
       .filter((p) => p.id === CUSTOM || p.models.text)
-      .sort((a, b) => Number(b.recommended) - Number(a.recommended) || Number(a.id === CUSTOM) - Number(b.id === CUSTOM)),
+      .sort(
+        (a, b) =>
+          Number(this.isRecommended(b)) - Number(this.isRecommended(a)) ||
+          Number(a.id === CUSTOM) - Number(b.id === CUSTOM),
+      ),
   );
   /** Every route that's on has a model, a key and (custom) an address. */
   readonly ready = $derived(ROUTES.every((route) => this.routeReady(route)));
@@ -101,9 +106,17 @@ export class ModelSetup {
     return this.providers.find((p) => p.id === id);
   }
 
-  /** Display name; the custom endpoint's name is a description, so it's translated. */
+  /** Display name; the custom endpoint's name is a description, so it's translated, and so are brands with a local name. */
   label(id: string): string {
-    return id === CUSTOM ? t("model.custom") : (this.provider(id)?.label ?? "");
+    if (id === CUSTOM) return t("model.custom");
+    const key = `model.provider.${id}`;
+    return known(key) ? t(key) : (this.provider(id)?.label ?? "");
+  }
+
+  /** The wizard's pick for the interface language. */
+  isRecommended(p: Provider): boolean {
+    const claimed = this.providers.some((x) => x.recommended_locales?.includes(i18n.locale));
+    return claimed ? (p.recommended_locales?.includes(i18n.locale) ?? false) : p.recommended;
   }
 
   get mainProvider(): Provider | undefined {
@@ -163,7 +176,7 @@ export class ModelSetup {
       this.select(saved);
       this.savedFor = JSON.stringify(this.buildPayload());
     } else {
-      this.select(this.providers.find((p) => p.recommended)?.id ?? this.providers[0]?.id ?? "");
+      this.select(this.providers.find((p) => this.isRecommended(p))?.id ?? this.providers[0]?.id ?? "");
     }
   }
 

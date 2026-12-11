@@ -6,13 +6,17 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 
 | Capability | Built-in Presets & Compatibility |
 | --- | --- |
-| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, or any OpenAI-compatible endpoint (via `litellm`) |
-| **Image Generation** | Gemini, OpenAI (`gpt-image`), fal.ai |
-| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, or any OpenAI-compatible endpoint (via `litellm`) |
+| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, fal.ai |
+| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Google Cloud TTS |
 
 - **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/STEM diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
-- **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, and Claude, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
+- **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, and Alibaba Cloud Bailian, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
 - **Media behavior:** When an image or speech provider is configured, every eligible card receives media automatically. To disable images or audio, turn them off once in **Settings → Models**.
+
+### Alibaba Cloud Bailian
+
+For mainland China, where Gemini, OpenAI and Claude can't be reached: one pay-as-you-go API key from the Bailian console, **China (Beijing)** region, covers text (`qwen3.8-flash`), pictures (`qwen-image-3.0`) and speech (`qwen-audio-3.1-tts-flash`). It is the recommended provider when the interface is in Simplified Chinese. Token Plan and Coding Plan keys (`sk-sp-…`) won't work: their terms limit them to coding and agent tools.
 
 ### Google Cloud TTS
 
@@ -36,7 +40,7 @@ AnkiNote only offers language pairs whose word, phrase, and sentence cards have 
 
 More target languages follow once their cards pass review. Picking words **From text** works for English and Spanish only so far.
 
-- **Pronunciation accents:** English cards teach American English, Spanish cards Latin American Spanish, French cards the French of France and German cards the German of Germany. Google Cloud TTS uses a voice of that variety (its US Spanish voices for Latin American Spanish); OpenAI TTS sounds American in English; Gemini TTS chooses its own accent.
+- **Pronunciation accents:** English cards teach American English, Spanish cards Latin American Spanish, French cards the French of France and German cards the German of Germany. Google Cloud TTS uses a voice of that variety (its US Spanish voices for Latin American Spanish); OpenAI TTS sounds American in English; Bailian speaks in American English voices and a Mexican Spanish one; Gemini TTS chooses its own accent.
 
 ## System Requirements
 

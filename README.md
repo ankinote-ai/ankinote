@@ -45,7 +45,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Paste one API ke
 
 - **Four card modes, one thing per card** — Word, Phrase, Sentence, and STEM cards built to stay short, accurate, and spoiler-free. Irregular forms like *went* even get their own card (*go – went – gone*).
 - **Written for your native language** — Confusions and notes target the mistakes speakers of your language actually make (for example, warning Japanese speakers that *claim* doesn't mean クレーム). Learn American English, explained in Chinese (Simplified or Traditional), Japanese, Korean, or Spanish, or in simple English (beta, word and phrase cards); Latin American Spanish, explained in English, Chinese, Japanese, or Korean; French (France), German (Germany), Japanese, or Korean, explained in English or Chinese; or Mandarin Chinese (Simplified characters, pinyin on the word learned), explained in English or Korean. More target languages follow once their cards pass review.
-- **Checked on real cards, not just prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek, and Claude (down to each provider's cheapest model), and language pairs ship only after passing review.
+- **Checked on real cards, not just prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, and Alibaba Cloud Bailian (down to each provider's cheapest model), and language pairs ship only after passing review.
 - **Live preview, inline editing & dark-mode themes** — Flip front/back and Light/Dark before saving, edit any field inline, or fix broken LaTeX in one click. Choose from **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** — cards follow Anki's night mode automatically across desktop, AnkiDroid, and AnkiMobile.
 - **Works with your existing Anki** — Writes straight to Anki Desktop via AnkiConnect with no duplicate collection, or runs built-in Anki with AnkiWeb sync on a home server/NAS.
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 Open **<http://127.0.0.1:8000>** in your browser. On first launch, the **Setup Wizard** guides you through:
 
-1. **AI Provider** — Paste a single Gemini API key (covers text, images, and speech), or pick OpenAI, Claude, DeepSeek or a custom endpoint and set up pictures and audio from their own rows (fal.ai, Google Cloud TTS…).
+1. **AI Provider** — Paste a single Gemini API key (covers text, images, and speech; in mainland China, an Alibaba Cloud Bailian key does the same), or pick OpenAI, Claude, DeepSeek or a custom endpoint and set up pictures and audio from their own rows (fal.ai, Google Cloud TTS…).
 2. **Anki Connection** — Open Anki Desktop with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on installed; the wizard connects and sets up the note types. *(On a server without Anki Desktop, choose **Built-in Anki** and sign in to AnkiWeb.)*
 3. **Languages, Theme & First Card** — Pick your languages and color palette, then generate and save your first card inside the wizard.
 
@@ -170,9 +170,9 @@ ankinote word batch --file words.txt --rpm 30
 
 | Capability | Built-in Presets & Compatibility |
 | --- | --- |
-| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, or any OpenAI-compatible endpoint (via `litellm`) |
-| **Image Generation** | Gemini, OpenAI (`gpt-image`), fal.ai |
-| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Google Cloud TTS |
+| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, or any OpenAI-compatible endpoint (via `litellm`) |
+| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, fal.ai |
+| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Google Cloud TTS |
 
 All API keys and settings stay locally in `~/.config/ankinote/settings.json`. For supported language pairs, TTS accents, Google Cloud TTS setup, system requirements, and environment variables, see [Configuration, Providers & Languages](docs/configuration.md).
 

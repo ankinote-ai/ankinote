@@ -1,4 +1,4 @@
-"""Gemini / OpenAI speech services and building one from the speech route."""
+"""Gemini / OpenAI / Bailian speech services and building one from the speech route."""
 
 import base64
 import io
@@ -10,8 +10,8 @@ import httpx
 import pytest
 
 from ankinote.config import envs
-from ankinote.consts import Language
-from ankinote.model_presets import PRESETS
+from ankinote.consts import TARGET_LANGUAGES, Language
+from ankinote.model_presets import CUSTOM_VENDOR, PRESETS
 from ankinote.services import speech
 from ankinote.services.provider_factory import (
     build_speech_service,
@@ -19,6 +19,8 @@ from ankinote.services.provider_factory import (
     speech_service_for,
 )
 from ankinote.services.speech import (
+    BAILIAN_VOICES,
+    BailianSpeechService,
     GeminiSpeechService,
     OpenAISpeechService,
     SpeechError,
@@ -29,6 +31,7 @@ from ankinote.settings import ProviderProfile, Settings
 
 GEMINI = PRESETS["gemini"]
 OPENAI = PRESETS["openai"]
+BAILIAN = PRESETS["bailian"]
 SILENCE = b"\x00\x00" * 2400  # 0.1 s of 24 kHz mono 16-bit PCM
 
 
@@ -54,6 +57,8 @@ def server(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
     def handle(request: httpx.Request) -> httpx.Response:
         state["requests"].append(request)
+        if "respond" in state:
+            return state["respond"](request)
         return state["response"]
 
     real_client = httpx.AsyncClient
@@ -193,6 +198,94 @@ async def test_openai_speech_names_no_chinese_variety(server: dict[str, Any]) ->
     await build_speech_service(profile, Language.CHINESE_S).synthesize("你好")
 
     assert "instructions" not in json.loads(server["requests"][0].content)
+
+
+def _bailian(language: Language = Language.ENGLISH) -> BailianSpeechService:
+    profile = ProviderProfile(
+        CUSTOM_VENDOR,
+        BAILIAN.models["speech"],
+        BAILIAN.base_url,
+        "sk-key",
+        preset="bailian",
+    )
+    service = build_speech_service(profile, language)
+    assert isinstance(service, BailianSpeechService)
+    return service
+
+
+async def test_bailian_speech_asks_for_mp3_and_downloads_it(
+    server: dict[str, Any],
+) -> None:
+    mp3 = b"ID3" + b"\x00" * 16
+    audio_url = "https://dashscope-result.oss-cn-beijing.aliyuncs.com/a.mp3?Expires=1"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            return httpx.Response(200, json={"output": {"audio": {"url": audio_url}}})
+        return httpx.Response(200, content=mp3)
+
+    server["respond"] = respond
+
+    assert await _bailian().synthesize("Hello there.") == mp3
+
+    post, download = server["requests"]
+    assert str(post.url) == (
+        "https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer"
+    )
+    assert post.headers["Authorization"] == "Bearer sk-key"
+    body = json.loads(post.content)
+    assert body["model"] == "qwen-audio-3.1-tts-flash"
+    assert body["input"]["text"] == "Hello there."
+    assert body["input"]["format"] == "mp3"
+    assert body["input"]["language_hints"] == ["en"]
+    assert body["input"]["voice"] in BAILIAN_VOICES[Language.ENGLISH]
+    assert str(download.url) == audio_url
+    assert "Authorization" not in download.headers
+
+
+def test_bailian_english_voices_are_american() -> None:
+    # The British voices would teach the wrong variety (consts.VARIETIES: US).
+    british = {"Emily_v3.1", "Luna_v3.1", "Eric_v3.1", "Luca_v3.1"}
+
+    assert not british & set(BAILIAN_VOICES[Language.ENGLISH])
+
+
+@pytest.mark.parametrize(
+    ("language", "hint"),
+    [
+        (Language.JAPANESE, "ja"),
+        (Language.KOREAN, "ko"),
+        (Language.FRENCH, "fr"),
+        (Language.GERMAN, "de"),
+        (Language.SPANISH, "es"),
+        (Language.CHINESE_S, "zh"),
+        (Language.CHINESE_T, "zh"),
+    ],
+)
+async def test_bailian_speech_speaks_each_target_language(
+    server: dict[str, Any], language: Language, hint: str
+) -> None:
+    server["response"] = httpx.Response(500, json={"code": "InternalError"})
+
+    with pytest.raises(SpeechError):
+        await _bailian(language).synthesize("…")
+
+    body = json.loads(server["requests"][0].content)
+    assert body["input"]["language_hints"] == [hint]
+    assert body["input"]["voice"] in BAILIAN_VOICES[language]
+
+
+async def test_bailian_speech_without_an_audio_url_is_an_error(
+    server: dict[str, Any],
+) -> None:
+    server["response"] = httpx.Response(200, json={"output": {}})
+
+    with pytest.raises(RuntimeError, match="no audio"):
+        await _bailian().synthesize("Hi")
+
+
+def test_bailian_speech_covers_every_target_language() -> None:
+    assert set(BAILIAN_VOICES) == set(TARGET_LANGUAGES)
 
 
 def test_audio_to_mp3_rejects_unknown_formats() -> None:

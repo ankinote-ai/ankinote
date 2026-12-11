@@ -24,7 +24,10 @@ export const ROUTES: Route[] = ["text", "image", "speech"];
 export type Provider = {
   id: string;
   label: string;
+  /** The wizard's pick, unless another preset claims the interface language. */
   recommended: boolean;
+  /** Interface languages where this preset is the pick instead. */
+  recommended_locales: string[];
   models: Partial<Record<Route, string>>;
   base_url: string;
   key_url: string;

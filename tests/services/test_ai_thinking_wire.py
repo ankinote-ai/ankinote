@@ -175,6 +175,7 @@ GEMINI_TEXT = PRESETS["gemini"].models["text"]
 OPENAI_TEXT = PRESETS["openai"].models["text"]
 ANTHROPIC_TEXT = PRESETS["anthropic"].models["text"]
 DEEPSEEK_TEXT = PRESETS["deepseek"].models["text"]
+BAILIAN_TEXT = PRESETS["bailian"].models["text"]
 
 
 @pytest.mark.asyncio
@@ -270,6 +271,38 @@ async def test_deepseek_preset_turns_thinking_on_for_a_level(
     body = await _send_profile(provider_server, "deepseek", "medium")
 
     assert body["thinking"] == {"type": "enabled"}
+
+
+@pytest.mark.asyncio
+async def test_bailian_preset_turns_thinking_off(provider_server: _Recorder) -> None:
+    # qwen3.8-flash thinks by default; DashScope takes reasoning_effort "none"
+    # to turn it off (checked on the real API, 2026-12-11).
+    body = await _send_profile(provider_server, "bailian", DISABLE_REASONING)
+
+    assert body["model"] == BAILIAN_TEXT
+    assert body["reasoning_effort"] == "none"
+    assert body["temperature"] == 0.3
+
+
+@pytest.mark.asyncio
+async def test_bailian_preset_prints_nothing(
+    provider_server: _Recorder, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # LiteLLM looks the model up without its "dashscope/" prefix when
+    # reasoning_effort is "none", and prints its provider list to stdout,
+    # once per card.
+    await _send_profile(provider_server, "bailian", DISABLE_REASONING)
+
+    assert "Provider List" not in capsys.readouterr().out
+
+
+@pytest.mark.asyncio
+async def test_bailian_preset_forwards_a_thinking_level(
+    provider_server: _Recorder,
+) -> None:
+    body = await _send_profile(provider_server, "bailian", "medium")
+
+    assert body["reasoning_effort"] == "medium"
 
 
 @pytest.mark.asyncio

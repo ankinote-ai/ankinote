@@ -13,18 +13,37 @@ vi.mock("./api", async (original) => ({
 }));
 
 const { CUSTOM, ModelSetup, OFF } = await import("./modelSetup.svelte");
+const { i18n } = await import("./i18n.svelte");
 
 const providers: Provider[] = [
   {
     id: "gemini",
     label: "Gemini",
     recommended: true,
+    recommended_locales: [],
     models: { text: "gemini-text", image: "gemini-image", speech: "gemini-tts" },
     base_url: "",
     key_url: "",
   },
-  { id: "deepseek", label: "DeepSeek", recommended: false, models: { text: "deepseek-chat" }, base_url: "", key_url: "" },
-  { id: CUSTOM, label: "Other", recommended: false, models: {}, base_url: "", key_url: "" },
+  {
+    id: "deepseek",
+    label: "DeepSeek",
+    recommended: false,
+    recommended_locales: [],
+    models: { text: "deepseek-chat" },
+    base_url: "",
+    key_url: "",
+  },
+  {
+    id: "bailian",
+    label: "Alibaba Cloud Bailian",
+    recommended: false,
+    recommended_locales: ["zh-CN"],
+    models: { text: "qwen-text", image: "qwen-image", speech: "qwen-tts" },
+    base_url: "",
+    key_url: "",
+  },
+  { id: CUSTOM, label: "Other", recommended: false, recommended_locales: [], models: {}, base_url: "", key_url: "" },
 ];
 
 const view = (over: Partial<RouteView>): RouteView => ({
@@ -62,6 +81,34 @@ async function loaded(saved: Settings) {
   await setup.load();
   return setup;
 }
+
+describe("ModelSetup recommended provider", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    i18n.locale = "en";
+  });
+
+  const fresh = settings({ text: null, image: null, speech: null });
+
+  it("picks Gemini first in most interface languages", async () => {
+    i18n.locale = "ja";
+    const setup = await loaded({ ...fresh, needs_setup: true });
+
+    expect(setup.main).toBe("gemini");
+    expect(setup.mainChoices.map((p) => p.id)).toEqual(["gemini", "deepseek", "bailian", CUSTOM]);
+    expect(setup.label("bailian")).toBe("Alibaba Cloud Bailian");
+  });
+
+  it("picks Bailian first in Simplified Chinese, under its Chinese name", async () => {
+    i18n.locale = "zh-CN";
+    const setup = await loaded({ ...fresh, needs_setup: true });
+
+    expect(setup.main).toBe("bailian");
+    expect(setup.mainChoices.map((p) => p.id)).toEqual(["bailian", "gemini", "deepseek", CUSTOM]);
+    expect(setup.isRecommended(setup.provider("gemini")!)).toBe(false);
+    expect(setup.label("bailian")).toBe("阿里云百炼");
+  });
+});
 
 describe("ModelSetup.select", () => {
   beforeEach(() => vi.clearAllMocks());

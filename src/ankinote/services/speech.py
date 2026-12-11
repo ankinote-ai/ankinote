@@ -1,7 +1,7 @@
-"""Speech from Gemini and OpenAI-style ``/audio/speech`` endpoints.
+"""Speech from Gemini, Bailian and OpenAI-style ``/audio/speech`` endpoints.
 
-Cards store audio as MP3. OpenAI returns MP3 directly; Gemini returns 16-bit
-PCM (bare or wrapped in WAV), which is encoded to MP3 here.
+Cards store audio as MP3. OpenAI and Bailian return MP3 directly; Gemini
+returns 16-bit PCM (bare or wrapped in WAV), which is encoded to MP3 here.
 """
 
 import asyncio
@@ -15,7 +15,9 @@ from typing import Any
 import httpx
 import lameenc
 
+from ankinote.consts import Language
 from ankinote.services.ai import GenerationTimeoutError
+from ankinote.services.dashscope import native_base
 
 REQUEST_TIMEOUT_SECONDS = 60
 _ERROR_BODY_LIMIT = 300
@@ -29,6 +31,46 @@ GEMINI_VOICES = (
     "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat",
 )  # fmt: skip
 OPENAI_VOICES = ("alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage")
+
+# qwen-audio-3.1-tts-flash voices per target language. A voice speaks only its
+# own language (another one is an InvalidParameter), so each language gets
+# the voices whose accent matches its variety in ``consts.VARIETIES``:
+# English the American ones (Emily, Luna, Eric and Luca are British),
+# Spanish the Mexican one, Chinese plain standard Mandarin (no dialect,
+# child, ABC-accent or breathy voices). Traditional Chinese shares the
+# Mandarin voices; none is listed with a Taiwan accent (2026-12-11).
+# https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
+_MANDARIN_VOICES = (
+    "yuxiaoyun_v3.1", "xiaxiaochen_v3.1", "wenhuaiqing_v3.1", "xieshurou_v3.1",
+    "yeqinghe_v3.1", "longyan_v3.1", "anmingyuan_v3.1", "longze_v3.1",
+    "longshu_v3.1", "longcheng_v3.1",
+)  # fmt: skip
+_AMERICAN_VOICES = (
+    "Abby_v3.1", "Annie_v3.1", "Ava_v3.1", "Beth_v3.1", "Betty_v3.1",
+    "Cally_v3.1", "Cindy_v3.1", "Donna_v3.1", "Andy_v3.1", "Brian_v3.1",
+    "David_v3.1",
+)  # fmt: skip
+BAILIAN_VOICES: dict[Language, tuple[str, ...]] = {
+    Language.ENGLISH: _AMERICAN_VOICES,
+    Language.JAPANESE: ("qwen-audio-3.1-tts-flash-nagi_ja",),
+    Language.KOREAN: ("qwen-audio-3.1-tts-flash-haneul_ko",),
+    Language.FRENCH: ("qwen-audio-3.1-tts-flash-aube_fr",),
+    Language.GERMAN: ("qwen-audio-3.1-tts-flash-lerche_de",),
+    Language.SPANISH: ("qwen-audio-3.1-tts-flash-brisa_es_mx",),
+    Language.CHINESE_S: _MANDARIN_VOICES,
+    Language.CHINESE_T: _MANDARIN_VOICES,
+}
+# ``language_hints`` codes; the first one is used.
+_BAILIAN_HINTS: dict[Language, str] = {
+    Language.ENGLISH: "en",
+    Language.JAPANESE: "ja",
+    Language.KOREAN: "ko",
+    Language.FRENCH: "fr",
+    Language.GERMAN: "de",
+    Language.SPANISH: "es",
+    Language.CHINESE_S: "zh",
+    Language.CHINESE_T: "zh",
+}
 _PCM_RATE = 24_000
 
 
@@ -124,6 +166,20 @@ class _HttpSpeech:
             raise SpeechError(self.provider, response)
         return response
 
+    async def _get(self, url: str) -> httpx.Response:
+        """Download what a reply links to (Bailian's audio URL lasts 24 h)."""
+        try:
+            async with asyncio.timeout(REQUEST_TIMEOUT_SECONDS):
+                async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+                    response = await client.get(url)
+        except TimeoutError as exc:
+            raise GenerationTimeoutError(
+                "Speech generation", REQUEST_TIMEOUT_SECONDS
+            ) from exc
+        if response.is_error:
+            raise SpeechError(self.provider, response)
+        return response
+
 
 class GeminiSpeechService(_HttpSpeech):
     """Gemini TTS through the Interactions API, with a random voice per clip."""
@@ -156,6 +212,50 @@ class GeminiSpeechService(_HttpSpeech):
             raise RuntimeError("Gemini speech returned no audio")
         data, mime = found
         return audio_to_mp3(base64.b64decode(data), mime)
+
+
+class BailianSpeechService(_HttpSpeech):
+    """Qwen-Audio TTS through DashScope's ``SpeechSynthesizer``, in a random
+    voice of the target language.
+
+    The voices belong to ``qwen-audio-3.1-tts-flash``; another model needs
+    its own voices, and is refused until they're added here.
+    """
+
+    provider = "Bailian"
+
+    def __init__(
+        self, *, model: str, api_key: str, base_url: str, language: Language
+    ) -> None:
+        self._model = model.removeprefix("dashscope/")
+        self._api_key = api_key
+        self._url = f"{native_base(base_url)}/services/audio/tts/SpeechSynthesizer"
+        if language not in BAILIAN_VOICES:
+            raise ValueError(f"Bailian has no voice for {language.value}")
+        self._voices = BAILIAN_VOICES[language]
+        self._hint = _BAILIAN_HINTS[language]
+
+    async def synthesize(self, text: str) -> bytes:
+        """Speak ``text`` as MP3, downloaded from the URL the reply gives."""
+        body = {
+            "model": self._model,
+            "input": {
+                "text": text,
+                "voice": random.choice(self._voices),
+                "format": "mp3",
+                "language_hints": [self._hint],
+            },
+        }
+        headers = {"Authorization": f"Bearer {self._api_key}"}
+        response = await self._post(self._url, headers=headers, body=body)
+        try:
+            url = response.json()["output"]["audio"]["url"]
+        except KeyError, TypeError, ValueError:
+            url = None
+        if not isinstance(url, str) or not url:
+            raise RuntimeError("Bailian speech returned no audio")
+        # Asked for MP3; the download's content type isn't always audio/mpeg.
+        return (await self._get(url)).content
 
 
 def _takes_instructions(model: str) -> bool:

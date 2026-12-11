@@ -45,7 +45,7 @@
 
 - **四种模式，一卡一事** — 覆盖单词、短语、句子与 STEM 题目。卡片简短、准确、不剧透；像 *went* 这样的不规则变形还会单独成卡（*go – went – gone*）。
 - **按你的母语来写** — 易混词和注释针对中文母语者真正容易踩的坑（例如中文一个「借」同时对应 *borrow* 和 *lend*，卡片会帮你分清）。可以学美式英语，讲解语言支持简体中文、繁体中文、日语、韩语、西班牙语，或简单英语（测试版，仅单词与短语卡）；也可以学拉美西班牙语，讲解语言支持英语、中文、日语、韩语；学法语（法国）、德语（德国）、日语、韩语，讲解语言支持英语、中文；或者学中文（简体字，所学词语标注拼音），讲解语言支持英语、韩语。更多目标语言会在卡片通过审核后陆续加入。
-- **在真实卡片上验过，不只是写了提示词** — 每种卡型都用 Gemini、OpenAI、DeepSeek、Claude 真实生成的卡片逐一检验（包括各家最便宜的模型），每个语言对通过审核后才开放。
+- **在真实卡片上验过，不只是写了提示词** — 每种卡型都用 Gemini、OpenAI、DeepSeek、Claude、阿里云百炼真实生成的卡片逐一检验（包括各家最便宜的模型），每个语言对通过审核后才开放。
 - **实时预览、行内编辑与多套深色主题** — 保存前可翻转正反面和浅/深色、直接改字段，或一键修复损坏的 LaTeX 公式。内置 **Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** 四套配色，卡片在桌面端、AnkiDroid 和 AnkiMobile 上均自动跟随 Anki 夜间模式。
 - **无缝融入你现有的 Anki** — 电脑本地通过 AnkiConnect 直连 Anki 桌面版，不额外建库；也可在家用服务器或 NAS 上用内置 Anki 同步 AnkiWeb，手机随时制卡。
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 在浏览器打开 **<http://127.0.0.1:8000>**，首次启动的**配置向导**会带你完成：
 
-1. **AI 服务** — 粘贴一个 Gemini API Key 即可同时覆盖文本、配图与语音，也可以选 OpenAI、Claude、DeepSeek 或自定义服务，配图和发音在各自那一行另外配置（fal.ai、Google Cloud TTS 等）。
+1. **AI 服务** — 粘贴一个 Gemini API Key 即可同时覆盖文本、配图与语音（在中国大陆，用一个阿里云百炼的 Key 也一样，简体中文界面默认推荐它），也可以选 OpenAI、Claude、DeepSeek 或自定义服务，配图和发音在各自那一行另外配置（fal.ai、Google Cloud TTS 等）。
 2. **连接 Anki** — 打开已安装 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) 插件的 Anki 桌面版，向导会自动连接并创建模板。*（无桌面版的服务器可选择**内置 Anki** 并登录 AnkiWeb。）*
 3. **语言、主题与首张卡片** — 选好学习语言和配色主题，在向导里直接生成并保存你的第一张卡。
 
@@ -170,9 +170,9 @@ ankinote word batch --file words.txt --rpm 30
 
 | 能力 | 内置预设与兼容服务 |
 | --- | --- |
-| **文本生成** | Gemini、OpenAI、Claude、DeepSeek，或任意 OpenAI 兼容接口（基于 `litellm`） |
-| **图像生成** | Gemini、OpenAI (`gpt-image`)、fal.ai |
-| **语音合成 (TTS)** | Gemini TTS、OpenAI TTS、Google Cloud TTS |
+| **文本生成** | Gemini、OpenAI、Claude、DeepSeek、阿里云百炼，或任意 OpenAI 兼容接口（基于 `litellm`） |
+| **图像生成** | Gemini、OpenAI (`gpt-image`)、阿里云百炼、fal.ai |
+| **语音合成 (TTS)** | Gemini TTS、OpenAI TTS、阿里云百炼、Google Cloud TTS |
 
 所有 API Key 与配置仅保存在本地 `~/.config/ankinote/settings.json`。支持的语言对、发音口音、Google Cloud TTS 配置说明、系统要求与环境变量详见 [配置、服务商与语言说明](docs/configuration.md)。
 

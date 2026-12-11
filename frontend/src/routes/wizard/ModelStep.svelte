@@ -47,6 +47,7 @@
   );
   // Gemini's key steps (AI Studio, billing for pictures) are its own; others get the generic ones.
   const isGemini = $derived(main?.id === "gemini");
+  const isBailian = $derived(main?.id === "bailian");
 
   /** What a provider can make with its one key, for its tile. */
   function abilities(p: Provider): string {
@@ -147,8 +148,8 @@
       />
       <span class="name">
         <span class="radio" aria-hidden="true"></span>
-        {p.id === CUSTOM ? t("model.customName") : p.label}
-        {#if p.recommended}<span class="tag">{t("model.recommendedTag")}</span>{/if}
+        {p.id === CUSTOM ? t("model.customName") : setup.label(p.id)}
+        {#if setup.isRecommended(p)}<span class="tag">{t("model.recommendedTag")}</span>{/if}
       </span>
       <span class="sub">{abilities(p)}</span>
     </label>
@@ -191,15 +192,22 @@
         <h2 id="howto-title" class="label">{t("model.howTo")}</h2>
         <ol>
           <li>
-            {isGemini ? t("model.howTo.key") : t("model.howTo.keyOther", { name: main.label })}
+            {#if isGemini}{t("model.howTo.key")}
+            {:else if isBailian}{t("model.howTo.bailian.key")}
+            {:else}{t("model.howTo.keyOther", { name: setup.label(main.id) })}{/if}
             {#if main.key_url}
               <a href={main.key_url} target="_blank" rel="noreferrer">
-                {isGemini ? t("model.howTo.open") : t("model.howTo.openOther", { name: main.label })} ↗
+                {#if isGemini}{t("model.howTo.open")}
+                {:else if isBailian}{t("model.howTo.bailian.open")}
+                {:else}{t("model.howTo.openOther", { name: setup.label(main.id) })}{/if} ↗
               </a>
             {/if}
           </li>
           {#if isGemini && mainRoutes.includes("image")}<li>{t("model.howTo.billing")}</li>{/if}
         </ol>
+        {#if isBailian}
+          <p class="note">{t("model.howTo.bailian.payg")}</p>
+        {/if}
         {#if isGemini}
           <p class="note">{t("model.howTo.noApis")}</p>
           {#if mainRoutes.includes("speech")}<p class="note">{t("model.howTo.freeLimits")}</p>{/if}
@@ -375,10 +383,42 @@
     margin-bottom: 8px;
   }
 
+  /* Three tiles a row (two on a phone); a last row that isn't full shares
+     the whole width, so no tile is left hanging. */
   .mains .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(6, 1fr);
     gap: 8px;
+  }
+
+  .mains .grid > .opt {
+    grid-column: span 2;
+  }
+
+  .mains .grid > .opt:nth-last-child(2):nth-child(3n + 1),
+  .mains .grid > .opt:last-child:nth-child(3n + 2) {
+    grid-column: span 3;
+  }
+
+  .mains .grid > .opt:last-child:nth-child(3n + 1) {
+    grid-column: span 6;
+  }
+
+  @container app (max-width: 600px) {
+    .mains .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .mains .grid > .opt,
+    .mains .grid > .opt:nth-last-child(2):nth-child(3n + 1),
+    .mains .grid > .opt:last-child:nth-child(3n + 2),
+    .mains .grid > .opt:last-child:nth-child(3n + 1) {
+      grid-column: span 1;
+    }
+
+    .mains .grid > .opt:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
   }
 
   .opt {
@@ -452,6 +492,7 @@
 
   .opt .tag {
     margin-left: 6px;
+    white-space: nowrap;
     font-family: var(--mono);
     font-size: 12px;
     font-weight: 400;

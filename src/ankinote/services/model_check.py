@@ -8,7 +8,9 @@ route, concurrently:
 - image and speech: the model must appear in the provider's model list for
   this key (for Google Cloud TTS: a voice of that family must exist). That
   costs nothing, unlike generating an image, but cannot catch a model the
-  account has no quota for, e.g. Gemini images on the free tier.
+  account has no quota for, e.g. Gemini images on the free tier. Bailian
+  doesn't list its speech models, so one word is spoken instead (about
+  0.0001 元).
 
 Failures are reported as a ``code`` the frontend turns into a sentence, plus
 the provider's own message as ``detail``.
@@ -22,9 +24,13 @@ from typing import Literal
 import httpx
 from litellm import exceptions as llm_errors
 
+from ankinote.consts import Language
 from ankinote.model_presets import CUSTOM_PRESET, PRESETS, Route
 from ankinote.services.ai import DISABLE_REASONING, GenerationTimeoutError
-from ankinote.services.provider_factory import build_text_service
+from ankinote.services.provider_factory import (
+    build_speech_service,
+    build_text_service,
+)
 from ankinote.settings import ProviderProfile, fetch_fal_image_model_ids
 
 CHECK_TIMEOUT_SECONDS = 30
@@ -202,6 +208,17 @@ async def check_text(profile: ProviderProfile) -> RouteCheck:
     return RouteCheck(status="ok", model=profile.model, checked="generated")
 
 
+async def check_speech(profile: ProviderProfile) -> RouteCheck:
+    """Speak one word and expect audio back."""
+    try:
+        service = build_speech_service(profile, Language.ENGLISH)
+        async with asyncio.timeout(CHECK_TIMEOUT_SECONDS):
+            await service.synthesize("OK")
+    except Exception as exc:
+        return classify(exc, profile.model)
+    return RouteCheck(status="ok", model=profile.model, checked="generated")
+
+
 def _list_url_and_auth(
     preset_id: str, profile: ProviderProfile
 ) -> tuple[str, dict[str, str], dict[str, str]]:
@@ -297,6 +314,8 @@ async def check_route(route: Route, target: RouteTarget | None) -> RouteCheck:
         return _failure("", "model_not_found")
     if route == "text":
         return await check_text(target.profile)
+    if route == "speech" and target.preset == "bailian":
+        return await check_speech(target.profile)
     return await check_listed(route, target.preset, target.profile)
 
 
@@ -328,6 +347,7 @@ _NOT_TEXT = (
     "imagen",
     "veo",
     "aqa",
+    "asr",
 )
 
 

@@ -45,7 +45,7 @@
 
 - **4 つのモード、1 カード 1 知識** — 単語・フレーズ・例文・STEM に対応。短く正確で答えを匂わせない設計で、*went* のような不規則変化も独立カード（*go – went – gone*）になります。
 - **あなたの母語に合わせて解説** — 紛らわしい語や注記は、その母語話者が実際にしがちな間違いに絞ります（たとえば *claim* を学ぶ日本語話者には「クレーム」の意味ではないと明記）。学べるのはアメリカ英語（解説言語は中国語〈簡体字・繁体字〉・日本語・韓国語・スペイン語、またはやさしい英語〈ベータ、単語とフレーズのカードのみ〉）、ラテンアメリカのスペイン語（解説言語は英語・中国語・日本語・韓国語）、フランス（本国）のフランス語、ドイツ（本国）のドイツ語、日本語・韓国語（解説言語は英語・中国語）、中国語（簡体字、学ぶ語にピンイン付き。解説言語は英語・韓国語）です。ほかの学習言語は、カードの検証が通り次第、順次追加します。
-- **プロンプト任せにせず実カードで検証済み** — 各カード種別を Gemini・OpenAI・DeepSeek・Claude の実出力（各社の最安モデル含む）でチェックし、通過した言語ペアだけを提供しています。
+- **プロンプト任せにせず実カードで検証済み** — 各カード種別を Gemini・OpenAI・DeepSeek・Claude・Alibaba Cloud Bailian の実出力（各社の最安モデル含む）でチェックし、通過した言語ペアだけを提供しています。
 - **ライブプレビュー・直接編集・ダークモード対応テーマ** — 保存前に表裏やライト／ダークを切り替え、各フィールドをその場で編集、崩れた LaTeX もワンクリック修正。**Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** の 4 テーマを搭載し、デスクトップ・AnkiDroid・AnkiMobile のナイトモードに自動追従します。
 - **いま使っている Anki にそのまま連携** — デスクトップ版 Anki とは AnkiConnect で直接連携（コレクションを二重管理しません）。自宅サーバーや NAS では内蔵 Anki + AnkiWeb 同期でスマホからいつでも作成できます。
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 ブラウザで **<http://127.0.0.1:8000>** を開くと、初回**セットアップウィザード**が案内します：
 
-1. **AI プロバイダー** — Gemini API キーを 1 つ貼るだけでテキスト・画像・音声をすべて設定。OpenAI・Claude・DeepSeek・カスタムエンドポイントも選べ、画像と音声はそれぞれの行から別の提供元（fal.ai・Google Cloud TTS など）を設定できます。
+1. **AI プロバイダー** — Gemini API キーを 1 つ貼るだけでテキスト・画像・音声をすべて設定（中国本土では Alibaba Cloud Bailian のキー 1 つで同様）。OpenAI・Claude・DeepSeek・カスタムエンドポイントも選べ、画像と音声はそれぞれの行から別の提供元（fal.ai・Google Cloud TTS など）を設定できます。
 2. **Anki 連携** — [AnkiConnect](https://ankiweb.net/shared/info/2055492159) を入れたデスクトップ版 Anki を起動しておけば自動接続し、ノートタイプも作成します。*（デスクトップ版がないサーバーでは**内蔵 Anki** を選び AnkiWeb にサインイン。）*
 3. **言語・テーマ・最初の 1 枚** — 学習言語とカラーパレットを選び、ウィザード内で最初のカードを作成・保存します。
 
@@ -170,9 +170,9 @@ ankinote word batch --file words.txt --rpm 30
 
 | 機能 | 組み込みプリセット・互換性 |
 | --- | --- |
-| **テキスト生成** | Gemini、OpenAI、Claude、DeepSeek、または任意の OpenAI 互換エンドポイント（`litellm` 経由） |
-| **画像生成** | Gemini、OpenAI (`gpt-image`)、fal.ai |
-| **音声合成 (TTS)** | Gemini TTS、OpenAI TTS、Google Cloud TTS |
+| **テキスト生成** | Gemini、OpenAI、Claude、DeepSeek、Alibaba Cloud Bailian、または任意の OpenAI 互換エンドポイント（`litellm` 経由） |
+| **画像生成** | Gemini、OpenAI (`gpt-image`)、Alibaba Cloud Bailian、fal.ai |
+| **音声合成 (TTS)** | Gemini TTS、OpenAI TTS、Alibaba Cloud Bailian、Google Cloud TTS |
 
 API キーや設定はすべてローカルの `~/.config/ankinote/settings.json` に保存されます。対応言語ペア、発音アクセント、Google Cloud TTS の設定注意点、動作要件、環境変数の一覧は [設定・プロバイダー・対応言語リファレンス](docs/configuration.md) をご覧ください。
 

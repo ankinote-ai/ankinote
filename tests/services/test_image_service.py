@@ -10,11 +10,13 @@ import pytest
 from PIL import Image
 from pytest_mock import MockerFixture
 
+from ankinote.model_presets import BAILIAN_BASE_URL
 from ankinote.services.ai import (
     IMAGE_GENERATION_TIMEOUT_SECONDS,
     LiteLLMImageService,
     LiteLLMTextService,
 )
+from ankinote.services.dashscope import DashScopeError
 from ankinote.services.provider_factory import (
     NO_KEY,
     build_image_service,
@@ -85,6 +87,86 @@ async def test_fal_model_override_and_empty_response(mocker: MockerFixture) -> N
     )
     with pytest.raises(RuntimeError, match="returned no images"):
         await service.generate_image(prompt="diagram")
+
+
+def _bailian_image_service(image_size: int = 512):
+    return build_image_service(
+        ProviderProfile(
+            vendor=CUSTOM_VENDOR,
+            model="qwen-image-3.0",
+            base_url=BAILIAN_BASE_URL,
+            api_key="sk-key",
+            preset="bailian",
+        ),
+        image_size=image_size,
+    )
+
+
+async def test_bailian_profile_generates_without_prompt_rewriting(
+    mocker: MockerFixture,
+) -> None:
+    buffer = io.BytesIO()
+    Image.new("RGB", (1024, 1024)).save(buffer, format="PNG")
+    image_url = "https://dashscope-result.oss-cn-beijing.aliyuncs.com/i.png?Expires=1"
+    requests: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.method == "POST":
+            reply = {
+                "output": {
+                    "choices": [{"message": {"content": [{"image": image_url}]}}]
+                }
+            }
+            return httpx.Response(200, json=reply)
+        return httpx.Response(200, content=buffer.getvalue())
+
+    mocker.patch(
+        "ankinote.services.dashscope.httpx.AsyncClient",
+        return_value=httpx.AsyncClient(transport=httpx.MockTransport(handle)),
+    )
+    litellm = mocker.patch("ankinote.services.ai.aimage_generation")
+
+    result = await _bailian_image_service().generate_image(prompt="a cat on a mat")
+
+    with Image.open(io.BytesIO(result)) as image:
+        assert image.size == (512, 512)
+    post, download = requests
+    assert str(post.url) == (
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/"
+        "multimodal-generation/generation"
+    )
+    assert post.headers["Authorization"] == "Bearer sk-key"
+    body = json.loads(post.content)
+    assert body["model"] == "qwen-image-3.0"
+    assert body["input"]["messages"][0]["content"] == [{"text": "a cat on a mat"}]
+    # DashScope's own rewrite could add words to the picture.
+    assert body["parameters"]["prompt_extend"] is False
+    assert body["parameters"]["watermark"] is False
+    assert body["parameters"]["size"] == "1024*1024"
+    assert str(download.url) == image_url
+    litellm.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        httpx.Response(403, json={"code": "AllocationQuota.FreeTierOnly"}),
+        httpx.Response(200, json={"code": "InvalidParameter", "message": "bad size"}),
+    ],
+)
+async def test_bailian_image_errors_carry_the_status(
+    mocker: MockerFixture, reply: httpx.Response
+) -> None:
+    mocker.patch(
+        "ankinote.services.dashscope.httpx.AsyncClient",
+        return_value=httpx.AsyncClient(transport=httpx.MockTransport(lambda _: reply)),
+    )
+
+    with pytest.raises(DashScopeError) as caught:
+        await _bailian_image_service().generate_image(prompt="x")
+
+    assert caught.value.status_code == reply.status_code
 
 
 @pytest.mark.parametrize("vendor", ["Gemini", "OpenAI", CUSTOM_VENDOR])
