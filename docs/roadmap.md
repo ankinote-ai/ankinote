@@ -671,6 +671,43 @@ the backend):
   an older release ignores without breaking); see the compatibility rules.
   Add both presets to the README configuration.
 
+### 5. Choose the senses before a word or phrase card is made
+
+Decided 2026-12-11 (user). A word typed on its own gets up to two parts of
+speech with up to three senses each, all saved together; the recall card's
+front then asks for "梦; 梦想" at once, and the examples and picture follow
+only the first sense. On the Generate page, a word or phrase typed without
+a context sentence now goes in two steps:
+
+1. **List the senses** (one short call): parts of speech and senses, a
+   short gloss each, the ones a card would cover without asking checked.
+   One sense: the card is made at once, as before.
+2. **Choose, then make**: the row waits as "Choose senses" (others keep
+   generating); Generate makes one note per checked part of speech with
+   exactly the checked senses (examples, picture, collocations follow
+   them). A made card can go back to the list (Change senses) and be made
+   again. No box for a sense the list missed: the list is the model's,
+   until missing senses turn out to matter (the API already takes a gloss
+   without a part of speech).
+
+Why before and not after: narrowing a made card throws away its picture
+and audio, the most expensive part; listing costs a few hundred tokens.
+Kept as they were: words and phrases picked from a text or photo (the
+sentence already fixes the sense), and the CLI (one call, the model's
+senses; a `--sense` option may follow). No new note field, template or
+note identity (lemma + part of speech): two senses of one part of speech
+stay one note. A row still choosing isn't a draft, so a reload loses it.
+If most words end up generated with the defaults unchanged, revisit when
+the list should stop the row.
+
+Built 2026-12-11, not released. Spot-checked on DeepSeek (`api.commandcode.ai`):
+14 lists (Chinese, Japanese and English speakers; a typo read as the word
+meant, two words given no list) and 5 cards from chosen senses, which kept
+to them (examples, picture, collocations). Still to do: a `card-text-check`
+round with chosen senses, and on the other providers. Seen in passing, on
+the usual prompt too: DeepSeek's example highlights often take in the
+words around the queried one ("runs five kilometers", "every morning").
+
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.

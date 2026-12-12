@@ -4,6 +4,7 @@ import dataclasses
 import hashlib
 import html
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self
 
@@ -11,6 +12,7 @@ from loguru import logger
 
 from ankinote.card_labels import card_language, template_name
 from ankinote.collections.common import (
+    ChosenSense,
     SavedNotes,
     annotated_phrase,
     convert_to_html_ruby,
@@ -206,17 +208,25 @@ class WordCollection:
         return SavedNotes(note_ids, input_issues(word, cards))
 
     async def generate_cards(
-        self, word: str, *, context: str | None = None, as_typed: bool = False
+        self,
+        word: str,
+        *,
+        context: str | None = None,
+        as_typed: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> list[WordCardData]:
         """Generate the notes for ``word`` (one per part of speech), unsaved.
 
         :param context: the sentence the learner met the word in; then one
             note, for the sense used there.
         :param as_typed: never make the card for a corrected spelling.
+        :param senses: the senses the learner chose: one note per part of
+            speech among them, with exactly those senses.
         """
         logger.info(f"Starting generation for word: {word}")
         cards: list[WordCardData] = []
-        for word_model in await self._generate_word_models(word, context, as_typed):
+        models = await self._generate_word_models(word, context, as_typed, senses)
+        for word_model in models:
             media = await self._generator.generate_media(
                 word_model=word_model,
                 target_lang=self._target_language,
@@ -291,7 +301,11 @@ class WordCollection:
         )
 
     async def _generate_word_models(
-        self, word: str, context: str | None = None, as_typed: bool = False
+        self,
+        word: str,
+        context: str | None = None,
+        as_typed: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> list[AnyWordModel]:
         return await self._generator.generate_word_data(
             word=word,
@@ -301,6 +315,7 @@ class WordCollection:
             context=context,
             as_typed=as_typed,
             monolingual=self._monolingual,
+            senses=senses,
         )
 
     async def _add_or_update_note(

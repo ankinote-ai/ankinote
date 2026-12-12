@@ -48,6 +48,8 @@
   "generate.discardAllSure": "确定丢弃 {n} 张未保存的",
   "generate.state.queued": "排队中",
   "generate.state.generating": "{s} 秒",
+  "generate.state.listing": "列意思 {s} 秒",
+  "generate.state.choosing": "选意思",
   "generate.state.ready": "待确认",
   "generate.state.saving": "保存中",
   "generate.state.saved": "已保存",
@@ -75,6 +77,7 @@
   "generate.previewOf": "预览 — {text}",
   "generate.waiting": "正在排队：一次同时生成两张卡片。",
   "generate.generating": "正在生成“{text}”… {s} 秒",
+  "generate.listing": "正在列出“{text}”的意思… {s} 秒",
   "generate.patience.word": "先生成文字，再生成音频和图片，通常需要 20–60 秒。",
   "generate.patience.phrase": "先生成文字，再生成音频，通常需要 10–30 秒。",
   "generate.pos": "词性",
@@ -674,5 +677,11 @@
   "photo.err.image_too_big": "照片太大。",
   "photo.partialText": "有些字没看清，显示为 …：可以重拍，或者用“修改文本”改正。",
   "photo.made": "已做成卡片",
-  "photo.unclear": "有字没看清"
+  "photo.unclear": "有字没看清",
+  "senses.intro": "“{text}”的卡片要记哪些意思？",
+  "senses.make": "生成卡片",
+  "senses.keep": "保留原卡",
+  "senses.change": "换意思",
+  "senses.limitWord": "每个词性最多记 3 个意思",
+  "senses.limitPhrase": "一张卡最多记 3 个意思"
 }

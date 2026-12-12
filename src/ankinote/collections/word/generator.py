@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from importlib.resources import files
@@ -12,6 +13,7 @@ from loguru import logger
 from pydantic import BaseModel, ValidationError
 
 from ankinote.collections.common import (
+    ChosenSense,
     MediaGap,
     create_prompt_loader,
     loads_model_json,
@@ -19,6 +21,7 @@ from ankinote.collections.common import (
     with_as_typed,
     with_context,
     with_input_issues,
+    with_senses,
 )
 from ankinote.consts import (
     CHINESE_TARGETS,
@@ -229,6 +232,7 @@ async def generate_word_data(
     context: str | None = None,
     as_typed: bool = False,
     monolingual: bool = False,
+    senses: Sequence[ChosenSense] | None = None,
 ) -> list[AnyWordModel]:
     """Generate vocabulary card data for a word using AI.
 
@@ -242,12 +246,16 @@ async def generate_word_data(
         card for it rather than for a correction.
     :param monolingual: explain the word in the target language itself
         (``MonolingualWordModel``s) instead of translating it.
+    :param senses: the senses the learner chose; the model then makes one
+        record per part of speech among them, covering exactly those senses.
+        ``None`` sends the usual prompt unchanged.
     """
     package = "ankinote.collections.word"
     if monolingual:
         prompt = _load_monolingual_prompt_template(target_language)
         card_language = f"Card language: {target_language.value} (no translation)"
         context_rules = "monolingual/context.md"
+        senses_rules = "monolingual/senses.md"
     else:
         prompt = _load_prompt_template(target_language)
         # Each field's language, named next to the answer: without it models
@@ -274,6 +282,7 @@ async def generate_word_data(
         if note := native_note_line(native_language, target_language):
             card_language += f"\n{note}"
         context_rules = "context.md"
+        senses_rules = "senses.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (
         f"Word: {word}\n"
@@ -284,6 +293,9 @@ async def generate_word_data(
     user_message = with_as_typed(user_message, as_typed)
     system_prompt, user_message = with_context(
         package, system_prompt, user_message, context, rules=context_rules
+    )
+    system_prompt, user_message = with_senses(
+        package, system_prompt, user_message, senses, rules=senses_rules
     )
 
     logger.info(
@@ -354,6 +366,7 @@ class WordGenerator:
         context: str | None = None,
         as_typed: bool = False,
         monolingual: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> list[AnyWordModel]:
         """Generate structured word data via LLM."""
         return await generate_word_data(
@@ -367,6 +380,7 @@ class WordGenerator:
             context=context,
             as_typed=as_typed,
             monolingual=monolingual,
+            senses=senses,
         )
 
     async def generate_media(

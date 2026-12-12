@@ -39,8 +39,16 @@ native language: a false friend first when your language has one (for a
 Japanese speaker, *claim* is not クレーム), then mix-ups speakers of your
 language really make.
 
-A word that is just as common in two parts of speech (*dream*, noun and verb)
-makes two notes, one for each.
+**Choose the senses** (web app): a word with more than one sense first shows
+its senses by part of speech, the common ones already checked. Check the
+ones you want to learn, then **Make the card**: the meanings, examples and
+picture are about exactly those. **Change
+senses** above a made card goes back to the list. A word picked from a
+text skips this, since the sentence says which sense; the CLI makes the
+card with the common senses.
+
+Each part of speech you keep (*dream*, noun and verb) makes a note of its
+own.
 
 **Anki makes three cards from each note:**
 
@@ -62,7 +70,9 @@ object goes, the phrase says *someone* or *something* (*talk someone into
 something*).
 
 **The card** gives the meaning, the usage pattern, examples with audio, other
-senses worth knowing, confusions, a memory hook, and related expressions.
+senses worth knowing, confusions, a memory hook, and related expressions. As
+with a word, a phrase with more than one sense lets you choose them first
+(up to three).
 
 **Anki makes two cards from each note:** Recognition (the phrase, answer with
 its meaning) and Recall (the meaning with a short hint, answer with the

@@ -34,6 +34,7 @@ from ankinote.card_render import media_path, render_card
 from ankinote.card_theme import CardTheme, preview_css
 from ankinote.collections.common import (
     AudioUnavailable,
+    ChosenSense,
     input_issues,
     strip_phonetic_annotations,
 )
@@ -55,6 +56,8 @@ from ankinote.collections.word.collection import WordCollection
 from ankinote.consts import Language, is_monolingual, language_pair_error
 from ankinote.decks import deck_for
 from ankinote.model_routes import vision_support
+from ankinote.senses.lister import BadAnswer as BadSenses
+from ankinote.senses.lister import list_senses
 from ankinote.services import model_check
 from ankinote.services.ai import (
     ImageGenerationService,
@@ -86,6 +89,12 @@ _TEXT_LIMIT = 300
 _STEM_TEXT_LIMIT = 4000
 # The sentence a word or phrase was met in (a line on the Generate page).
 _CONTEXT_LIMIT = 1000
+# The senses a word or phrase card is made for, chosen from a list: a word
+# takes up to three parts of speech with three senses each.
+_SENSE_LIMIT = 12
+_GLOSS_LIMIT = 200
+# Listing senses is one short answer.
+SENSES_TIMEOUT_SECONDS = 60
 # A STEM question may come with one picture, base64 in the request. The page
 # shrinks it first; this is the most the server takes, once decoded.
 _PICTURE_LIMIT = 5 * 1024 * 1024
@@ -121,11 +130,18 @@ class CardCollection(Protocol):
 
 
 class ContextCollection(Protocol):
-    """Words and phrases: a card can follow the sentence the item was met in,
-    and keep a spelling the model would correct."""
+    """Words and phrases: a card can follow the sentence the item was met in
+    or the senses the learner chose, and keep a spelling the model would
+    correct."""
 
     async def generate_cards(
-        self, text: str, /, *, context: str | None = None, as_typed: bool = False
+        self,
+        text: str,
+        /,
+        *,
+        context: str | None = None,
+        as_typed: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> Sequence[Any]: ...
 
 
@@ -235,6 +251,15 @@ class PictureIn(BaseModel):
     mime: _PICTURE_TYPES
 
 
+class SenseIn(BaseModel):
+    gloss: str = Field(min_length=1, max_length=_GLOSS_LIMIT)
+    part_of_speech: str | None = Field(
+        default=None,
+        max_length=40,
+        description="A word's, as listed; omit to let the model decide.",
+    )
+
+
 class GenerateIn(BaseModel):
     text: str = Field(
         default="",
@@ -285,6 +310,16 @@ class GenerateIn(BaseModel):
             "the card for a correction of it."
         ),
     )
+    senses: list[SenseIn] | None = Field(
+        default=None,
+        max_length=_SENSE_LIMIT,
+        description=(
+            "Words and phrases, without context: the senses the learner chose "
+            "(`/senses` lists them). A word gets one note per part of speech "
+            "among them, each with exactly its senses. Omit or empty for the "
+            "model's own."
+        ),
+    )
     replaces: str | None = Field(
         default=None,
         max_length=64,
@@ -320,13 +355,7 @@ def _request_input(kind: Kind, body: GenerateIn) -> tuple[str, bytes | None]:
     source = body.text.strip()
     if kind != "stem" and len(source) > _TEXT_LIMIT:
         raise _fail(422, "too_long", str(_TEXT_LIMIT))
-    context = _context(body)
-    if context is not None and kind not in _CONTEXT_KINDS:
-        raise _fail(422, "context_not_supported")
-    if body.as_typed and kind not in _CONTEXT_KINDS:
-        raise _fail(422, "as_typed_not_supported")
-    if context is not None and len(context) > _CONTEXT_LIMIT:
-        raise _fail(422, "context_too_long", str(_CONTEXT_LIMIT))
+    _check_word_options(kind, body)
     if body.reference_image is not None and kind != "stem":
         raise _fail(422, "image_not_supported")
     if body.thinking is not None and kind != "stem":
@@ -341,9 +370,34 @@ def _request_input(kind: Kind, body: GenerateIn) -> tuple[str, bytes | None]:
     return source, picture
 
 
+def _check_word_options(kind: Kind, body: GenerateIn) -> None:
+    """Refuse what only a word or phrase can ask for, asked of another kind."""
+    context = _context(body)
+    if context is not None and kind not in _CONTEXT_KINDS:
+        raise _fail(422, "context_not_supported")
+    if body.as_typed and kind not in _CONTEXT_KINDS:
+        raise _fail(422, "as_typed_not_supported")
+    if body.senses and kind not in _CONTEXT_KINDS:
+        raise _fail(422, "senses_not_supported")
+    if body.senses and context is not None:
+        raise _fail(422, "senses_with_context")
+    if context is not None and len(context) > _CONTEXT_LIMIT:
+        raise _fail(422, "context_too_long", str(_CONTEXT_LIMIT))
+
+
 def _context(body: GenerateIn) -> str | None:
     """The request's context sentence; blank is none."""
     return (body.context or "").strip() or None
+
+
+def _senses(body: GenerateIn) -> list[ChosenSense] | None:
+    """The request's chosen senses; none is the model's own."""
+    chosen = [
+        ChosenSense(s.gloss.strip(), (s.part_of_speech or "").strip() or None)
+        for s in body.senses or []
+        if s.gloss.strip()
+    ]
+    return chosen or None
 
 
 def _mime(body: GenerateIn) -> str:
@@ -423,7 +477,10 @@ async def _cards_for(
     if kind in _CONTEXT_KINDS:
         maker = cast(ContextCollection, collection)
         return await maker.generate_cards(
-            source, context=_context(body), as_typed=body.as_typed
+            source,
+            context=_context(body),
+            as_typed=body.as_typed,
+            senses=_senses(body),
         )
     return await collection.generate_cards(source)
 
@@ -524,6 +581,10 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
             thinking=body.thinking,
             context=_context(body),
             as_typed=body.as_typed,
+            senses=[
+                {"gloss": c.gloss, "part_of_speech": c.part_of_speech}
+                for c in _senses(body) or []
+            ],
             card_type=body.card_type,
             issues=issues,
             group=group,
@@ -534,6 +595,61 @@ async def generate(kind: Kind, body: GenerateIn) -> dict:
         store().put(draft)
         notes.append(_draft_out(draft, _for_draft(draft)))
     return {"notes": notes, "issues": issues}
+
+
+class SensesIn(BaseModel):
+    text: str = Field(min_length=1, max_length=_TEXT_LIMIT)
+    as_typed: bool = Field(
+        default=False, description="The spelling is meant; don't correct it."
+    )
+
+
+@router.post("/{kind}/senses")
+async def senses(kind: Kind, body: SensesIn) -> dict:
+    """The senses of a word or phrase, for the learner to choose before making it.
+
+    ``senses`` are in order, a word's grouped by part of speech; ``pick``
+    marks the ones a card made without a choice would cover. Empty when the
+    input isn't one word or phrase: make the card as usual, which reports
+    the problem. 422 ``senses_not_supported`` for a sentence or STEM.
+    """
+    if kind not in _CONTEXT_KINDS:
+        raise _fail(422, "senses_not_supported")
+    settings = load_settings()
+    apply_env(settings)
+    native, target = _languages(kind, settings)
+    source = body.text.strip()
+    if not source:
+        raise _fail(422, "empty")
+    text = active_profile(settings, "text")
+    if text is None:
+        raise _fail(409, "no_text_model")
+    try:
+        async with asyncio.timeout(SENSES_TIMEOUT_SECONDS):
+            listed = await list_senses(
+                source,
+                kind,
+                target=target,
+                native=native,
+                text_service=build_text_service(text),
+                model=text.model,
+                as_typed=body.as_typed,
+            )
+    except TimeoutError as exc:
+        raise _fail(504, "timeout") from exc
+    except BadSenses as exc:
+        logger.warning("Listing senses failed: {}", exc)
+        raise _fail(502, "bad_output", str(exc)[:300]) from exc
+    except Exception as exc:
+        logger.warning("Listing senses failed: {}", exc)
+        raise _generation_error(exc, text.model) from exc
+    return {
+        "lemma": listed.lemma,
+        "senses": [
+            {"gloss": s.gloss, "part_of_speech": s.part_of_speech, "pick": s.pick}
+            for s in listed.senses
+        ],
+    }
 
 
 class _FixedAnswer:
@@ -864,6 +980,7 @@ def _row_out(group: list[Draft]) -> dict:
         "text": first.source,
         "context": first.context,
         "as_typed": first.as_typed,
+        "senses": first.senses,
         "card_type": first.card_type,
         "thinking": first.thinking,
         "picture": picture,

@@ -8,6 +8,7 @@
   import PhotoView from "../components/PhotoView.svelte";
   import PhotoSentences from "../components/PhotoSentences.svelte";
   import Reader from "../components/Reader.svelte";
+  import SenseChooser from "../components/SenseChooser.svelte";
   import TextInput from "../components/TextInput.svelte";
   import {
     KINDS,
@@ -306,6 +307,7 @@
 
   function status(r: Row): string {
     if (r.state === "generating") return t("generate.state.generating", { s: seconds(r) });
+    if (r.state === "listing") return t("generate.state.listing", { s: seconds(r) });
     if (r.rewriting) return t("generate.state.generating", { s: rewriteSeconds(r) });
     if (r.state === "ready" && r.failure?.during === "save") return t("generate.state.unsaved");
     if (r.flagged) return t("generate.state.flagged");
@@ -576,6 +578,21 @@
           {/if}
         </div>
       </div>
+    {:else if row && row.state === "choosing"}
+      <div class="actions">
+        <div class="buttons">
+          <button class="primary" onclick={() => session.choose(row)} disabled={!row.choices?.some((c) => c.on)}>
+            {t("senses.make")}
+          </button>
+          {#if row.notes.length}
+            <button class="secondary" onclick={() => session.keepCard(row)}>{t("senses.keep")}</button>
+          {:else}
+            <button class="secondary" onclick={() => session.cancel(row)}>
+              {t("edit.cancel")} <kbd class="hint">Del</kbd>
+            </button>
+          {/if}
+        </div>
+      </div>
     {:else if row && row.cancellable}
       <div class="actions">
         <div class="buttons">
@@ -606,9 +623,9 @@
             }}
           >
             <span class="glyph" aria-hidden="true">
-              {#if r.state === "generating" || r.state === "saving"}
+              {#if r.state === "generating" || r.state === "listing" || r.state === "saving"}
                 <span class="spin"></span>
-              {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else}●{/if}
+              {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else if r.state === "choosing"}◇{:else}●{/if}
             </span>
             <span class="qw">{label(r)}</span>
             <span class="qs" class:busy={!!r.rewriting}>{status(r)}</span>
@@ -884,6 +901,12 @@
           <p class="mono">{t("generate.generating", { text: label(row), s: seconds(row) })}</p>
           <p class="note">{t(patience(row))}</p>
         </div>
+      {:else if row.state === "listing"}
+        <div class="working" role="status">
+          <p class="mono">{t("generate.listing", { text: label(row), s: seconds(row) })}</p>
+        </div>
+      {:else if row.state === "choosing"}
+        <SenseChooser {row} />
       {:else if row.state === "failed"}
         <p class="error" role="alert">{failureText(row)} {@render goFix(row.failure?.code)}</p>
       {:else if editing && live}
@@ -921,13 +944,21 @@
       {:else if editing}
         <FieldEditor {editing} />
       {:else if note}
-        {#if row.notes.length > 1}
-          <div class="pos" role="radiogroup" aria-label={t("generate.pos")}>
-            {#each row.notes as n, i (n.id)}
-              <button role="radio" aria-checked={row.pick === i} class:on={row.pick === i} onclick={() => (row.pick = i)}>
-                {n.variant}
-              </button>
-            {/each}
+        {#if row.notes.length > 1 || row.rechoosable}
+          <div class="variants">
+            {#if row.notes.length > 1}
+              <div class="pos" role="radiogroup" aria-label={t("generate.pos")}>
+                {#each row.notes as n, i (n.id)}
+                  <button role="radio" aria-checked={row.pick === i} class:on={row.pick === i} onclick={() => (row.pick = i)}>
+                    {n.variant}
+                  </button>
+                {/each}
+              </div>
+            {/if}
+            {#if row.rechoosable}
+              <!-- Back to the list of senses: a card for others is made again. -->
+              <button class="secondary small" onclick={() => session.changeSenses(row)}>{t("senses.change")}</button>
+            {/if}
           </div>
         {/if}
         {#if row.noticed}
@@ -1272,7 +1303,8 @@
     color: var(--muted);
   }
 
-  .qi.ready .glyph {
+  .qi.ready .glyph,
+  .qi.choosing .glyph {
     color: var(--accent);
   }
 
@@ -1398,6 +1430,13 @@
 
   .working .note {
     margin-top: 4px;
+  }
+
+  .variants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
   }
 
   .pos {

@@ -3,6 +3,7 @@
 import dataclasses
 import hashlib
 import html
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self
 
@@ -10,6 +11,7 @@ from loguru import logger
 
 from ankinote.card_labels import card_language, template_name
 from ankinote.collections.common import (
+    ChosenSense,
     SavedNotes,
     annotated_phrase,
     convert_to_html_ruby,
@@ -196,13 +198,20 @@ class PhraseCollection:
         return SavedNotes([note_id], input_issues(phrase, [card]))
 
     async def generate_cards(
-        self, phrase: str, *, context: str | None = None, as_typed: bool = False
+        self,
+        phrase: str,
+        *,
+        context: str | None = None,
+        as_typed: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> list[PhraseCardData]:
         """Generate the note for ``phrase``, unsaved (always one).
 
         :param context: the sentence the learner met the phrase in; the card
             then covers the sense used there.
         :param as_typed: never make the card for a corrected phrase.
+        :param senses: the senses the learner chose; the card covers exactly
+            those.
         """
         logger.info(f"Starting generation for phrase: {phrase}")
         phrase_model = await self._generator.generate_phrase_data(
@@ -213,6 +222,7 @@ class PhraseCollection:
             context=context,
             as_typed=as_typed,
             monolingual=self._monolingual,
+            senses=senses,
         )
         media = await self._generator.generate_media(
             phrase_model=phrase_model,

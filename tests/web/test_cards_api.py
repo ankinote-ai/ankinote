@@ -1650,3 +1650,112 @@ async def test_every_stem_type_comes_back_after_a_restart(
     [row] = await _kept(api)
 
     assert row["notes"] == [note]
+
+
+DREAM_SENSES = {
+    "lemma": "dream",
+    "senses": [
+        {"part_of_speech": "noun", "gloss": "梦", "pick": True},
+        {"part_of_speech": "verb", "gloss": "做梦", "pick": False},
+        {"part_of_speech": "noun", "gloss": "梦想", "pick": True},
+    ],
+}
+
+
+async def test_a_words_senses_are_listed_before_its_card(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = json.dumps(DREAM_SENSES)
+
+    response = await api.post("/api/cards/word/senses", json={"text": " dream "})
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "lemma": "dream",
+        "senses": [
+            {"gloss": "梦", "part_of_speech": "noun", "pick": True},
+            {"gloss": "梦想", "part_of_speech": "noun", "pick": True},
+            {"gloss": "做梦", "part_of_speech": "verb", "pick": False},
+        ],
+    }
+    assert models["prompts"][0].startswith("Word: dream\n")
+    assert "# Senses of a word" in models["calls"][0][0]["content"]
+
+
+@pytest.mark.parametrize("kind", ["sentence", "stem"])
+async def test_only_words_and_phrases_list_senses(
+    api: httpx.AsyncClient, models: dict[str, Any], kind: str
+) -> None:
+    await _gemini(api)
+
+    response = await api.post(f"/api/cards/{kind}/senses", json={"text": "F=ma"})
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "senses_not_supported"
+    assert models["prompts"] == []
+
+
+async def test_a_senses_answer_that_is_not_a_list_is_bad_output(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    models["answer"] = "no list here"
+
+    response = await api.post("/api/cards/phrase/senses", json={"text": "set off"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"]["code"] == "bad_output"
+
+
+async def test_chosen_senses_reach_the_model_and_come_back_after_a_restart(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    senses = [
+        {"gloss": "月亮", "part_of_speech": "noun"},
+        {"gloss": " 月份 ", "part_of_speech": None},
+    ]
+
+    response = await api.post(
+        "/api/cards/word", json={"text": "moon", "senses": senses}
+    )
+
+    assert response.status_code == 200, response.text
+    assert models["prompts"][0].endswith("\nSenses:\n- noun: 月亮\n- 月份")
+    assert "## Chosen senses" in models["calls"][0][0]["content"]
+    _restart()
+    [row] = await _kept(api)
+    assert row["senses"] == [
+        {"gloss": "月亮", "part_of_speech": "noun"},
+        {"gloss": "月份", "part_of_speech": None},
+    ]
+
+
+async def test_no_senses_is_the_models_own(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+
+    await api.post("/api/cards/word", json={"text": "moon"})
+    await api.post("/api/cards/word", json={"text": "moon", "senses": []})
+
+    assert models["prompts"][0] == models["prompts"][1]
+    assert models["calls"][0][0] == models["calls"][1][0]
+    assert all(row["senses"] == [] for row in await _kept(api))
+
+
+async def test_senses_and_a_context_sentence_dont_go_together(
+    api: httpx.AsyncClient, models: dict[str, Any]
+) -> None:
+    await _gemini(api)
+    body = {"text": "moon", "context": "The moon rose.", "senses": [{"gloss": "月亮"}]}
+
+    response = await api.post("/api/cards/word", json=body)
+    sentence = await api.post(
+        "/api/cards/sentence", json={"text": "Hi.", "senses": [{"gloss": "你好"}]}
+    )
+
+    assert response.json()["detail"]["code"] == "senses_with_context"
+    assert sentence.json()["detail"]["code"] == "senses_not_supported"
+    assert models["prompts"] == []

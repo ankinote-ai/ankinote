@@ -192,7 +192,8 @@ a label in a language you can't read was misread as the current state.
 
 Generate page, built 2026-11-13: a Word / Phrase / Sentence segment tops
 the input (STEM added the same day, below), and each input line is a queue
-row (`○` waiting, spinner with seconds, `●` ready, `✓` saved, `✗` failed);
+row (`○` waiting, spinner with seconds, `◇` waiting for the senses to be
+chosen, `●` ready, `✓` saved, `✗` failed);
 two rows generate at a time and nothing reaches Anki until Save. "Save N
 ready" saves the rest of a batch. Pictures and audio have no switches here
 (since 2026-12-02): a card gets them whenever Settings has an image or

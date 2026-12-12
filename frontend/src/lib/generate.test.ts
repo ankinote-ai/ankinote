@@ -4,6 +4,7 @@ import type { DraftNote, InputIssue, KeptRow } from "./api";
 
 const api = vi.hoisted(() => ({
   generate: vi.fn(),
+  listSenses: vi.fn(),
   saveDraft: vi.fn(),
   settings: vi.fn(),
   keptDrafts: vi.fn(),
@@ -43,6 +44,8 @@ beforeEach(() => {
   session.selectedId = null;
   session.lastSaved = null;
   api.generate.mockReset();
+  // Nothing to choose unless a test lists senses: the card is made at once.
+  api.listSenses.mockReset().mockResolvedValue({ lemma: "", senses: [] });
   api.saveDraft.mockReset();
   api.keptDrafts.mockReset();
   api.discardDraft.mockReset().mockResolvedValue({ discarded: true });
@@ -423,6 +426,129 @@ describe("Generate session", () => {
 
       expect(session.selected?.text).toBe("sun");
     });
+  });
+});
+
+describe("the senses of a word typed on its own", () => {
+  const DREAM = {
+    lemma: "dream",
+    senses: [
+      { gloss: "梦", part_of_speech: "noun", pick: true },
+      { gloss: "梦想", part_of_speech: "noun", pick: true },
+      { gloss: "做梦", part_of_speech: "verb", pick: false },
+    ],
+  };
+
+  beforeEach(() => {
+    session.kind = "word";
+  });
+
+  it("are listed first, and the card waits for a choice", async () => {
+    api.listSenses.mockResolvedValue(DREAM);
+    session.add("dream");
+    await settle();
+    const [row] = session.rows;
+
+    expect(api.listSenses).toHaveBeenCalledWith("word", "dream", false);
+    expect(api.generate).not.toHaveBeenCalled();
+    expect(row!.state).toBe("choosing");
+    expect(row!.lemma).toBe("dream");
+    expect(row!.choices!.map((c) => c.on)).toEqual([true, true, false]);
+    expect(row!.cancellable).toBe(true);
+  });
+
+  it("make the card for exactly the senses checked", async () => {
+    api.listSenses.mockResolvedValue(DREAM);
+    api.generate.mockResolvedValue({ notes: [note("n1"), note("v1")] });
+    session.add("dream");
+    await settle();
+    const row = session.rows[0]!;
+    row.choices![1]!.on = false;
+    row.choices![2]!.on = true;
+
+    session.choose(row);
+    await settle();
+
+    expect(api.generate).toHaveBeenCalledWith(
+      "word",
+      "dream",
+      expect.objectContaining({
+        senses: [
+          { gloss: "梦", part_of_speech: "noun" },
+          { gloss: "做梦", part_of_speech: "verb" },
+        ],
+      }),
+    );
+    expect(row.state).toBe("ready");
+  });
+
+  it("make a word with one sense at once, as the model sees it", async () => {
+    api.listSenses.mockResolvedValue({ lemma: "moon", senses: [{ gloss: "月亮", part_of_speech: "noun", pick: true }] });
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    session.add("moon");
+    await settle();
+
+    expect(api.generate).toHaveBeenCalledWith("word", "moon", expect.objectContaining({ senses: undefined }));
+    expect(session.rows[0]!.state).toBe("ready");
+    expect(session.rows[0]!.rechoosable).toBe(true);
+  });
+
+  it("aren't listed for a word picked from a text: its sentence says which", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    session.addPicks([{ kind: "word", text: "dream", context: "I had a dream." }]);
+    await settle();
+
+    expect(api.listSenses).not.toHaveBeenCalled();
+    expect(api.generate).toHaveBeenCalledOnce();
+    expect(session.rows[0]!.rechoosable).toBe(false);
+  });
+
+  it("that can't be listed leave the card to be made as before", async () => {
+    api.listSenses.mockRejectedValue(new Error("timeout"));
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    session.add("dream");
+    await settle();
+
+    expect(api.generate).toHaveBeenCalledOnce();
+    expect(session.rows[0]!.state).toBe("ready");
+  });
+
+  it("of a made card can be chosen again, or the card kept", async () => {
+    api.listSenses.mockResolvedValue(DREAM);
+    api.generate.mockResolvedValueOnce({ notes: [note("n1")] }).mockResolvedValueOnce({ notes: [note("v1")] });
+    session.add("dream");
+    await settle();
+    const row = session.rows[0]!;
+    row.choices![1]!.on = false;
+    session.choose(row);
+    await settle();
+
+    session.changeSenses(row);
+    expect(row.state).toBe("choosing");
+    expect(row.choices!.map((c) => c.on)).toEqual([true, false, false]);
+    session.keepCard(row);
+    expect(row.state).toBe("ready");
+
+    session.changeSenses(row);
+    row.choices![0]!.on = false;
+    row.choices![2]!.on = true;
+    session.choose(row);
+    await settle();
+
+    expect(api.listSenses).toHaveBeenCalledOnce();
+    expect(row.notes.map((n) => n.id)).toEqual(["v1"]);
+    expect(api.discardDraft).toHaveBeenCalledWith("n1");
+  });
+
+  it("of a row waiting for a choice go with it when it is cancelled", async () => {
+    api.listSenses.mockResolvedValue(DREAM);
+    session.add("dream");
+    await settle();
+
+    session.cancel(session.rows[0]!);
+
+    expect(session.rows).toEqual([]);
+    expect(api.generate).not.toHaveBeenCalled();
   });
 });
 

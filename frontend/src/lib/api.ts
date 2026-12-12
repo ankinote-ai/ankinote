@@ -1,4 +1,5 @@
 import type { SortedItem, SortRequest } from "./picks";
+import type { ChosenSense, ListedSense } from "./senses";
 
 export type Health = { status: "ok"; version: string; python: string; platform: string };
 
@@ -293,6 +294,8 @@ export type KeptRow = {
   text: string;
   context: string | null;
   as_typed: boolean;
+  /** Words and phrases: the senses chosen; empty for the model's own (or before 1.5). */
+  senses?: ChosenSense[];
   card_type: StemType | null;
   thinking: Thinking | null;
   picture: { data: string; mime: "image/png" | "image/jpeg" | "image/webp" } | null;
@@ -408,6 +411,8 @@ export const api = {
       context?: string;
       /** Words and phrases: the spelling is meant; don't correct it. */
       as_typed?: boolean;
+      /** Words and phrases without a context: the senses the card covers. */
+      senses?: ChosenSense[];
       /** STEM: omit for medium (a custom endpoint: its own default). */
       thinking?: Thinking;
       /** STEM: the draft this makes again; once saved, saving updates its note. */
@@ -418,6 +423,9 @@ export const api = {
       text,
       ...options,
     }),
+  /** A word's or phrase's senses, to choose from before its card is made (`senses.ts`). */
+  listSenses: (kind: "word" | "phrase", text: string, as_typed = false) =>
+    request<{ lemma: string; senses: ListedSense[] }>("POST", `/api/cards/${kind}/senses`, { text, as_typed }),
   /** The saved target language's text in a photo of a page (`photo.svelte.ts`). */
   transcribe: (picture: { data: string; mime: string }) =>
     request<Transcript>("POST", "/api/reading/transcribe", { picture }),

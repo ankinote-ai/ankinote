@@ -48,6 +48,8 @@
   "generate.discardAllSure": "Yes, discard {n} unsaved",
   "generate.state.queued": "waiting",
   "generate.state.generating": "{s} s",
+  "generate.state.listing": "listing {s} s",
+  "generate.state.choosing": "choose senses",
   "generate.state.ready": "ready",
   "generate.state.saving": "saving",
   "generate.state.saved": "saved",
@@ -75,6 +77,7 @@
   "generate.previewOf": "Preview — {text}",
   "generate.waiting": "Waiting its turn: two cards generate at a time.",
   "generate.generating": "Generating “{text}”… {s} s",
+  "generate.listing": "Listing the senses of “{text}”… {s} s",
   "generate.patience.word": "Text comes first, then audio and a picture. It usually takes 20–60 seconds.",
   "generate.patience.phrase": "Text comes first, then audio. It usually takes 10–30 seconds.",
   "generate.pos": "Part of speech",
@@ -674,5 +677,11 @@
   "photo.err.image_too_big": "The photo is too large.",
   "photo.partialText": "Some words couldn't be read and show as …: retake the photo, or fix them with Edit text.",
   "photo.made": "Made into a card",
-  "photo.unclear": "Some words couldn't be read"
+  "photo.unclear": "Some words couldn't be read",
+  "senses.intro": "Which senses should the card for “{text}” cover?",
+  "senses.make": "Make the card",
+  "senses.keep": "Keep the card as it is",
+  "senses.change": "Change senses",
+  "senses.limitWord": "A card takes up to 3 senses for each part of speech",
+  "senses.limitPhrase": "A card takes up to 3 senses"
 }

@@ -1,11 +1,13 @@
 """Phrase card generator using AI."""
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from loguru import logger
 
 from ankinote.collections.common import (
+    ChosenSense,
     MediaGap,
     create_prompt_loader,
     loads_model_json,
@@ -13,6 +15,7 @@ from ankinote.collections.common import (
     with_as_typed,
     with_context,
     with_input_issues,
+    with_senses,
 )
 from ankinote.consts import Language, phrase_note_line, target_language_line
 from ankinote.services.ai import DISABLE_REASONING, TextGenerationService
@@ -93,6 +96,7 @@ async def generate_phrase_data(
     context: str | None = None,
     as_typed: bool = False,
     monolingual: bool = False,
+    senses: Sequence[ChosenSense] | None = None,
 ) -> AnyPhraseModel:
     """Generate phrase card data via LLM.
 
@@ -111,6 +115,8 @@ async def generate_phrase_data(
             card for it rather than for a correction.
         monolingual: Explain the phrase in the target language itself (a
             MonolingualPhraseModel) instead of translating it.
+        senses: The senses the learner chose; the card covers exactly those.
+            None sends the usual prompt unchanged.
 
     Returns:
         A PhraseModel (MonolingualPhraseModel) describing the phrase.
@@ -125,6 +131,7 @@ async def generate_phrase_data(
         prompt = _load_monolingual_prompt_template(target_language)
         card_language = f"Card language: {target_language.value} (no translation)"
         context_rules = "monolingual/context.md"
+        senses_rules = "monolingual/senses.md"
     else:
         prompt = _load_prompt_template(target_language)
         # Each field's language, named next to the answer, as on word cards:
@@ -150,6 +157,7 @@ async def generate_phrase_data(
         if note := phrase_note_line(native_language, target_language):
             card_language += f"\n{note}"
         context_rules = "context.md"
+        senses_rules = "senses.md"
     system_prompt = with_input_issues(package, prompt)
     user_message = (
         f"Phrase: {phrase}\n{target_language_line(target_language)}\n{card_language}"
@@ -157,6 +165,9 @@ async def generate_phrase_data(
     user_message = with_as_typed(user_message, as_typed)
     system_prompt, user_message = with_context(
         package, system_prompt, user_message, context, rules=context_rules
+    )
+    system_prompt, user_message = with_senses(
+        package, system_prompt, user_message, senses, rules=senses_rules
     )
 
     logger.info(
@@ -219,6 +230,7 @@ class PhraseGenerator:
         context: str | None = None,
         as_typed: bool = False,
         monolingual: bool = False,
+        senses: Sequence[ChosenSense] | None = None,
     ) -> AnyPhraseModel:
         """Generate structured phrase data via LLM."""
         return await generate_phrase_data(
@@ -232,6 +244,7 @@ class PhraseGenerator:
             context=context,
             as_typed=as_typed,
             monolingual=monolingual,
+            senses=senses,
         )
 
     async def generate_media(

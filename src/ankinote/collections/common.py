@@ -5,7 +5,7 @@ import functools
 import itertools
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import Annotated, Any, Literal, TypeVar, cast
@@ -394,6 +394,48 @@ def with_as_typed(user_message: str, as_typed: bool) -> str:
         "Spelling: as typed. The learner confirmed this spelling; make the "
         "card for it exactly, without correcting it."
     )
+
+
+@dataclass(frozen=True)
+class ChosenSense:
+    """A sense the learner chose for a word or phrase card.
+
+    ``gloss`` names it (a short translation, or a few words the learner
+    typed); ``part_of_speech`` is a word's, ``None`` for a phrase or a sense
+    the learner added, whose part of speech the model decides.
+    """
+
+    gloss: str
+    part_of_speech: str | None = None
+
+
+def with_senses(
+    package: str,
+    system_prompt: str,
+    user_message: str,
+    senses: Sequence[ChosenSense] | None,
+    *,
+    rules: str = "senses.md",
+) -> tuple[str, str]:
+    """Add the senses the learner chose, and the rules for them, to a prompt.
+
+    The rules are ``<package>.prompts/<rules>``, appended to the system
+    prompt; the senses go on a last ``Senses:`` block of the user message,
+    one line each (``- noun: 梦``).
+
+    :param senses: ``None`` or empty leaves both parts exactly as they are.
+    """
+    if not senses:
+        return system_prompt, user_message
+    lines = [
+        f"- {sense.part_of_speech}: {sense.gloss}"
+        if sense.part_of_speech
+        else f"- {sense.gloss}"
+        for sense in senses
+    ]
+    text = read_prompt(package, rules)
+    block = "\n".join(lines)
+    return f"{system_prompt}\n\n{text}", f"{user_message}\nSenses:\n{block}"
 
 
 def with_context(

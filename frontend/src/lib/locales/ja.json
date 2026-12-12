@@ -48,6 +48,8 @@
   "generate.discardAllSure": "未保存の {n} 枚を破棄する",
   "generate.state.queued": "待機中",
   "generate.state.generating": "{s} 秒",
+  "generate.state.listing": "意味を確認中 {s} 秒",
+  "generate.state.choosing": "意味を選択",
   "generate.state.ready": "完了",
   "generate.state.saving": "保存中",
   "generate.state.saved": "保存済み",
@@ -75,6 +77,7 @@
   "generate.previewOf": "プレビュー — {text}",
   "generate.waiting": "順番待ち: 同時に生成できるのは2枚です。",
   "generate.generating": "「{text}」を生成中… {s} 秒",
+  "generate.listing": "「{text}」の意味を確認中… {s} 秒",
   "generate.patience.word": "まずテキスト、次に音声と画像が届きます。通常 20〜60 秒かかります。",
   "generate.patience.phrase": "まずテキスト、次に音声が届きます。通常 10〜30 秒かかります。",
   "generate.pos": "品詞",
@@ -674,5 +677,11 @@
   "photo.err.image_too_big": "写真が大きすぎます。",
   "photo.partialText": "読み取れなかった語は … になっています。撮り直すか、「文章を編集」で直してください。",
   "photo.made": "カードにしました",
-  "photo.unclear": "読み取れない語があります"
+  "photo.unclear": "読み取れない語があります",
+  "senses.intro": "「{text}」のカードで覚える意味は？",
+  "senses.make": "カードを作成",
+  "senses.keep": "今のカードのままにする",
+  "senses.change": "意味を選び直す",
+  "senses.limitWord": "1 枚のカードは品詞ごとに 3 つまで",
+  "senses.limitPhrase": "1 枚のカードは 3 つまで"
 }

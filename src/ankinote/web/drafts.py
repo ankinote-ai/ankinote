@@ -90,9 +90,12 @@ class Draft:
     # The thinking choice it was made with, which rewrites and fixes keep.
     thinking: Thinking | None = None
     # The rest of the request, for the page to make the row again after a
-    # reload: the context sentence, as typed, the STEM type asked for.
+    # reload: the context sentence, as typed, the senses chosen, the STEM
+    # type asked for.
     context: str | None = None
     as_typed: bool = False
+    # The senses chosen for a word or phrase (``{"gloss", "part_of_speech"}``).
+    senses: list[dict[str, Any]] = dataclasses.field(default_factory=list)
     card_type: str | None = None
     # The problems the model saw in the line (``InputIssue`` dumps).
     issues: list[dict[str, Any]] = dataclasses.field(default_factory=list)

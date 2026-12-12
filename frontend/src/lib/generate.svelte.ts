@@ -19,6 +19,11 @@
  * A misspelled word or phrase is made as the correction instead; the row
  * says so and can be made again as typed, but isn't held back.
  *
+ * A word or phrase typed on its own has its senses listed first
+ * (`senses.ts`): with more than one, the row waits as "choosing" while the
+ * others go on, and is made for the senses checked. A made card can go back
+ * to its list and be made again for others.
+ *
  * Words and phrases can also be picked from a pasted text instead
  * (`picker.svelte.ts`): one row per pick, with its sentence as context.
  * Checking a pick already says "make this card", so with `autoSave` on a
@@ -34,6 +39,7 @@
 import { isMonolingual } from "./languages";
 import type { Picture } from "./picture";
 import { randomId } from "./randomId";
+import { type ChosenSense, choicesOf, chosen, type SenseChoice } from "./senses";
 import {
   api,
   type ApiFailure,
@@ -64,7 +70,7 @@ const STORAGE_KEY = "ankinote.generate";
 export type Source = { saved(): void };
 
 /** Only a STEM row is ever "saved": the others leave the list once saved. */
-export type RowState = "queued" | "generating" | "ready" | "saving" | "saved" | "failed";
+export type RowState = "queued" | "listing" | "choosing" | "generating" | "ready" | "saving" | "saved" | "failed";
 export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
 
 /** The model turned down the row's photo (blurred, no question, several): go back to it, not Regenerate. */
@@ -176,6 +182,14 @@ export class Row {
   undoing = $state(false);
   /** A rewrite or undo that didn't happen; the note is as it was. */
   changeFailure = $state<Failure | null>(null);
+  /** Words and phrases: the senses were listed (or needn't be): the next step makes the card. */
+  listed = false;
+  /** The senses listed, checked or not, to choose from; null until listed. */
+  choices = $state<SenseChoice[] | null>(null);
+  /** The word or phrase as the list read it (its dictionary form). */
+  lemma = $state("");
+  /** The senses the card is made for; empty for the model's own. */
+  senses = $state<ChosenSense[]>([]);
   /** What the model saw wrong with the line; the notes follow it as typed. */
   issues = $state<InputIssue[]>([]);
   /** The user chose to keep the notes despite `issues` (or saved them). */
@@ -239,12 +253,20 @@ export class Row {
 
   /** Not made yet, so nothing is lost by letting it go (one being made again keeps its card). */
   get cancellable(): boolean {
-    return (this.state === "queued" || this.state === "generating") && !this.notes.length;
+    const early = ["queued", "listing", "choosing", "generating"].includes(this.state);
+    return early && !this.notes.length;
+  }
+
+  /** Can go back to its list of senses and be made for others. */
+  get rechoosable(): boolean {
+    const typed = (this.kind === "word" || this.kind === "phrase") && !this.context;
+    return typed && this.state === "ready" && !this.editing && !this.busy && !!(this.choices || this.senses.length);
   }
 
   get busy(): boolean {
     return (
       this.state === "queued" ||
+      this.state === "listing" ||
       this.state === "generating" ||
       this.state === "saving" ||
       !!this.rewriting ||
@@ -266,6 +288,8 @@ function keptRow(kept: KeptRow): Row {
   });
   row.notes = kept.notes;
   row.issues = kept.issues;
+  row.senses = kept.senses ?? [];
+  row.listed = true;
   row.state = "ready";
   return row;
 }
@@ -273,11 +297,16 @@ function keptRow(kept: KeptRow): Row {
 /** The server forgets drafts the page dropped; one it can't reach is evicted later. */
 /** Not under way: or under way but only being made, which a cancel lets go. */
 function droppable(row: Row): boolean {
-  return row.state === "queued" || row.state === "generating" || !row.busy;
+  return row.state === "queued" || row.state === "listing" || row.state === "generating" || !row.busy;
 }
 
 function pending(row: Row): boolean {
-  return row.state === "ready" || row.state === "failed";
+  return row.state === "ready" || row.state === "failed" || row.state === "choosing";
+}
+
+/** A word or phrase typed on its own: its senses are listed before it's made. */
+function needsList(row: Row): boolean {
+  return (row.kind === "word" || row.kind === "phrase") && !row.context && !row.listed;
 }
 
 function discard(notes: DraftNote[]) {
@@ -492,13 +521,45 @@ class Session {
   }
 
   regenerate(row: Row) {
-    if (row.busy) return;
+    if (row.busy || row.state === "choosing") return;
     row.editing?.stop();
     row.editing = null;
     row.state = "queued";
     row.failure = null;
     row.changeFailure = null;
     this.#pump();
+  }
+
+  /** Make the row's card for the senses checked on its list (again, for a made one). */
+  choose(row: Row) {
+    if (row.state !== "choosing" || !row.choices) return;
+    const senses = chosen(row.choices);
+    if (!senses.length) return;
+    row.senses = senses;
+    row.state = "queued";
+    row.failure = null;
+    row.changeFailure = null;
+    this.#pump();
+  }
+
+  /** Back to a made card's list of senses, checked as it was made; listed first if not yet. */
+  changeSenses(row: Row) {
+    if (!row.rechoosable) return;
+    row.failure = null;
+    if (row.choices) {
+      const made = new Set(row.senses.map((s) => `${s.part_of_speech}|${s.gloss}`));
+      if (made.size) for (const c of row.choices) c.on = made.has(`${c.part_of_speech}|${c.gloss}`);
+      row.state = "choosing";
+      return;
+    }
+    row.listed = false;
+    row.state = "queued";
+    this.#pump();
+  }
+
+  /** Leave the list of senses for the card as it was made. */
+  keepCard(row: Row) {
+    if (row.state === "choosing" && row.notes.length) row.state = "ready";
   }
 
   /** Keep the notes as made, despite the problems the model saw in the line. */
@@ -706,14 +767,39 @@ class Session {
   }
 
   #pump() {
-    let running = this.rows.filter((r) => r.state === "generating").length;
+    let running = this.rows.filter((r) => r.state === "generating" || r.state === "listing").length;
     for (const row of this.rows) {
       if (running >= CONCURRENCY) break;
       if (row.state !== "queued") continue;
       running += 1;
-      void this.#generate(row);
+      void (needsList(row) ? this.#list(row) : this.#generate(row));
     }
     this.#tick();
+  }
+
+  /**
+   * List the senses of a word or phrase typed on its own. With more than one
+   * (or for a made card going back to its list), the row waits for a choice;
+   * otherwise it's made at once. A failed list makes the card as before: that
+   * request says what's wrong, if anything is.
+   */
+  async #list(row: Row) {
+    row.state = "listing";
+    row.startedAt = Date.now();
+    const kind = row.kind as "word" | "phrase";
+    try {
+      const listed = await api.listSenses(kind, row.text, row.asTyped);
+      if (!this.rows.includes(row)) return;
+      row.lemma = listed.lemma;
+      row.choices = choicesOf(listed.senses);
+    } catch {
+      if (!this.rows.includes(row)) return;
+    }
+    row.listed = true;
+    const many = (row.choices?.length ?? 0) > 1;
+    row.state = row.choices?.length && (many || row.notes.length) ? "choosing" : "queued";
+    if (row.state === "queued" && row.notes.length) row.state = "ready";
+    this.#pump();
   }
 
   async #generate(row: Row) {
@@ -728,6 +814,7 @@ class Session {
       reference_image: row.picture && { data: row.picture.data, mime: row.picture.mime },
       context: row.context,
       as_typed: row.asTyped || undefined,
+      senses: row.senses.length ? row.senses : undefined,
       // Made again: a saved STEM card updates its note, even with a new front.
       replaces: row.kind === "stem" ? row.notes[0]?.id : undefined,
     };
@@ -762,7 +849,7 @@ class Session {
   }
 
   #tick() {
-    const active = this.rows.some((r) => r.state === "generating" || r.rewriting);
+    const active = this.rows.some((r) => r.state === "generating" || r.state === "listing" || r.rewriting);
     if (active && !this.#timer) {
       this.now = Date.now();
       this.#timer = setInterval(() => (this.now = Date.now()), 1000);
