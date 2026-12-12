@@ -718,11 +718,18 @@ already is that card; what keeps those questions out is the name "STEM"
 and the prompts' STEM-only scope. So no fifth "quick note" type (it would
 overlap Concept, blur Auto's choice and add a prompt to check); instead:
 
-- **Rename in the interface only**: "STEM" becomes "Knowledge" / "知识" in
-  every UI language, README and the CLI skill's wording. Note types
-  (`AINote STEM *`), the `::STEM` deck, the `#stem` tag, the `stem` CLI
-  command and `--json` output stay ([compatibility rules](plans/upgrade-compatibility.md#compatibility-rules));
-  a `knowledge` CLI alias is optional.
+- **Rename what the learner sees** (user, 2026-12-12): "STEM" becomes
+  "Knowledge" / "知识" in every UI language, README and the CLI skill's
+  wording; the deck becomes `<root>::Knowledge` (a deck rename needs no
+  full sync; an older install recreates `::STEM`, handled like
+  `stray_deck`); a `knowledge` CLI command, with `stem` kept as a hidden
+  alias; the card type guide's section is retitled, its `#stem` anchor
+  kept. `--json` and jsonl `"stem"` and code identifiers stay
+  ([compatibility rules](plans/upgrade-compatibility.md#compatibility-rules)).
+- **Note type names stay** `AINote STEM *` (user, 2026-12-12): notes are
+  found by note type name, so after a rename an older install on the same
+  collection would create a second set, which only a manual Change Note
+  Type (full sync) merges.
 - **Widen the prompts to explanations, not trivia**: "what is" and "why"
   questions in any field, where models are rarely wrong; leave out bare
   facts (dates, figures, doses) that the learner can't check and the card
