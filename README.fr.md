@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>Transformez n’importe quel mot, phrase ou question en une carte Anki prête à réviser en quelques secondes.</strong>
+  <strong>Transformez n’importe quel mot, phrase ou question de cours en une carte Anki prête à réviser en quelques secondes.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="Démo AnkiNote : saisir un mot, générer la carte, la retourner">
 </p>
 
-**Faites en sorte que chaque carte mérite votre temps.** En créer une prend quelques secondes, et chaque carte vaut les révisions qu’elle demande. **AnkiNote** est un studio de cartes Anki propulsé par l’IA (avec votre propre clé API) qui transforme un mot, une expression, une phrase ou une question de n’importe quel domaine en carte complète et soignée — explications, exemples naturels, moyens mnémotechniques, illustrations et audio — puis l’enregistre directement dans votre Anki.
+**Faites en sorte que chaque carte mérite votre temps.** En créer une prend quelques secondes, et chaque carte vaut les révisions qu’elle demande. **AnkiNote** est un studio de cartes Anki propulsé par l’IA (avec votre propre clé API) qui transforme un mot, une expression, une phrase ou une question de vos études — un exercice de maths, un point de grammaire, une notion — en carte complète et soignée — explications, exemples naturels, moyens mnémotechniques, illustrations et audio — puis l’enregistre directement dans votre Anki.
 
 Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT et Anki. Collez une clé API, lancez-le en local ou sur un serveur domestique, et révisez sur téléphone, tablette ou ordinateur.
 
@@ -43,7 +43,7 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
   </tr>
 </table>
 
-- **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et connaissances (une notion, une formule, une méthode ou un exercice de n’importe quel domaine) : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
+- **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et connaissances (exercices de sciences, points de grammaire, notions que vous étudiez) : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
 - **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen ; le français de France, l’allemand d’Allemagne, le japonais ou le coréen, expliqués en anglais ou en chinois ; ou le chinois mandarin (caractères simplifiés, pinyin sur le mot appris), expliqué en anglais ou en coréen. D’autres langues suivront une à une une fois leurs cartes validées.
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek, Claude et Alibaba Cloud Bailian (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.

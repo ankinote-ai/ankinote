@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>Turn any word, sentence, or question into a ready-to-review Anki card in seconds.</strong>
+  <strong>Turn any word, sentence, or study question into a ready-to-review Anki card in seconds.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="AnkiNote demo: type a word, generate the card, flip to the back">
 </p>
 
-**Make every flashcard worth your time.** Making one takes seconds, and each card earns the reviews it costs. **AnkiNote** is a bring-your-own-key AI card studio that turns a word, phrase, sentence, or question on any subject into a complete, styled Anki card — with explanations, natural examples, memory hooks, illustrations, and audio — and saves it straight to your Anki.
+**Make every flashcard worth your time.** Making one takes seconds, and each card earns the reviews it costs. **AnkiNote** is a bring-your-own-key AI card studio that turns a word, phrase, sentence, or a question from your studies — a math problem, a grammar point, a concept — into a complete, styled Anki card — with explanations, natural examples, memory hooks, illustrations, and audio — and saves it straight to your Anki.
 
 No manual formatting. No copy-pasting between ChatGPT and Anki. Paste one API key, run it locally or on a home server, and review on your phone, tablet, or desktop.
 
@@ -43,7 +43,7 @@ No manual formatting. No copy-pasting between ChatGPT and Anki. Paste one API ke
   </tr>
 </table>
 
-- **Four card modes, one thing per card** — Word, Phrase, Sentence, and Knowledge cards (a concept, formula, method, or problem on any subject) built to stay short, accurate, and spoiler-free. Irregular forms like *went* even get their own card (*go – went – gone*).
+- **Four card modes, one thing per card** — Word, Phrase, Sentence, and Knowledge cards (math and science problems, grammar points, concepts you're learning) built to stay short, accurate, and spoiler-free. Irregular forms like *went* even get their own card (*go – went – gone*).
 - **Written for your native language** — Confusions and notes target the mistakes speakers of your language actually make (for example, warning Japanese speakers that *claim* doesn't mean クレーム). Learn American English, explained in Chinese (Simplified or Traditional), Japanese, Korean, or Spanish, or in simple English (beta, word and phrase cards); Latin American Spanish, explained in English, Chinese, Japanese, or Korean; French (France), German (Germany), Japanese, or Korean, explained in English or Chinese; or Mandarin Chinese (Simplified characters, pinyin on the word learned), explained in English or Korean. More target languages follow once their cards pass review.
 - **Checked on real cards, not just prompted** — Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, and Alibaba Cloud Bailian (down to each provider's cheapest model), and language pairs ship only after passing review.
 - **Live preview, inline editing & dark-mode themes** — Flip front/back and Light/Dark before saving, edit any field inline, or fix broken LaTeX in one click. Choose from **Rosé Pine**, **Kanagawa**, **Tokyo Night**, and **Gruvbox** — cards follow Anki's night mode automatically across desktop, AnkiDroid, and AnkiMobile.

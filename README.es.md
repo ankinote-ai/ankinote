@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>Convierte cualquier palabra, frase o pregunta en una tarjeta de Anki lista para repasar en segundos.</strong>
+  <strong>Convierte cualquier palabra, frase o duda de estudio en una tarjeta de Anki lista para repasar en segundos.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="Demo de AnkiNote: escribe una palabra, genera la tarjeta y dale la vuelta">
 </p>
 
-**Haz que cada tarjeta merezca tu tiempo.** Crearla lleva segundos y cada tarjeta justifica el tiempo que cuesta repasarla. **AnkiNote** es un estudio de tarjetas de Anki con IA (trae tu propia clave API) que convierte una palabra, expresión, oración o pregunta de cualquier materia en una tarjeta completa y bien diseñada — con explicaciones, ejemplos naturales, trucos de memoria, ilustraciones y audio — y la guarda directamente en tu Anki.
+**Haz que cada tarjeta merezca tu tiempo.** Crearla lleva segundos y cada tarjeta justifica el tiempo que cuesta repasarla. **AnkiNote** es un estudio de tarjetas de Anki con IA (trae tu propia clave API) que convierte una palabra, expresión, oración o una duda de tus estudios — un problema de matemáticas, un punto de gramática, un concepto — en una tarjeta completa y bien diseñada — con explicaciones, ejemplos naturales, trucos de memoria, ilustraciones y audio — y la guarda directamente en tu Anki.
 
 Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave API, ejecútalo en tu equipo o en un servidor doméstico y repasa en tu móvil, tableta u ordenador.
 
@@ -43,7 +43,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
   </tr>
 </table>
 
-- **Cuatro modos, una sola idea por tarjeta** — Palabras, expresiones, oraciones y conocimiento (un concepto, fórmula, método o problema de cualquier materia): tarjetas breves, precisas y sin pistas que arruinen la respuesta. Incluso una forma irregular como *went* tiene su propia tarjeta (*go – went – gone*).
+- **Cuatro modos, una sola idea por tarjeta** — Palabras, expresiones, oraciones y conocimiento (problemas de ciencias, puntos de gramática, conceptos que estudias): tarjetas breves, precisas y sin pistas que arruinen la respuesta. Incluso una forma irregular como *went* tiene su propia tarjeta (*go – went – gone*).
 - **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»). Aprendes inglés estadounidense, con explicaciones en chino (simplificado o tradicional), japonés, coreano o español, o en inglés sencillo (beta, solo tarjetas de palabras y expresiones); español de Latinoamérica, con explicaciones en inglés, chino, japonés o coreano; francés de Francia, alemán de Alemania, japonés o coreano, con explicaciones en inglés o chino; o chino mandarín (caracteres simplificados, con pinyin en la palabra que aprendes), con explicaciones en inglés o coreano. Los demás idiomas llegarán uno a uno cuando sus tarjetas pasen la revisión.
 - **Probado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se verifica sobre salidas reales de Gemini, OpenAI, DeepSeek, Claude y Alibaba Cloud Bailian (hasta el modelo más económico de cada uno), y cada par de idiomas se activa solo tras pasar la revisión.
 - **Vista previa en vivo, edición directa y temas oscuros** — Voltea anverso/reverso y claro/oscuro antes de guardar, edita cualquier campo al momento o repara LaTeX roto en un clic. Elige entre **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox**: las tarjetas siguen automáticamente el modo nocturno de Anki en escritorio, AnkiDroid y AnkiMobile.
