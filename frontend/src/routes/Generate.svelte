@@ -981,6 +981,11 @@
                         {t("generate.issue.useTyped", { text: row.text })}
                       </button>
                     {/if}
+                  {:else if (issue.kind === "word_card" || issue.kind === "phrase_card") && issue.correction}
+                    {@const kind = issue.kind === "word_card" ? "word" : "phrase"}
+                    <button class="secondary small" onclick={() => session.replaceLine(row, [issue.correction!], false, kind)}>
+                      {t(kind === "word" ? "generate.issue.makeWord" : "generate.issue.makePhrase", { text: issue.correction })}
+                    </button>
                   {:else if issue.correction}
                     <button class="secondary small" onclick={() => session.replaceLine(row, [issue.correction!])}>
                       {t("generate.issue.use", { text: issue.correction })}

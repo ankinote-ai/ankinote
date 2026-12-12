@@ -28,7 +28,9 @@ async def test_stem_sync_types(exists, selected):
         update_templates=AsyncMock(),
         update_styling=AsyncMock(),
     )
-    decks = SimpleNamespace(create=AsyncMock(return_value=1))
+    decks = SimpleNamespace(
+        create=AsyncMock(return_value=1), exists=AsyncMock(return_value=False)
+    )
     media = SimpleNamespace(store_file=AsyncMock(side_effect=lambda name, _: name))
     client = SimpleNamespace(models=models, decks=decks, media=media)
     collection = StemCollection(
@@ -55,7 +57,7 @@ async def test_stem_sync_types(exists, selected):
             assert kwargs["fields"][0] == "front"
             assert kwargs["fields"] == list(NOTE_FIELDS[kind])
             assert "{{card_type}}" not in kwargs["templates"][0]["Front"]
-    decks.create.assert_awaited_once_with("AnkiNote::STEM")
+    decks.create.assert_awaited_once_with("AnkiNote::Knowledge")
     # The card fonts go into the collection's media with the note types.
     stored = {call.args[0] for call in media.store_file.await_args_list}
     assert stored == set(font_files())
@@ -69,7 +71,9 @@ def _client(exists: bool) -> SimpleNamespace:
         update_templates=AsyncMock(),
         update_styling=AsyncMock(),
     )
-    decks = SimpleNamespace(create=AsyncMock(return_value=1))
+    decks = SimpleNamespace(
+        create=AsyncMock(return_value=1), exists=AsyncMock(return_value=False)
+    )
     media = SimpleNamespace(store_file=AsyncMock(side_effect=lambda name, _: name))
     return SimpleNamespace(models=models, decks=decks, media=media)
 

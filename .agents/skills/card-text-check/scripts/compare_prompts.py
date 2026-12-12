@@ -932,8 +932,24 @@ def _prose(card: dict) -> dict[str, str]:
     return {k: CODE.sub(" ", MATH.sub(" ", t)) for k, t in texts.items()}
 
 
-def check_stem(card: dict, item: dict) -> dict:
+def _item_flagged(item: dict, issues: list[dict]) -> tuple[bool, bool]:
+    """Auto items: a word or phrase card wanted but not offered, or offered unwanted.
+
+    ``expect_item`` is ``word``, ``phrase`` or ``either`` (anything goes);
+    missing means no word or phrase card should be offered.
+    """
+    want = item.get("expect_item")
+    got = {
+        i["kind"].removesuffix("_card") for i in issues if i["kind"].endswith("_card")
+    }
+    if want == "either" or item.get("card_type") != "auto":
+        return False, False
+    return bool(want) and want not in got, not want and bool(got)
+
+
+def check_stem(card: dict, item: dict, issues: list[dict] | None = None) -> dict:
     """Screens for one STEM card. ``item["lang"]`` is the input's language."""
+    item_missed, item_extra = _item_flagged(item, issues or [])
     prose = _prose(card)
     raw = "\n".join(
         v if isinstance(v, str) else "\n".join(v)
@@ -1008,6 +1024,9 @@ def check_stem(card: dict, item: dict) -> dict:
         ),
         "answer_in_front": len(card.get("answer") or "") >= 2
         and (card.get("answer") or "").strip() in front,
+        # Auto items: the word or phrase card offered, against the expected one.
+        "item_missed": item_missed,
+        "item_extra": item_extra,
         # Auto items: the type the classifier chose, against the expected one.
         "type_wrong": bool(item.get("expect_type"))
         and card.get("card_type") not in item["expect_type"].split("|"),
@@ -1208,14 +1227,18 @@ async def run_once(args, native, target, items, sem, cefr) -> list[dict]:
             text_model=args.model,
             text_service=shared["text_service"],
             reasoning_effort=args.stem_effort,
+            # As the web app sends it: the language the learner is learning.
+            target_language=Language(item.get("target", "English")),
         )
         model = await collection.generate_model(item["text"])
         card = model.model_dump(mode="json", exclude_none=True)
+        issues = [i.model_dump() for i in model.input_issues]
         return {
             **item,
             "cards": [card],
+            "issues": issues,
             "html": collection._build_note_data(model, None),
-            "checks": [check_stem(card, item)],
+            "checks": [check_stem(card, item, issues)],
         }
 
     async def one(item: dict) -> dict:
@@ -1374,7 +1397,7 @@ def summarize_stem(name: str, results: list[dict]) -> None:
     flags = (
         "dollar_math", "unbalanced_math", "md_image", "tags_bad", "image_wanted",
         "image_wrong_language", "image_missed", "image_extra", "front_bold",
-        "two_questions",
+        "two_questions", "item_missed", "item_extra",
     )  # fmt: skip
     shapes = ("table", "list", "code", "bold")
     for group in sorted({r.get("group", "test") for r in results}):
@@ -1423,6 +1446,13 @@ def summarize_stem(name: str, results: list[dict]) -> None:
             print(f"{'':19}type_wrong={sum(got.values())}/{n_typed}")
             for line, k in got.items():
                 print(f"{'':21}{line} ×{k}")
+        offered = Counter(
+            f"{r['text']} → {i['kind']}: {i['correction']}"
+            for r in rows
+            for i in r.get("issues", [])
+        )
+        for line, k in offered.items():
+            print(f"{'':19}offered {line} ×{k}")
         tags = Counter(t for c in checks for t in c["raw_html"])
         if tags:
             print(f"{'':19}raw_html: {dict(tags)}")

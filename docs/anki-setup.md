@@ -7,8 +7,12 @@ AnkiNote
 ├── AnkiNote::Words
 ├── AnkiNote::Phrases
 ├── AnkiNote::Sentences
-└── AnkiNote::STEM
+└── AnkiNote::Knowledge
 ```
+
+Installs from before knowledge cards had that name keep their `STEM` subdeck
+with Anki Desktop until you rename it to `Knowledge` there; Built-in Anki
+renames it for you.
 
 Subdecks do not inherit their parent's preset in Anki, so configure a shared preset once:
 

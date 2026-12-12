@@ -206,7 +206,13 @@ async def test_explicit_type_rejects_wrong_type_response():
 
 
 @pytest.mark.parametrize(
-    "extra", [{"latex": ""}, {"image_description_placeholder": None}]
+    "extra",
+    [
+        {"latex": ""},
+        {"image_description_placeholder": None},
+        # Gemini copies the schema's own keyword into the card.
+        {"additionalProperties": False},
+    ],
 )
 async def test_an_empty_key_the_type_lacks_is_dropped(extra):
     answer = json.dumps({**json.loads(CARDS[0].model_dump_json()), **extra})

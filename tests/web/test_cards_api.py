@@ -773,7 +773,7 @@ async def test_a_stem_card_previews_its_type_with_math_tags_and_diagram(
     )
     assert (note["note_type"], note["deck"]) == (
         "AINote STEM Formula",
-        "AnkiNote::STEM",
+        "AnkiNote::Knowledge",
     )
     assert note["gaps"] == [] and note["can_undo"] is False
     [card] = note["cards"]
@@ -795,6 +795,33 @@ async def test_a_chosen_stem_type_skips_classifying(
 
     assert len(models["prompts"]) == 1
     assert note["variant"] == "formula"
+
+
+async def test_a_word_asked_about_as_knowledge_offers_its_word_card(
+    api: httpx.AsyncClient, models: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _gemini(api)
+    item = {"kind": "word", "text": "serendipity"}
+    answers = iter(
+        [{"card_type": "concept", "language_item": item}, {**ENTROPY, "front": "?"}]
+    )
+    systems: list[str] = []
+
+    async def acompletion(**kwargs: Any) -> Any:
+        systems.append(kwargs["messages"][0]["content"])
+        return _completion(json.dumps(next(answers)))
+
+    monkeypatch.setattr("ankinote.services.ai.acompletion", acompletion)
+
+    response = await api.post("/api/cards/stem", json={"text": "serendipity"})
+
+    assert response.status_code == 200, response.text
+    # The classifier knows the language being learned; the card is still made.
+    assert "The learner is learning" in systems[0]
+    assert len(response.json()["notes"]) == 1
+    assert response.json()["issues"] == [
+        {"kind": "word_card", "note": "", "correction": "serendipity", "parts": []}
+    ]
 
 
 async def test_stem_thinks_at_medium_unless_another_level_is_chosen(
@@ -1114,7 +1141,7 @@ async def test_a_saved_stem_card_with_a_new_front_updates_the_same_note(
     again = await api.post(f"{url}/save")
 
     assert edited.status_code == 200, edited.text
-    assert first["deck"] == "AnkiNote::STEM"
+    assert first["deck"] == "AnkiNote::Knowledge"
     assert again.json()["note_id"] == first["note_id"]
     runtime = get_shared_runtime()
     assert runtime is not None

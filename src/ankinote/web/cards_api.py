@@ -211,6 +211,7 @@ def _build(
             text_service=text_service,
             image_service=image_service,
             reasoning_effort=reasoning_effort,
+            target_language=target,
         )
     if kind == "word":
         return WordCollection(
@@ -492,7 +493,8 @@ router = APIRouter(prefix="/api/cards")
 async def generate(kind: Kind, body: GenerateIn) -> dict:
     """Generate the notes for ``text`` (a word: one per part of speech), unsaved.
 
-    ``issues`` lists the problems the model saw in the input; empty for STEM.
+    ``issues`` lists the problems the model saw in the input; on a knowledge
+    card only ``word_card`` / ``phrase_card``, from Auto mode.
     422 ``picture_unusable`` when the model turns down a STEM picture, the
     detail its reason: ``unreadable``, ``no_question`` or ``several``.
     409 ``monolingual_sentence`` for a sentence with a monolingual pair

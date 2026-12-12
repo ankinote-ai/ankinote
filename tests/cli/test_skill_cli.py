@@ -43,7 +43,7 @@ def test_install_copies_the_whole_skill_into_each_dir(tmp_path: Path):
     for skills_dir in (first, second):
         assert _tree(skills_dir / "ankinote-cli") == _tree(BUNDLED)
         assert str(skills_dir / "ankinote-cli") in output
-    assert "references/stem.md" in _tree(first / "ankinote-cli")
+    assert "references/knowledge.md" in _tree(first / "ankinote-cli")
 
 
 def test_install_defaults_to_claude_and_agents_skill_dirs(

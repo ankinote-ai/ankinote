@@ -41,7 +41,14 @@ class MediaGap:
 
 
 type IssueKind = Literal[
-    "several", "typo", "corrected", "wrong_language", "fragment", "context_mismatch"
+    "several",
+    "typo",
+    "corrected",
+    "wrong_language",
+    "fragment",
+    "context_mismatch",
+    "word_card",
+    "phrase_card",
 ]
 
 
@@ -57,6 +64,9 @@ class InputIssue(BaseModel):
     ``wrong_language`` (``correction`` is the input in the target language,
     if the model could give it), ``fragment`` (a cut-off sentence),
     ``context_mismatch`` (the context sentence doesn't contain the item).
+    On a knowledge card, ``word_card`` / ``phrase_card``: the input only asks
+    about a word or phrase of the language being learned, which a word or
+    phrase card teaches better; ``correction`` is that word or phrase.
     ``note`` says what's wrong in the learner's native language.
     """
 
@@ -176,25 +186,30 @@ def only_kinds(
     return kept
 
 
+_CARD_KINDS = ("word_card", "phrase_card")
+
+
 def input_issues(source: str, cards: Iterable[Any]) -> list[InputIssue]:
     """The problems reported for ``source``, across its cards, each once.
 
     Suggestions are cleaned up; a ``typo`` or ``corrected`` whose correction
-    is the input, or a
+    is the input, a ``word_card`` or ``phrase_card`` without its item, or a
     ``several`` with fewer than two parts says nothing, and is dropped.
     """
     issues: list[InputIssue] = []
     for card in cards:
         for issue in getattr(card.model, "input_issues", []):
+            # The item a word or phrase card is for may be the input itself.
+            points_to_card = issue.kind in _CARD_KINDS
             correction = (issue.correction or "").strip() or None
-            if correction == source.strip():
+            if correction == source.strip() and not points_to_card:
                 correction = None
             parts = [part.strip() for part in issue.parts if part.strip()]
             if len(parts) < 2:
                 parts = []
-            if (issue.kind in ("typo", "corrected") and correction is None) or (
-                issue.kind == "several" and not parts
-            ):
+            if (
+                issue.kind in ("typo", "corrected", *_CARD_KINDS) and correction is None
+            ) or (issue.kind == "several" and not parts):
                 continue
             cleaned = InputIssue(
                 kind=issue.kind,

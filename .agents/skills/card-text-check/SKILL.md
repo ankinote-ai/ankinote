@@ -124,7 +124,12 @@ card should report) and STEM cards (`kind: "stem"`, `card_type`, `lang`
 per card type, `stem-<type>.json`; `--stem-thinking high` overrides the
 thinking level the app sends; `card_type: "auto"` with `expect_type`,
 alternatives joined by `|`, runs the app's classifier first, as in
-`stem-auto.json`). The text checks make no diagrams; `stem-diagram.json`
+`stem-auto.json`; `stem-general.json` holds 30 Auto items outside STEM
+courses: grammar, law, history, everyday know-how, and words or phrases
+to learn, with `target` the language being learned (default English) and
+`expect_item` `word`, `phrase` or `either` for the word or phrase card
+the row should offer, screened as `item_missed`/`item_extra`). The text
+checks make no diagrams; `stem-diagram.json`
 (`expect_image` yes/no/either, screened as `image_missed`/`image_extra`)
 checks which cards ask for one, and
 [`scripts/render_diagrams.py`](scripts/render_diagrams.py) draws the

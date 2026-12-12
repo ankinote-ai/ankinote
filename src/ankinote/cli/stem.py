@@ -1,4 +1,4 @@
-"""CLI commands for STEM card generation."""
+"""CLI commands for knowledge cards (``knowledge``; ``stem`` is the old name)."""
 
 import mimetypes
 from collections.abc import Awaitable
@@ -37,7 +37,7 @@ def collection_options(cmd):
         help="Card type; auto lets the AI choose per topic.",
     )(cmd)
     return model_options(
-        thinking_default="medium for STEM cards; a custom endpoint's own default",
+        thinking_default="medium for knowledge cards; a custom endpoint's own default",
         images=True,
     )(cmd)
 
@@ -93,15 +93,15 @@ def _scope(options: StemCollectionOptions, image_path: Path | None = None):
     return scope
 
 
-# -- stem group ---------------------------------------------------------------
+# -- knowledge group ----------------------------------------------------------
 
 
-@click.group("stem")
-def stem():
-    """STEM knowledge cards (Math, CS, Finance, ML, ...)."""
+@click.group("knowledge")
+def knowledge():
+    """Knowledge cards: concepts, formulas, methods and problems on any subject."""
 
 
-@stem.command("init")
+@knowledge.command("init")
 @collection_options
 def init(llm, profile, thinking, image_model, image_size, image_profile, card_type):
     """Create or update the note types and deck (only --type's if given).
@@ -120,10 +120,10 @@ def init(llm, profile, thinking, image_model, image_size, image_profile, card_ty
             return collection.deck_name
 
     deck_name = run(_run())
-    click.echo(f"✓ Ready (STEM collection: {deck_name})")
+    click.echo(f"✓ Ready (knowledge cards: {deck_name})")
 
 
-@stem.command("add")
+@knowledge.command("add")
 @click.argument("topic")
 @json_option
 @click.option(
@@ -149,7 +149,7 @@ def add(
     image_profile,
     card_type,
 ):
-    """Generate and push a single STEM card.
+    """Generate and push a single knowledge card.
 
     TOPIC is any question or concept (e.g. "What is a derivative?",
     "请解释平行线的概念", "State Bayes' theorem").
@@ -160,11 +160,11 @@ def add(
     add_one(_scope(options, image_path), topic, kind="stem", as_json=as_json)
 
 
-@stem.command("batch")
+@knowledge.command("batch")
 @click.argument("topics", nargs=-1, metavar="[TOPIC ...]")
 @batch_options(
     rpm_default=10,
-    rpm_note="STEM cards default lower: each thinks at high and may draw a diagram.",
+    rpm_note="Knowledge cards default lower: each thinks and may draw a diagram.",
 )
 @collection_options
 def batch(
@@ -180,7 +180,7 @@ def batch(
     image_profile,
     card_type,
 ):
-    """Generate and push multiple STEM cards.
+    """Generate and push multiple knowledge cards.
 
     \b
     Topics can be passed as arguments, read from a file (one per line),
@@ -188,10 +188,10 @@ def batch(
 
     \b
     Examples:
-      ankinote stem batch "What is entropy?" "State Bayes' theorem"
-      ankinote stem batch --file topics.txt
-      cat topics.txt | ankinote stem batch --file - --json
-      ankinote stem batch --file problems.txt --type example
+      ankinote knowledge batch "What is entropy?" "State Bayes' theorem"
+      ankinote knowledge batch --file topics.txt
+      cat topics.txt | ankinote knowledge batch --file - --json
+      ankinote knowledge batch --file problems.txt --type example
     """
     items = read_items(topics, file, noun="topics")
     options = build_options(
@@ -200,3 +200,12 @@ def batch(
     add_many(
         _scope(options), items, kind="stem", noun="topics", rpm=rpm, as_json=as_json
     )
+
+
+# The old name keeps working for scripts and agents' skills written before.
+stem = click.Group(
+    "stem",
+    commands=knowledge.commands,
+    hidden=True,
+    help="Old name of `knowledge`.",
+)

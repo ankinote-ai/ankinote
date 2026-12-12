@@ -15,8 +15,11 @@ _SUBDECKS: dict[DeckKind, str] = {
     "word": "Words",
     "phrase": "Phrases",
     "sentence": "Sentences",
-    "stem": "STEM",
+    "stem": "Knowledge",
 }
+
+# Before STEM cards were renamed Knowledge, they went into ``<root>::STEM``.
+_KNOWLEDGE_BEFORE = "STEM"
 
 
 class InvalidDeckRoot(ValueError):
@@ -58,7 +61,20 @@ def stray_deck(deck_name: str) -> str | None:
         return None
     if root.casefold() == LEGACY_ROOT.casefold():
         return None
+    if sub == _SUBDECKS["stem"]:
+        sub = _KNOWLEDGE_BEFORE
     return f"{LEGACY_ROOT}::{sub}"
+
+
+def knowledge_deck_before(deck_name: str) -> str | None:
+    """The deck older releases put ``deck_name``'s knowledge cards into.
+
+    ``<root>::STEM`` for ``<root>::Knowledge``; ``None`` for any other deck.
+    """
+    root, sep, sub = deck_name.partition("::")
+    if not sep or sub != _SUBDECKS["stem"]:
+        return None
+    return f"{root}::{_KNOWLEDGE_BEFORE}"
 
 
 def subdecks(root: str) -> list[str]:

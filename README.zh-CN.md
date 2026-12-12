@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>输入一个单词、句子或 STEM 题目，几秒钟生成可直接复习的精美 Anki 卡片。</strong>
+  <strong>输入一个单词、句子或问题，几秒钟生成可直接复习的精美 Anki 卡片。</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero-zh.gif" width="860" alt="AnkiNote 演示：输入单词、生成卡片、翻到背面">
 </p>
 
-**让每一张卡都值得你花的时间。** 制卡只需几秒，每张卡也对得起之后要花的复习。**AnkiNote** 是一款自带 API Key（BYOK）的 AI Anki 制卡工作台，输入一个单词、短语、句子或理工科（STEM）题目，就能自动生成带释义、地道例句、助记、配图与语音的完整卡片，并直接存入你的 Anki。
+**让每一张卡都值得你花的时间。** 制卡只需几秒，每张卡也对得起之后要花的复习。**AnkiNote** 是一款自带 API Key（BYOK）的 AI Anki 制卡工作台，输入一个单词、短语、句子，或任何学科的问题，就能自动生成带释义、地道例句、助记、配图与语音的完整卡片，并直接存入你的 Anki。
 
 告别手动排版，告别在 ChatGPT 和 Anki 之间来回复制粘贴。粘贴一个 Key，本地或家用服务器均可运行，在手机、平板与电脑上随时复习。
 
@@ -39,11 +39,11 @@
 <table>
   <tr>
     <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night-zh.png" width="380" alt="语言卡片：释义、配图与例句"><br><sub>语言卡片：释义、配图与例句</sub></td>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem-zh.png" width="380" alt="STEM 卡片：公式与分步解析"><br><sub>STEM 卡片：公式与分步解析</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem-zh.png" width="380" alt="知识卡片：公式与分步解析"><br><sub>知识卡片：公式与分步解析</sub></td>
   </tr>
 </table>
 
-- **四种模式，一卡一事** — 覆盖单词、短语、句子与 STEM 题目。卡片简短、准确、不剧透；像 *went* 这样的不规则变形还会单独成卡（*go – went – gone*）。
+- **四种模式，一卡一事** — 覆盖单词、短语、句子与知识卡片（任何学科的概念、公式、方法或题目）。卡片简短、准确、不剧透；像 *went* 这样的不规则变形还会单独成卡（*go – went – gone*）。
 - **按你的母语来写** — 易混词和注释针对中文母语者真正容易踩的坑（例如中文一个「借」同时对应 *borrow* 和 *lend*，卡片会帮你分清）。可以学美式英语，讲解语言支持简体中文、繁体中文、日语、韩语、西班牙语，或简单英语（测试版，仅单词与短语卡）；也可以学拉美西班牙语，讲解语言支持英语、中文、日语、韩语；学法语（法国）、德语（德国）、日语、韩语，讲解语言支持英语、中文；或者学中文（简体字，所学词语标注拼音），讲解语言支持英语、韩语。更多目标语言会在卡片通过审核后陆续加入。
 - **在真实卡片上验过，不只是写了提示词** — 每种卡型都用 Gemini、OpenAI、DeepSeek、Claude、阿里云百炼真实生成的卡片逐一检验（包括各家最便宜的模型），每个语言对通过审核后才开放。
 - **实时预览、行内编辑与多套深色主题** — 保存前可翻转正反面和浅/深色、直接改字段，或一键修复损坏的 LaTeX 公式。内置 **Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** 四套配色，卡片在桌面端、AnkiDroid 和 AnkiMobile 上均自动跟随 Anki 夜间模式。
@@ -76,9 +76,9 @@
 - **带着语境制卡** — 每张卡都连同原句一起生成，精准覆盖这句话里用到的义项。
 - **按句子逐条核对** — 生成前可取消勾选、修改、切换单词/短语，或为任意一句额外加一张句子卡。
 
-### 把做错的 STEM 题变成卡片
+### 把做错的题变成卡片
 
-拍下作业或真题里的错题，在「生成」页面切到 **STEM** 并粘贴或拖入图片（需要支持图片输入的主模型，例如推荐的 Gemini 模型）：
+拍下作业或真题里的错题，在「生成」页面切到 **知识** 并粘贴或拖入图片（需要支持图片输入的主模型，例如推荐的 Gemini 模型）：
 
 - **正面自包含，背面讲透思路** — 将原题整理为不看图也能读懂的 MathJax 题面，背面不仅给出分步解析，还点出题目中指向该解法的线索。
 - **像问老师一样追问** — 保存卡片后，在改写框输入*「请教我如何能够自己思考出这样的解法」*并点 **改写**，即可生成一张讲如何推导思路的姊妹卡（点 **再保存一次** 两张都留下；点 **撤销** 可换回原卡）。
@@ -90,10 +90,10 @@
 </p>
 
 <details>
-<summary>查看多学科 AI 生成 STEM 示意图</summary>
+<summary>查看多学科 AI 生成示意图</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams-zh.png" width="860" alt="六张 STEM 配图：平抛运动、直角三角形的高、凸函数的弦、68-95-99.7 法则、二叉搜索树、单利与复利"><br>
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams-zh.png" width="860" alt="六张配图：平抛运动、直角三角形的高、凸函数的弦、68-95-99.7 法则、二叉搜索树、单利与复利"><br>
   <sub>按每张卡片自身数值绘制的物理、几何、微积分、统计、数据结构与金融示意图（图上标签自动跟随卡片语言）</sub>
 </p>
 </details>
@@ -162,7 +162,7 @@ ankinote word batch --file words.txt --rpm 30
 
 - 直接运行 `ankinote` 可打开终端交互式配置菜单。
 - 运行一次 `ankinote skill install`（升级后再执行一次），即可让你的 AI Agent 学会使用这些命令。
-- 短语、句子、STEM 与带语境 JSONL 的完整用法见 [CLI 使用指南](docs/cli-usage.md)。*（命令行制卡会直接写入 Anki；如需先预览，可将词表粘贴到网页端生成。）*
+- 短语、句子、知识卡片与带语境 JSONL 的完整用法见 [CLI 使用指南](docs/cli-usage.md)。*（命令行制卡会直接写入 Anki；如需先预览，可将词表粘贴到网页端生成。）*
 
 ---
 
@@ -180,11 +180,11 @@ ankinote word batch --file words.txt --rpm 30
 
 ## 📚 更多文档
 
-- [卡片类型说明](docs/card-types.zh-CN.md) — 每种卡片该输入什么、卡片上有什么，以及文本取词和 STEM 的用法
+- [卡片类型说明](docs/card-types.zh-CN.md) — 每种卡片该输入什么、卡片上有什么，以及文本取词和知识卡片的用法
 - [Anki 卡组与 FSRS 设置指南](docs/anki-setup.md) — 推荐卡组预设、埋藏姊妹卡与每日新卡上限
 - [配置、服务商与语言说明](docs/configuration.md) — 支持语言对、TTS 细节、系统要求与环境变量
 - [Docker 部署指南](deploy/README.md) — Headless/Standard 编排、Tailscale、反向代理与迁移
-- [CLI 使用指南](docs/cli-usage.md) — 终端命令、批量导入与 STEM 选项
+- [CLI 使用指南](docs/cli-usage.md) — 终端命令、批量导入与知识卡片选项
 - [笔记模板参考](docs/NoteType.org) — 字段与卡片模板结构
 - [Agent Skill](src/ankinote/skills/ankinote-cli/SKILL.md) — 供 AI 编程助手直接调用 AnkiNote
 

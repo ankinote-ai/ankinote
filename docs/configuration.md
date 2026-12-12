@@ -10,7 +10,7 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 | **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, fal.ai |
 | **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Google Cloud TTS |
 
-- **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/STEM diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
+- **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/knowledge card diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
 - **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, and Alibaba Cloud Bailian, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
 - **Media behavior:** When an image or speech provider is configured, every eligible card receives media automatically. To disable images or audio, turn them off once in **Settings → Models**.
 

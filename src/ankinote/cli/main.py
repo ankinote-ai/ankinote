@@ -11,7 +11,7 @@ from .phrase import phrase
 from .profiles import profiles
 from .sentence import sentence
 from .skill import skill
-from .stem import stem
+from .stem import knowledge, stem
 from .word import word
 
 _VERSION_BANNER = f"""╔══════════════════════════════════════════════╗
@@ -27,7 +27,7 @@ _VERSION_BANNER = f"""╔══════════════════�
 )
 @click.pass_context
 def cli(ctx: click.Context):
-    """AI-powered Anki card generator — vocabulary, phrases, sentences, STEM concepts."""
+    """AI-powered Anki card generator — words, phrases, sentences and knowledge."""
     # Push the GUI's persisted settings.json (Anki backend, TTS key) into the
     # process env before any subcommand runs, so a backend switch made in the
     # Web UI or the TUI is visible here too — previously only the GUI process
@@ -42,6 +42,7 @@ def cli(ctx: click.Context):
 cli.add_command(word)
 cli.add_command(phrase)
 cli.add_command(sentence)
+cli.add_command(knowledge)
 cli.add_command(stem)
 cli.add_command(anki)
 cli.add_command(profiles)

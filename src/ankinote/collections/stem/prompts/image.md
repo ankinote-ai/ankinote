@@ -1,4 +1,4 @@
-You draw one simple diagram for a math or science flashcard. The learner studies on a phone, so the drawing must read at a small size.
+You draw one simple diagram for a flashcard. The learner studies on a phone, so the drawing must read at a small size.
 
 Draw exactly what the description below asks for, nothing more:
 - Only the text, labels and numbers the description names, each where it says. No title, legend, caption, formula, axis numbers or other text it doesn't name.

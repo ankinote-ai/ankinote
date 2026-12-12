@@ -1,4 +1,4 @@
-"""Independent STEM generation schemas and their Anki storage fields."""
+"""Knowledge (formerly STEM) card schemas and their Anki storage fields."""
 
 import re
 from enum import StrEnum
@@ -9,9 +9,11 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    PrivateAttr,
     TypeAdapter,
 )
 
+from ankinote.collections.common import InputIssue
 from ankinote.collections.editing import Form, Lines, Rows, Text
 
 
@@ -31,6 +33,18 @@ class CardContent(BaseModel):
     front: str = Field(min_length=1)
     tags: list[str]
     image_description: str | None = None
+    # Problems the classifier saw with the input: not in the schema the model
+    # fills, never stored on the note or sent back in a rewrite.
+    _input_issues: list[InputIssue] = PrivateAttr(default_factory=list)
+
+    @property
+    def input_issues(self) -> list[InputIssue]:
+        """A word or phrase to learn the input asks about (``word_card``…)."""
+        return self._input_issues
+
+    @input_issues.setter
+    def input_issues(self, issues: list[InputIssue]) -> None:
+        self._input_issues = issues
 
 
 # One formula wrapped whole in its own delimiters; inner ones (`\\[4pt]`) stay.

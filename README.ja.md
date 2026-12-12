@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>単語・例文・STEM 問題を、数秒で復習できる美しい Anki カードに。</strong>
+  <strong>単語・例文・質問を、数秒で復習できる美しい Anki カードに。</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="AnkiNote デモ：単語を入力し、カードを生成して裏面を確認">
 </p>
 
-**すべてのカードを、かける時間に見合う一枚に。** 作るのは数秒、そして復習する価値のあるカードだけを残します。**AnkiNote** は自分の API キーで動かせる AI Anki カードスタジオです。単語・フレーズ・例文・STEM 問題を入力するだけで、解説・自然な例文・記憶のフック・イラスト・音声つきのカードを生成し、そのまま Anki に保存します。
+**すべてのカードを、かける時間に見合う一枚に。** 作るのは数秒、そして復習する価値のあるカードだけを残します。**AnkiNote** は自分の API キーで動かせる AI Anki カードスタジオです。単語・フレーズ・例文、あらゆる分野の質問を入力するだけで、解説・自然な例文・記憶のフック・イラスト・音声つきのカードを生成し、そのまま Anki に保存します。
 
 手作業の整形も、ChatGPT と Anki のあいだのコピペも不要。API キーをひとつ貼れば、PC でも自宅サーバーでも動き、スマホ・タブレット・デスクトップですぐ復習できます。
 
@@ -39,11 +39,11 @@
 <table>
   <tr>
     <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="380" alt="語学カード：定義・イラスト・例文"><br><sub>語学カード：定義・イラスト・例文</sub></td>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="380" alt="STEM カード：数式と段階的な解説"><br><sub>STEM カード：数式と段階的な解説</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="380" alt="知識カード：数式と段階的な解説"><br><sub>知識カード：数式と段階的な解説</sub></td>
   </tr>
 </table>
 
-- **4 つのモード、1 カード 1 知識** — 単語・フレーズ・例文・STEM に対応。短く正確で答えを匂わせない設計で、*went* のような不規則変化も独立カード（*go – went – gone*）になります。
+- **4 つのモード、1 カード 1 知識** — 単語・フレーズ・例文・知識（あらゆる分野の概念・公式・手順・問題）に対応。短く正確で答えを匂わせない設計で、*went* のような不規則変化も独立カード（*go – went – gone*）になります。
 - **あなたの母語に合わせて解説** — 紛らわしい語や注記は、その母語話者が実際にしがちな間違いに絞ります（たとえば *claim* を学ぶ日本語話者には「クレーム」の意味ではないと明記）。学べるのはアメリカ英語（解説言語は中国語〈簡体字・繁体字〉・日本語・韓国語・スペイン語、またはやさしい英語〈ベータ、単語とフレーズのカードのみ〉）、ラテンアメリカのスペイン語（解説言語は英語・中国語・日本語・韓国語）、フランス（本国）のフランス語、ドイツ（本国）のドイツ語、日本語・韓国語（解説言語は英語・中国語）、中国語（簡体字、学ぶ語にピンイン付き。解説言語は英語・韓国語）です。ほかの学習言語は、カードの検証が通り次第、順次追加します。
 - **プロンプト任せにせず実カードで検証済み** — 各カード種別を Gemini・OpenAI・DeepSeek・Claude・Alibaba Cloud Bailian の実出力（各社の最安モデル含む）でチェックし、通過した言語ペアだけを提供しています。
 - **ライブプレビュー・直接編集・ダークモード対応テーマ** — 保存前に表裏やライト／ダークを切り替え、各フィールドをその場で編集、崩れた LaTeX もワンクリック修正。**Rosé Pine**、**Kanagawa**、**Tokyo Night**、**Gruvbox** の 4 テーマを搭載し、デスクトップ・AnkiDroid・AnkiMobile のナイトモードに自動追従します。
@@ -76,9 +76,9 @@
 - **文脈つきでカード化** — 元の文と一緒に生成するため、その文で使われている意味だけに絞られます。
 - **文ごとに確認して調整** — チェックの切り替え・編集・単語／フレーズ切替に加え、必要な文の例文カードも追加できます。
 
-### 間違えた STEM 問題をカードにする
+### 間違えた問題をカードにする
 
-宿題や過去問の写真を撮り、「生成」ページを **STEM** にして貼り付け／ドロップします（画像を受け付けるメインモデル、たとえば推奨の Gemini モデルが必要です）：
+宿題や過去問の写真を撮り、「生成」ページを **知識** にして貼り付け／ドロップします（画像を受け付けるメインモデル、たとえば推奨の Gemini モデルが必要です）：
 
 - **画像なしで読める問題文と段階的な解法** — MathJax で数式をきれいに整え、計算手順だけでなく「どの手がかりから解法に気づくか」を示します。
 - **先生に聞くように追加で質問** — カードを保存後、書き直し欄に*「この解法を自分で思いつくにはどう考えればいい？」*などと入力して **書き直す** を押すと、発想の仕方を学ぶ新しいカードを作成できます（**もう一度保存** で両方を残せ、**元に戻す** で元に戻せます）。
@@ -90,10 +90,10 @@
 </p>
 
 <details>
-<summary>各分野の AI 生成 STEM 図解を見る</summary>
+<summary>各分野の AI 生成図解を見る</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="6 枚の STEM 図解：斜方投射、直角三角形の垂線、凸関数の弦、68-95-99.7 則、二分探索木、単利と複利"><br>
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="6 枚の図解：斜方投射、直角三角形の垂線、凸関数の弦、68-95-99.7 則、二分探索木、単利と複利"><br>
   <sub>物理・幾何・微積・統計・データ構造・金融まで、各カードの数値に合わせて自動描画（ラベルはカードの言語に追従）</sub>
 </p>
 </details>
@@ -162,7 +162,7 @@ ankinote word batch --file words.txt --rpm 30
 
 - 引数なしで `ankinote` を実行すると対話式の設定メニューが開きます。
 - `ankinote skill install` を一度実行すると（アップデート後にも再実行）、AI エージェントにコマンドの使い方を教えられます。
-- フレーズ・例文・STEM・文脈つき JSONL の詳細は [CLI 使い方ガイド](docs/cli-usage.md) を参照してください。*（CLI で作ったカードはプレビューなしで直接 Anki に保存されます。）*
+- フレーズ・例文・知識カード・文脈つき JSONL の詳細は [CLI 使い方ガイド](docs/cli-usage.md) を参照してください。*（CLI で作ったカードはプレビューなしで直接 Anki に保存されます。）*
 
 ---
 
@@ -180,11 +180,11 @@ API キーや設定はすべてローカルの `~/.config/ankinote/settings.json
 
 ## 📚 ドキュメント
 
-- [カードの種類](docs/card-types.md)（英語） — 種類ごとの入力、カードの中身、「文章から」と STEM の使い方
+- [カードの種類](docs/card-types.md)（英語） — 種類ごとの入力、カードの中身、「文章から」と知識カードの使い方
 - [Anki デッキ＆FSRS 設定ガイド](docs/anki-setup.md) — おすすめのデッキ設定、関連カード延期、1 日の上限
 - [設定・プロバイダー・対応言語リファレンス](docs/configuration.md) — 対応言語、TTS 詳細、動作要件、環境変数
 - [Docker デプロイガイド](deploy/README.md) — Headless／Standard 構成、Tailscale、リバースプロキシ、移行手順
-- [CLI 使い方ガイド](docs/cli-usage.md) — ターミナル操作、バッチ処理、STEM オプション
+- [CLI 使い方ガイド](docs/cli-usage.md) — ターミナル操作、バッチ処理、知識カードのオプション
 - [ノートタイプリファレンス](docs/NoteType.org) — フィールドとテンプレート構造
 - [Agent Skill](src/ankinote/skills/ankinote-cli/SKILL.md) — AI コーディングアシスタント連携用
 

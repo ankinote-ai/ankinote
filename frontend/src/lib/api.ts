@@ -232,16 +232,27 @@ export type MathError = { tex: string; message: string };
 export type MediaGap = { kind: "audio" | "image"; reason: "not_set_up" | "failed"; detail: string };
 
 /**
- * A problem the model saw in a word, phrase or sentence line. The notes were
- * made from the line as typed, except `corrected`: a misspelled word or
- * phrase, made as `correction`. `note` is in the card's native language.
+ * A problem the model saw in a line. The notes were made from the line as
+ * typed, except `corrected`: a misspelled word or phrase, made as
+ * `correction`. On a knowledge line, `word_card` / `phrase_card`: it only
+ * asks about a word or phrase to learn, which that card teaches better.
+ * `note` is in the card's native language.
  */
 export type InputIssue = {
-  kind: "several" | "typo" | "corrected" | "wrong_language" | "fragment" | "context_mismatch";
+  kind:
+    | "several"
+    | "typo"
+    | "corrected"
+    | "wrong_language"
+    | "fragment"
+    | "context_mismatch"
+    | "word_card"
+    | "phrase_card";
   note: string;
   /**
    * typo: the whole line fixed; corrected: what the notes were made from;
-   * wrong_language: the line in the target language.
+   * wrong_language: the line in the target language; word_card /
+   * phrase_card: the word or phrase to make that card for.
    */
   correction: string | null;
   /** several: each item as its own line. */

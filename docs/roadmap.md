@@ -710,45 +710,70 @@ words around the queried one ("runs five kilometers", "every morning").
 
 ### 6. STEM becomes Knowledge (知识)
 
-Direction decided 2026-12-12 (user); not started. The ask was a "quick
-note" card (the user's question on the front, the model's answer on the
-back) for questions that aren't really STEM but read like a STEM concept:
-an English grammar point, "why…", an idea outside science. STEM Concept
-already is that card; what keeps those questions out is the name "STEM"
-and the prompts' STEM-only scope. So no fifth "quick note" type (it would
-overlap Concept, blur Auto's choice and add a prompt to check); instead:
+Decided 2026-12-12 (user); built the same day, not released. The ask was a
+"quick note" card (the user's question on the front, the model's answer on
+the back) for questions that aren't really STEM but read like a STEM
+concept: an English grammar point, "why…", an idea outside science. STEM
+Concept already is that card; what kept those questions out was the name
+"STEM" and the prompts' STEM-only scope. So no fifth "quick note" type (it
+would overlap Concept, blur Auto's choice and add a prompt to check);
+instead:
 
-- **Rename what the learner sees** (user, 2026-12-12): "STEM" becomes
-  "Knowledge" / "知识" in every UI language, README and the CLI skill's
-  wording; the deck becomes `<root>::Knowledge` (a deck rename needs no
-  full sync; an older install recreates `::STEM`, handled like
-  `stray_deck`); a `knowledge` CLI command, with `stem` kept as a hidden
-  alias; the card type guide's section is retitled, its `#stem` anchor
-  kept. `--json` and jsonl `"stem"` and code identifiers stay
-  ([compatibility rules](plans/upgrade-compatibility.md#compatibility-rules)).
-- **Note type names stay** `AINote STEM *` (user, 2026-12-12): notes are
-  found by note type name, so after a rename an older install on the same
-  collection would create a second set, which only a manual Change Note
-  Type (full sync) merges.
-- **Widen the prompts to explanations, not trivia**: "what is" and "why"
-  questions in any field, where models are rarely wrong; leave out bare
-  facts (dates, figures, doses) that the learner can't check and the card
-  text check can't recompute. The model says when it isn't sure. Widen the
-  tags list in `stem/prompts/_system.md`. The four types stay: they are
-  card shapes, not subjects.
-- **The front stays a recall question**, normalized by the model, one point
-  per card: "explain the subjunctive" can't be reviewed as typed.
-- **Language items go to language cards**: in Auto, a word or phrase in the
-  target language ("what does take for granted mean") points to the word
-  or phrase card (audio, examples). A grammar question ("present perfect vs
-  past simple") stays a Knowledge card, a light stand-in for the deferred
-  [grammar cards](plans/deferred-card-types.md#grammar-cards).
-- **Check**: a non-STEM item set (grammar, law and economics concepts,
-  history "why" questions, everyday know-how) through `card-text-check` on
-  the tested providers.
+- **What the learner sees is renamed** (user): "Knowledge" / "知识" in every
+  UI language, the card's eyebrow (a `[[t:knowledge]]` label, reaching
+  existing cards with the next Note types update), READMEs, docs and the CLI
+  skill (`references/knowledge.md`). The deck is `<root>::Knowledge`: while
+  only `<root>::STEM` exists, Built-in Anki renames it (cards, scheduling
+  and options stay, no full sync); AnkiConnect can't rename a deck, so with
+  Anki Desktop cards keep going into `::STEM` until the learner renames it
+  in Anki (`knowledge_deck` in `stem/collection.py`). An older CLI's
+  `AINote::STEM` strays are gathered into `::Knowledge`. The CLI command is
+  `knowledge`, `stem` a hidden alias; the guide's section keeps its `#stem`
+  anchor. Unseen names stay: `--json` and jsonl `"stem"`, code identifiers.
+- **Note type names stay** `AINote STEM *` (user): notes are found by note
+  type name, so after a rename an older install on the same collection
+  would create a second set, which only a manual Change Note Type (full
+  sync) merges.
+- **Prompts widened**: `_system.md` keeps a question's own language for the
+  words and examples it is about (Chinese prose, English examples), and its
+  tag examples leave STEM; the request no longer says "STEM". The four
+  types stay: they are card shapes, not subjects. The front stays a recall
+  question, one point per card.
+- **A word or phrase to learn points to its card**: with Auto, the
+  classifier (`_classify.md`, plus `_language_item.md` with the target
+  language) also returns `language_item`; the knowledge card is still made,
+  and the row offers "Make a word card for …" (input issue `word_card` /
+  `phrase_card`, web only; the CLI skill tells agents to use `word`/`phrase`
+  for these). A grammar question stays a knowledge card, a light stand-in
+  for the deferred [grammar cards](plans/deferred-card-types.md#grammar-cards).
+- **Gemini echo repaired**: Gemini sometimes opened a card with the
+  schema's `"additionalProperties": false` (3 in 36 cards); the key is now
+  dropped like other empty stray keys.
 
-Open: whether medicine and law, where a wrong answer costs most, are left
-out.
+Checked with `stem-general.json` (30 Auto items: grammar, law, economics,
+history, medicine, everyday know-how, words and phrases to learn). DeepSeek
+first round on the old prompts: no errors, types right, grammar already
+Chinese with English examples, but every word or phrase became a concept
+card. New prompts, DeepSeek 30 × 3: no errors, the word/phrase card offered
+15/15 and never wrongly (also 0 on the 21 `stem-auto` items), type 59/60;
+STEM sentinels and `stem-auto` unchanged. Gemini, OpenAI, Haiku 30 × 1 and
+Bailian 10 × 1: offers right on all; errors were the Gemini echo (fixed) and
+one Bailian JSON quote slip (known).
+
+Open, for the user to decide:
+
+- **Facts the model gets wrong with confidence**: the 个税汇算 card muddles
+  the exemption rule (12万 *or* 400 元 read as *and*), and the meat-resting
+  card states the "juices redistribute" myth as fact. A "say when you're not
+  sure" line wouldn't catch either (the model was sure). The card type guide
+  now says to check rules that change by year or country against the
+  source.
+- **Medicine and law**: kept in; the medicine card gave no doses.
+- Two-question fronts ("X 是什么？它有哪些……", about 1 in 6 cards) and a
+  single tag now and then: as before on STEM cards.
+- README images still show "STEM": `device-stem.png` and `device-*-zh.png`
+  are the user's AnkiMobile shots; `stem-follow-up*.png` may need a
+  recapture (`readme-media`).
 
 ## Small follow-ups
 

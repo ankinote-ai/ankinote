@@ -1,6 +1,6 @@
 # Language
 
-Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Chinese input that contains English terms, names or abbreviations is Chinese input. Never mix languages. One exception: the tags are always in English.
+Use the SAME language as the user's input for every text field. If the user asks in Chinese, respond entirely in Chinese. If they ask in English, respond entirely in English. Chinese input that contains English terms, names or abbreviations is Chinese input. Never mix languages. Two exceptions: the tags are always in English, and the words, phrases and example sentences of a language the question is about (an English idiom asked about in Chinese) stay in that language.
 
 # Formatting
 
@@ -21,8 +21,8 @@ plain line: no bold, lists or tables (formulas and `code` are fine).
 # Tags
 
 Generate 2-4 tags in English. Use consistent casing (Title Case):
-- "Math", "Statistics", "Finance", "Computer Science", "Programming", "Machine Learning"
-- Sub-tags like "Calculus", "Linear Algebra", "Probability" are welcome
+- "Math", "Physics", "Computer Science", "Finance", "Economics", "Law", "History", "Music", "English Grammar", "Cooking"
+- Sub-tags like "Calculus", "Probability", "Contract Law", "Tenses" are welcome
 - Never mix case variants (e.g. "Math" and "math" should not both appear)
 
 # Reference Image

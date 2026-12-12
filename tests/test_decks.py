@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from ankinote.decks import InvalidDeckRoot, clean_root, deck_for, stray_deck
+from ankinote.decks import (
+    InvalidDeckRoot,
+    clean_root,
+    deck_for,
+    knowledge_deck_before,
+    stray_deck,
+)
 from ankinote.settings import load_settings, save_settings
 
 _SAVED_BEFORE_THE_SETTING = {
@@ -18,7 +24,20 @@ def test_cards_go_into_subdecks_of_the_root() -> None:
     assert deck_for("AnkiNote", "word") == "AnkiNote::Words"
     assert deck_for("Vocab", "phrase") == "Vocab::Phrases"
     assert deck_for("Vocab", "sentence") == "Vocab::Sentences"
-    assert deck_for("Vocab", "stem") == "Vocab::STEM"
+    assert deck_for("Vocab", "stem") == "Vocab::Knowledge"
+
+
+@pytest.mark.parametrize(
+    ("deck", "old"),
+    [
+        ("AnkiNote::Knowledge", "AnkiNote::STEM"),
+        ("Vocab::Knowledge", "Vocab::STEM"),
+        ("Vocab::Words", None),
+        ("Knowledge", None),
+    ],
+)
+def test_knowledge_cards_went_into_stem_before(deck: str, old: str | None) -> None:
+    assert knowledge_deck_before(deck) == old
 
 
 def test_a_root_is_trimmed() -> None:
@@ -87,7 +106,8 @@ def test_an_unusable_deck_root_reads_as_ainote(tmp_path: Path, value: object) ->
     ("deck", "stray"),
     [
         ("Vocab::Words", "AINote::Words"),
-        ("AnkiNote::STEM", "AINote::STEM"),
+        # An older CLI still adds knowledge cards under the old name.
+        ("AnkiNote::Knowledge", "AINote::STEM"),
         ("AINote::Words", None),
         ("ainote::Phrases", None),
         ("Vocab::Mine", None),

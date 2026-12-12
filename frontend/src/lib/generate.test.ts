@@ -300,6 +300,22 @@ describe("Generate session", () => {
     expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
   });
 
+  it("turns a knowledge line about a word into a word line", async () => {
+    const better = { kind: "word_card", note: "", correction: "serendipity", parts: [] } as const;
+    api.generate.mockResolvedValueOnce({ notes: [note("d1")], issues: [better] });
+    session.kind = "stem";
+    session.add("What does serendipity mean?");
+    await settle();
+
+    session.replaceLine(session.rows[0]!, ["serendipity"], false, "word");
+    await settle();
+
+    expect(session.rows.map((r) => [r.kind, r.text])).toEqual([["word", "serendipity"]]);
+    expect(api.discardDraft.mock.calls).toEqual([["d1"]]);
+    // A word without a context sentence lists its senses first, as typed in.
+    expect(api.listSenses).toHaveBeenCalledWith("word", "serendipity", false);
+  });
+
   it("cancels a row still waiting its turn: it is never generated", async () => {
     api.generate.mockReturnValue(new Promise(() => {}));
     session.kind = "word";

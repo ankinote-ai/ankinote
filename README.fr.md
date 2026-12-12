@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong>Transformez n’importe quel mot, phrase ou exercice STEM en une carte Anki prête à réviser en quelques secondes.</strong>
+  <strong>Transformez n’importe quel mot, phrase ou question en une carte Anki prête à réviser en quelques secondes.</strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/demo-hero.gif" width="860" alt="Démo AnkiNote : saisir un mot, générer la carte, la retourner">
 </p>
 
-**Faites en sorte que chaque carte mérite votre temps.** En créer une prend quelques secondes, et chaque carte vaut les révisions qu’elle demande. **AnkiNote** est un studio de cartes Anki propulsé par l’IA (avec votre propre clé API) qui transforme un mot, une expression, une phrase ou un exercice STEM en carte complète et soignée — explications, exemples naturels, moyens mnémotechniques, illustrations et audio — puis l’enregistre directement dans votre Anki.
+**Faites en sorte que chaque carte mérite votre temps.** En créer une prend quelques secondes, et chaque carte vaut les révisions qu’elle demande. **AnkiNote** est un studio de cartes Anki propulsé par l’IA (avec votre propre clé API) qui transforme un mot, une expression, une phrase ou une question de n’importe quel domaine en carte complète et soignée — explications, exemples naturels, moyens mnémotechniques, illustrations et audio — puis l’enregistre directement dans votre Anki.
 
 Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT et Anki. Collez une clé API, lancez-le en local ou sur un serveur domestique, et révisez sur téléphone, tablette ou ordinateur.
 
@@ -39,11 +39,11 @@ Fini la mise en forme manuelle et les allers-retours copier-coller entre ChatGPT
 <table>
   <tr>
     <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-word-night.png" width="380" alt="Carte de langue : définition, illustration et exemples"><br><sub>Carte de langue : définition, illustration et exemples</sub></td>
-    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="380" alt="Carte STEM : formules et solution pas à pas"><br><sub>Carte STEM : formules et solution pas à pas</sub></td>
+    <td width="50%" valign="top" align="center"><img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/device-stem.png" width="380" alt="Carte de connaissances : formules et solution pas à pas"><br><sub>Carte de connaissances : formules et solution pas à pas</sub></td>
   </tr>
 </table>
 
-- **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et exercices STEM : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
+- **Quatre modes, une seule idée par carte** — Mots, expressions, phrases et connaissances (une notion, une formule, une méthode ou un exercice de n’importe quel domaine) : des cartes concises, précises et sans indice involontaire. Une forme irrégulière comme *went* obtient même sa propre carte (*go – went – gone*).
 - **Écrit pour votre langue maternelle** — Les confusions et notes ciblent les erreurs que font réellement les locuteurs de votre langue (par exemple, un hispanophone qui apprend *actually* est prévenu que le mot ne veut pas dire « actualmente »). Vous apprenez l’anglais américain, expliqué en chinois (simplifié ou traditionnel), en japonais, en coréen ou en espagnol, ou en anglais simple (bêta, cartes de mots et d’expressions seulement) ; l’espagnol d’Amérique latine, expliqué en anglais, en chinois, en japonais ou en coréen ; le français de France, l’allemand d’Allemagne, le japonais ou le coréen, expliqués en anglais ou en chinois ; ou le chinois mandarin (caractères simplifiés, pinyin sur le mot appris), expliqué en anglais ou en coréen. D’autres langues suivront une à une une fois leurs cartes validées.
 - **Vérifié sur de vraies cartes, pas seulement sur des prompts** — Chaque type de carte est testé sur de vraies sorties de Gemini, OpenAI, DeepSeek, Claude et Alibaba Cloud Bailian (jusqu’au modèle le plus économique de chacun), et une paire de langues n’est proposée qu’après validation.
 - **Aperçu en direct, édition intégrée et thèmes sombres** — Retournez recto/verso et clair/sombre avant d’enregistrer, modifiez n’importe quel champ sur place ou réparez le LaTeX en un clic. Choisissez parmi **Rosé Pine**, **Kanagawa**, **Tokyo Night** et **Gruvbox** — les cartes suivent automatiquement le mode nuit d’Anki sur ordinateur, AnkiDroid et AnkiMobile.
@@ -76,9 +76,9 @@ Passez **Générer** sur **D’un texte** et collez une phrase ou un paragraphe 
 - **Des cartes en contexte** — Chaque carte est générée avec sa phrase d’origine afin de ne couvrir que le sens employé là.
 - **Vérifiez phrase par phrase** — Décochez, modifiez, basculez entre mot et expression ou ajoutez une carte de phrase avant de générer.
 
-### Transformez un exercice STEM raté en carte
+### Transformez un exercice raté en carte
 
-Prenez en photo un exercice de devoir ou d’examen, passez **Générer** sur **STEM** et déposez ou collez l’image (cela nécessite un modèle principal qui accepte les images, comme le modèle Gemini recommandé) :
+Prenez en photo un exercice de devoir ou d’examen, passez **Générer** sur **Connaissances** et déposez ou collez l’image (cela nécessite un modèle principal qui accepte les images, comme le modèle Gemini recommandé) :
 
 - **Énoncé autonome et solution pas à pas** — Réécrit l’exercice avec des formules MathJax et met en évidence l’indice de l’énoncé qui mène à la méthode, pas seulement le calcul.
 - **Posez une question de suivi comme à un prof** — Enregistrez la carte, tapez par exemple *« Apprends-moi à trouver cette solution par moi-même »* puis cliquez sur **Réécrire** pour créer une carte dédiée à la démarche (**Enregistrer à nouveau** garde les deux ; **Annuler** rétablit la première).
@@ -90,10 +90,10 @@ Prenez en photo un exercice de devoir ou d’examen, passez **Générer** sur **
 </p>
 
 <details>
-<summary>Voir des schémas STEM générés par l’IA dans plusieurs disciplines</summary>
+<summary>Voir des schémas générés par l’IA dans plusieurs disciplines</summary>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="Six schémas STEM : tir parabolique, hauteur d’un triangle rectangle, corde d’une fonction convexe, règle 68-95-99.7, arbre binaire de recherche, intérêts simples et composés"><br>
+  <img src="https://raw.githubusercontent.com/ankinote-ai/ankinote/main/docs/img/stem-diagrams.png" width="860" alt="Six schémas : tir parabolique, hauteur d’un triangle rectangle, corde d’une fonction convexe, règle 68-95-99.7, arbre binaire de recherche, intérêts simples et composés"><br>
   <sub>Schémas tracés à partir des valeurs propres à chaque carte en physique, géométrie, analyse, statistiques, structures de données et finance (les étiquettes suivent la langue de la carte)</sub>
 </p>
 </details>
@@ -162,7 +162,7 @@ ankinote word batch --file words.txt --rpm 30
 
 - Lancez `ankinote` seul pour ouvrir un menu interactif de réglages.
 - Exécutez `ankinote skill install` une fois (puis après chaque mise à jour) pour apprendre ces commandes à votre agent IA.
-- Consultez le [Guide d’utilisation de la CLI](docs/cli-usage.md) pour les expressions, phrases, STEM et le format JSONL avec contexte. *(Les cartes CLI sont enregistrées directement dans Anki ; collez votre liste dans l’app web pour prévisualiser d’abord.)*
+- Consultez le [Guide d’utilisation de la CLI](docs/cli-usage.md) pour les expressions, phrases, cartes de connaissances et le format JSONL avec contexte. *(Les cartes CLI sont enregistrées directement dans Anki ; collez votre liste dans l’app web pour prévisualiser d’abord.)*
 
 ---
 
@@ -180,11 +180,11 @@ Toutes les clés API et réglages restent localement dans `~/.config/ankinote/se
 
 ## 📚 Documentation
 
-- [Types de cartes](docs/card-types.md) (en anglais) — quoi saisir pour chaque type, ce que contient la carte et comment utiliser D’un texte et STEM
+- [Types de cartes](docs/card-types.md) (en anglais) — quoi saisir pour chaque type, ce que contient la carte et comment utiliser D’un texte et Connaissances
 - [Configuration des paquets et de FSRS](docs/anki-setup.md) — préréglages recommandés, cartes sœurs et limites quotidiennes
 - [Configuration, fournisseurs et langues](docs/configuration.md) — langues prises en charge, détails TTS, prérequis et variables d’environnement
 - [Guide de déploiement Docker](deploy/README.md) — piles headless et standard, Tailscale, reverse proxies et migration
-- [Guide d’utilisation de la CLI](docs/cli-usage.md) — commandes terminal, lots et options STEM
+- [Guide d’utilisation de la CLI](docs/cli-usage.md) — commandes terminal, lots et options des cartes de connaissances
 - [Référence des types de note](docs/NoteType.org) — champs et structure des modèles
 - [Agent Skill](src/ankinote/skills/ankinote-cli/SKILL.md) — pour utiliser AnkiNote avec des assistants de code IA
 

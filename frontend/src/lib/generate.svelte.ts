@@ -572,11 +572,12 @@ class Session {
    * of a split line), in its place. The unsaved notes are dropped. `asTyped`
    * keeps a spelling the model corrected.
    */
-  replaceLine(row: Row, texts: string[], asTyped = false) {
+  /** Make `row` again as `texts`, one row each; `kind` turns a knowledge line into a word or phrase. */
+  replaceLine(row: Row, texts: string[], asTyped = false, kind: Kind = row.kind) {
     const lines = texts.map((text) => text.trim()).filter(Boolean);
     if (row.busy || row.state === "saved" || !lines.length) return;
     row.editing?.stop();
-    const rows = lines.map((text) => new Row(row.kind, text, { context: row.context, asTyped, source: row.source }));
+    const rows = lines.map((text) => new Row(kind, text, { context: row.context, asTyped, source: row.source }));
     this.rows.splice(this.rows.indexOf(row), 1, ...rows);
     discard(row.notes);
     if (this.selectedId === row.id) this.selectedId = rows[0]!.id;

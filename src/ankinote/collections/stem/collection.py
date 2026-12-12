@@ -1,4 +1,4 @@
-"""STEM collection management for Anki."""
+"""Knowledge (formerly STEM) collection management for Anki."""
 
 import hashlib
 from collections.abc import Callable, Sequence
@@ -10,6 +10,7 @@ from loguru import logger
 from ankinote.card_labels import card_language, template_name
 from ankinote.collections.common import MediaGap, store_card_fonts, template_upserts
 from ankinote.consts import Language
+from ankinote.decks import knowledge_deck_before
 from ankinote.services.ai import ImageGenerationService, TextGenerationService
 from ankinote.services.anki import AnkiCollectionClient
 from ankinote.services.anki_batch import anki_write_batch
@@ -50,6 +51,31 @@ def anki_tags(tags: list[str]) -> list[str]:
     return list(dict.fromkeys(tag for tag in joined if tag))
 
 
+async def knowledge_deck(client: AnkiCollectionClient, deck_name: str) -> str:
+    """The deck knowledge cards go into, once the deck from before is settled.
+
+    Older releases used ``<root>::STEM`` (:func:`decks.knowledge_deck_before`).
+    While only that deck exists, Built-in Anki renames it to ``deck_name``
+    (cards, scheduling and deck options stay, no full sync); AnkiConnect can't
+    rename a deck, so with Anki Desktop it stays the deck until the learner
+    renames it in Anki.
+    """
+    before = knowledge_deck_before(deck_name)
+    if (
+        before is None
+        or await client.decks.exists(deck_name)
+        or not await client.decks.exists(before)
+    ):
+        return deck_name
+    from ankinote.services.anki_direct import DirectCollectionClient
+
+    if isinstance(client, DirectCollectionClient):
+        await client.rename_deck(before, deck_name)
+        logger.info(f"Renamed deck {before} to {deck_name}")
+        return deck_name
+    return before
+
+
 def _image_name(image: bytes) -> str:
     """Named by content, so a diagram keeps its name when the card is edited."""
     return f"stem_{hashlib.md5(image).hexdigest()[:12]}.png"
@@ -73,11 +99,10 @@ def stem_card_templates(
 
 
 class StemCollection:
-    """Manages STEM knowledge notes in Anki.
+    """Manages knowledge notes (formerly STEM) in Anki.
 
-    Covers concept definitions, formulas/theorems, and step-by-step
-    procedures across Math, Statistics, Finance, Computer Science,
-    Programming, and Machine Learning.
+    Concepts, formulas, procedures and worked problems on any subject; the
+    note types keep their ``AINote STEM …`` names.
     """
 
     def __init__(
@@ -85,11 +110,12 @@ class StemCollection:
         anki_client: AnkiCollectionClient | None,
         *,
         card_type: CardType | None = None,
-        deck_name: str = "AnkiNote::STEM",
+        deck_name: str = "AnkiNote::Knowledge",
         text_model: str,
         text_service: TextGenerationService,
         image_service: ImageGenerationService | None = None,
         reasoning_effort: str | None = None,
+        target_language: Language | None = None,
     ) -> None:
         """Initialize StemCollection.
 
@@ -105,8 +131,12 @@ class StemCollection:
                 ``None`` sends none, so the provider's default applies. The CLI
                 and the web app pick it with ``stem_reasoning_effort``
                 (medium unless chosen otherwise).
+            target_language: The language the learner is learning; Auto mode
+                then flags a word or phrase of it that a word or phrase card
+                teaches better (the card's ``input_issues``).
         """
         self.card_type = card_type
+        self._target_language = target_language
         self.deck_name = deck_name
         self._anki_client = anki_client
         self._reasoning_effort = reasoning_effort
@@ -193,6 +223,7 @@ class StemCollection:
 
     async def _ensure_deck_exists(self) -> int:
         """Ensure the deck exists in Anki, create it if it doesn't."""
+        self.deck_name = await knowledge_deck(self._anki, self.deck_name)
         deck_id = await self._anki.decks.create(self.deck_name)
         logger.success(f"Ensured deck exists: {self.deck_name}")
         return deck_id
@@ -252,6 +283,7 @@ class StemCollection:
             reference_image=reference_image,
             reference_image_mime=reference_image_mime,
             card_type=self.card_type,
+            target_language=self._target_language,
         )
 
     async def generate_diagram(self, description: str) -> bytes:

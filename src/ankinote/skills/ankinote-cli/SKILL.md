@@ -1,11 +1,11 @@
 ---
 name: ankinote-cli
-description: Make Anki cards with the ankinote CLI from words, phrases, sentences, or STEM problems the user gives you (typed, in a file, or picked out of a photo or text they're reading). Use when the user asks to add something to Anki or turn material into flashcards.
+description: Make Anki cards with the ankinote CLI from words, phrases, sentences, or questions and problems on any subject the user gives you (typed, in a file, or picked out of a photo or text they're reading). Use when the user asks to add something to Anki or turn material into flashcards.
 ---
 
 # AnkiNote CLI
 
-`ankinote` turns words, phrases, sentences, and STEM questions into finished
+`ankinote` turns words, phrases, sentences, and knowledge questions into finished
 Anki cards (AI-written fields, optional picture and audio) and saves them to
 the user's Anki collection. It reads the same settings as the AnkiNote web
 app, so once the user has finished the web app's setup wizard, the CLI needs
@@ -49,12 +49,12 @@ keys or edit `settings.json` by hand.
 ## Commands
 
 ```
-ankinote <word|phrase|sentence|stem> add <item> [--json]
-ankinote <word|phrase|sentence|stem> batch [items...] [--file path|-] [--rpm N] [--json]
+ankinote <word|phrase|sentence|knowledge> add <item> [--json]
+ankinote <word|phrase|sentence|knowledge> batch [items...] [--file path|-] [--rpm N] [--json]
 ankinote <word|phrase> add <item> --context "<sentence>"
 ankinote <word|phrase> add <item> --as-typed      # keep a spelling the model corrected
 ankinote <word|phrase> batch --format jsonl --file path|-
-ankinote <word|phrase|sentence|stem> init        # create or update note type + deck
+ankinote <word|phrase|sentence|knowledge> init        # create or update note type + deck
 ankinote anki <login|logout|status|sync>         # built-in Anki only
 ankinote profiles list [--json]
 ```
@@ -64,12 +64,17 @@ ankinote profiles list [--json]
 | `word` | one word | picture + audio when configured |
 | `phrase` | a phrase or short sentence | |
 | `sentence` | a sentence **in the target language** | the card front shows its translation; tests producing the sentence |
-| `stem` | a question, concept, or problem | `--image <file>` solves from a photo (needs a vision-capable model); see [references/stem.md](references/stem.md) |
+| `knowledge` | a question, concept, or problem on any subject | `--image <file>` solves from a photo (needs a vision-capable model); see [references/knowledge.md](references/knowledge.md) |
 
 Run `ankinote <kind> <command> --help` for the full, current option list.
+`stem` is the old name of `knowledge` and still works.
 
 Decisions that matter:
 
+- **Kind:** a word or phrase the user is learning goes to `word` or
+  `phrase`, even when asked as a question ("what does *take for granted*
+  mean?"); those cards carry audio and examples. A grammar point or an idea
+  from any field goes to `knowledge`.
 - **Languages:** `word`/`phrase`/`sentence` use the native and target
   languages saved in the web app's settings. Pass `--native`/`--target` only
   when the user wants cards for a different pair this time; `--help` lists
@@ -81,14 +86,15 @@ Decisions that matter:
   `sentence` refuses that pair (usage error) because sentence cards
   translate.
 - **Deck:** cards go into `<top-level>::Words`, `::Phrases`, `::Sentences`
-  or `::STEM`, created when missing. The top-level name comes from the web
-  app's Settings (`AnkiNote` on new installs, `AINote` on older ones); the
-  CLI has no option for it.
+  or `::Knowledge`, created when missing (with Anki Desktop, a `::STEM`
+  deck from older versions stays in use until the user renames it). The
+  top-level name comes from the web app's Settings (`AnkiNote` on new
+  installs, `AINote` on older ones); the CLI has no option for it.
 - **Provider:** prefer `--profile <name>` (and `--image-profile` for
-  `word`/`stem`) with a name from `profiles list`. `--llm` / `--image-model`
+  `word`/`knowledge`) with a name from `profiles list`. `--llm` / `--image-model`
   override just the model.
 - **Rate:** `--rpm` caps items started per minute: 8 for `word`, 10 for
-  `stem`, 60 otherwise. Keep the default unless the user's provider allows
+  `knowledge`, 60 otherwise. Keep the default unless the user's provider allows
   more; lower it if items fail with rate-limit errors.
 - **Note types:** the web app's setup already creates them, and `add`/`batch`
   create a missing one but never change an existing one. Run `init` only when
@@ -132,7 +138,7 @@ ankinote phrase add "pick up" --context "I'll pick you up at six." --json
 ```
 
 Give the item in its dictionary form or as it appears; the card uses the
-dictionary form either way. `sentence` and `stem` take no context.
+dictionary form either way. `sentence` and `knowledge` take no context.
 
 ## Results
 

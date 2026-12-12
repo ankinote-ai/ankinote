@@ -57,11 +57,11 @@ async def test_built_in_anki_moves_the_whole_namespace(
         "rename_in_anki": None,
     }
     decks = await _decks()
-    assert {"AnkiNote::Words", "AnkiNote::Phrases", "AnkiNote::STEM"} <= decks
+    assert {"AnkiNote::Words", "AnkiNote::Phrases", "AnkiNote::Knowledge"} <= decks
     assert not any(d.startswith("AINote") for d in decks)
     assert load_settings().deck_root == "AnkiNote"
     types = (await api.get("/api/anki/note-types")).json()
-    assert {t["deck"] for t in types} >= {"AnkiNote::Words", "AnkiNote::STEM"}
+    assert {t["deck"] for t in types} >= {"AnkiNote::Words", "AnkiNote::Knowledge"}
     assert all(t["deck_exists"] for t in types)
 
 
@@ -229,9 +229,12 @@ async def test_cards_an_older_cli_adds_after_a_rename_are_moved_back(
     assert runtime is not None
     client = DirectCollectionClient(runtime)
     await client.decks.create("Vocab::Words")
-    await client.decks.create("Vocab::STEM")
+    await client.decks.create("Vocab::Knowledge")
 
-    assert set((await _deck_of_each_note()).values()) == {"Vocab::Words", "Vocab::STEM"}
+    assert set((await _deck_of_each_note()).values()) == {
+        "Vocab::Words",
+        "Vocab::Knowledge",
+    }
     assert not any(d.startswith("AINote") for d in await _decks())
 
 

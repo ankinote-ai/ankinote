@@ -3,7 +3,7 @@
 **English** | [简体中文](card-types.zh-CN.md)
 
 AnkiNote has five ways in, all on the **Generate** page: **Word**, **Phrase**,
-**Sentence**, **From text**, and **STEM**. This page says what to type for each,
+**Sentence**, **From text**, and **Knowledge**. This page says what to type for each,
 what the card holds, and how to use the less obvious ones.
 
 Every way in works the same around the card:
@@ -141,10 +141,15 @@ the same text. From text works for English and Spanish so far.
 
 <a id="stem"></a>
 
-## STEM
+## Knowledge
 
-For math, science, programming, and finance: a concept to understand, a
-formula to remember, or a problem you got wrong.
+For anything you want to remember that isn't a word or phrase to learn: a
+concept to understand (*What is opportunity cost?*), a grammar point (*present
+perfect vs past simple*), a formula, a method, or a problem you got wrong, on
+any subject. A word or phrase of the language you're learning makes a better
+word or phrase card (audio, examples); when you ask about one here on Auto, the row
+offers to make that card instead. Answers to rules that change by year or
+country (taxes, deadlines) are worth checking against the source.
 
 **Type** a question or a topic (*What is a derivative?*), or **take a photo**
 of a problem: the camera icon beside **Generate** opens the phone's camera,
