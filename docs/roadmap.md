@@ -708,6 +708,41 @@ round with chosen senses, and on the other providers. Seen in passing, on
 the usual prompt too: DeepSeek's example highlights often take in the
 words around the queried one ("runs five kilometers", "every morning").
 
+### 6. STEM becomes Knowledge (知识)
+
+Direction decided 2026-12-12 (user); not started. The ask was a "quick
+note" card (the user's question on the front, the model's answer on the
+back) for questions that aren't really STEM but read like a STEM concept:
+an English grammar point, "why…", an idea outside science. STEM Concept
+already is that card; what keeps those questions out is the name "STEM"
+and the prompts' STEM-only scope. So no fifth "quick note" type (it would
+overlap Concept, blur Auto's choice and add a prompt to check); instead:
+
+- **Rename in the interface only**: "STEM" becomes "Knowledge" / "知识" in
+  every UI language, README and the CLI skill's wording. Note types
+  (`AINote STEM *`), the `::STEM` deck, the `#stem` tag, the `stem` CLI
+  command and `--json` output stay ([compatibility rules](plans/upgrade-compatibility.md#compatibility-rules));
+  a `knowledge` CLI alias is optional.
+- **Widen the prompts to explanations, not trivia**: "what is" and "why"
+  questions in any field, where models are rarely wrong; leave out bare
+  facts (dates, figures, doses) that the learner can't check and the card
+  text check can't recompute. The model says when it isn't sure. Widen the
+  tags list in `stem/prompts/_system.md`. The four types stay: they are
+  card shapes, not subjects.
+- **The front stays a recall question**, normalized by the model, one point
+  per card: "explain the subjunctive" can't be reviewed as typed.
+- **Language items go to language cards**: in Auto, a word or phrase in the
+  target language ("what does take for granted mean") points to the word
+  or phrase card (audio, examples). A grammar question ("present perfect vs
+  past simple") stays a Knowledge card, a light stand-in for the deferred
+  [grammar cards](plans/deferred-card-types.md#grammar-cards).
+- **Check**: a non-STEM item set (grammar, law and economics concepts,
+  history "why" questions, everyday know-how) through `card-text-check` on
+  the tested providers.
+
+Open: whether medicine and law, where a wrong answer costs most, are left
+out.
+
 ## Small follow-ups
 
 Unscheduled; each can ship on its own.
