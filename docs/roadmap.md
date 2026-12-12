@@ -700,7 +700,7 @@ stay one note. A row still choosing isn't a draft, so a reload loses it.
 If most words end up generated with the defaults unchanged, revisit when
 the list should stop the row.
 
-Built 2026-12-11, not released. Spot-checked on DeepSeek (`api.commandcode.ai`):
+Released in 1.4.11 (2026-12-12). Spot-checked on DeepSeek (`api.commandcode.ai`):
 14 lists (Chinese, Japanese and English speakers; a typo read as the word
 meant, two words given no list) and 5 cards from chosen senses, which kept
 to them (examples, picture, collocations). Still to do: a `card-text-check`
