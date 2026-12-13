@@ -176,6 +176,7 @@ OPENAI_TEXT = PRESETS["openai"].models["text"]
 ANTHROPIC_TEXT = PRESETS["anthropic"].models["text"]
 DEEPSEEK_TEXT = PRESETS["deepseek"].models["text"]
 BAILIAN_TEXT = PRESETS["bailian"].models["text"]
+ARK_TEXT = PRESETS["volcengine"].models["text"]
 
 
 @pytest.mark.asyncio
@@ -392,3 +393,48 @@ async def test_openai_preset_gets_no_cache_control(provider_server: _Recorder) -
 
     # OpenAI caches long prompts by itself; the marker is Claude's.
     assert "cache_control" not in json.dumps(body)
+
+
+@pytest.mark.asyncio
+async def test_volcengine_preset_turns_thinking_off(provider_server: _Recorder) -> None:
+    # LiteLLM's volcengine provider drops reasoning_effort; Ark takes "none"
+    # for DeepSeek and Doubao models alike (checked 2026-12-13).
+    body = await _send_profile(provider_server, "volcengine", DISABLE_REASONING)
+
+    assert body["model"] == ARK_TEXT
+    assert body["reasoning_effort"] == "none"
+    assert "thinking" not in body
+
+
+@pytest.mark.asyncio
+async def test_volcengine_preset_forwards_a_thinking_level(
+    provider_server: _Recorder,
+) -> None:
+    body = await _send_profile(provider_server, "volcengine", "medium")
+
+    assert body["reasoning_effort"] == "medium"
+
+
+@pytest.mark.asyncio
+async def test_volcengine_preset_asks_again_at_the_default_when_a_level_is_refused(
+    provider_server: _Recorder,
+) -> None:
+    # Ark lists low / high / max / none for deepseek-v4.1-flash, no "medium".
+    provider_server.reject_reasoning_effort = True
+    profile = ProviderProfile(
+        vendor=PRESETS["volcengine"].vendor,
+        model=ARK_TEXT,
+        base_url=provider_server.url,
+        api_key="test-key",
+        preset="volcengine",
+    )
+
+    await build_text_service(profile).generate_text(
+        model=ARK_TEXT,
+        messages=[{"role": "user", "content": "hello"}],
+        reasoning_effort="medium",
+    )
+
+    first, second = provider_server.bodies
+    assert first["reasoning_effort"] == "medium"
+    assert "reasoning_effort" not in second

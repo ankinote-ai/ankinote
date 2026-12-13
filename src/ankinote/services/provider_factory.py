@@ -10,10 +10,12 @@ from ankinote.services.ai import (
     Thinking,
     resolve_thinking,
 )
+from ankinote.services.ark import ArkImageService
 from ankinote.services.dashscope import DashScopeImageService
 from ankinote.services.fal import FalImageService
 from ankinote.services.speech import (
     BailianSpeechService,
+    DoubaoSpeechService,
     GeminiSpeechService,
     OpenAISpeechService,
 )
@@ -46,9 +48,10 @@ def _completion_base(profile: ProviderProfile) -> str | None:
     return base or None
 
 
-# Presets saved as OpenAI-compatible profiles that are known vendors, each
-# called through LiteLLM's own provider for it.
-_COMPATIBLE_PRESETS = ("deepseek", "bailian")
+# Presets saved as OpenAI-compatible profiles that are known vendors: text
+# goes through LiteLLM's own provider for each, images and speech through
+# their own services. Doubao Speech serves speech only.
+_COMPATIBLE_PRESETS = ("deepseek", "bailian", "volcengine", "doubao_speech")
 
 
 def _compatible_preset(profile: ProviderProfile) -> str:
@@ -72,25 +75,28 @@ def _is_bailian(profile: ProviderProfile) -> bool:
 def _is_custom(profile: ProviderProfile) -> bool:
     """An OpenAI-compatible endpoint of the user's own: routed as OpenAI, and
     sent no ``reasoning_effort`` it didn't ask for (a local server may reject
-    the parameter). DeepSeek and Bailian are saved like one but are known
-    vendors."""
+    the parameter). DeepSeek, Bailian, Volcengine Ark and Doubao Speech are
+    saved like one but are known vendors."""
     return profile.vendor == CUSTOM_VENDOR and not _compatible_preset(profile)
 
 
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     """Assemble a text service from the active text provider profile.
 
-    DeepSeek and Bailian go through LiteLLM's own providers
-    (``deepseek/<model>``, ``dashscope/<model>``), which know their prices and
-    cached-token counts and pass ``reasoning_effort`` on, unlike the OpenAI
-    route.
+    DeepSeek, Bailian and Volcengine Ark go through LiteLLM's own providers
+    (``deepseek/<model>``, ``dashscope/<model>``, ``volcengine/<model>``),
+    which know their prices and cached-token counts, unlike the OpenAI route.
     """
-    preset = _compatible_preset(profile)
+    provider = (
+        PRESETS[preset].litellm_provider
+        if (preset := _compatible_preset(profile))
+        else ""
+    )
     return LiteLLMTextService(
         api_base=_completion_base(profile),
         api_key=_api_key(profile),
         force_openai_route=_is_custom(profile),
-        model_prefix=f"{PRESETS[preset].litellm_provider}/" if preset else "",
+        model_prefix=f"{provider}/" if provider else "",
     )
 
 
@@ -119,6 +125,13 @@ def build_image_service(
 ) -> ImageGenerationService:
     """Use the selected profile and optional page-specific model override."""
     selected_model = model or profile.model
+    if _compatible_preset(profile) == "volcengine":
+        return ArkImageService(
+            model=selected_model,
+            image_size=image_size,
+            api_key=profile.api_key,
+            base_url=profile.base_url,
+        )
     if _is_bailian(profile):
         return DashScopeImageService(
             model=selected_model,
@@ -144,6 +157,13 @@ def build_image_service(
 
 def build_speech_service(profile: ProviderProfile, language: Language) -> SpeechService:
     """Assemble a speech service from a speech-route profile."""
+    if _compatible_preset(profile) == "doubao_speech":
+        return DoubaoSpeechService(
+            model=profile.model,
+            api_key=profile.api_key,
+            base_url=profile.base_url,
+            language=language,
+        )
     if _is_bailian(profile):
         return BailianSpeechService(
             model=profile.model,

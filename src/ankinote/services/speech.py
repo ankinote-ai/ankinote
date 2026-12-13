@@ -1,15 +1,21 @@
-"""Speech from Gemini, Bailian and OpenAI-style ``/audio/speech`` endpoints.
+"""Speech from Gemini, Bailian, Doubao and OpenAI-style ``/audio/speech``
+endpoints.
 
-Cards store audio as MP3. OpenAI and Bailian return MP3 directly; Gemini
-returns 16-bit PCM (bare or wrapped in WAV), which is encoded to MP3 here.
+Cards store audio as MP3. OpenAI, Bailian and Doubao return MP3 directly;
+Gemini returns 16-bit PCM (bare or wrapped in WAV), which is encoded to MP3
+here.
 """
 
 import asyncio
 import base64
+import binascii
 import io
+import json
 import random
 import re
+import uuid
 import wave
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -71,6 +77,58 @@ _BAILIAN_HINTS: dict[Language, str] = {
     Language.CHINESE_S: "zh",
     Language.CHINESE_T: "zh",
 }
+
+
+@dataclass(frozen=True, slots=True)
+class DoubaoVoices:
+    """Doubao TTS 2.0 voices for one target language.
+
+    :param language: the ``explicit_language`` code, so a voice reads the
+        text in that language only.
+    :param instruction: a spoken instruction (``context_texts``), for the
+        English voices: without it they don't sound American.
+    """
+
+    voices: tuple[str, ...]
+    language: str
+    instruction: str = ""
+
+
+# Doubao TTS 2.0 (seed-tts-2.0) voices per target language, a woman and a man
+# each, native to its variety in ``consts.VARIETIES``: Mexican Spanish for
+# Latin America, standard Mandarin for both Chinese scripts (2026-12-13).
+# https://www.volcengine.com/docs/6561/1257544
+_MANDARIN_DOUBAO = DoubaoVoices(
+    ("zh_female_vv_uranus_bigtts", "zh_male_m191_uranus_bigtts"), "zh-cn"
+)
+DOUBAO_VOICES: dict[Language, DoubaoVoices] = {
+    Language.ENGLISH: DoubaoVoices(
+        ("en_female_dacey_uranus_bigtts", "en_male_tim_uranus_bigtts"),
+        "en",
+        "Speak in a General American accent.",
+    ),
+    Language.SPANISH: DoubaoVoices(
+        ("mx_female_bv065_uranus_bigtts", "mx_male_bv165dialogue_uranus_bigtts"),
+        "es-mx",
+    ),
+    Language.FRENCH: DoubaoVoices(
+        ("fr_female_fr_f47_uranus_bigtts", "fr_male_fr_m29_uranus_bigtts"), "fr"
+    ),
+    Language.GERMAN: DoubaoVoices(
+        ("de_female_bv081_uranus_bigtts", "de_male_sven_uranus_bigtts"), "de"
+    ),
+    Language.JAPANESE: DoubaoVoices(
+        ("ja_female_bv521_uranus_bigtts", "ja_male_bv524_uranus_bigtts"), "ja"
+    ),
+    Language.KOREAN: DoubaoVoices(
+        ("ko_female_bv546_uranus_bigtts", "ko_male_bv545_uranus_bigtts"), "ko"
+    ),
+    Language.CHINESE_S: _MANDARIN_DOUBAO,
+    Language.CHINESE_T: _MANDARIN_DOUBAO,
+}
+# Doubao's "finished" code, sent as the last line; any other non-zero code is
+# an error, even on an HTTP 200.
+_DOUBAO_DONE = 20_000_000
 _PCM_RATE = 24_000
 
 
@@ -256,6 +314,77 @@ class BailianSpeechService(_HttpSpeech):
             raise RuntimeError("Bailian speech returned no audio")
         # Asked for MP3; the download's content type isn't always audio/mpeg.
         return (await self._get(url)).content
+
+
+class DoubaoSpeechError(RuntimeError):
+    """Doubao refused a request inside a 200 reply, with its own code."""
+
+    def __init__(self, code: object, message: str) -> None:
+        self.code = code
+        super().__init__(f"Doubao speech failed ({code}): {message}")
+
+
+def _doubao_audio(body: str) -> bytes:
+    """Join the base64 audio of a reply's JSON lines; raise on an error line."""
+    audio = bytearray()
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        event = json.loads(line)
+        code = event.get("code", 0)
+        if code not in (0, _DOUBAO_DONE):
+            raise DoubaoSpeechError(code, str(event.get("message", "")))
+        if data := event.get("data"):
+            try:
+                audio += base64.b64decode(data, validate=True)
+            except (binascii.Error, TypeError) as exc:
+                raise RuntimeError("Doubao speech returned bad audio") from exc
+    if not audio:
+        raise RuntimeError("Doubao speech returned no audio")
+    return bytes(audio)
+
+
+class DoubaoSpeechService(_HttpSpeech):
+    """Doubao TTS through its one-way HTTP stream, in a random voice of the
+    target language.
+
+    The voices belong to ``seed-tts-2.0`` (the model is sent as the resource
+    id); another model needs its own voices.
+    """
+
+    provider = "Doubao"
+
+    def __init__(
+        self, *, model: str, api_key: str, base_url: str, language: Language
+    ) -> None:
+        self._resource = model
+        self._api_key = api_key
+        self._url = f"{base_url.rstrip('/')}/tts/unidirectional"
+        if language not in DOUBAO_VOICES:
+            raise ValueError(f"Doubao Speech has no voice for {language.value}")
+        self._voices = DOUBAO_VOICES[language]
+
+    async def synthesize(self, text: str) -> bytes:
+        """Speak ``text`` as MP3."""
+        additions: dict[str, object] = {"explicit_language": self._voices.language}
+        if self._voices.instruction:
+            additions["context_texts"] = [self._voices.instruction]
+        body = {
+            "user": {"uid": "ankinote"},
+            "req_params": {
+                "text": text,
+                "speaker": random.choice(self._voices.voices),
+                "audio_params": {"format": "mp3", "sample_rate": 24_000},
+                "additions": json.dumps(additions),
+            },
+        }
+        headers = {
+            "X-Api-Key": self._api_key,
+            "X-Api-Resource-Id": self._resource,
+            "X-Api-Request-Id": str(uuid.uuid4()),
+        }
+        response = await self._post(self._url, headers=headers, body=body)
+        return _doubao_audio(response.text)
 
 
 def _takes_instructions(model: str) -> bool:

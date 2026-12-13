@@ -10,12 +10,13 @@ import pytest
 from PIL import Image
 from pytest_mock import MockerFixture
 
-from ankinote.model_presets import BAILIAN_BASE_URL
+from ankinote.model_presets import ARK_BASE_URL, BAILIAN_BASE_URL
 from ankinote.services.ai import (
     IMAGE_GENERATION_TIMEOUT_SECONDS,
     LiteLLMImageService,
     LiteLLMTextService,
 )
+from ankinote.services.ark import ArkError
 from ankinote.services.dashscope import DashScopeError
 from ankinote.services.provider_factory import (
     NO_KEY,
@@ -274,3 +275,78 @@ def test_build_text_service_falls_back_for_default_profile() -> None:
     assert service._api_base is None
     assert service._api_key is None
     assert service._force_openai_route is False
+
+
+def _ark_image_service(image_size: int = 512):
+    return build_image_service(
+        ProviderProfile(
+            vendor=CUSTOM_VENDOR,
+            model="doubao-seedream-5-0-flash-260915",
+            base_url=ARK_BASE_URL,
+            api_key="ark-key",
+            preset="volcengine",
+        ),
+        image_size=image_size,
+    )
+
+
+async def test_ark_profile_generates_inline_without_a_watermark(
+    mocker: MockerFixture,
+) -> None:
+    buffer = io.BytesIO()
+    Image.new("RGB", (1024, 1024)).save(buffer, format="JPEG")
+    requests: list[httpx.Request] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        b64 = base64.b64encode(buffer.getvalue()).decode()
+        return httpx.Response(200, json={"data": [{"b64_json": b64}]})
+
+    mocker.patch(
+        "ankinote.services.ark.httpx.AsyncClient",
+        return_value=httpx.AsyncClient(transport=httpx.MockTransport(handle)),
+    )
+    litellm = mocker.patch("ankinote.services.ai.aimage_generation")
+
+    result = await _ark_image_service().generate_image(prompt="a cat on a mat")
+
+    with Image.open(io.BytesIO(result)) as image:
+        assert image.size == (512, 512)
+    (post,) = requests
+    assert (
+        str(post.url) == "https://ark.cn-beijing.volces.com/api/v3/images/generations"
+    )
+    assert post.headers["Authorization"] == "Bearer ark-key"
+    body = json.loads(post.content)
+    assert body["model"] == "doubao-seedream-5-0-flash-260915"
+    assert body["prompt"] == "a cat on a mat"
+    # Seedream draws at least 921,600 pixels; it watermarks unless told not to.
+    assert body["size"] == "1024x1024"
+    assert body["watermark"] is False
+    assert body["response_format"] == "b64_json"
+    litellm.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("reply", "error"),
+    [
+        (
+            httpx.Response(401, json={"error": {"code": "AuthenticationError"}}),
+            ArkError,
+        ),
+        (httpx.Response(200, json={"data": []}), RuntimeError),
+    ],
+)
+async def test_ark_image_errors(
+    mocker: MockerFixture, reply: httpx.Response, error: type[Exception]
+) -> None:
+    mocker.patch(
+        "ankinote.services.ark.httpx.AsyncClient",
+        return_value=httpx.AsyncClient(transport=httpx.MockTransport(lambda _: reply)),
+    )
+
+    with pytest.raises(error) as caught:
+        await _ark_image_service().generate_image(prompt="x")
+
+    if error is ArkError:
+        assert caught.value.status_code == 401

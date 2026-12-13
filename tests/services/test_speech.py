@@ -20,7 +20,10 @@ from ankinote.services.provider_factory import (
 )
 from ankinote.services.speech import (
     BAILIAN_VOICES,
+    DOUBAO_VOICES,
     BailianSpeechService,
+    DoubaoSpeechError,
+    DoubaoSpeechService,
     GeminiSpeechService,
     OpenAISpeechService,
     SpeechError,
@@ -32,6 +35,7 @@ from ankinote.settings import ProviderProfile, Settings
 GEMINI = PRESETS["gemini"]
 OPENAI = PRESETS["openai"]
 BAILIAN = PRESETS["bailian"]
+DOUBAO = PRESETS["doubao_speech"]
 SILENCE = b"\x00\x00" * 2400  # 0.1 s of 24 kHz mono 16-bit PCM
 
 
@@ -377,3 +381,107 @@ def test_cloud_key_alone_still_speaks(monkeypatch: pytest.MonkeyPatch) -> None:
     assert isinstance(
         optional_speech_service(Settings(), Language.ENGLISH), GoogleTTSService
     )
+
+
+def _doubao(language: Language = Language.ENGLISH) -> DoubaoSpeechService:
+    profile = ProviderProfile(
+        CUSTOM_VENDOR,
+        DOUBAO.models["speech"],
+        DOUBAO.base_url,
+        "speech-key",
+        preset="doubao_speech",
+    )
+    service = build_speech_service(profile, language)
+    assert isinstance(service, DoubaoSpeechService)
+    return service
+
+
+def _doubao_reply(*lines: dict[str, Any]) -> httpx.Response:
+    return httpx.Response(200, text="\n".join(json.dumps(line) for line in lines))
+
+
+async def test_doubao_speech_joins_the_streamed_mp3(server: dict[str, Any]) -> None:
+    first, second = b"ID3" + b"\x00" * 8, b"\xff\xfb" + b"\x00" * 8
+    server["response"] = _doubao_reply(
+        {"code": 0, "message": "", "data": base64.b64encode(first).decode()},
+        {"code": 0, "message": "", "data": base64.b64encode(second).decode()},
+        {"code": 20000000, "message": "OK", "data": None},
+    )
+
+    assert await _doubao().synthesize("Hello there.") == first + second
+
+    (post,) = server["requests"]
+    assert str(post.url) == "https://openspeech.bytedance.com/api/v3/tts/unidirectional"
+    assert post.headers["X-Api-Key"] == "speech-key"
+    assert post.headers["X-Api-Resource-Id"] == "seed-tts-2.0"
+    assert post.headers["X-Api-Request-Id"]
+    params = json.loads(post.content)["req_params"]
+    assert params["text"] == "Hello there."
+    assert params["audio_params"]["format"] == "mp3"
+    assert params["speaker"] in DOUBAO_VOICES[Language.ENGLISH].voices
+    # Dacey and Tim sound American only when asked to (heard 2026-12-13).
+    assert json.loads(params["additions"]) == {
+        "explicit_language": "en",
+        "context_texts": ["Speak in a General American accent."],
+    }
+
+
+@pytest.mark.parametrize(
+    ("language", "code"),
+    [
+        (Language.SPANISH, "es-mx"),
+        (Language.FRENCH, "fr"),
+        (Language.GERMAN, "de"),
+        (Language.JAPANESE, "ja"),
+        (Language.KOREAN, "ko"),
+        (Language.CHINESE_S, "zh-cn"),
+        (Language.CHINESE_T, "zh-cn"),
+    ],
+)
+async def test_doubao_speech_speaks_each_target_language(
+    server: dict[str, Any], language: Language, code: str
+) -> None:
+    server["response"] = _doubao_reply(
+        {"code": 0, "data": base64.b64encode(b"ID3").decode()},
+        {"code": 20000000, "message": "OK"},
+    )
+
+    await _doubao(language).synthesize("…")
+
+    params = json.loads(server["requests"][0].content)["req_params"]
+    assert json.loads(params["additions"]) == {"explicit_language": code}
+    assert params["speaker"] in DOUBAO_VOICES[language].voices
+
+
+async def test_doubao_speech_error_inside_a_200_is_raised(
+    server: dict[str, Any],
+) -> None:
+    # A key without the resource is refused in the body, after a 200.
+    server["response"] = _doubao_reply(
+        {"code": 45000030, "message": "requested resource not granted"}
+    )
+
+    with pytest.raises(DoubaoSpeechError, match="not granted"):
+        await _doubao().synthesize("Hi")
+
+
+async def test_doubao_speech_without_audio_is_an_error(server: dict[str, Any]) -> None:
+    server["response"] = _doubao_reply({"code": 20000000, "message": "OK"})
+
+    with pytest.raises(RuntimeError, match="no audio"):
+        await _doubao().synthesize("Hi")
+
+
+async def test_doubao_speech_http_error_carries_the_status(
+    server: dict[str, Any],
+) -> None:
+    server["response"] = httpx.Response(401, json={"error": "invalid api key"})
+
+    with pytest.raises(SpeechError) as caught:
+        await _doubao().synthesize("Hi")
+
+    assert caught.value.status_code == 401
+
+
+def test_doubao_speech_covers_every_target_language() -> None:
+    assert set(DOUBAO_VOICES) == set(TARGET_LANGUAGES)

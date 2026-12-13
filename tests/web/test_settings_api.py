@@ -1000,3 +1000,100 @@ def test_the_text_route_says_whether_the_model_can_read_pictures(
     models = client.get("/api/settings").json()["models"]
 
     assert models["text"]["vision"] == "yes"
+
+
+def test_providers_offer_ark_for_cards_and_doubao_for_speech_only(
+    client: TestClient,
+) -> None:
+    body = {p["id"]: p for p in client.get("/api/models/providers").json()}
+
+    # One Ark key makes cards and pictures; speech is Doubao's, with its own key.
+    assert set(body["volcengine"]["models"]) == {"text", "image"}
+    assert set(body["doubao_speech"]["models"]) == {"speech"}
+    # Agent Plan keys may only be used from AI coding tools.
+    assert not any("/plan/" in p["base_url"] for p in body.values())
+
+
+ARK_LIST = {
+    "data": [
+        {"id": "deepseek-v4-1-flash-261017", "domain": "VLM"},
+        {"id": "deepseek-v4-flash-ga-260731", "domain": "LLM"},
+        {"id": "doubao-seedream-5-0-flash-260915", "domain": "ImageGeneration"},
+        {"id": "doubao-seedance-2-0-260128", "domain": "VideoGeneration"},
+        {"id": "doubao-embedding-vision-250615", "domain": "Embedding"},
+    ]
+}
+
+
+def test_connection_check_for_ark_and_doubao_speech(
+    client: TestClient, provider: dict[str, Any]
+) -> None:
+    done = {"code": 20000000, "message": "OK"}
+    audio = {"code": 0, "data": "SUQz"}  # "ID3"
+    provider["routes"] |= {
+        "ark.cn-beijing.volces.com/api/v3/models": (200, ARK_LIST),
+        "openspeech.bytedance.com/api/v3/tts/unidirectional": (
+            200,
+            f"{json.dumps(audio)}\n{json.dumps(done)}",
+        ),
+    }
+    ark = {"provider": "volcengine", "api_key": "ark-test-key-1234"}
+    routes = {
+        "text": {**ark, "model": PRESETS["volcengine"].models["text"]},
+        "image": {**ark, "model": PRESETS["volcengine"].models["image"]},
+        "speech": {
+            "provider": "doubao_speech",
+            "api_key": "speech-test-key-5678",
+            "model": "seed-tts-2.0",
+        },
+    }
+
+    body = client.post("/api/models/test", json=routes).json()
+
+    assert body["text"]["status"] == "ok"
+    assert provider["completions"][0]["model"] == (
+        "volcengine/deepseek-v4-1-flash-261017"
+    )
+    assert body["image"]["checked"] == "listed"
+    assert body["speech"]["status"] == "ok"
+    assert body["speech"]["checked"] == "generated"
+    spoken = next(
+        r for r in provider["requests"] if r.url.host.startswith("openspeech")
+    )
+    assert json.loads(spoken.content)["req_params"]["text"] == "OK"
+    assert spoken.headers["X-Api-Key"] == "speech-test-key-5678"
+
+
+@pytest.mark.parametrize(
+    ("route", "expected"),
+    [
+        ("text", ["deepseek-v4-1-flash-261017", "deepseek-v4-flash-ga-260731"]),
+        ("image", ["doubao-seedream-5-0-flash-260915"]),
+    ],
+)
+def test_ark_lists_models_by_their_kind(
+    client: TestClient, provider: dict[str, Any], route: str, expected: list[str]
+) -> None:
+    provider["routes"]["ark.cn-beijing.volces.com/api/v3/models"] = (200, ARK_LIST)
+
+    body = client.post(
+        "/api/models/list",
+        json={"route": route, "target": {"provider": "volcengine", "api_key": "k"}},
+    ).json()
+
+    assert body["models"] == expected
+
+
+def test_doubao_speech_offers_its_one_model(
+    client: TestClient, provider: dict[str, Any]
+) -> None:
+    body = client.post(
+        "/api/models/list",
+        json={
+            "route": "speech",
+            "target": {"provider": "doubao_speech", "api_key": "k"},
+        },
+    ).json()
+
+    assert body["models"] == ["seed-tts-2.0"]
+    assert provider["requests"] == []

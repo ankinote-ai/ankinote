@@ -59,10 +59,11 @@ don't define or extend card types (confirmed 2026-12-01).
   offered to every native language already offered except itself (user,
   2026-12-03: Japanese speakers learn English, so they can learn Spanish
   too); no monolingual cards for it unless asked for.
-- **Five text providers are tested** (2026-11-30; Bailian 2026-12-11):
-  Gemini, OpenAI, DeepSeek, Claude (Haiku only) and Bailian
-  (`qwen3.8-flash`, one 10 × 1 run per card type, English for Chinese
-  speakers and STEM). Real-model checks cover only these; any
+- **Six text providers are tested** (2026-11-30; Bailian 2026-12-11;
+  Volcengine Ark 2026-12-13): Gemini, OpenAI, DeepSeek, Claude (Haiku
+  only), Bailian (`qwen3.8-flash`) and Volcengine Ark
+  (`deepseek-v4-1-flash-261017`); the last two had one 10 × 1 run per card
+  type, English for Chinese speakers and STEM. Real-model checks cover only these; any
   OpenAI-compatible endpoint still works but isn't measured. Adding a text
   provider waits for demand.
 - **Never break existing cards**: note type names and fields stay or get a
@@ -615,7 +616,7 @@ photo checks across all four vision providers).
 
 ### 4. One-key presets for mainland China: Bailian and Volcengine
 
-Decided 2026-12-10 (user); Bailian shipped in 1.4.10 (2026-12-11); Volcengine on hold (user, 2026-12-11). Gemini, OpenAI and Claude can't be
+Decided 2026-12-10 (user); Bailian shipped in 1.4.10 (2026-12-11); Volcengine Ark plus Doubao Speech built 2026-12-13, unreleased. Gemini, OpenAI and Claude can't be
 reached from mainland China, so add two presets in `model_presets.py`, each
 filling every route it can from one key (the frontend lists presets from
 the backend):
@@ -627,21 +628,31 @@ the backend):
   one), speech through DashScope's native API. LiteLLM has no speech
   transformation for it, so it needs a speech service like
   `GeminiSpeechService`.
-- **Volcengine** (Ark, `ark.cn-beijing.volces.com/api/v3`): text through
-  LiteLLM's `volcengine/` provider, images (Seedream) through Ark's
-  OpenAI-style `images/generations` (`b64_json`, or the URL, which expires
-  after 24 h). Speech is Doubao Voice (`openspeech.bytedance.com`,
-  `X-Api-Key` and `X-Api-Resource-Id: seed-tts-2.0`), a separate product.
-  Whether an Ark key works there isn't documented. Test it once with a real
-  key: if it works, the preset covers speech; if not, the preset is text
-  and images only, and the speech route says the key can't serve it.
+- **Volcengine** (decided 2026-12-13, user): two presets, since an Ark key
+  doesn't work for speech. 火山方舟 (`volcengine`, Ark pay-as-you-go,
+  `ark.cn-beijing.volces.com/api/v3`) makes text through LiteLLM's
+  `volcengine/` provider (which drops `reasoning_effort`, so it goes in the
+  body) and pictures through Ark's `images/generations` (`b64_json`,
+  `1024x1024`, the smallest Seedream draws, no watermark). 豆包语音
+  (`doubao_speech`, speech only, its own key from the speech console)
+  speaks through `openspeech.bytedance.com/api/v3/tts/unidirectional`
+  (`X-Api-Key`, `X-Api-Resource-Id: seed-tts-2.0`), a native voice per
+  target language; the English voices (Dacey, Tim) sound American only with
+  the instruction "Speak in a General American accent." (checked by
+  ear). Doubao TTS 3.0 (`voice.cn-beijing.volces.com`, `language_code`,
+  100+ languages) answered "resource not granted" even with the service
+  turned on; left for later. Ark's Agent Plan
+  (`…/api/plan/v3`, one key for all three, speech at
+  `…/api/v3/plan/tts/unidirectional`) is not offered: its terms limit it
+  to AI coding tools. Checks run by a coding agent may use it (the same
+  API, with `/plan` in the path).
 - **Recommended**: with the UI in Simplified Chinese, Bailian is listed
   first and recommended (one key covers all three routes), then Volcengine.
   Every other UI language keeps Gemini. `Preset.recommended` is one flag
   today, so it needs to depend on the language.
 - **Text checks**: the two text models join the tested providers once each
   card type has had one 10 × 1 run (`card-text-check`; 10 items, not the
-  usual 30, decided 2026-12-11), plus an image and speech smoke test. Update the "Four text providers" principle afterwards.
+  usual 30, decided 2026-12-11), plus an image and speech smoke test.
   Bailian done 2026-12-11 (`qwen3.8-flash`, DeepSeek on the same 10 items
   for comparison): no errors on word, phrase and sentence cards. Chinese
   STEM cards broke the JSON in 14 of 83 (ASCII quotes used as Chinese ones,
@@ -652,6 +663,15 @@ the backend):
   another sense (`turn down` the music, `make up` an excuse), a muddled
   confusion (`actually`), fewer memory hooks, an English STEM question
   answered in Chinese (1 of 15), `$…$` math on a few STEM cards.
+  Volcengine Ark done 2026-12-13 (`deepseek-v4-1-flash-261017` through the
+  Agent Plan endpoint, DeepSeek's own API on the same word, phrase and
+  sentence items): no errors in 30 language cards or 83 Knowledge cards,
+  and close to DeepSeek, as the same model should be. Seen once each:
+  `present` says *present* is more formal than *gift* (DeepSeek has it the
+  right way round), a muddled `turn up` confusion, an overstated "say
+  Could you, not Can you", a `cases` line break written `\[4pt]` (MathJax
+  reads `\[` as display math), and 3 of 83 Chinese Knowledge cards with an
+  English picture description.
 - Bailian models, decided 2026-12-11 after a smoke test with a
   pay-as-you-go key (Beijing prices): text `qwen3.8-flash` (0.8 / 2.7 元
   per 1M tokens in / out; DeepSeek on Bailian costs the same as DeepSeek's
@@ -663,9 +683,14 @@ the backend):
   Spanish in the Mexican one. The public host `dashscope.aliyuncs.com`
   serves all three routes with a key from any workspace. Token Plan and
   Coding Plan keys (`sk-sp-…`) don't work: their terms forbid calls from an
-  app. Volcengine candidates, unchecked: text `doubao-seed-2-1-lite-260915`,
-  images `doubao-seedream-5-0-flash-260915`; have the user confirm them
-  before any real run.
+  app.
+- Volcengine models, decided 2026-12-13 (user): text
+  `deepseek-v4-1-flash-261017` (the DeepSeek model, which reads pictures;
+  `deepseek-v4-flash` describes a picture it can't see), images
+  `doubao-seedream-5-0-flash-260915` (about 11 s; 5.0-pro takes 55 s, 5.5
+  writes signposts into the picture), speech `seed-tts-2.0`. On the Agent
+  Plan a picture cost about 100+ AFP and text almost nothing; Ark's
+  pay-as-you-go prices weren't checked.
 - Compatibility: save the profiles so older installs still read them (as
   DeepSeek is saved: `CUSTOM_VENDOR` plus the base URL, or a new vendor that
   an older release ignores without breaking); see the compatibility rules.

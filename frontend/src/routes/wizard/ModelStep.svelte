@@ -6,7 +6,7 @@
   import SaveBar from "../../components/SaveBar.svelte";
   import StepNav from "../../components/StepNav.svelte";
   import Switch from "../../components/Switch.svelte";
-  import { t, type MessageKey } from "../../lib/i18n.svelte";
+  import { i18n, t, type MessageKey } from "../../lib/i18n.svelte";
   import { displayModel } from "../../lib/modelName";
   import { CUSTOM, ModelSetup, OFF } from "../../lib/modelSetup.svelte";
   import type { Provider, Route } from "../../lib/api";
@@ -48,6 +48,7 @@
   // Gemini's key steps (AI Studio, billing for pictures) are its own; others get the generic ones.
   const isGemini = $derived(main?.id === "gemini");
   const isBailian = $derived(main?.id === "bailian");
+  const isVolcengine = $derived(main?.id === "volcengine");
 
   /** What a provider can make with its one key, for its tile. */
   function abilities(p: Provider): string {
@@ -55,7 +56,9 @@
     const can = ROUTES.filter((route) => p.models[route]);
     if (can.length === ROUTES.length) return t("model.can.all");
     if (can.length === 1 && can[0] === "text") return t("model.can.textOnly");
-    return can.map((route) => t(`model.route.${route}` as MessageKey)).join(", ");
+    // Chinese and Japanese list with 、, not a comma.
+    const sep = /^(zh|ja)/.test(i18n.locale) ? "、" : ", ";
+    return can.map((route) => t(`model.route.${route}` as MessageKey)).join(sep);
   }
 
   function pick(id: string) {
@@ -194,11 +197,13 @@
           <li>
             {#if isGemini}{t("model.howTo.key")}
             {:else if isBailian}{t("model.howTo.bailian.key")}
+            {:else if isVolcengine}{t("model.howTo.volcengine.key")}
             {:else}{t("model.howTo.keyOther", { name: setup.label(main.id) })}{/if}
             {#if main.key_url}
               <a href={main.key_url} target="_blank" rel="noreferrer">
                 {#if isGemini}{t("model.howTo.open")}
                 {:else if isBailian}{t("model.howTo.bailian.open")}
+                {:else if isVolcengine}{t("model.howTo.volcengine.open")}
                 {:else}{t("model.howTo.openOther", { name: setup.label(main.id) })}{/if} ↗
               </a>
             {/if}
@@ -207,6 +212,10 @@
         </ol>
         {#if isBailian}
           <p class="note">{t("model.howTo.bailian.payg")}</p>
+        {/if}
+        {#if isVolcengine}
+          <p class="note">{t("model.howTo.volcengine.payg")}</p>
+          <p class="note">{t("model.howTo.volcengine.speech")}</p>
         {/if}
         {#if isGemini}
           <p class="note">{t("model.howTo.noApis")}</p>
@@ -325,7 +334,7 @@
     {#if recommend}
       <p class="note recommend">
         {t(recommend)}
-        {#if elsewhereOnly}{t("model.plan.unsupported", { name: main?.label ?? "" })}{/if}
+        {#if elsewhereOnly}{t("model.plan.unsupported", { name: setup.label(setup.main) })}{/if}
       </p>
     {/if}
   </div>

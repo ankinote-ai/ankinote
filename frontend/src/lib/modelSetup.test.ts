@@ -43,6 +43,24 @@ const providers: Provider[] = [
     base_url: "",
     key_url: "",
   },
+  {
+    id: "volcengine",
+    label: "Volcengine Ark",
+    recommended: false,
+    recommended_locales: [],
+    models: { text: "ark-text", image: "ark-image" },
+    base_url: "",
+    key_url: "",
+  },
+  {
+    id: "doubao_speech",
+    label: "Doubao Speech",
+    recommended: false,
+    recommended_locales: [],
+    models: { speech: "seed-tts-2.0" },
+    base_url: "",
+    key_url: "",
+  },
   { id: CUSTOM, label: "Other", recommended: false, recommended_locales: [], models: {}, base_url: "", key_url: "" },
 ];
 
@@ -95,7 +113,7 @@ describe("ModelSetup recommended provider", () => {
     const setup = await loaded({ ...fresh, needs_setup: true });
 
     expect(setup.main).toBe("gemini");
-    expect(setup.mainChoices.map((p) => p.id)).toEqual(["gemini", "deepseek", "bailian", CUSTOM]);
+    expect(setup.mainChoices.map((p) => p.id)).toEqual(["gemini", "deepseek", "bailian", "volcengine", CUSTOM]);
     expect(setup.label("bailian")).toBe("Alibaba Cloud Bailian");
   });
 
@@ -104,9 +122,36 @@ describe("ModelSetup recommended provider", () => {
     const setup = await loaded({ ...fresh, needs_setup: true });
 
     expect(setup.main).toBe("bailian");
-    expect(setup.mainChoices.map((p) => p.id)).toEqual(["bailian", "gemini", "deepseek", CUSTOM]);
+    expect(setup.mainChoices.map((p) => p.id)).toEqual(["bailian", "gemini", "deepseek", "volcengine", CUSTOM]);
     expect(setup.isRecommended(setup.provider("gemini")!)).toBe(false);
     expect(setup.label("bailian")).toBe("阿里云百炼");
+    expect(setup.label("volcengine")).toBe("火山方舟");
+    expect(setup.label("doubao_speech")).toBe("豆包语音");
+  });
+});
+
+describe("Volcengine Ark with Doubao Speech", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("leaves audio to Doubao Speech, with its own key", async () => {
+    const setup = await loaded(settings({ text: null, image: null, speech: null }));
+
+    setup.select("volcengine");
+    expect(setup.routes.speech.provider).toBe(OFF);
+    expect(setup.providersFor("speech").map((p) => p.id)).toContain("doubao_speech");
+
+    setup.apiKey = "ark-key";
+    setup.setRouteProvider("speech", "doubao_speech");
+    setup.routes.speech.apiKey = "speech-key";
+
+    expect(setup.main).toBe("volcengine");
+    expect(setup.payload.text).toMatchObject({ provider: "volcengine", model: "ark-text", api_key: "ark-key" });
+    expect(setup.payload.image).toMatchObject({ provider: "volcengine", model: "ark-image", api_key: "ark-key" });
+    expect(setup.payload.speech).toMatchObject({
+      provider: "doubao_speech",
+      model: "seed-tts-2.0",
+      api_key: "speech-key",
+    });
   });
 });
 

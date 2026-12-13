@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from pytest_mock import MockerFixture
 
-from ankinote.model_presets import BAILIAN_BASE_URL, CUSTOM_VENDOR
+from ankinote.model_presets import ARK_BASE_URL, BAILIAN_BASE_URL, CUSTOM_VENDOR
 from ankinote.services.ai import DISABLE_REASONING
 from ankinote.services.provider_factory import (
     NO_KEY,
@@ -146,3 +146,39 @@ def test_stem_thinks_at_the_default_level_on_deepseek_but_not_on_a_custom_endpoi
     assert stem_reasoning_effort(None, _deepseek()) == STEM_THINKING
     assert stem_reasoning_effort(None, _deepseek(preset="")) == STEM_THINKING
     assert stem_reasoning_effort(None, custom) is None
+
+
+@pytest.mark.asyncio
+async def test_volcengine_preset_uses_litellms_own_volcengine_provider(
+    mocker: MockerFixture,
+):
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="deepseek-v4-1-flash-261017",
+        base_url=ARK_BASE_URL,
+        api_key="ark-k",
+        preset="volcengine",
+    )
+
+    kwargs = await _call(mocker, profile, DISABLE_REASONING)
+
+    assert kwargs["model"] == "volcengine/deepseek-v4-1-flash-261017"
+    assert kwargs["api_base"] == ARK_BASE_URL
+    assert kwargs["extra_body"] == {"reasoning_effort": DISABLE_REASONING}
+
+
+@pytest.mark.asyncio
+async def test_a_saved_ark_profile_with_its_own_model_is_recognized(
+    mocker: MockerFixture,
+):
+    profile = ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="doubao-seed-2-1-lite-260915",
+        base_url=ARK_BASE_URL + "/",
+        api_key="ark-k",
+    )
+
+    kwargs = await _call(mocker, profile, None)
+
+    assert kwargs["model"] == "volcengine/doubao-seed-2-1-lite-260915"
+    assert "extra_body" not in kwargs

@@ -4,7 +4,8 @@ The wizard recommends Gemini: one AI Studio key serves all three routes. With
 the interface in Simplified Chinese it recommends Bailian instead, since
 Gemini, OpenAI and Claude can't be reached from mainland China. The other
 presets are offered under "Advanced", per route, matching what 0.x offered
-(plus DeepSeek, Bailian and the OpenAI/Gemini speech models).
+(plus DeepSeek, Bailian, Volcengine Ark, Doubao Speech and the OpenAI/Gemini
+speech models).
 
 Recommended models are the cheapest that make a good card. The ids are
 release data, checked against each provider's model page on 2026-11-13. A saved route whose profile names a preset (see
@@ -34,6 +35,14 @@ FAL_VENDOR = "Fal"
 # DashScope's own API on the same host (``/api/v1``). The public host takes a
 # key from any workspace (checked 2026-12-11).
 BAILIAN_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+# Volcengine Ark (火山方舟), Beijing region, pay-as-you-go: text through
+# LiteLLM's volcengine provider, images through Ark's OpenAI-style
+# ``images/generations``. Agent Plan keys (``…/api/plan/v3``) aren't offered:
+# the plan may only be used from AI coding tools (checked 2026-12-13).
+ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
+# Doubao Speech (豆包语音): Volcengine's speech product, with a key of its
+# own from the speech console; an Ark key doesn't work there.
+DOUBAO_SPEECH_BASE_URL = "https://openspeech.bytedance.com/api/v3"
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,6 +148,35 @@ PRESETS: dict[str, Preset] = {
             },
             key_url="https://bailian.console.aliyun.com/cn-beijing/?tab=model#/api-key",
             recommended_locales=frozenset({"zh-CN"}),
+        ),
+        Preset(
+            id="volcengine",
+            label="Volcengine Ark",
+            # Saved as an OpenAI-compatible profile, like Bailian: an older
+            # release still writes cards with it.
+            vendor=CUSTOM_VENDOR,
+            base_url=ARK_BASE_URL,
+            litellm_provider="volcengine",
+            models={
+                # The DeepSeek model the DeepSeek preset uses, served by Ark;
+                # it reads pictures, unlike deepseek-v4-flash, which answers
+                # about a picture it can't see (2026-12-13).
+                "text": "deepseek-v4-1-flash-261017",
+                # About 11 s a picture; seedream-5.0-pro takes 55 s and 5.5
+                # writes signposts into the picture.
+                "image": "doubao-seedream-5-0-flash-260915",
+            },
+            key_url="https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
+        ),
+        Preset(
+            id="doubao_speech",
+            label="Doubao Speech",
+            vendor=CUSTOM_VENDOR,
+            base_url=DOUBAO_SPEECH_BASE_URL,
+            litellm_provider="",
+            # Doubao TTS 2.0, a native voice per target language.
+            models={"speech": "seed-tts-2.0"},
+            key_url="https://console.volcengine.com/speech/new/setting/apikeys",
         ),
         Preset(
             id="fal",

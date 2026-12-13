@@ -9,8 +9,8 @@ route, concurrently:
   this key (for Google Cloud TTS: a voice of that family must exist). That
   costs nothing, unlike generating an image, but cannot catch a model the
   account has no quota for, e.g. Gemini images on the free tier. Bailian
-  doesn't list its speech models, so one word is spoken instead (about
-  0.0001 元).
+  and Doubao don't list their speech models, so one word is spoken instead
+  (about 0.0001 元).
 
 Failures are reported as a ``code`` the frontend turns into a sentence, plus
 the provider's own message as ``detail``.
@@ -273,6 +273,8 @@ async def fetch_model_ids(
     if preset_id == "google_tts":
         families = {_voice_family(str(entry.get("name", ""))) for entry in entries}
         return sorted(family for family in families if family)
+    if preset_id == "volcengine":
+        entries = [e for e in entries if e.get("domain") in _ARK_DOMAINS.get(route, ())]
     if PRESETS[preset_id].litellm_provider == "gemini" and route != "speech":
         # Speech models are served by the Interactions API instead.
         entries = [
@@ -306,6 +308,15 @@ async def check_listed(
     return RouteCheck(status="ok", model=model, checked="listed")
 
 
+# Speech providers with no model list: their check speaks one word.
+_SPOKEN_CHECK = ("bailian", "doubao_speech")
+# Ark lists every model with its kind (``domain``).
+_ARK_DOMAINS: dict[Route, tuple[str, ...]] = {
+    "text": ("LLM", "VLM"),
+    "image": ("ImageGeneration",),
+}
+
+
 async def check_route(route: Route, target: RouteTarget | None) -> RouteCheck:
     """Check one route; ``None`` means the route is off."""
     if target is None:
@@ -314,7 +325,7 @@ async def check_route(route: Route, target: RouteTarget | None) -> RouteCheck:
         return _failure("", "model_not_found")
     if route == "text":
         return await check_text(target.profile)
-    if route == "speech" and target.preset == "bailian":
+    if route == "speech" and target.preset in _SPOKEN_CHECK:
         return await check_speech(target.profile)
     return await check_listed(route, target.preset, target.profile)
 
@@ -353,8 +364,16 @@ _NOT_TEXT = (
 
 def _serves(route: Route, model_id: str, preset_id: str) -> bool:
     lowered = model_id.lower()
-    if preset_id in {CUSTOM_PRESET, "deepseek", "anthropic", "fal", "google_tts"}:
-        # Single-purpose lists, or ids that say nothing about the route.
+    if preset_id in {
+        CUSTOM_PRESET,
+        "deepseek",
+        "anthropic",
+        "fal",
+        "google_tts",
+        "volcengine",
+    }:
+        # Single-purpose lists, ids that say nothing about the route, or
+        # (Ark) a list already sorted by kind.
         return True
     if route == "image":
         return "image" in lowered or "dall-e" in lowered
@@ -368,6 +387,9 @@ async def list_route_models(
 ) -> list[str]:
     """Model ids this key can use for ``route``, recommended one first."""
     preset = PRESETS[preset_id]
+    if preset_id == "doubao_speech":
+        # Doubao lists no models; its one TTS model is the resource asked for.
+        return [preset.models["speech"]]
     ids = await fetch_model_ids(route, preset_id, profile)
     found = sorted(
         preset.model_prefix + model_id

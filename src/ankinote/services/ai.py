@@ -164,6 +164,10 @@ class LiteLLMTextService:
         self._api_key = api_key
         self._force_openai_route = force_openai_route
         self._model_prefix = model_prefix
+        # LiteLLM's volcengine provider drops ``reasoning_effort``, which Ark
+        # itself takes ("none" included, for DeepSeek and Doubao models
+        # alike), so it goes in the body as is.
+        self._effort_in_body = model_prefix == "volcengine/"
 
     def _resolve_model(self, model: str) -> str:
         """Tell LiteLLM which provider owns models on a custom endpoint.
@@ -195,6 +199,14 @@ class LiteLLMTextService:
     ) -> dict[str, object]:
         """The completion arguments that set the model's thinking."""
         lowered = model.lower()
+        if self._effort_in_body:
+            # A level Ark doesn't take for the model (DeepSeek has no
+            # "medium") is asked again without it, at the model's default.
+            return (
+                {}
+                if reasoning_effort is None
+                else {"extra_body": {"reasoning_effort": reasoning_effort}}
+            )
         if reasoning_effort != DISABLE_REASONING:
             return (
                 {}
