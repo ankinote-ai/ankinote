@@ -1,9 +1,9 @@
 # Interpreter and tool versions for development (AGENTS.md). Python packages
 # stay with uv; frontend packages with pnpm.
 [tools]
-node = "26.13.1"
-pnpm = "12.18.0"
-python = "3.14.8"
+node = "26.15.0"
+pnpm = "12.29.0"
+python = "3.14.11"
 
 [env]
 # With mise active, uv uses mise's Python instead of downloading its own.
