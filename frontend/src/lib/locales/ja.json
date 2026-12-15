@@ -262,6 +262,7 @@
   "anki.sync.offline": "現在 AnkiWeb に接続できません。保存したカードは保持され、AnkiNote が自動で再試行します。",
   "anki.sync.offlineFirst": "AnkiWeb に接続できず、最初の同期が完了していません。AnkiNote が自動で再試行します。完了するとカードを保存できます。",
   "anki.sync.error": "AnkiWeb との同期に失敗しました。",
+  "anki.sync.reason": "理由：{detail}",
   "anki.full.only.download": "カードは AnkiWeb にあり、内蔵 Anki はまだ空なので、AnkiNote がダウンロードします。AnkiWeb 側は変更されません。",
   "anki.full.only.upload": "AnkiWeb にはまだカードがないため、AnkiNote が内蔵 Anki のコレクションをアップロードして始めます。",
   "anki.full.go.download": "AnkiWeb からダウンロード",

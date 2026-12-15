@@ -262,6 +262,7 @@
   "anki.sync.offline": "Can't reach AnkiWeb right now. Saved cards are kept, and AnkiNote retries by itself.",
   "anki.sync.offlineFirst": "Can't reach AnkiWeb, so the first sync hasn't finished. AnkiNote retries by itself; cards can be saved once it's done.",
   "anki.sync.error": "The sync with AnkiWeb failed.",
+  "anki.sync.reason": "Reason: {detail}",
   "anki.full.only.download": "Your cards are on AnkiWeb and Built-in Anki is still empty, so AnkiNote downloads them. Nothing on AnkiWeb changes.",
   "anki.full.only.upload": "AnkiWeb has no cards yet, so AnkiNote uploads Built-in Anki's collection to start yours.",
   "anki.full.go.download": "Download from AnkiWeb",

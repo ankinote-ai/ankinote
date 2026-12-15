@@ -262,6 +262,7 @@
   "anki.sync.offline": "暂时无法连接 AnkiWeb。已保存的卡片不受影响，AnkiNote 会自动重试。",
   "anki.sync.offlineFirst": "无法连接 AnkiWeb，首次同步尚未完成。AnkiNote 会自动重试，完成后即可保存卡片。",
   "anki.sync.error": "与 AnkiWeb 同步失败。",
+  "anki.sync.reason": "原因：{detail}",
   "anki.full.only.download": "你的卡片在 AnkiWeb 上，而内置 Anki 还是空的，所以 AnkiNote 会把它们下载下来。AnkiWeb 上的内容不会改变。",
   "anki.full.only.upload": "AnkiWeb 上还没有卡片，AnkiNote 会把内置 Anki 的资料库上传上去作为起点。",
   "anki.full.go.download": "从 AnkiWeb 下载",

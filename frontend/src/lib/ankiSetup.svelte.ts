@@ -13,6 +13,7 @@ import {
   type Direction,
   type NoteTypeItem,
 } from "./api";
+import { publishAnkiStatus } from "./ankiStatusFeed";
 
 export type Action = "" | "load" | "connect" | "login" | "logout" | "sync" | "full" | "types";
 
@@ -24,7 +25,15 @@ const POLL_MS = 1000;
 const DETECT_MS = 3000;
 
 export class AnkiSetup {
-  status = $state<AnkiStatus | null>(null);
+  #status = $state<AnkiStatus | null>(null);
+  /** Every new status also goes to the top bar (ankiStatusFeed). */
+  get status(): AnkiStatus | null {
+    return this.#status;
+  }
+  set status(next: AnkiStatus | null) {
+    this.#status = next;
+    if (next) publishAnkiStatus(next);
+  }
   loadError = $state(false);
   choice = $state<AnkiBackend>("connect");
   /** Whether Anki Desktop answers; null until the first look. */

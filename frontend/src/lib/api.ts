@@ -109,6 +109,8 @@ export type SyncView = {
   directions: Direction[];
   /** network, credentials, media, backup, full_sync_required, state_store, driver… */
   error: string | null;
+  /** Anki's own reason for a `driver` error, with credentials masked. */
+  detail?: string | null;
   last_success: string | null;
   result: { collection_ok: boolean; media_ok: boolean } | null;
 };

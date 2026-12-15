@@ -82,6 +82,11 @@
     return { glyph: "✓", tone: "ok", text: t("anki.sync.idle") };
   });
 
+  /** Anki's own words for a sync it couldn't finish, so a screenshot says why. */
+  const syncReason = $derived(
+    syncLine?.tone === "err" && sync?.error === "driver" ? (sync.detail ?? "") : "",
+  );
+
   const canRetry = $derived(
     setup.live && builtin && !setup.syncing && !!sync &&
       (sync.state === "pending" || (sync.state === "error" && sync.error !== "credentials")),
@@ -247,6 +252,7 @@
         <p class={`sync ${syncLine.tone}`} role="status" aria-live="polite">
           <span class="glyph" aria-hidden="true">{syncLine.glyph}</span>{syncLine.text}
         </p>
+        {#if syncReason}<p class="sync-reason">{t("anki.sync.reason", { detail: syncReason })}</p>{/if}
       {/if}
 
       {#if canRetry}
@@ -549,6 +555,13 @@
   .sync {
     display: flex;
     gap: 8px;
+  }
+
+  .sync-reason {
+    margin-top: 4px;
+    padding-left: calc(1em + 8px);
+    color: var(--muted);
+    overflow-wrap: anywhere;
   }
 
   .glyph {

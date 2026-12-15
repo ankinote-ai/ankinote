@@ -262,6 +262,7 @@
   "anki.sync.offline": "Impossible de joindre AnkiWeb pour le moment. Les cartes enregistrées sont conservées et AnkiNote réessaie automatiquement.",
   "anki.sync.offlineFirst": "Impossible de joindre AnkiWeb, la première synchronisation n’est donc pas terminée. AnkiNote réessaie automatiquement ; vous pourrez enregistrer des cartes ensuite.",
   "anki.sync.error": "La synchronisation avec AnkiWeb a échoué.",
+  "anki.sync.reason": "Raison : {detail}",
   "anki.full.only.download": "Vos cartes sont sur AnkiWeb et Anki intégré est encore vide : AnkiNote les télécharge. Rien ne change sur AnkiWeb.",
   "anki.full.only.upload": "AnkiWeb n’a pas encore de cartes : AnkiNote envoie la collection d’Anki intégré pour démarrer la vôtre.",
   "anki.full.go.download": "Télécharger depuis AnkiWeb",

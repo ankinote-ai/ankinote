@@ -1,11 +1,13 @@
 <!--
   The top bar's line about Anki (lib/ankiBadge.ts), a link to Settings → Anki.
   Rechecked every half minute while the page is in view, every few seconds
-  during a sync, and when the window regains focus.
+  during a sync, and when the window regains focus; "Connect Anki" also
+  passes on each status it gets, so a login or sync shows here at once.
 -->
 <script lang="ts">
   import { api, type AnkiStatus, type DesktopProbe } from "../lib/api";
   import { ago, ankiBadge } from "../lib/ankiBadge";
+  import { onAnkiStatus } from "../lib/ankiStatusFeed";
   import { i18n, t } from "../lib/i18n.svelte";
   import { link } from "../lib/router.svelte";
 
@@ -61,6 +63,16 @@
     void check();
     return () => clearTimeout(timer);
   });
+
+  $effect(() =>
+    onAnkiStatus((next) => {
+      status = next;
+      now = Date.now();
+      clearTimeout(timer);
+      const busy = badge?.key === "bar.anki.syncing";
+      if (!document.hidden) timer = setTimeout(check, busy ? SYNCING_MS : QUIET_MS);
+    }),
+  );
 </script>
 
 <svelte:window onfocus={check} />

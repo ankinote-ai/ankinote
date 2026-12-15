@@ -7,11 +7,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 from uuid import uuid4
 
+from loguru import logger
+
 from ankinote.services.anki_credentials import CredentialStore, SyncCredential
 from ankinote.services.anki_sync import (
     FullSyncRequired,
     SyncBackupError,
     SyncCredentialError,
+    SyncFailure,
     SyncMediaError,
     SyncNetworkError,
     SyncResult,
@@ -95,7 +98,9 @@ class AnkiSyncDriver:
             await service.logout()
             await self._submit(
                 lambda col: self._classified(
-                    lambda: self._login(col, username, password)
+                    lambda: self._login(col, username, password),
+                    username,
+                    password,
                 )
             )
             return await service.reauthenticate()
@@ -122,27 +127,45 @@ class AnkiSyncDriver:
             )
             return await service.reauthenticate()
 
-    def _classified[T](self, operation: Callable[[], T]) -> T:
+    def _scrub(self, message: str, *extra: str) -> str:
+        """Anki's message with every credential this driver knows masked."""
+        secrets = [self._password, self._username, *extra]
+        if self._credential is not None:
+            secrets += [self._credential.hkey, self._credential.account]
+        for secret in sorted(filter(None, secrets), key=len, reverse=True):
+            message = message.replace(secret, "***")
+        return " ".join(message.split())[:500]
+
+    def _failure(self, exc: Exception, attempted: tuple[str, ...]) -> SyncFailure:
+        detail = self._scrub(str(exc), *attempted)
+        # Type and reason only: a traceback could print the password from locals.
+        logger.warning("AnkiWeb sync failed ({}): {}", type(exc).__name__, detail)
+        return SyncFailure(detail)
+
+    def _classified[T](self, operation: Callable[[], T], *attempted: str) -> T:
+        """Map Anki's errors to sync outcomes; ``attempted`` adds secrets to mask."""
         from anki.errors import NetworkError, SyncError, SyncErrorKind
 
         try:
             return operation()
-        except NetworkError:
+        except NetworkError as exc:
+            logger.info("AnkiWeb unreachable: {}", self._scrub(str(exc)))
             raise SyncNetworkError("AnkiWeb network failure") from None
         except SyncError as exc:
             if exc.kind == SyncErrorKind.AUTH:
                 raise SyncCredentialError("AnkiWeb authentication failed") from None
-            raise RuntimeError("AnkiWeb synchronization failed") from None
+            raise self._failure(exc, attempted) from None
         except (
             FullSyncRequired,
             SyncBackupError,
             SyncMediaError,
             SyncCredentialError,
             SyncNetworkError,
+            SyncFailure,
         ):
             raise
-        except Exception:
-            raise RuntimeError("AnkiWeb operation failed") from None
+        except Exception as exc:
+            raise self._failure(exc, attempted) from None
 
     async def sync(self) -> SyncResult:
         return await self._submit(lambda col: self._classified(lambda: self._sync(col)))

@@ -262,6 +262,7 @@
   "anki.sync.offline": "지금은 AnkiWeb에 연결할 수 없습니다. 저장한 카드는 그대로 보관되고, AnkiNote가 알아서 다시 시도합니다.",
   "anki.sync.offlineFirst": "AnkiWeb에 연결할 수 없어 첫 동기화가 끝나지 않았습니다. AnkiNote가 알아서 다시 시도하며, 끝나면 카드를 저장할 수 있습니다.",
   "anki.sync.error": "AnkiWeb과의 동기화에 실패했습니다.",
+  "anki.sync.reason": "원인: {detail}",
   "anki.full.only.download": "카드는 AnkiWeb에 있고 내장 Anki는 아직 비어 있으므로 AnkiNote가 카드를 내려받습니다. AnkiWeb의 내용은 바뀌지 않습니다.",
   "anki.full.only.upload": "AnkiWeb에는 아직 카드가 없으므로 AnkiNote가 내장 Anki의 컬렉션을 올려 시작합니다.",
   "anki.full.go.download": "AnkiWeb에서 내려받기",

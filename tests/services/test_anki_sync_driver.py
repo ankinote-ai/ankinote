@@ -296,3 +296,60 @@ async def test_unavailable_direction_never_performs_full_sync(
     assert state.state == SyncState.NEEDS_FULL_SYNC_CHOICE
     collection.create_backup.assert_not_called()
     collection.full_upload_or_download.assert_not_called()
+
+
+def _rejection(kind: str, message: str) -> Exception:
+    if kind == "sync_error":
+        return SyncError(message, None, None, None, SyncErrorKind.OTHER)
+    return RuntimeError(message)
+
+
+def _capture_log() -> tuple[list[str], int]:
+    from loguru import logger
+
+    lines: list[str] = []
+    return lines, logger.add(lines.append, format="{message}")
+
+
+@pytest.mark.parametrize("kind", ["sync_error", "other"])
+async def test_sync_failure_reason_is_logged_and_shown_without_secrets(
+    context, collection, kind
+):
+    """A rejected sync says why, in the log and the status, never with the token."""
+    from loguru import logger
+
+    _, _, driver, service = context
+    collection.sync_collection.side_effect = _rejection(
+        kind, "AnkiWeb says: clock is off (secret-token)"
+    )
+    lines, sink = _capture_log()
+    try:
+        state = await driver.login(service, "user@example.com", "secret-password")
+    finally:
+        logger.remove(sink)
+    assert state.state == SyncState.ERROR
+    assert state.error == "driver"
+    assert state.detail == "AnkiWeb says: clock is off (***)"
+    log = "".join(lines)
+    assert "clock is off (***)" in log
+    assert ("SyncError" if kind == "sync_error" else "RuntimeError") in log
+    assert "secret-token" not in repr(asdict(state)) + log
+
+
+async def test_login_rejection_reason_is_logged_without_password(context, collection):
+    from loguru import logger
+
+    from ankinote.services.anki_sync import SyncFailure
+
+    _, _, driver, service = context
+    collection.sync_login.side_effect = _rejection(
+        "sync_error", "rejected user@example.com / secret-password"
+    )
+    lines, sink = _capture_log()
+    try:
+        with pytest.raises(SyncFailure) as caught:
+            await driver.login(service, "user@example.com", "secret-password")
+    finally:
+        logger.remove(sink)
+    assert caught.value.detail == "rejected *** / ***"
+    assert "secret-password" not in "".join(lines)

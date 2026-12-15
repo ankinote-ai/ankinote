@@ -58,6 +58,14 @@ class FullSyncRequired(Exception):
         self.directions = directions
 
 
+class SyncFailure(RuntimeError):
+    """AnkiWeb or Anki refused a sync; ``detail`` is its reason, free of secrets."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__("AnkiWeb synchronization failed")
+        self.detail = detail
+
+
 class SyncBackupError(Exception):
     """No replacement started because the required backup failed."""
 
@@ -84,6 +92,8 @@ class SyncSnapshot:
     last_success: datetime | None = None
     result: SyncResult | None = None
     error: str | None = None
+    # Why a "driver" error happened, as Anki words it; never holds secrets.
+    detail: str | None = None
     directions: tuple[Literal["upload", "download"], ...] = ("upload", "download")
     interval_seconds: float = 300
 
@@ -308,6 +318,7 @@ class SyncService:
                 if self.status.initialized
                 else SyncState.INITIALIZING,
                 error=None,
+                detail=None,
             )
             try:
                 result = await (operation or self._driver.sync)()
@@ -341,9 +352,10 @@ class SyncService:
             except asyncio.CancelledError:
                 self._update(state=SyncState.PENDING, error="cancelled")
                 raise
-            except Exception:
-                # Never expose arbitrary driver messages (which may contain secrets).
-                self._update(state=SyncState.ERROR, error="driver")
+            except Exception as exc:
+                # Only a SyncFailure's detail is scrubbed; other messages may hold secrets.
+                detail = exc.detail if isinstance(exc, SyncFailure) else None
+                self._update(state=SyncState.ERROR, error="driver", detail=detail)
             else:
                 self._update(
                     result=result,

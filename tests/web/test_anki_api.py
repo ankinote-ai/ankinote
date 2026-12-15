@@ -114,6 +114,42 @@ async def test_network_down_at_login_is_network_error(
     assert response.json()["detail"]["code"] == "network"
 
 
+def _rejected(*_: object, **__: object) -> None:
+    from anki.errors import SyncError, SyncErrorKind
+
+    raise SyncError(
+        "AnkiWeb is down for maintenance", None, None, None, SyncErrorKind.OTHER
+    )
+
+
+async def test_login_rejection_reaches_the_page_with_its_reason(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from anki.collection import Collection
+
+    await builtin(api)
+    monkeypatch.setattr(Collection, "sync_login", _rejected)
+    response = await login(api)
+    assert response.status_code == 502
+    assert response.json()["detail"] == {
+        "code": "error",
+        "detail": "AnkiWeb is down for maintenance",
+    }
+
+
+async def test_sync_rejection_reaches_the_page_with_its_reason(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from anki.collection import Collection
+
+    await builtin(api)
+    monkeypatch.setattr(Collection, "sync_collection", _rejected)
+    await login(api)
+    sync = (await api.get("/api/anki")).json()["sync"]
+    assert (sync["state"], sync["error"]) == ("error", "driver")
+    assert sync["detail"] == "AnkiWeb is down for maintenance"
+
+
 async def test_full_sync_rejects_a_direction_anki_did_not_offer(
     api: httpx.AsyncClient, ankiweb: dict[str, Any]
 ) -> None:

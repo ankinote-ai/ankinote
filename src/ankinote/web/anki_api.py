@@ -40,6 +40,7 @@ from ankinote.services.anki_factory import (
 )
 from ankinote.services.anki_sync import (
     SyncCredentialError,
+    SyncFailure,
     SyncNetworkError,
     SyncSnapshot,
     SyncState,
@@ -150,6 +151,7 @@ def sync_out(snapshot: SyncSnapshot) -> dict:
         "full_sync_required": snapshot.full_sync_required,
         "directions": list(snapshot.directions),
         "error": snapshot.error,
+        "detail": snapshot.detail,
         "last_success": snapshot.last_success.isoformat()
         if snapshot.last_success
         else None,
@@ -372,6 +374,9 @@ async def login(body: LoginIn) -> dict:
     except ValueError as exc:
         # The collection is bound to another AnkiWeb account.
         raise _fail(409, "other_account") from exc
+    except SyncFailure as exc:
+        # The driver already logged it; the detail is scrubbed of credentials.
+        raise _fail(502, "error", exc.detail) from exc
     except Exception as exc:
         logger.warning("AnkiWeb login failed: {}", type(exc).__name__)
         raise _fail(502, "error") from exc

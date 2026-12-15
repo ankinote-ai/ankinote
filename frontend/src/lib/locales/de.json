@@ -262,6 +262,7 @@
   "anki.sync.offline": "AnkiWeb ist gerade nicht erreichbar. Gespeicherte Karten bleiben erhalten, und AnkiNote versucht es von selbst erneut.",
   "anki.sync.offlineFirst": "AnkiWeb ist nicht erreichbar, daher ist die erste Synchronisierung nicht abgeschlossen. AnkiNote versucht es von selbst erneut; danach können Karten gespeichert werden.",
   "anki.sync.error": "Die Synchronisierung mit AnkiWeb ist fehlgeschlagen.",
+  "anki.sync.reason": "Grund: {detail}",
   "anki.full.only.download": "Deine Karten liegen auf AnkiWeb und das integrierte Anki ist noch leer, daher lädt AnkiNote sie herunter. Auf AnkiWeb ändert sich nichts.",
   "anki.full.only.upload": "AnkiWeb hat noch keine Karten, daher lädt AnkiNote die Sammlung des integrierten Anki hoch, um deine zu beginnen.",
   "anki.full.go.download": "Von AnkiWeb herunterladen",

@@ -111,3 +111,16 @@ describe("first AnkiWeb login on built-in Anki", () => {
     expect(api.ankiFullSync).toHaveBeenCalledOnce();
   });
 });
+
+describe("the top bar follows this step", () => {
+  it("hears every status the step gets, so it never lags behind a login", async () => {
+    const { onAnkiStatus } = await import("./ankiStatusFeed");
+    const heard: (AnkiStatus | null)[] = [];
+    const stop = onAnkiStatus((s) => heard.push(s));
+    const after = status({ sync: sync({ state: "error", error: "driver", detail: "clock is off" }) });
+    const setup = await loggedInWith(after);
+    stop();
+    expect(heard).toContainEqual(after);
+    expect(heard.at(-1)).toEqual(setup.status);
+  });
+});

@@ -262,6 +262,7 @@
   "anki.sync.offline": "No se puede contactar con AnkiWeb ahora mismo. Las tarjetas guardadas se conservan y AnkiNote reintenta por sí solo.",
   "anki.sync.offlineFirst": "No se puede contactar con AnkiWeb, así que la primera sincronización no ha terminado. AnkiNote reintenta por sí solo; podrás guardar tarjetas cuando termine.",
   "anki.sync.error": "Falló la sincronización con AnkiWeb.",
+  "anki.sync.reason": "Motivo: {detail}",
   "anki.full.only.download": "Tus tarjetas están en AnkiWeb y Anki integrado sigue vacío, así que AnkiNote las descarga. No cambia nada en AnkiWeb.",
   "anki.full.only.upload": "AnkiWeb todavía no tiene tarjetas, así que AnkiNote sube la colección de Anki integrado para empezar la tuya.",
   "anki.full.go.download": "Descargar de AnkiWeb",
