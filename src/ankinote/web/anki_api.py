@@ -43,6 +43,7 @@ from ankinote.services.anki_sync import (
     SyncFailure,
     SyncNetworkError,
     SyncSnapshot,
+    SyncStale,
     SyncState,
     SyncWriteBlocked,
 )
@@ -437,6 +438,8 @@ async def full_sync(body: FullSyncIn) -> dict:
 def note_type_error(exc: Exception) -> HTTPException:
     if isinstance(exc, SyncWriteBlocked):
         return _fail(409, "write_blocked")
+    if isinstance(exc, SyncStale):
+        return _fail(503, "stale")
     if isinstance(exc, AnkiTransportError):
         return _fail(503, "unreachable", envs.ANKI_CONNECT_URL)
     if isinstance(exc, AnkiBackendConfigError):
@@ -476,6 +479,22 @@ async def _set_up(client: AnkiCollectionClient, spec: NoteTypeSpec) -> dict:
     return item
 
 
+async def _replaces_ankiweb(
+    client: AnkiCollectionClient, specs: list[NoteTypeSpec]
+) -> bool:
+    """Whether setting these up adds fields or card templates to a type Anki has.
+
+    Anki can't merge that change, so the next sync uploads the whole
+    collection over AnkiWeb's: AnkiWeb's latest reviews have to come in first.
+    Styling, template text and new types sync normally.
+    """
+    for spec in specs:
+        status = await load_status(client, spec)
+        if status.exists and (status.missing_fields or status.missing_templates):
+            return True
+    return False
+
+
 async def ready_backend() -> None:
     """Fail fast (3 s, no retries) when Anki Desktop isn't answering."""
     init_session()
@@ -505,9 +524,11 @@ async def prepare_note_types() -> list[dict]:
     await ready_backend()
     try:
         client = create_anki_client()
+        specs = build_specs()
+        fresh = await _replaces_ankiweb(client, specs)
         # One batch: one AnkiWeb sync after all the note types, not one each.
-        async with anki_write_batch(client):
-            return [await _set_up(client, spec) for spec in build_specs()]
+        async with anki_write_batch(client, fresh=fresh):
+            return [await _set_up(client, spec) for spec in specs]
     except Exception as exc:
         raise note_type_error(exc) from exc
 
@@ -521,7 +542,8 @@ async def prepare_note_type(key: str) -> dict:
     await ready_backend()
     try:
         client = create_anki_client()
-        async with anki_write_batch(client):
+        fresh = await _replaces_ankiweb(client, [spec])
+        async with anki_write_batch(client, fresh=fresh):
             return await _set_up(client, spec)
     except Exception as exc:
         raise note_type_error(exc) from exc

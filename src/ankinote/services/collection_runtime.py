@@ -234,12 +234,15 @@ class CollectionRuntime:
         self._thread = None
 
     @asynccontextmanager
-    async def write_batch(self) -> AsyncIterator[None]:
-        """Keep all operations in a save together and await its post-write sync."""
+    async def write_batch(self, *, fresh: bool = False) -> AsyncIterator[None]:
+        """Keep all operations in a save together and await its post-write sync.
+
+        ``fresh``: sync with AnkiWeb first (see ``SyncService.write_scope``).
+        """
         if self.sync_service is None or self._batch_owner is asyncio.current_task():
             yield
             return
-        async with self.sync_service.write_scope():
+        async with self.sync_service.write_scope(fresh=fresh):
             self._batch_owner = asyncio.current_task()
             try:
                 yield

@@ -74,6 +74,10 @@ class SyncWriteBlocked(Exception):
     """The collection is not currently safe for application writes."""
 
 
+class SyncStale(Exception):
+    """A write that needs AnkiWeb's latest changes first could not get them."""
+
+
 @dataclass(frozen=True, slots=True)
 class SyncResult:
     """Separate outcomes; a media failure does not undo collection success."""
@@ -309,72 +313,78 @@ class SyncService:
         self._attempt = asyncio.create_task(self._run(lambda: operation(direction)))
         return await asyncio.shield(self._attempt)
 
-    async def _run(  # noqa: C901 - existing sync state machine; refactor separately
+    async def _run(
         self, operation: Callable[[], Awaitable[SyncResult]] | None = None
     ) -> SyncSnapshot:
         async with self._lock:
+            return await self._run_locked(operation)
+
+    async def _run_locked(  # noqa: C901 - existing sync state machine
+        self, operation: Callable[[], Awaitable[SyncResult]] | None = None
+    ) -> SyncSnapshot:
+        """One attempt; the caller holds ``_lock``."""
+        self._update(
+            state=SyncState.SYNCING
+            if self.status.initialized
+            else SyncState.INITIALIZING,
+            error=None,
+            detail=None,
+        )
+        try:
+            result = await (operation or self._driver.sync)()
+        except FullSyncRequired as exc:
             self._update(
-                state=SyncState.SYNCING
-                if self.status.initialized
-                else SyncState.INITIALIZING,
-                error=None,
-                detail=None,
+                state=SyncState.NEEDS_FULL_SYNC_CHOICE,
+                full_sync_required=True,
+                error="full_sync_required",
+                directions=exc.directions,
             )
-            try:
-                result = await (operation or self._driver.sync)()
-            except FullSyncRequired as exc:
-                self._update(
-                    state=SyncState.NEEDS_FULL_SYNC_CHOICE,
-                    full_sync_required=True,
-                    error="full_sync_required",
-                    directions=exc.directions,
-                )
-            except SyncBackupError:
-                self._update(state=SyncState.ERROR, error="backup")
-            except SyncMediaError as exc:
-                self._update(
-                    result=SyncResult(collection_ok=True, media_ok=False),
-                    initialized=True,
-                    full_sync_required=False,
-                    state=SyncState.PENDING if exc.network else SyncState.ERROR,
-                    error="credentials" if exc.credentials else "media",
-                )
-                if exc.credentials:
-                    self._authenticated = False
-                elif exc.network:
-                    self._schedule_retry()
-            except SyncCredentialError:
+        except SyncBackupError:
+            self._update(state=SyncState.ERROR, error="backup")
+        except SyncMediaError as exc:
+            self._update(
+                result=SyncResult(collection_ok=True, media_ok=False),
+                initialized=True,
+                full_sync_required=False,
+                state=SyncState.PENDING if exc.network else SyncState.ERROR,
+                error="credentials" if exc.credentials else "media",
+            )
+            if exc.credentials:
                 self._authenticated = False
-                self._update(state=SyncState.ERROR, error="credentials")
-            except SyncNetworkError:
-                self._update(state=SyncState.PENDING, error="network")
+            elif exc.network:
                 self._schedule_retry()
-            except asyncio.CancelledError:
-                self._update(state=SyncState.PENDING, error="cancelled")
-                raise
-            except Exception as exc:
-                # Only a SyncFailure's detail is scrubbed; other messages may hold secrets.
-                detail = exc.detail if isinstance(exc, SyncFailure) else None
-                self._update(state=SyncState.ERROR, error="driver", detail=detail)
+        except SyncCredentialError:
+            self._authenticated = False
+            self._update(state=SyncState.ERROR, error="credentials")
+        except SyncNetworkError:
+            self._update(state=SyncState.PENDING, error="network")
+            self._schedule_retry()
+        except asyncio.CancelledError:
+            self._update(state=SyncState.PENDING, error="cancelled")
+            raise
+        except Exception as exc:
+            # Only a SyncFailure's detail is scrubbed; other messages may hold secrets.
+            detail = exc.detail if isinstance(exc, SyncFailure) else None
+            self._update(state=SyncState.ERROR, error="driver", detail=detail)
+        else:
+            self._update(
+                result=result,
+                full_sync_required=False,
+                initialized=result.collection_ok or self.status.initialized,
+            )
+            if result.collection_ok and result.media_ok:
+                self._retry_delay = self._retry_initial
+                self._update(
+                    state=SyncState.IDLE,
+                    initialized=True,
+                    last_success=datetime.now(UTC),
+                )
             else:
                 self._update(
-                    result=result,
-                    full_sync_required=False,
-                    initialized=result.collection_ok or self.status.initialized,
+                    state=SyncState.ERROR,
+                    error="media" if result.collection_ok else "collection",
                 )
-                if result.collection_ok and result.media_ok:
-                    self._retry_delay = self._retry_initial
-                    self._update(
-                        state=SyncState.IDLE,
-                        initialized=True,
-                        last_success=datetime.now(UTC),
-                    )
-                else:
-                    self._update(
-                        state=SyncState.ERROR,
-                        error="media" if result.collection_ok else "collection",
-                    )
-            return self.status
+        return self.status
 
     def _schedule_retry(self) -> None:
         delay = self._retry_delay
@@ -392,12 +402,24 @@ class SyncService:
             await self.request()
 
     @asynccontextmanager
-    async def write_scope(self) -> AsyncIterator[None]:
-        """Reject unsafe writes, then hold sync off until the write completes."""
+    async def write_scope(self, *, fresh: bool = False) -> AsyncIterator[None]:
+        """Reject unsafe writes, then hold sync off until the write completes.
+
+        ``fresh`` first syncs inside the same lock, for a write that will make
+        Anki replace AnkiWeb's copy (a note type gaining fields): AnkiWeb's
+        latest reviews must be in the copy that replaces it. When that sync
+        fails, nothing is written (``SyncStale``). Logged out, there is no
+        AnkiWeb copy to pull, so the write goes ahead.
+        """
         self._ensure_running()
         self._check_write()
         async with self._lock:
             self._ensure_running()
+            if fresh and self._authenticated:
+                await self._run_locked()
+                self._check_write()
+                if self.status.error not in (None, "media"):
+                    raise SyncStale(self.status.error)
             self._check_write()
             yield
 

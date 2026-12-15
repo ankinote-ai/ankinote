@@ -30,13 +30,21 @@ def recoverable_save(
 
 
 @asynccontextmanager
-async def anki_write_batch(client: AnkiCollectionClient) -> AsyncIterator[None]:
-    """Serialize a complete save with sync; connect clients need no local lock."""
+async def anki_write_batch(
+    client: AnkiCollectionClient, *, fresh: bool = False
+) -> AsyncIterator[None]:
+    """Serialize a complete save with sync; connect clients need no local lock.
+
+    ``fresh``: pull AnkiWeb's changes first, for a write that will replace
+    AnkiWeb's copy (see ``SyncService.write_scope``).
+    """
     if isinstance(client, DirectCollectionClient):
         async with AsyncExitStack() as stack:
             while True:
                 try:
-                    await stack.enter_async_context(client._runtime.write_batch())
+                    await stack.enter_async_context(
+                        client._runtime.write_batch(fresh=fresh)
+                    )
                 except SyncWriteBlocked:
                     if (on_blocked := _save_blocked.get()) is None:
                         raise

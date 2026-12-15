@@ -103,6 +103,10 @@
       const names = status.missing_templates.join(", ");
       out.push(t("notetypes.change.templates", { names }));
     }
+    // Anki can't merge these; its next sync replaces AnkiWeb's copy.
+    if (status.missing_fields.length || status.missing_templates.length) {
+      out.push(t("notetypes.change.replace"));
+    }
     if (status.renamed_templates.length) {
       const names = status.renamed_templates.join(", ");
       out.push(t("notetypes.change.renamed", { names }));

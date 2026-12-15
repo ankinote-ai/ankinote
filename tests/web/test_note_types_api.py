@@ -103,3 +103,100 @@ async def test_one_type_waits_for_the_first_sync(api: httpx.AsyncClient) -> None
     response = await api.post("/api/anki/note-types/word")
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "write_blocked"
+
+
+async def _drop_field(name: str, field: str) -> None:
+    """Make an older copy of the note type: one field it gained later is gone."""
+    from ankinote.services.anki_factory import get_shared_runtime
+
+    def drop(col: Any) -> None:
+        model = col.models.by_name(name)
+        col.models.remove_field(
+            model, next(f for f in model["flds"] if f["name"] == field)
+        )
+        col.models.update_dict(model)
+
+    runtime = get_shared_runtime()
+    assert runtime is not None
+    await runtime.submit(drop)
+
+
+@pytest.fixture
+def events(ankiweb: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """AnkiWeb syncs and field additions, in the order they happen."""
+    from anki.collection import Collection
+    from anki.models import ModelManager
+
+    seen: list[str] = []
+    sync_collection = Collection.sync_collection
+    add_field = ModelManager.add_field
+
+    def syncing(self: Any, *args: Any, **kwargs: Any) -> Any:
+        seen.append("sync")
+        return sync_collection(self, *args, **kwargs)
+
+    def adding(self: Any, *args: Any, **kwargs: Any) -> Any:
+        seen.append("field")
+        return add_field(self, *args, **kwargs)
+
+    monkeypatch.setattr(Collection, "sync_collection", syncing)
+    monkeypatch.setattr(ModelManager, "add_field", adding)
+    return seen
+
+
+# A field the word type gained after its first release.
+LATER_FIELD = "target_language"
+
+
+async def _older_word_type(api: httpx.AsyncClient, events: list[str]) -> str:
+    """Logged in, with a word type from before LATER_FIELD; events start empty."""
+    await builtin(api)
+    await login(api)
+    await api.post("/api/anki/note-types/word")
+    await _drop_field("AINote Word V2", LATER_FIELD)
+    events.clear()
+    return LATER_FIELD
+
+
+async def test_adding_fields_pulls_ankiweb_first(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], events: list[str]
+) -> None:
+    """Adding a field forces an upload over AnkiWeb, so AnkiWeb's latest
+    reviews must be in built-in Anki before the field changes."""
+    field = await _older_word_type(api, events)
+    listed = {i["key"]: i for i in (await api.get("/api/anki/note-types")).json()}
+    assert listed["word"]["missing_fields"] == [field]
+
+    updated = (await api.post("/api/anki/note-types/word")).json()
+    assert updated["result"] == "updated" and updated["missing_fields"] == []
+    assert "field" in events
+    assert events.index("sync") < events.index("field")
+
+
+async def test_fields_wait_when_ankiweb_cannot_be_pulled(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], events: list[str]
+) -> None:
+    field = await _older_word_type(api, events)
+    ankiweb["network_down"] = True
+
+    response = await api.post("/api/anki/note-types")
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "stale"
+    assert "field" not in events
+    listed = {i["key"]: i for i in (await api.get("/api/anki/note-types")).json()}
+    assert listed["word"]["missing_fields"] == [field]
+
+
+async def test_styling_alone_needs_no_pull(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], events: list[str]
+) -> None:
+    """Styling syncs normally, so it still updates while AnkiWeb is away."""
+    await builtin(api)
+    await login(api)
+    await api.post("/api/anki/note-types/word")
+    await create_anki_client().models.update_styling("AINote Word V2", ".card {}")
+    ankiweb["network_down"] = True
+
+    response = await api.post("/api/anki/note-types/word")
+    assert response.status_code == 200, response.text
+    assert response.json()["css_differs"] is False
