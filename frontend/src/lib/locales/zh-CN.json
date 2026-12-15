@@ -228,7 +228,7 @@
   "model.err.billing": "{name} 要求密钥所在的项目开通结算才能用 {model}。开通后再测试。",
   "anki.choose": "AnkiNote 保存卡片的位置",
   "anki.builtin": "内置 Anki",
-  "anki.builtin.text": "适合常开的服务器或 NAS：AnkiNote 自己保管一份资料库并与 AnkiWeb 同步，哪里都没开 Anki 也能用手机加卡片。",
+  "anki.builtin.text": "适合常开的服务器或 NAS：AnkiNote 自己保管一份资料库并与 AnkiWeb 同步，电脑上不用开着 Anki，用手机也能加卡片。",
   "anki.builtin.first": "首次同步会下载你的整个资料库。",
   "anki.builtin.unavailable": "此系统不可用：Anki 库没有对应的版本。请改用 Anki 桌面版。",
   "anki.builtin.second": "这台电脑上正在运行 Anki 桌面版。内置 Anki 会另存一份资料库：先从 AnkiWeb 下载全部内容，之后两份还可能要求你用一份覆盖另一份。除非这台电脑是常开的服务器，否则请选择 Anki 桌面版。",

@@ -228,7 +228,7 @@
   "model.err.billing": "{name} 需要為金鑰所屬專案開啟計費才能使用 {model}。開啟後請重新測試。",
   "anki.choose": "AnkiNote 儲存卡片的位置",
   "anki.builtin": "內建 Anki",
-  "anki.builtin.text": "適合常開的伺服器或 NAS：AnkiNote 自行保管一份收藏庫並與 AnkiWeb 同步，任何地方都沒開 Anki 也能用手機加卡片。",
+  "anki.builtin.text": "適合常開的伺服器或 NAS：AnkiNote 自行保管一份收藏庫並與 AnkiWeb 同步，電腦上不必開著 Anki，用手機也能加卡片。",
   "anki.builtin.first": "首次同步會下載你的整個收藏庫。",
   "anki.builtin.unavailable": "此系統無法使用：Anki 函式庫沒有對應的版本。請改用 Anki 桌面版。",
   "anki.builtin.second": "這台電腦上正在執行 Anki 桌面版。內建 Anki 會另存一份收藏庫：先從 AnkiWeb 下載全部內容，之後兩份還可能要求你用一份覆蓋另一份。除非這台電腦是常開的伺服器，否則請選擇 Anki 桌面版。",
