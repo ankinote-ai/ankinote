@@ -18,6 +18,7 @@ from fastapi import APIRouter, HTTPException
 from loguru import logger
 from pydantic import BaseModel
 
+from ankinote.collections.common import replaces_ankiweb
 from ankinote.config import envs
 from ankinote.decks import InvalidDeckRoot, clean_root
 from ankinote.note_types import NoteTypeSpec, TypeStatus, build_specs, load_status
@@ -479,20 +480,8 @@ async def _set_up(client: AnkiCollectionClient, spec: NoteTypeSpec) -> dict:
     return item
 
 
-async def _replaces_ankiweb(
-    client: AnkiCollectionClient, specs: list[NoteTypeSpec]
-) -> bool:
-    """Whether setting these up adds fields or card templates to a type Anki has.
-
-    Anki can't merge that change, so the next sync uploads the whole
-    collection over AnkiWeb's: AnkiWeb's latest reviews have to come in first.
-    Styling, template text and new types sync normally.
-    """
-    for spec in specs:
-        status = await load_status(client, spec)
-        if status.exists and (status.missing_fields or status.missing_templates):
-            return True
-    return False
+def _planned(spec: NoteTypeSpec) -> tuple[str, list[str], list[dict[str, str]]]:
+    return spec.notetype_name, list(spec.fields), list(spec.card_templates)
 
 
 async def ready_backend() -> None:
@@ -525,7 +514,7 @@ async def prepare_note_types() -> list[dict]:
     try:
         client = create_anki_client()
         specs = build_specs()
-        fresh = await _replaces_ankiweb(client, specs)
+        fresh = await replaces_ankiweb(client, [_planned(s) for s in specs])
         # One batch: one AnkiWeb sync after all the note types, not one each.
         async with anki_write_batch(client, fresh=fresh):
             return [await _set_up(client, spec) for spec in specs]
@@ -542,7 +531,7 @@ async def prepare_note_type(key: str) -> dict:
     await ready_backend()
     try:
         client = create_anki_client()
-        fresh = await _replaces_ankiweb(client, [spec])
+        fresh = await replaces_ankiweb(client, [_planned(spec)])
         async with anki_write_batch(client, fresh=fresh):
             return await _set_up(client, spec)
     except Exception as exc:

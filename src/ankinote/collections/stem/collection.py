@@ -8,7 +8,12 @@ from typing import Self
 from loguru import logger
 
 from ankinote.card_labels import card_language, template_name
-from ankinote.collections.common import MediaGap, store_card_fonts, template_upserts
+from ankinote.collections.common import (
+    MediaGap,
+    replaces_ankiweb,
+    store_card_fonts,
+    template_upserts,
+)
 from ankinote.consts import Language
 from ankinote.decks import knowledge_deck_before
 from ankinote.services.ai import ImageGenerationService, TextGenerationService
@@ -184,7 +189,12 @@ class StemCollection:
         start TTS or LLM services, so it is safe to call from the GUI setup
         flow. Entering the collection only creates what is missing.
         """
-        async with anki_write_batch(self._anki):
+        kinds = [self.card_type] if self.card_type else list(CardType)
+        planned = [
+            (note_type_name(k), NOTE_FIELDS[k], stem_card_templates(k)) for k in kinds
+        ]
+        fresh = await replaces_ankiweb(self._anki, planned)
+        async with anki_write_batch(self._anki, fresh=fresh):
             await self._ensure_note_type_exists(update=True)
             await self._ensure_deck_exists()
 

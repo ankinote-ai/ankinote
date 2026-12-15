@@ -295,6 +295,35 @@ def template_upserts(templates: list[dict[str, str]]) -> list[TemplateUpsert]:
     ]
 
 
+async def replaces_ankiweb(
+    client: AnkiCollectionClient,
+    types: Iterable[tuple[str, Sequence[str], list[dict[str, str]]]],
+) -> bool:
+    """Whether updating these note types (name, fields, card templates) adds a
+    field or card template to one built-in Anki already has.
+
+    Anki can't merge that change, so the next sync uploads the whole
+    collection over AnkiWeb's: AnkiWeb's latest reviews have to come in first
+    (``anki_write_batch(fresh=True)``). Anki Desktop syncs on its own, and a
+    new type, styling or template text syncs normally.
+    """
+    from ankinote.services.anki_direct import DirectCollectionClient
+
+    if not isinstance(client, DirectCollectionClient):
+        return False
+    for name, fields, templates in types:
+        model = await client.models.get(name)
+        if model is None:
+            continue
+        have_fields = {f.name for f in model.fields}
+        have_templates = {t.name for t in model.templates}
+        if any(f not in have_fields for f in fields) or any(
+            u.match(have_templates) is None for u in template_upserts(templates)
+        ):
+            return True
+    return False
+
+
 def load_prompt_template(
     package: str,
     target_language: Language,

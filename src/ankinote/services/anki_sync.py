@@ -419,7 +419,13 @@ class SyncService:
                 await self._run_locked()
                 self._check_write()
                 if self.status.error not in (None, "media"):
-                    raise SyncStale(self.status.error)
+                    raise SyncStale(
+                        "Couldn't sync with AnkiWeb first "
+                        f"({self.status.error}), so nothing was changed: this "
+                        "update makes Anki replace AnkiWeb's copy, so AnkiWeb's "
+                        "latest reviews have to come in first. Try again once "
+                        "AnkiWeb is reachable."
+                    )
             self._check_write()
             yield
 

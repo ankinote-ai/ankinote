@@ -200,3 +200,33 @@ async def test_styling_alone_needs_no_pull(
     response = await api.post("/api/anki/note-types/word")
     assert response.status_code == 200, response.text
     assert response.json()["css_differs"] is False
+
+
+def _word_spec() -> Any:
+    from ankinote.note_types import build_specs
+
+    return next(s for s in build_specs() if s.key == "word")
+
+
+async def test_init_pulls_ankiweb_before_adding_fields(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], events: list[str]
+) -> None:
+    """`ankinote word init` runs ensure_in_anki on its own, outside the page's batch."""
+    await _older_word_type(api, events)
+    await _word_spec().sync(create_anki_client())
+    assert "field" in events
+    assert events.index("sync") < events.index("field")
+
+
+async def test_init_changes_nothing_when_ankiweb_cannot_be_pulled(
+    api: httpx.AsyncClient, ankiweb: dict[str, Any], events: list[str]
+) -> None:
+    from ankinote.services.anki_sync import SyncStale
+
+    field = await _older_word_type(api, events)
+    ankiweb["network_down"] = True
+    with pytest.raises(SyncStale):
+        await _word_spec().sync(create_anki_client())
+    assert "field" not in events
+    listed = {i["key"]: i for i in (await api.get("/api/anki/note-types")).json()}
+    assert listed["word"]["missing_fields"] == [field]

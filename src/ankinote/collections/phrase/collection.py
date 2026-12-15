@@ -16,6 +16,7 @@ from ankinote.collections.common import (
     annotated_phrase,
     convert_to_html_ruby,
     input_issues,
+    replaces_ankiweb,
     respeak,
     store_card_fonts,
     template_upserts,
@@ -145,19 +146,24 @@ class PhraseCollection:
         start TTS or LLM services, so it is safe to call from the GUI setup
         flow. Entering the collection only creates what is missing.
         """
-        async with anki_write_batch(self._anki):
+        fresh = await replaces_ankiweb(self._anki, [self._note_type()])
+        async with anki_write_batch(self._anki, fresh=fresh):
             await self._ensure_note_type_exists(update=True)
             await self._ensure_deck_exists()
+
+    def _note_type(self) -> tuple[str, list[str], list[dict[str, str]]]:
+        """This type's name, fields and card templates, as this version has them."""
+        fields = [f.name for f in dataclasses.fields(PhraseNoteType)]
+        return self.notetype_name, fields, self.card_templates()
 
     async def _ensure_note_type_exists(self, *, update: bool = False) -> None:
         """Create the note type when missing; with ``update``, refresh it too."""
         exists = await self._anki.models.exists(self.notetype_name)
         if exists and not update:
             return
-        fields = [field.name for field in dataclasses.fields(PhraseNoteType)]
         css = load_card_style()
         await store_card_fonts(self._anki)
-        templates = self.card_templates()
+        _, fields, templates = self._note_type()
         if not exists:
             await self._anki.models.create(
                 model_name=self.notetype_name,
