@@ -1,5 +1,8 @@
 """Build AI services from provider profiles, shared by the CLI and GUI."""
 
+import uuid
+from urllib.parse import urlsplit
+
 from ankinote.config import envs
 from ankinote.consts import Language, variety_label
 from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR, PRESETS, preset_for
@@ -80,6 +83,22 @@ def _is_custom(profile: ProviderProfile) -> bool:
     return profile.vendor == CUSTOM_VENDOR and not _compatible_preset(profile)
 
 
+# Hosts that group requests into sessions by a header: Command Code's Provider
+# API answers 400 ``session_id_required`` without one (from 2026-12-23) and
+# routes a session's requests to the same prompt cache.
+_SESSION_HEADERS = {"api.commandcode.ai": "CommandCode-Session-Id"}
+
+
+def _session_headers(profile: ProviderProfile) -> dict[str, str]:
+    """A fresh session id for a host that wants one, else no headers.
+
+    A text service is built per generation task (one CLI run, one web
+    request), so its requests share one session.
+    """
+    name = _SESSION_HEADERS.get(urlsplit(profile.base_url).hostname or "")
+    return {name: str(uuid.uuid4())} if name else {}
+
+
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     """Assemble a text service from the active text provider profile.
 
@@ -97,6 +116,7 @@ def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
         api_key=_api_key(profile),
         force_openai_route=_is_custom(profile),
         model_prefix=f"{provider}/" if provider else "",
+        headers=_session_headers(profile),
     )
 
 

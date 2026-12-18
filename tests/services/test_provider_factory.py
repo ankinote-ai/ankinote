@@ -182,3 +182,41 @@ async def test_a_saved_ark_profile_with_its_own_model_is_recognized(
 
     assert kwargs["model"] == "volcengine/doubao-seed-2-1-lite-260915"
     assert "extra_body" not in kwargs
+
+
+def _commandcode(base: str = "https://api.commandcode.ai/provider/v1"):
+    return ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model="deepseek/deepseek-flash",
+        base_url=base,
+        api_key="k",
+    )
+
+
+@pytest.mark.asyncio
+async def test_commandcode_gets_one_session_id_per_service(mocker: MockerFixture):
+    # Its Provider API answers 400 session_id_required without one (2026-12-23).
+    service = build_text_service(_commandcode())
+    completion = mocker.patch(
+        "ankinote.services.ai.acompletion",
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))]
+        ),
+    )
+    for _ in range(2):
+        await service.generate_text(
+            model="m", messages=[{"role": "user", "content": "hi"}]
+        )
+    first, second = (c.kwargs["extra_headers"] for c in completion.await_args_list)
+    assert first == second
+    assert first["CommandCode-Session-Id"]
+
+    other = await _call(mocker, _commandcode(), None)
+    assert other["extra_headers"] != first
+
+
+@pytest.mark.asyncio
+async def test_other_providers_get_no_extra_headers(mocker: MockerFixture):
+    kwargs = await _call(mocker, _deepseek(), None)
+
+    assert "extra_headers" not in kwargs

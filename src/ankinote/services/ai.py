@@ -3,7 +3,7 @@
 import asyncio
 import base64
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, Protocol, cast, get_args
 
@@ -157,9 +157,12 @@ class LiteLLMTextService:
         api_key: str | None = None,
         force_openai_route: bool = False,
         model_prefix: str = "",
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         """:param model_prefix: LiteLLM provider prefix put on model ids that
-        lack it, e.g. ``"deepseek/"`` for ids saved as ``deepseek-flash``."""
+        lack it, e.g. ``"deepseek/"`` for ids saved as ``deepseek-flash``.
+        :param headers: extra HTTP headers sent with every request."""
+        self._headers = dict(headers or {})
         self._api_base = api_base
         self._api_key = api_key
         self._force_openai_route = force_openai_route
@@ -269,6 +272,8 @@ class LiteLLMTextService:
             completion_kwargs["api_base"] = self._api_base
         if self._api_key is not None:
             completion_kwargs["api_key"] = self._api_key
+        if self._headers:
+            completion_kwargs["extra_headers"] = self._headers
 
         try:
             async with asyncio.timeout(timeout):

@@ -66,6 +66,7 @@ _ANTHROPIC_REPLY = {
 class _Recorder:
     url: str
     bodies: list[dict[str, Any]] = field(default_factory=list)
+    headers: list[dict[str, str]] = field(default_factory=list)
     # Answer 400 to a body with ``reasoning_effort``, as a strict router does.
     reject_reasoning_effort: bool = False
 
@@ -85,6 +86,7 @@ def provider_server() -> Iterator[_Recorder]:
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length))
             recorder.bodies.append(body)
+            recorder.headers.append({k.lower(): v for k, v in self.headers.items()})
             if recorder.reject_reasoning_effort and "reasoning_effort" in body:
                 payload = json.dumps(
                     {
@@ -438,3 +440,24 @@ async def test_volcengine_preset_asks_again_at_the_default_when_a_level_is_refus
     first, second = provider_server.bodies
     assert first["reasoning_effort"] == "medium"
     assert "reasoning_effort" not in second
+
+
+@pytest.mark.asyncio
+async def test_service_headers_reach_the_wire(provider_server: _Recorder) -> None:
+    service = LiteLLMTextService(
+        api_base=provider_server.url,
+        api_key="test-key",
+        force_openai_route=True,
+        headers={"CommandCode-Session-Id": "s-1"},
+    )
+
+    for _ in range(2):
+        await service.generate_text(
+            model="deepseek/deepseek-v4.1-flash",
+            messages=[{"role": "user", "content": "hello"}],
+        )
+
+    assert [h.get("commandcode-session-id") for h in provider_server.headers] == [
+        "s-1",
+        "s-1",
+    ]
