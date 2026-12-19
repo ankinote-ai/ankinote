@@ -24,22 +24,11 @@ to pick a specific provider by name instead of using the active one — see
 configure providers for scripted/agent use, since it's reproducible: point
 at a profile name rather than relying on whatever env vars happen to be set.
 
-Environment variables (`.env` or the shell) remain a supported fallback and
-still take priority when set — useful for one-off overrides or CI where you
-don't want a `settings.json` at all. The AI keys among them are for the CLI
-only: the web app uses just the keys set up on its pages, and an
-OpenAI-compatible endpoint saved without a key is never sent one from the
-environment.
+Provider keys live in the profiles: save a key with the profile that uses
+it. A few settings can also come from the environment (`.env` or the shell):
 
 ```env
-# Uncomment whichever provider(s) you want litellm to fall back to
-# DEEPSEEK_API_KEY=your_deepseek_key
-# GEMINI_API_KEY=your_gemini_key
-# OPENAI_API_KEY=sk-...
-# ANTHROPIC_API_KEY=sk-ant-...
-# FAL_AI_API_KEY=...           # for fal.ai image models
-
-# Google Cloud TTS (for audio generation)
+# Google Cloud TTS: audio when no speech provider is set up (CLI only)
 GOOGLE_TTS_KEY=your_tts_api_key
 
 # AnkiConnect (defaults to http://localhost:8765)

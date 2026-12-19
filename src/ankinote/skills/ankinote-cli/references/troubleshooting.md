@@ -8,8 +8,7 @@
   it in the web app's Settings → Anki.
 - **No provider / "API key not found"**: `ankinote profiles list` shows no
   usable text profile. Ask the user to finish the web app's setup wizard (or
-  run bare `ankinote`). A provider key in the environment (`GEMINI_API_KEY`,
-  `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, …) also works.
+  run bare `ankinote`).
 - **Unknown profile**: the error lists the configured names; pick one of those.
 - **Missing note type or deck**: run `ankinote <kind> init`.
 - **Cards land in `AINote::…` after the user renamed the top-level deck**:
