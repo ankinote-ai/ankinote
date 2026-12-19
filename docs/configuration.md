@@ -6,12 +6,12 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 
 | Capability | Built-in Presets & Compatibility |
 | --- | --- |
-| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine Ark, Command Code, Vercel AI Gateway, or any OpenAI-compatible endpoint (via `litellm`) |
-| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine Ark, Volcengine Agent Plan, Vercel AI Gateway, fal.ai |
+| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine, Command Code, Vercel AI Gateway, or any OpenAI-compatible endpoint (via `litellm`) |
+| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine, Volcengine Agent Plan, Vercel AI Gateway, fal.ai |
 | **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Doubao Speech, Volcengine Agent Plan, Vercel AI Gateway, Google Cloud TTS |
 
 - **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/knowledge card diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
-- **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, Alibaba Cloud Bailian, and Volcengine Ark, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
+- **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, Alibaba Cloud Bailian, and Volcengine, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
 - **Volcengine Agent Plan:** one plan key draws pictures (Seedream) and reads audio (Doubao TTS). The plan's text models may only be used from AI coding tools, so card text comes from another provider.
 - **Media behavior:** When an image or speech provider is configured, every eligible card receives media automatically. To disable images or audio, turn them off once in **Settings → Models**.
 
@@ -19,9 +19,9 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 
 For mainland China, where Gemini, OpenAI and Claude can't be reached: one pay-as-you-go API key from the Bailian console, **China (Beijing)** region, covers text (`qwen3.8-flash`), pictures (`qwen-image-3.0`) and speech (`qwen-audio-3.1-tts-flash`). It is the recommended provider when the interface is in Simplified Chinese. Token Plan and Coding Plan keys (`sk-sp-…`) won't work: their terms limit them to coding and agent tools.
 
-### Volcengine Ark and Doubao Speech
+### Volcengine and Doubao Speech
 
-Also for mainland China. A pay-as-you-go API key from the Volcengine Ark console (**China North 2, Beijing**) covers text (`deepseek-v4-1-flash-261017`) and pictures (`doubao-seedream-5-0-flash-260915`); turn both models on under Activation management first. Audio comes from Doubao Speech (`seed-tts-2.0`), a separate product with its own API key from the speech console: choose it on the audio row. Ark's Agent Plan and Coding Plan keys won't work: their terms limit them to AI coding tools.
+Also for mainland China. A pay-as-you-go API key from the Volcengine console (**China North 2, Beijing**) covers text (`deepseek-v4-1-flash-261017`) and pictures (`doubao-seedream-5-0-flash-260915`); turn both models on under Activation management first. Audio comes from Doubao Speech (`seed-tts-2.0`), a separate product with its own API key from the speech console: choose it on the audio row. Ark's Agent Plan and Coding Plan keys won't work: their terms limit them to AI coding tools.
 
 ### Vercel AI Gateway and Command Code
 

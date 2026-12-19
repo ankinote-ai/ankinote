@@ -4,7 +4,7 @@ The wizard recommends Gemini: one AI Studio key serves all three routes. With
 the interface in Simplified Chinese it recommends Bailian instead, since
 Gemini, OpenAI and Claude can't be reached from mainland China. The other
 presets are offered under "Advanced", per route, matching what 0.x offered
-(plus DeepSeek, Bailian, Volcengine Ark, Doubao Speech and the OpenAI/Gemini
+(plus DeepSeek, Bailian, Volcengine, Doubao Speech and the OpenAI/Gemini
 speech models).
 
 Recommended models are the cheapest that make a good card. The ids are
@@ -35,7 +35,7 @@ FAL_VENDOR = "Fal"
 # DashScope's own API on the same host (``/api/v1``). The public host takes a
 # key from any workspace (checked 2026-12-11).
 BAILIAN_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-# Volcengine Ark (火山方舟), Beijing region, pay-as-you-go: text through
+# Volcengine (火山方舟), Beijing region, pay-as-you-go: text through
 # LiteLLM's volcengine provider, images through Ark's OpenAI-style
 # ``images/generations``.
 ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
@@ -166,7 +166,7 @@ PRESETS: dict[str, Preset] = {
         ),
         Preset(
             id="volcengine",
-            label="Volcengine Ark",
+            label="Volcengine",
             # Saved as an OpenAI-compatible profile, like Bailian: an older
             # release still writes cards with it.
             vendor=CUSTOM_VENDOR,

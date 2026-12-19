@@ -1,4 +1,4 @@
-"""Volcengine Ark (火山方舟) images: Seedream through ``images/generations``.
+"""Volcengine (火山方舟) images: Seedream through ``images/generations``.
 
 Ark's endpoint looks like OpenAI's, but takes a size it understands
 (``"1024x1024"``, at least 921,600 pixels) and adds a watermark unless told
@@ -30,7 +30,7 @@ class ArkError(RuntimeError):
         self.status_code = response.status_code
         body = " ".join(response.text.split())[:_ERROR_BODY_LIMIT]
         super().__init__(
-            f"Volcengine Ark image generation failed "
+            f"Volcengine image generation failed "
             f"(HTTP {response.status_code}): {body}"
         )
 
@@ -40,7 +40,7 @@ def _image_bytes(payload: Any) -> bytes:
         data = payload["data"][0]["b64_json"]
         return base64.b64decode(data, validate=True)
     except (KeyError, IndexError, TypeError, binascii.Error) as exc:
-        raise RuntimeError("Volcengine Ark image generation returned no image") from exc
+        raise RuntimeError("Volcengine image generation returned no image") from exc
 
 
 class ArkImageService:

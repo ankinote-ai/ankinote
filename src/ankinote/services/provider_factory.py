@@ -113,7 +113,7 @@ def _session_headers(profile: ProviderProfile) -> dict[str, str]:
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     """Assemble a text service from the active text provider profile.
 
-    DeepSeek, Bailian and Volcengine Ark go through LiteLLM's own providers
+    DeepSeek, Bailian and Volcengine go through LiteLLM's own providers
     (``deepseek/<model>``, ``dashscope/<model>``, ``volcengine/<model>``),
     which know their prices and cached-token counts, unlike the OpenAI route.
     """

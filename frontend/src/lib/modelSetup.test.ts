@@ -45,7 +45,7 @@ const providers: Provider[] = [
   },
   {
     id: "volcengine",
-    label: "Volcengine Ark",
+    label: "Volcengine",
     recommended: false,
     recommended_locales: [],
     models: { text: "ark-text", image: "ark-image" },
@@ -130,7 +130,7 @@ describe("ModelSetup recommended provider", () => {
   });
 });
 
-describe("Volcengine Ark with Doubao Speech", () => {
+describe("Volcengine with Doubao Speech", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("leaves audio to Doubao Speech, with its own key", async () => {

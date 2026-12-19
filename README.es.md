@@ -45,7 +45,7 @@ Sin formato manual. Sin copiar y pegar entre ChatGPT y Anki. Pega una sola clave
 
 - **Cuatro modos, una sola idea por tarjeta** — Palabras, expresiones, oraciones y conocimiento (problemas de ciencias, puntos de gramática, conceptos que estudias): tarjetas breves, precisas y sin pistas que arruinen la respuesta. Incluso una forma irregular como *went* tiene su propia tarjeta (*go – went – gone*).
 - **Escrito para tu lengua materna** — Las confusiones y notas apuntan a los errores que de verdad cometen los hablantes de tu idioma (por ejemplo, al aprender *actually*, te avisa de que no significa «actualmente»). Aprendes inglés estadounidense, con explicaciones en chino (simplificado o tradicional), japonés, coreano o español, o en inglés sencillo (beta, solo tarjetas de palabras y expresiones); español de Latinoamérica, con explicaciones en inglés, chino, japonés o coreano; francés de Francia, alemán de Alemania, japonés o coreano, con explicaciones en inglés o chino; o chino mandarín (caracteres simplificados, con pinyin en la palabra que aprendes), con explicaciones en inglés o coreano. Los demás idiomas llegarán uno a uno cuando sus tarjetas pasen la revisión.
-- **Probado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se verifica sobre salidas reales de Gemini, OpenAI, DeepSeek, Claude, Alibaba Cloud Bailian y Volcengine Ark (hasta el modelo más económico de cada uno), y cada par de idiomas se activa solo tras pasar la revisión.
+- **Probado con tarjetas reales, no solo con prompts** — Cada tipo de tarjeta se verifica sobre salidas reales de Gemini, OpenAI, DeepSeek, Claude, Alibaba Cloud Bailian y Volcengine (hasta el modelo más económico de cada uno), y cada par de idiomas se activa solo tras pasar la revisión.
 - **Vista previa en vivo, edición directa y temas oscuros** — Voltea anverso/reverso y claro/oscuro antes de guardar, edita cualquier campo al momento o repara LaTeX roto en un clic. Elige entre **Rosé Pine**, **Kanagawa**, **Tokyo Night** y **Gruvbox**: las tarjetas siguen automáticamente el modo nocturno de Anki en escritorio, AnkiDroid y AnkiMobile.
 - **Funciona con tu Anki actual** — Envía las tarjetas directo a Anki Desktop por AnkiConnect sin duplicar colecciones, o usa Anki integrado con sincronización de AnkiWeb en un servidor doméstico o NAS.
 
@@ -116,7 +116,7 @@ uvx --from ankinote-ai@latest ankinote-web
 
 Abre **<http://127.0.0.1:8000>** en tu navegador. En el primer arranque, el **Asistente de configuración** te guiará paso a paso:
 
-1. **Proveedor de IA** — Pega una única clave API de Gemini (cubre texto, imágenes y voz; en China continental, una clave de Alibaba Cloud Bailian hace lo mismo), o elige OpenAI, Claude, DeepSeek, Volcengine Ark o un endpoint personalizado, y configura imágenes y audio desde su propia fila (fal.ai, Google Cloud TTS, Doubao Speech…).
+1. **Proveedor de IA** — Pega una única clave API de Gemini (cubre texto, imágenes y voz; en China continental, una clave de Alibaba Cloud Bailian hace lo mismo), o elige OpenAI, Claude, DeepSeek, Volcengine o un endpoint personalizado, y configura imágenes y audio desde su propia fila (fal.ai, Google Cloud TTS, Doubao Speech…).
 2. **Conexión con Anki** — Abre Anki Desktop con el complemento [AnkiConnect](https://ankiweb.net/shared/info/2055492159); el asistente se conecta y crea los tipos de nota. *(En un servidor sin Anki Desktop, elige **Anki integrado** e inicia sesión en AnkiWeb.)*
 3. **Idiomas, tema y primera tarjeta** — Elige tus idiomas y paleta de colores, y crea tu primera tarjeta dentro del propio asistente.
 
@@ -170,8 +170,8 @@ ankinote word batch --file words.txt --rpm 30
 
 | Capacidad | Preajustes integrados y compatibilidad |
 | --- | --- |
-| **Generación de texto** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine Ark o cualquier endpoint compatible con OpenAI (vía `litellm`) |
-| **Generación de imágenes** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine Ark, fal.ai |
+| **Generación de texto** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine o cualquier endpoint compatible con OpenAI (vía `litellm`) |
+| **Generación de imágenes** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine, fal.ai |
 | **Texto a voz (TTS)** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Doubao Speech, Google Cloud TTS |
 
 Todas las claves API y ajustes se guardan localmente en `~/.config/ankinote/settings.json`. Para consultar pares de idiomas admitidos, acentos de TTS, requisitos del sistema, configuración de Google Cloud TTS y variables de entorno, consulta [Configuración, proveedores e idiomas](docs/configuration.md).
