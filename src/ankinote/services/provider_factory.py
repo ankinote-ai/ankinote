@@ -1,12 +1,12 @@
 """Build AI services from provider profiles, shared by the CLI and GUI."""
 
 import uuid
-from urllib.parse import urlsplit
 
 from ankinote.config import envs
 from ankinote.consts import Language, variety_label
 from ankinote.model_presets import FAL_VENDOR, GOOGLE_TTS_VENDOR, PRESETS, preset_for
 from ankinote.services.ai import (
+    DISABLE_REASONING,
     ImageGenerationService,
     LiteLLMImageService,
     LiteLLMTextService,
@@ -21,6 +21,7 @@ from ankinote.services.speech import (
     DoubaoSpeechService,
     GeminiSpeechService,
     OpenAISpeechService,
+    VercelSpeechService,
 )
 from ankinote.services.tts import GoogleTTSService, SpeechService, google_tts_locale
 from ankinote.settings import CUSTOM_VENDOR, ProviderProfile, Settings, active_profile
@@ -54,7 +55,18 @@ def _completion_base(profile: ProviderProfile) -> str | None:
 # Presets saved as OpenAI-compatible profiles that are known vendors: text
 # goes through LiteLLM's own provider for each, images and speech through
 # their own services. Doubao Speech serves speech only.
-_COMPATIBLE_PRESETS = ("deepseek", "bailian", "volcengine", "doubao_speech")
+_COMPATIBLE_PRESETS = (
+    "deepseek",
+    "bailian",
+    "volcengine",
+    "doubao_speech",
+    "commandcode",
+    "vercel",
+)
+# Gateways called through the OpenAI route. Thinking goes in the body (the
+# OpenAI route would drop ``reasoning_effort`` for a model it doesn't know),
+# with each gateway's own word for "off".
+_GATEWAY_OFF_EFFORT = {"commandcode": "off", "vercel": "none"}
 
 
 def _compatible_preset(profile: ProviderProfile) -> str:
@@ -78,25 +90,22 @@ def _is_bailian(profile: ProviderProfile) -> bool:
 def _is_custom(profile: ProviderProfile) -> bool:
     """An OpenAI-compatible endpoint of the user's own: routed as OpenAI, and
     sent no ``reasoning_effort`` it didn't ask for (a local server may reject
-    the parameter). DeepSeek, Bailian, Volcengine Ark and Doubao Speech are
-    saved like one but are known vendors."""
+    the parameter). The presets in ``_COMPATIBLE_PRESETS`` are saved like one
+    but are known vendors."""
     return profile.vendor == CUSTOM_VENDOR and not _compatible_preset(profile)
 
 
-# Hosts that group requests into sessions by a header: Command Code's Provider
-# API answers 400 ``session_id_required`` without one (from 2026-12-23) and
-# routes a session's requests to the same prompt cache.
-_SESSION_HEADERS = {"api.commandcode.ai": "CommandCode-Session-Id"}
-
-
 def _session_headers(profile: ProviderProfile) -> dict[str, str]:
-    """A fresh session id for a host that wants one, else no headers.
+    """A fresh session id for a provider that wants one, else no headers.
 
-    A text service is built per generation task (one CLI run, one web
+    Command Code's Provider API answers 400 ``session_id_required`` without
+    one (from 2026-12-23) and routes a session's requests to the same prompt
+    cache. A text service is built per generation task (one CLI run, one web
     request), so its requests share one session.
     """
-    name = _SESSION_HEADERS.get(urlsplit(profile.base_url).hostname or "")
-    return {name: str(uuid.uuid4())} if name else {}
+    if _compatible_preset(profile) == "commandcode":
+        return {"CommandCode-Session-Id": str(uuid.uuid4())}
+    return {}
 
 
 def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
@@ -106,17 +115,17 @@ def build_text_service(profile: ProviderProfile) -> LiteLLMTextService:
     (``deepseek/<model>``, ``dashscope/<model>``, ``volcengine/<model>``),
     which know their prices and cached-token counts, unlike the OpenAI route.
     """
-    provider = (
-        PRESETS[preset].litellm_provider
-        if (preset := _compatible_preset(profile))
-        else ""
-    )
+    preset = _compatible_preset(profile)
+    provider = PRESETS[preset].litellm_provider if preset else ""
     return LiteLLMTextService(
         api_base=_completion_base(profile),
         api_key=_api_key(profile),
         force_openai_route=_is_custom(profile),
         model_prefix=f"{provider}/" if provider else "",
         headers=_session_headers(profile),
+        effort_in_body=preset == "volcengine" or preset in _GATEWAY_OFF_EFFORT,
+        off_effort=_GATEWAY_OFF_EFFORT.get(preset, DISABLE_REASONING),
+        prefix_every_id=preset in _GATEWAY_OFF_EFFORT,
     )
 
 
@@ -159,6 +168,15 @@ def build_image_service(
             api_key=profile.api_key,
             base_url=profile.base_url,
         )
+    if _compatible_preset(profile) == "vercel":
+        # Vercel's ids name the vendor ("bfl/…", "openai/…"): the OpenAI
+        # route's prefix goes on every one, so none loses its vendor.
+        return LiteLLMImageService(
+            model=f"openai/{selected_model}",
+            image_size=image_size,
+            api_key=profile.api_key,
+            api_base=profile.base_url,
+        )
     if profile.vendor == FAL_VENDOR:
         return FalImageService(
             model=selected_model,
@@ -183,6 +201,14 @@ def build_speech_service(profile: ProviderProfile, language: Language) -> Speech
             api_key=profile.api_key,
             base_url=profile.base_url,
             language=language,
+        )
+    if _compatible_preset(profile) == "vercel":
+        return VercelSpeechService(
+            model=profile.model,
+            api_key=profile.api_key,
+            base_url=profile.base_url,
+            # Google's Mandarin tags ("cmn-CN") are Google's own.
+            locale=google_tts_locale(language).replace("cmn-", "zh-"),
         )
     if _is_bailian(profile):
         return BailianSpeechService(

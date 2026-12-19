@@ -5,11 +5,17 @@ from types import SimpleNamespace
 import pytest
 from pytest_mock import MockerFixture
 
-from ankinote.model_presets import ARK_BASE_URL, BAILIAN_BASE_URL, CUSTOM_VENDOR
+from ankinote.model_presets import (
+    ARK_BASE_URL,
+    BAILIAN_BASE_URL,
+    CUSTOM_VENDOR,
+    VERCEL_BASE_URL,
+)
 from ankinote.services.ai import DISABLE_REASONING
 from ankinote.services.provider_factory import (
     NO_KEY,
     STEM_THINKING,
+    build_image_service,
     build_text_service,
     stem_reasoning_effort,
 )
@@ -220,3 +226,76 @@ async def test_other_providers_get_no_extra_headers(mocker: MockerFixture):
     kwargs = await _call(mocker, _deepseek(), None)
 
     assert "extra_headers" not in kwargs
+
+
+def _vercel(model: str = "deepseek/deepseek-v4.1-flash", preset: str = "vercel"):
+    return ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model=model,
+        base_url=VERCEL_BASE_URL,
+        api_key="k",
+        preset=preset,
+    )
+
+
+@pytest.mark.asyncio
+async def test_vercel_turns_thinking_off_with_a_value_it_takes(mocker: MockerFixture):
+    # Vercel answered "off" with 400 "Invalid option: expected one of
+    # none|minimal|low|medium|high|xhigh|max" (2026-12-19).
+    kwargs = await _call(mocker, _vercel(), DISABLE_REASONING)
+
+    assert kwargs["model"] == "openai/deepseek/deepseek-v4.1-flash"
+    assert kwargs["api_base"] == VERCEL_BASE_URL
+    assert kwargs["extra_body"] == {"reasoning_effort": "none"}
+    assert "extra_headers" not in kwargs
+
+
+@pytest.mark.asyncio
+async def test_a_profile_saved_with_vercels_address_is_recognized(
+    mocker: MockerFixture,
+):
+    kwargs = await _call(mocker, _vercel(model="openai/gpt-6-luna", preset=""), "high")
+
+    assert kwargs["model"] == "openai/openai/gpt-6-luna"
+    assert kwargs["extra_body"] == {"reasoning_effort": "high"}
+
+
+@pytest.mark.asyncio
+async def test_commandcode_turns_deepseek_thinking_off_its_own_way(
+    mocker: MockerFixture,
+):
+    kwargs = await _call(mocker, _commandcode(), DISABLE_REASONING)
+
+    assert kwargs["model"] == "openai/deepseek/deepseek-flash"
+    assert kwargs["extra_body"] == {"reasoning_effort": "off"}
+
+
+def test_gateways_think_at_the_stem_default():
+    assert stem_reasoning_effort(None, _vercel()) == STEM_THINKING
+    assert stem_reasoning_effort(None, _commandcode()) == STEM_THINKING
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("model", "sent"),
+    [
+        ("bfl/flux-3-image-klein", "openai/bfl/flux-3-image-klein"),
+        # A vendor named "openai" keeps its name in the id Vercel gets.
+        ("openai/gpt-image-2", "openai/openai/gpt-image-2"),
+    ],
+)
+async def test_vercel_draws_through_the_openai_route(
+    mocker: MockerFixture, model: str, sent: str
+):
+    generate = mocker.patch(
+        "ankinote.services.ai.aimage_generation",
+        return_value=SimpleNamespace(data=[SimpleNamespace(b64_json="AA==")]),
+    )
+    mocker.patch("ankinote.services.ai.resize_to_max_edge", return_value=b"img")
+
+    service = build_image_service(_vercel(model=model), image_size=512)
+
+    assert await service.generate_image(prompt="p") == b"img"
+    kwargs = generate.await_args.kwargs
+    assert kwargs["model"] == sent
+    assert kwargs["api_base"] == VERCEL_BASE_URL

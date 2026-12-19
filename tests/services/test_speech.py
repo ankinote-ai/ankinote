@@ -485,3 +485,127 @@ async def test_doubao_speech_http_error_carries_the_status(
 
 def test_doubao_speech_covers_every_target_language() -> None:
     assert set(DOUBAO_VOICES) == set(TARGET_LANGUAGES)
+
+
+VERCEL = PRESETS["vercel"]
+
+
+def _vercel_profile(model: str = "") -> ProviderProfile:
+    return ProviderProfile(
+        vendor=CUSTOM_VENDOR,
+        model=model or VERCEL.models["speech"],
+        base_url=VERCEL.base_url,
+        api_key="vck-key",
+        preset="vercel",
+    )
+
+
+async def test_vercel_speech_uses_the_gateways_own_protocol(
+    server: dict[str, Any],
+) -> None:
+    # Vercel has no /audio/speech; its AI SDK speech endpoint answers JSON
+    # with base64 audio (2026-12-19).
+    mp3 = b"ID3fake-mp3"
+    server["response"] = httpx.Response(
+        200, json={"audio": base64.b64encode(mp3).decode(), "warnings": []}
+    )
+    service = build_speech_service(
+        _vercel_profile("microsoft/mai-voice-2-flash"), Language.ENGLISH
+    )
+
+    assert await service.synthesize("hello") == mp3
+
+    request = server["requests"][0]
+    assert str(request.url) == "https://ai-gateway.vercel.sh/v3/ai/speech-model"
+    assert request.headers["authorization"] == "Bearer vck-key"
+    assert request.headers["ai-gateway-protocol-version"] == "0.0.1"
+    assert request.headers["ai-model-id"] == "microsoft/mai-voice-2-flash"
+    body = json.loads(request.content)
+    assert body["text"] == "hello"
+    assert body["outputFormat"] == "mp3"
+    # MAI voices speak the variety asked for; General American for English.
+    assert body["language"] == "en-US"
+    assert "voice" not in body
+
+
+@pytest.mark.parametrize(
+    ("language", "sent"),
+    [
+        (Language.CHINESE_S, "zh-CN"),
+        (Language.CHINESE_T, "zh-TW"),
+        (Language.KOREAN, "ko-KR"),
+    ],
+)
+async def test_vercel_mai_speech_gets_the_target_locale(
+    server: dict[str, Any], language: Language, sent: str
+) -> None:
+    server["response"] = httpx.Response(
+        200, json={"audio": base64.b64encode(b"ID3x").decode()}
+    )
+
+    await build_speech_service(
+        _vercel_profile("microsoft/mai-voice-2-flash"), language
+    ).synthesize("hi")
+
+    assert json.loads(server["requests"][0].content)["language"] == sent
+
+
+async def test_vercel_japanese_falls_back_to_an_openai_voice(
+    server: dict[str, Any],
+) -> None:
+    # MAI has no Japanese voice: it read Japanese with en-US-Harper
+    # (2026-12-19). OpenAI's tts-1 costs the same.
+    server["response"] = httpx.Response(
+        200, json={"audio": base64.b64encode(b"ID3x").decode()}
+    )
+
+    await build_speech_service(
+        _vercel_profile("microsoft/mai-voice-2-flash"), Language.JAPANESE
+    ).synthesize("hi")
+
+    request = server["requests"][0]
+    assert request.headers["ai-model-id"] == "openai/tts-1"
+    body = json.loads(request.content)
+    assert "language" not in body
+    assert body["voice"] in speech.OPENAI_VOICES
+
+
+async def test_vercel_openai_speech_gets_a_random_openai_voice(
+    server: dict[str, Any],
+) -> None:
+    server["response"] = httpx.Response(
+        200, json={"audio": base64.b64encode(b"ID3x").decode()}
+    )
+    service = build_speech_service(_vercel_profile("openai/tts-1"), Language.ENGLISH)
+
+    await service.synthesize("hello")
+
+    body = json.loads(server["requests"][0].content)
+    assert body["voice"] in speech.OPENAI_VOICES
+    # OpenAI's speech models ignore a language and say so.
+    assert "language" not in body
+
+
+async def test_vercel_speech_without_audio_is_an_error(server: dict[str, Any]) -> None:
+    server["response"] = httpx.Response(200, json={"warnings": []})
+
+    with pytest.raises(RuntimeError, match="no audio"):
+        await build_speech_service(_vercel_profile(), Language.ENGLISH).synthesize(
+            "hello"
+        )
+
+
+async def test_vercel_speech_takes_mp3_without_an_id3_tag(
+    server: dict[str, Any],
+) -> None:
+    # openai/tts-1 through Vercel starts with a frame sync, no ID3 tag.
+    mp3 = b"\xff\xf3\x84\xc4" + b"\x00" * 16
+    server["response"] = httpx.Response(
+        200, json={"audio": base64.b64encode(mp3).decode()}
+    )
+
+    result = await build_speech_service(_vercel_profile(), Language.ENGLISH).synthesize(
+        "hello"
+    )
+
+    assert result == mp3

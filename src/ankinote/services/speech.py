@@ -435,3 +435,59 @@ class OpenAISpeechService(_HttpSpeech):
             body["instructions"] = self._instructions
         response = await self._post(self._url, headers=headers, body=body)
         return audio_to_mp3(response.content, response.headers.get("content-type", ""))
+
+
+# The speech endpoint of Vercel's AI SDK protocol: Vercel AI Gateway has no
+# OpenAI-style /audio/speech (404 on 2026-12-19). Not in Vercel's docs; this
+# is what the AI SDK's gateway provider sends, so a new protocol version may
+# change it.
+VERCEL_SPEECH_PATH = "/v3/ai/speech-model"
+VERCEL_PROTOCOL_VERSION = "0.0.1"
+
+
+# MAI voices have no Japanese (it read Japanese with en-US-Harper,
+# 2026-12-19); OpenAI's tts-1 speaks it at the same price.
+_MAI_FALLBACK_MODEL = "openai/tts-1"
+_MAI_NO_VOICE = ("ja",)
+
+
+class VercelSpeechService(_HttpSpeech):
+    """Vercel AI Gateway's speech models, through its AI SDK protocol.
+
+    Microsoft's MAI models are told the target locale ("en-US"), so they
+    speak its variety; OpenAI's get a random OpenAI voice. Other vendors'
+    voice and language names differ, so they speak at their defaults.
+    """
+
+    provider = "Vercel AI Gateway"
+
+    def __init__(self, *, model: str, api_key: str, base_url: str, locale: str) -> None:
+        """:param locale: the target language's BCP 47 tag, e.g. ``"en-US"``."""
+        mai = model.startswith("microsoft/mai-")
+        if mai and locale.split("-")[0] in _MAI_NO_VOICE:
+            model, mai = _MAI_FALLBACK_MODEL, False
+        self._model = model
+        self._locale = locale if mai else None
+        self._api_key = api_key
+        origin = base_url.rstrip("/").removesuffix("/v1")
+        self._url = origin + VERCEL_SPEECH_PATH
+
+    async def synthesize(self, text: str) -> bytes:
+        """Speak ``text`` as MP3."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "ai-gateway-protocol-version": VERCEL_PROTOCOL_VERSION,
+            "ai-gateway-auth-method": "api-key",
+            "ai-model-id": self._model,
+        }
+        body: dict[str, object] = {"text": text, "outputFormat": "mp3"}
+        if self._locale:
+            body["language"] = self._locale
+        if self._model.startswith("openai/"):
+            body["voice"] = random.choice(OPENAI_VOICES)
+        response = await self._post(self._url, headers=headers, body=body)
+        audio = response.json().get("audio")
+        if not isinstance(audio, str) or not audio:
+            raise RuntimeError("Vercel speech returned no audio")
+        # Vercel's MP3 starts with a frame, no ID3 tag.
+        return audio_to_mp3(base64.b64decode(audio), "audio/mpeg")

@@ -275,6 +275,15 @@ async def fetch_model_ids(
         return sorted(family for family in families if family)
     if preset_id == "volcengine":
         entries = [e for e in entries if e.get("domain") in _ARK_DOMAINS.get(route, ())]
+    if preset_id == "vercel":
+        # Vercel lists every kind of model, each with its ``type``.
+        kind = _VERCEL_TYPES[route]
+        entries = [
+            e
+            for e in entries
+            if e.get("type") == kind
+            and not any(w in str(e.get("id", "")) for w in ("music", "sound-effects"))
+        ]
     if PRESETS[preset_id].litellm_provider == "gemini" and route != "speech":
         # Speech models are served by the Interactions API instead.
         entries = [
@@ -308,8 +317,14 @@ async def check_listed(
     return RouteCheck(status="ok", model=model, checked="listed")
 
 
-# Speech providers with no model list: their check speaks one word.
-_SPOKEN_CHECK = ("bailian", "doubao_speech")
+# Speech providers with no model list, or (Vercel) whose speech protocol is
+# undocumented: their check speaks one word.
+_SPOKEN_CHECK = ("bailian", "doubao_speech", "vercel")
+_VERCEL_TYPES: dict[Route, str] = {
+    "text": "language",
+    "image": "image",
+    "speech": "speech",
+}
 # Ark lists every model with its kind (``domain``).
 _ARK_DOMAINS: dict[Route, tuple[str, ...]] = {
     "text": ("LLM", "VLM"),
@@ -371,6 +386,7 @@ def _serves(route: Route, model_id: str, preset_id: str) -> bool:
         "fal",
         "google_tts",
         "volcengine",
+        "vercel",
     }:
         # Single-purpose lists, ids that say nothing about the route, or
         # (Ark) a list already sorted by kind.

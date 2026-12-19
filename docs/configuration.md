@@ -6,9 +6,9 @@ All API keys and app settings stay on your machine in `~/.config/ankinote/settin
 
 | Capability | Built-in Presets & Compatibility |
 | --- | --- |
-| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine Ark, or any OpenAI-compatible endpoint (via `litellm`) |
-| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine Ark, fal.ai |
-| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Doubao Speech, Google Cloud TTS |
+| **Text Generation** | Gemini, OpenAI, Claude, DeepSeek, Alibaba Cloud Bailian, Volcengine Ark, Command Code, Vercel AI Gateway, or any OpenAI-compatible endpoint (via `litellm`) |
+| **Image Generation** | Gemini, OpenAI (`gpt-image`), Alibaba Cloud Bailian, Volcengine Ark, Vercel AI Gateway, fal.ai |
+| **Text-to-Speech** | Gemini TTS, OpenAI TTS, Alibaba Cloud Bailian, Doubao Speech, Vercel AI Gateway, Google Cloud TTS |
 
 - **One key is enough:** A single Google AI Studio (Gemini) API key covers text, illustrations/knowledge card diagrams (using the low-cost `gemini-3.1-flash-lite-image` model by default), and speech. A text-only key still generates full text cards without media.
 - **Tested models & prompt caching:** Every card type is tested on real output from Gemini, OpenAI, DeepSeek, Claude, Alibaba Cloud Bailian, and Volcengine Ark, down to each provider's cheapest model. Prompt caching is enabled on OpenAI, DeepSeek, and Claude to keep input costs down. Any OpenAI-compatible endpoint works via `litellm`, though it is not routinely measured.
@@ -21,6 +21,12 @@ For mainland China, where Gemini, OpenAI and Claude can't be reached: one pay-as
 ### Volcengine Ark and Doubao Speech
 
 Also for mainland China. A pay-as-you-go API key from the Volcengine Ark console (**China North 2, Beijing**) covers text (`deepseek-v4-1-flash-261017`) and pictures (`doubao-seedream-5-0-flash-260915`); turn both models on under Activation management first. Audio comes from Doubao Speech (`seed-tts-2.0`), a separate product with its own API key from the speech console: choose it on the audio row. Ark's Agent Plan and Coding Plan keys won't work: their terms limit them to AI coding tools.
+
+### Vercel AI Gateway and Command Code
+
+One Vercel AI Gateway key covers text (`deepseek/deepseek-v4.1-flash`), pictures (`bfl/flux-3-image-klein`, about $0.009 each) and audio (`openai/tts-1`; `microsoft/mai-voice-2-flash` costs the same and is told the target locale, so its English is General American, but it has no Japanese voice and uses `openai/tts-1` for Japanese). Vercel gives $5 of free credit a month for pictures and audio; text is paid from its Token Pass. Audio goes through the speech endpoint of Vercel's AI SDK protocol, since the gateway has no OpenAI-style `/audio/speech`.
+
+Command Code's Provider API serves text only (`deepseek/deepseek-v4.1-flash`); each card run sends its own session id, which the API requires.
 
 ### Google Cloud TTS
 
@@ -68,4 +74,6 @@ Most settings are managed through the Setup Wizard, **Settings** in the Web UI, 
 | `ANKINOTE_UPDATE_CHECK` | Set to `0` to disable automatic PyPI update checks (by default, AnkiNote checks at startup and once a day and shows the upgrade command under **Settings → About**). |
 | `ANKINOTE_API_DOCS` | Set to `1` to expose FastAPI interactive docs at `/api/docs`. |
 
-For CLI-only provider key environment variables (such as `GEMINI_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `ANTHROPIC_API_KEY`, `FAL_AI_API_KEY`, `GOOGLE_TTS_KEY`), see the [CLI Usage Guide](cli-usage.md#configuration).
+| `GOOGLE_TTS_KEY` | CLI only: Google Cloud TTS key for audio when no speech provider is set up. |
+
+Provider API keys are saved with their provider in `settings.json`, set up in the wizard, **Settings**, or the `ankinote` terminal menu.

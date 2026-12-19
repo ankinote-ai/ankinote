@@ -43,6 +43,11 @@ ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
 # Doubao Speech (豆包语音): Volcengine's speech product, with a key of its
 # own from the speech console; an Ark key doesn't work there.
 DOUBAO_SPEECH_BASE_URL = "https://openspeech.bytedance.com/api/v3"
+# Gateways to many vendors' models, each saved as an OpenAI-compatible
+# profile and called through the OpenAI route; model ids name the vendor
+# ("deepseek/deepseek-v4.1-flash"). Command Code serves text only.
+COMMANDCODE_BASE_URL = "https://api.commandcode.ai/provider/v1"
+VERCEL_BASE_URL = "https://ai-gateway.vercel.sh/v1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +182,35 @@ PRESETS: dict[str, Preset] = {
             # Doubao TTS 2.0, a native voice per target language.
             models={"speech": "seed-tts-2.0"},
             key_url="https://console.volcengine.com/speech/new/setting/apikeys",
+        ),
+        Preset(
+            id="commandcode",
+            label="Command Code",
+            vendor=CUSTOM_VENDOR,
+            base_url=COMMANDCODE_BASE_URL,
+            litellm_provider="openai",
+            models={"text": "deepseek/deepseek-v4.1-flash"},
+            key_url="https://commandcode.ai/settings/keys",
+        ),
+        Preset(
+            id="vercel",
+            label="Vercel AI Gateway",
+            vendor=CUSTOM_VENDOR,
+            base_url=VERCEL_BASE_URL,
+            litellm_provider="openai",
+            models={
+                "text": "deepseek/deepseek-v4.1-flash",
+                # $0.009 a picture; recraft-v4.1-flash ($0.007) drew
+                # "hesitate" too abstractly, flux-2-klein-9b wrote a word
+                # into the picture (2026-12-19).
+                "image": "bfl/flux-3-image-klein",
+                # Through Vercel's own speech protocol (services/speech.py),
+                # $15 per million characters. microsoft/mai-voice-2-flash
+                # costs the same and takes the target locale ("en-US"), but
+                # has no Japanese voice (2026-12-19).
+                "speech": "openai/tts-1",
+            },
+            key_url="https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
         ),
         Preset(
             id="fal",

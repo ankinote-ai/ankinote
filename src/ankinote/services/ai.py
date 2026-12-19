@@ -158,19 +158,26 @@ class LiteLLMTextService:
         force_openai_route: bool = False,
         model_prefix: str = "",
         headers: Mapping[str, str] | None = None,
+        effort_in_body: bool = False,
+        off_effort: str = DISABLE_REASONING,
+        prefix_every_id: bool = False,
     ) -> None:
         """:param model_prefix: LiteLLM provider prefix put on model ids that
         lack it, e.g. ``"deepseek/"`` for ids saved as ``deepseek-flash``.
-        :param headers: extra HTTP headers sent with every request."""
+        :param headers: extra HTTP headers sent with every request.
+        :param effort_in_body: send ``reasoning_effort`` in the body as is,
+            for a provider LiteLLM would drop it for (Ark, gateways).
+        :param off_effort: the provider's ``reasoning_effort`` for "off".
+        :param prefix_every_id: put ``model_prefix`` on ids that already start
+            with it too: a gateway's ``openai/gpt-…`` names a vendor."""
         self._headers = dict(headers or {})
         self._api_base = api_base
         self._api_key = api_key
         self._force_openai_route = force_openai_route
         self._model_prefix = model_prefix
-        # LiteLLM's volcengine provider drops ``reasoning_effort``, which Ark
-        # itself takes ("none" included, for DeepSeek and Doubao models
-        # alike), so it goes in the body as is.
-        self._effort_in_body = model_prefix == "volcengine/"
+        self._effort_in_body = effort_in_body
+        self._off_effort = off_effort
+        self._prefix_every_id = prefix_every_id
 
     def _resolve_model(self, model: str) -> str:
         """Tell LiteLLM which provider owns models on a custom endpoint.
@@ -187,7 +194,9 @@ class LiteLLMTextService:
         routes correctly and must not be rewritten just because ``api_base``
         happens to be set too.
         """
-        if self._model_prefix and not model.startswith(self._model_prefix):
+        if self._model_prefix and (
+            self._prefix_every_id or not model.startswith(self._model_prefix)
+        ):
             return f"{self._model_prefix}{model}"
         if (
             self._force_openai_route
@@ -203,13 +212,13 @@ class LiteLLMTextService:
         """The completion arguments that set the model's thinking."""
         lowered = model.lower()
         if self._effort_in_body:
-            # A level Ark doesn't take for the model (DeepSeek has no
-            # "medium") is asked again without it, at the model's default.
-            return (
-                {}
-                if reasoning_effort is None
-                else {"extra_body": {"reasoning_effort": reasoning_effort}}
-            )
+            # A level the provider doesn't take for the model (Ark's DeepSeek
+            # has no "medium") is asked again without it, at the default.
+            if reasoning_effort is None:
+                return {}
+            if reasoning_effort == DISABLE_REASONING:
+                reasoning_effort = self._off_effort
+            return {"extra_body": {"reasoning_effort": reasoning_effort}}
         if reasoning_effort != DISABLE_REASONING:
             return (
                 {}
