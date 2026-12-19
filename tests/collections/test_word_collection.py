@@ -1,9 +1,11 @@
 """Tests for the word v2 collection."""
 
+import io
 from types import SimpleNamespace
 from typing import cast
 
 import pytest
+from PIL import Image
 
 from ankinote.collections.word.collection import (
     MediaReferences,
@@ -27,6 +29,15 @@ from ankinote.services.anki import (
     AnkiNoteService,
     NoteModel,
 )
+
+
+def _png() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGBA", (8, 8), (200, 30, 30, 255)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+_PNG = _png()
 
 
 class DummyTextService:
@@ -559,7 +570,7 @@ def test_card_without_audio_has_empty_audio_fields():
     collection, _ = _build_collection(Language.ENGLISH)
     card = WordCardData(
         model=_build_model(),
-        media=WordMediaFiles(headword_audio=None, images={0: b"png"}),
+        media=WordMediaFiles(headword_audio=None, images={0: _PNG}),
     )
 
     note = collection.note_fields(card)
@@ -568,7 +579,23 @@ def test_card_without_audio_has_empty_audio_fields():
     assert note["headword_audio"] == ""
     assert "[sound:" not in note["examples"]
     assert note["example_audio_refs"] == ""
-    assert list(collection.media_files(card).values()) == [b"png"]
+    assert len(collection.media_files(card)) == 1
+
+
+def test_media_files_store_illustrations_as_jpeg():
+    # A flat illustration is ~10x smaller as JPEG than PNG (2026-12-19).
+    collection, _ = _build_collection(Language.ENGLISH)
+    card = WordCardData(
+        model=_build_model(),
+        media=WordMediaFiles(headword_audio=None, images={0: _PNG}),
+    )
+
+    ((name, data),) = collection.media_files(card).items()
+
+    assert name.endswith("_img0.jpg")
+    assert name in collection.note_fields(card)["image_refs"]
+    with Image.open(io.BytesIO(data)) as image:
+        assert image.format == "JPEG"
 
 
 def test_media_files_match_the_names_in_the_fields():
@@ -576,13 +603,14 @@ def test_media_files_match_the_names_in_the_fields():
     card = WordCardData(
         model=_build_model(),
         media=WordMediaFiles(
-            headword_audio=b"head", example_audios=[b"ex0"], images={0: b"png"}
+            headword_audio=b"head", example_audios=[b"ex0"], images={0: _PNG}
         ),
     )
 
     note = collection.note_fields(card)
     files = collection.media_files(card)
 
-    assert sorted(files.values()) == [b"ex0", b"head", b"png"]
+    assert {b"ex0", b"head"} <= set(files.values())
+    assert files[next(name for name in files if "_img" in name)][:2] == b"\xff\xd8"
     for name in files:
         assert name in note["headword_audio"] + note["examples"] + note["image_refs"]

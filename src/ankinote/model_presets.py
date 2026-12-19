@@ -219,7 +219,11 @@ PRESETS: dict[str, Preset] = {
             base_url="https://fal.run",
             litellm_provider="fal_ai",
             model_prefix="fal_ai/",
-            models={"image": "fal_ai/fal-ai/flux/schnell"},
+            # $0.005 a picture: the most even flat style of the three, with
+            # the subject large. fal-ai/flux-2/flash costs the same and shows
+            # actions better but drew "exhausted" as crying; flux/schnell
+            # ($0.003) drew subjects small and drifted in style (2026-12-19).
+            models={"image": "fal_ai/fal-ai/z-image/turbo"},
             key_url="https://fal.ai/dashboard/keys",
         ),
         Preset(

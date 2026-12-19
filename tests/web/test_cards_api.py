@@ -2,6 +2,7 @@
 
 import base64
 import copy
+import io
 import json
 import os
 import re
@@ -10,12 +11,14 @@ from typing import Any
 import httpx
 import litellm
 import pytest
+from PIL import Image
 
 from ankinote.config import envs
 from ankinote.model_presets import PRESETS
 from ankinote.services import provider_factory
 from ankinote.services.anki_factory import create_anki_client, get_shared_runtime
 from ankinote.services.tts import GoogleTTSService
+from ankinote.utils.img import to_jpeg
 from ankinote.web import cards_api, drafts
 from ankinote.web.samples import STEM
 from tests.web.anki_fakes import builtin, login
@@ -77,6 +80,17 @@ def _completion(text: str) -> Any:
     return type("R", (), {"choices": [choice]})
 
 
+def _png() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), (200, 30, 30)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+_PNG = _png()
+# Word illustrations are stored as JPEG; STEM diagrams stay PNG.
+_JPEG = to_jpeg(_PNG)
+
+
 class FakeSpeech:
     async def synthesize(self, text: str) -> bytes:
         return f"mp3:{text}".encode()
@@ -88,7 +102,7 @@ class FakeSpeech:
 
 class FakeImages:
     async def generate_image(self, *, prompt: str) -> bytes:
-        return b"png"
+        return _PNG
 
 
 @pytest.fixture
@@ -175,7 +189,7 @@ async def test_preview_media_is_served_from_the_draft(
 
     bodies = {(await api.get(prefix + name)).content for name in names}
 
-    assert bodies == {b"mp3:moon", b"mp3:The moon is bright tonight.", b"png"}
+    assert bodies == {b"mp3:moon", b"mp3:The moon is bright tonight.", _JPEG}
     assert (await api.get(prefix + "other.mp3")).status_code == 404
 
 
@@ -529,7 +543,7 @@ async def test_edited_fields_show_in_the_preview(
     assert await _media_bodies(api, edited) == {
         b"mp3:moon",
         b"mp3:The moon is bright tonight.",
-        b"png",
+        _JPEG,
     }
 
 
@@ -560,7 +574,7 @@ async def test_a_changed_example_gets_new_audio(
     assert await _media_bodies(api, edited) == {
         b"mp3:moon",
         b"mp3:The moon rose late.",
-        b"png",
+        _JPEG,
     }
     # The clip keeps its name, so its address must change for the browser.
     prefix = f"/api/cards/drafts/{note['id']}/media/"
@@ -623,7 +637,7 @@ async def test_a_card_without_audio_is_edited_without_making_any(
     assert response.status_code == 200, response.text
     # "moon" is highlighted, so look for the rest of the sentence.
     assert "rose late." in response.json()["cards"][0]["back"]
-    assert await _media_bodies(api, response.json()) == {b"png"}
+    assert await _media_bodies(api, response.json()) == {_JPEG}
 
 
 async def test_an_edit_the_card_cannot_hold_is_refused(
@@ -783,7 +797,7 @@ async def test_a_stem_card_previews_its_type_with_math_tags_and_diagram(
     assert "Physics Classical_Mechanics AI-generated" in card["back"]
     assert ".stage-card" in note["css"]
     assert [f["key"] for f in note["form"]][:2] == ["front", "latex"]
-    assert await _media_bodies(api, note) == {b"png"}
+    assert await _media_bodies(api, note) == {_PNG}
 
 
 async def test_a_chosen_stem_type_skips_classifying(
@@ -1474,7 +1488,7 @@ async def test_an_unsaved_word_comes_back_after_a_restart(
     assert await _media_bodies(api, kept) == {
         b"mp3:moon",
         b"mp3:The moon is bright tonight.",
-        b"png",
+        _JPEG,
     }
 
 
@@ -1606,7 +1620,7 @@ async def test_a_stem_draft_keeps_its_picture_type_and_diagram(
     assert row["picture"] == REFERENCE
     assert (row["card_type"], row["thinking"], row["text"]) == ("formula", "high", "")
     assert row["notes"] == [note]
-    assert await _media_bodies(api, note) == {b"png"}
+    assert await _media_bodies(api, note) == {_PNG}
     [part] = _attached(models["calls"][-1])
     assert PICTURE_B64 in part["image_url"]["url"]
     assert models["efforts"][-1] == models["efforts"][0]

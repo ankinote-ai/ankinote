@@ -12,6 +12,11 @@ from ankinote.services.ai import (
 )
 from ankinote.utils.img import resize_to_max_edge
 
+# Fal bills each picture as at least one megapixel, so 1024² costs what 512²
+# does (checked 2026-12-19); models draw best near their 1 MP training size,
+# and the picture is shrunk to the card's size afterwards.
+_RENDER_EDGE = 1024
+
 
 class FalImageService:
     """Generate images through Fal's synchronous HTTP API."""
@@ -46,7 +51,13 @@ class FalImageService:
                     response = await client.post(
                         self._url,
                         headers={"Authorization": f"Key {self._api_key}"},
-                        json={"prompt": prompt},
+                        json={
+                            "prompt": prompt,
+                            "image_size": {
+                                "width": _RENDER_EDGE,
+                                "height": _RENDER_EDGE,
+                            },
+                        },
                     )
                     response.raise_for_status()
                     payload = cast(dict[str, object], response.json())

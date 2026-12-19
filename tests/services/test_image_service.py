@@ -34,7 +34,7 @@ async def test_fal_profile_generates_and_resizes_image(
     model: str, mocker: MockerFixture
 ) -> None:
     buffer = io.BytesIO()
-    Image.new("RGB", (1024, 768)).save(buffer, format="PNG")
+    Image.new("RGB", (1024, 1024)).save(buffer, format="PNG")
     requests: list[httpx.Request] = []
 
     def handle(request: httpx.Request) -> httpx.Response:
@@ -42,7 +42,12 @@ async def test_fal_profile_generates_and_resizes_image(
         if request.method == "POST":
             assert str(request.url) == "https://fal.run/fal-ai/z-image/turbo"
             assert request.headers["Authorization"] == "Key test-key"
-            assert json.loads(request.content) == {"prompt": "解释一下微分"}
+            # Fal bills a megapixel at least, so 1024² costs what 512² does
+            # (2026-12-19); the picture is drawn there and shrunk to 512.
+            assert json.loads(request.content) == {
+                "prompt": "解释一下微分",
+                "image_size": {"width": 1024, "height": 1024},
+            }
             return httpx.Response(
                 200, json={"images": [{"url": "https://fal.media/image.png"}]}
             )
@@ -63,7 +68,7 @@ async def test_fal_profile_generates_and_resizes_image(
     )
     result = await service.generate_image(prompt="解释一下微分")
     with Image.open(io.BytesIO(result)) as image:
-        assert image.size == (512, 384)
+        assert image.size == (512, 512)
     assert len(requests) == 2
     client_factory.assert_called_once_with(timeout=IMAGE_GENERATION_TIMEOUT_SECONDS)
     litellm.assert_not_called()

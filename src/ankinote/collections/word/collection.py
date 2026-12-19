@@ -31,6 +31,7 @@ from ankinote.services.ai import (
 from ankinote.services.anki import AnkiCollectionClient
 from ankinote.services.anki_batch import anki_write_batch
 from ankinote.services.tts import SpeechService
+from ankinote.utils.img import to_jpeg
 
 from .generator import AnyWordModel, WordGenerator, WordMediaFiles
 from .models import (
@@ -286,7 +287,10 @@ class WordCollection:
         if names.headword_audio and media.headword_audio is not None:
             files[names.headword_audio] = media.headword_audio
         files.update(zip(names.example_audios, media.example_audios, strict=True))
-        files.update({names.images[i]: media.images[i] for i in names.images})
+        # Illustrations are stored as JPEG, about a tenth the size of the
+        # PNG the image services return; STEM diagrams stay PNG for their
+        # lines and labels.
+        files.update({names.images[i]: to_jpeg(media.images[i]) for i in names.images})
         return files
 
     @staticmethod
@@ -303,7 +307,7 @@ class WordCollection:
                 f"{word_hash}_ex{index}.mp3"
                 for index in range(len(media.example_audios))
             ],
-            images={index: f"{word_hash}_img{index}.png" for index in media.images},
+            images={index: f"{word_hash}_img{index}.jpg" for index in media.images},
         )
 
     async def _generate_word_models(

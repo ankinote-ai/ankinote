@@ -83,7 +83,11 @@ from ankinote.web.drafts import Draft, store
 GENERATE_TIMEOUT_SECONDS = 180
 # STEM thinks first (classify, then write), and may draw a diagram.
 STEM_TIMEOUT_SECONDS = 300
-_MEDIA_TYPES = {".mp3": "audio/mpeg", ".png": "image/png"}
+_MEDIA_TYPES = {
+    ".mp3": "audio/mpeg",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+}
 # Words, phrases and sentences; a STEM question or problem may be longer.
 _TEXT_LIMIT = 300
 _STEM_TEXT_LIMIT = 4000

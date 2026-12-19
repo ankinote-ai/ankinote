@@ -845,7 +845,7 @@ VOICES = {
     ]
 }
 GOOGLE_TTS = {"provider": "google_tts", "model": "Chirp3-HD", "api_key": "gc-key"}
-FAL = {"provider": "fal", "model": "fal_ai/fal-ai/flux/schnell", "api_key": "fal-key"}
+FAL = {"provider": "fal", "model": "fal_ai/fal-ai/z-image/turbo", "api_key": "fal-key"}
 
 
 def _with_text(**routes: dict) -> dict:
@@ -855,7 +855,7 @@ def _with_text(**routes: dict) -> dict:
 def test_providers_include_fal_and_google_cloud_tts(client: TestClient) -> None:
     providers = {p["id"]: p for p in client.get("/api/models/providers").json()}
 
-    assert providers["fal"]["models"] == {"image": "fal_ai/fal-ai/flux/schnell"}
+    assert providers["fal"]["models"] == {"image": "fal_ai/fal-ai/z-image/turbo"}
     assert providers["google_tts"]["models"] == {"speech": "Chirp3-HD"}
     assert providers["openai"]["models"]["text"] == "gpt-6-luna"
 
@@ -953,7 +953,7 @@ def test_google_cloud_tts_lists_voice_families(
 def test_fal_image_model_is_checked_against_its_list(
     client: TestClient, provider: dict[str, Any]
 ) -> None:
-    fal_models = {"models": [{"endpoint_id": "fal-ai/flux/schnell"}]}
+    fal_models = {"models": [{"endpoint_id": "fal-ai/z-image/turbo"}]}
     provider["routes"]["api.fal.ai/v1/models"] = (200, fal_models)
 
     body = client.post("/api/models/test", json=_with_text(image=FAL)).json()

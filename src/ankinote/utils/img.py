@@ -27,6 +27,21 @@ def resize_to_max_edge(image_bytes: bytes, max_edge: int) -> bytes:
         return output.getvalue()
 
 
+def to_jpeg(image_bytes: bytes, quality: int = 85) -> bytes:
+    """Re-encode an image as JPEG, with any transparency laid on white.
+
+    A flat illustration is about a tenth the size of its PNG this way.
+    """
+    with Image.open(io.BytesIO(image_bytes)) as img:
+        rgba = img.convert("RGBA")
+        flat = Image.new("RGB", rgba.size, (255, 255, 255))
+        flat.paste(rgba, mask=rgba.getchannel("A"))
+        output = io.BytesIO()
+        flat.save(output, format="JPEG", quality=quality, optimize=True)
+        return output.getvalue()
+
+
 __all__ = [
     "resize_to_max_edge",
+    "to_jpeg",
 ]

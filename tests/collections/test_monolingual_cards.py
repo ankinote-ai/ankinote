@@ -7,6 +7,7 @@ docs/plans/monolingual-cards.md.
 
 import copy
 import dataclasses
+import io
 import json
 import re
 from collections.abc import Sequence
@@ -14,6 +15,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from PIL import Image
 from pydantic import ValidationError
 
 from ankinote import consts
@@ -31,6 +33,7 @@ from ankinote.services.ai import (
     TextMessage,
 )
 from ankinote.services.anki import AnkiCollectionClient
+from ankinote.utils.img import to_jpeg
 
 EN = Language.ENGLISH
 
@@ -154,13 +157,22 @@ class FakeSpeech:
     def clear_cache(self) -> None: ...
 
 
+def _png() -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (8, 8), (200, 30, 30)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+_PNG = _png()
+
+
 class FakeImages:
     def __init__(self) -> None:
         self.prompts: list[str] = []
 
     async def generate_image(self, *, prompt: str) -> bytes:
         self.prompts.append(prompt)
-        return b"png"
+        return _PNG
 
 
 class RecordingNotes:
@@ -475,7 +487,7 @@ async def test_monolingual_word_gets_audio_and_a_picture() -> None:
         b"mp3:Can I borrow your pen?",
         b"mp3:She borrowed money from her brother.",
     ]
-    assert card.media.images == {0: b"png"}
+    assert card.media.images == {0: _PNG}
     assert card.media.gaps == []
     [prompt] = images.prompts
     assert prompt.startswith("A girl handing a red umbrella to her friend at a door")
@@ -489,7 +501,7 @@ async def test_monolingual_word_gets_audio_and_a_picture() -> None:
         b"mp3:borrow",
         b"mp3:Can I borrow your pen?",
         b"mp3:She borrowed money from her brother.",
-        b"png",
+        to_jpeg(_PNG),
     }
 
 

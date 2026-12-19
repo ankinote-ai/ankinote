@@ -182,7 +182,7 @@ provider works, including fal.ai. Examples:
 - `--llm`: `gpt-5.6-luna`, `deepseek/deepseek-v4-flash`, `gemini/gemini-2.5-pro`,
   `claude-sonnet-4-20250514`
 - `--image-model`: `gpt-image-1.5`, `gemini/gemini-3.1-flash-lite-image`,
-  `fal_ai/fal-ai/flux/schnell`
+  `fal_ai/fal-ai/z-image/turbo`
 
 For example:
 
