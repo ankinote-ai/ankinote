@@ -30,8 +30,7 @@ class ArkError(RuntimeError):
         self.status_code = response.status_code
         body = " ".join(response.text.split())[:_ERROR_BODY_LIMIT]
         super().__init__(
-            f"Volcengine image generation failed "
-            f"(HTTP {response.status_code}): {body}"
+            f"Volcengine image generation failed (HTTP {response.status_code}): {body}"
         )
 
 
