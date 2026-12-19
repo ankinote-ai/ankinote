@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "請使用隨用隨付的 API Key：Agent Plan 和 Coding Plan 的 Key 只能在 AI 程式設計工具中使用。",
   "model.howTo.volcengine.speech": "發音由豆包語音提供，它有自己的 API Key：點發音那一列的「設定」，選擇豆包語音。",
   "model.doubao.key": "在豆包語音控制台開通「豆包語音合成模型 2.0」，再建立一個 API Key。",
+  "model.volcplan.key": "填火山引擎 Agent Plan 方案的 API Key。它可以產生圖片和發音，卡片文字需要另選一個服務。",
   "model.plan": "各項內容使用的模型",
   "model.plan.unsupported": "{name} 不支援，可以點「設定」換別的供應商。",
   "model.recommend.both": "建議加上圖片和音訊：有圖有聲的卡片更容易記住。",

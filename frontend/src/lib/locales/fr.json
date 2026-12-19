@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "Utilisez une clé à l’usage : les clés Agent Plan et Coding Plan ne marchent que dans les outils de programmation IA.",
   "model.howTo.volcengine.speech": "L’audio vient de Doubao Speech, qui a sa propre clé : choisissez Configurer sur la ligne de l’audio, puis Doubao Speech.",
   "model.doubao.key": "Dans la console Doubao Speech, activez Doubao TTS 2.0, puis créez une clé API.",
+  "model.volcplan.key": "Utilisez la clé API de votre abonnement Volcengine Agent Plan. Elle sert aux images et à l’audio ; le texte des cartes demande un autre fournisseur.",
   "model.plan": "Ce que chaque contenu utilise",
   "model.plan.unsupported": "{name} ne les propose pas ; choisissez Configurer pour utiliser un autre fournisseur.",
   "model.recommend.both": "Recommandé : les cartes avec images et audio se retiennent mieux.",

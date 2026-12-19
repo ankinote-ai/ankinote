@@ -199,7 +199,7 @@ def draft_to_profile(
     if not model.startswith(preset.model_prefix):
         model = preset.model_prefix + model
     base_url = (draft.base_url.strip() if preset.id == CUSTOM_PRESET else "") or (
-        preset.base_url
+        preset.base_url_for(route)
     )
     if not base_url:
         raise InvalidDraftError(route, "no base URL")

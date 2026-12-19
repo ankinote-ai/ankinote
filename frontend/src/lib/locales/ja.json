@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "従量課金のキーを使ってください。Agent Plan と Coding Plan のキーは AI コーディングツール専用です。",
   "model.howTo.volcengine.speech": "音声は Doubao Speech が担当し、キーも別です。音声の行の「設定」から Doubao Speech を選んでください。",
   "model.doubao.key": "Doubao Speech のコンソールで Doubao TTS 2.0 を有効にしてから API キーを作成します。",
+  "model.volcplan.key": "Volcengine Agent Plan の API キーを使います。画像と音声に使え、カードの文章には別の提供元が必要です。",
   "model.plan": "各内容で使うモデル",
   "model.plan.unsupported": "{name} は対応していません。「設定」から別の提供元を選べます。",
   "model.recommend.both": "おすすめ：画像と音声があるカードのほうが覚えやすくなります。",

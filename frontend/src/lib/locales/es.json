@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "Usa una clave de pago por uso: las claves de Agent Plan y Coding Plan solo funcionan en herramientas de programación con IA.",
   "model.howTo.volcengine.speech": "El audio lo pone Doubao Speech, con su propia clave: elige Configurar en la fila del audio y selecciona Doubao Speech.",
   "model.doubao.key": "En la consola de Doubao Speech, activa Doubao TTS 2.0 y crea una clave API.",
+  "model.volcplan.key": "Usa la clave API de tu suscripción a Volcengine Agent Plan. Sirve para imágenes y audio; el texto de las tarjetas necesita otro proveedor.",
   "model.plan": "Qué usa cada contenido",
   "model.plan.unsupported": "{name} no los ofrece; elige Configurar para usar otro proveedor.",
   "model.recommend.both": "Recomendado: las tarjetas con imágenes y audio se recuerdan mejor.",

@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "종량제 키를 쓰세요. Agent Plan과 Coding Plan 키는 AI 코딩 도구에서만 쓸 수 있습니다.",
   "model.howTo.volcengine.speech": "음성은 키가 따로 있는 Doubao Speech가 맡습니다. 음성 줄의 '설정'에서 Doubao Speech를 고르세요.",
   "model.doubao.key": "Doubao Speech 콘솔에서 Doubao TTS 2.0을 켠 뒤 API 키를 만드세요.",
+  "model.volcplan.key": "Volcengine Agent Plan 구독의 API 키를 사용하세요. 그림과 음성을 만들 수 있고, 카드 텍스트에는 다른 제공자가 필요합니다.",
   "model.plan": "각 내용에 쓰는 모델",
   "model.plan.unsupported": "{name}은(는) 지원하지 않습니다. '설정'에서 다른 제공업체를 고를 수 있습니다.",
   "model.recommend.both": "추천: 그림과 오디오가 있는 카드가 더 잘 외워집니다.",

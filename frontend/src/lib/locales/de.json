@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "Nimm einen Schlüssel mit nutzungsbasierter Abrechnung: Agent-Plan- und Coding-Plan-Schlüssel funktionieren nur in KI-Programmierwerkzeugen.",
   "model.howTo.volcengine.speech": "Die Aussprache kommt von Doubao Speech, mit eigenem Schlüssel: wähle in der Zeile für Audio Einrichten und dann Doubao Speech.",
   "model.doubao.key": "Schalte in der Doubao-Speech-Konsole Doubao TTS 2.0 frei und erstelle dann einen API-Schlüssel.",
+  "model.volcplan.key": "Verwende den API-Schlüssel deines Volcengine-Agent-Plan-Abos. Er erzeugt Bilder und Audio; für den Kartentext brauchst du einen anderen Anbieter.",
   "model.plan": "Was jeder Inhalt nutzt",
   "model.plan.unsupported": "{name} bietet das nicht an; wähle Einrichten, um einen anderen Anbieter zu nutzen.",
   "model.recommend.both": "Empfohlen: Karten mit Bildern und Audio bleiben besser im Gedächtnis.",

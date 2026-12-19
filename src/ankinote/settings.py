@@ -853,7 +853,7 @@ def follow_presets(settings: Settings) -> Settings:
                 profile.preset = ""
                 continue
             profile.model = model
-            profile.base_url = preset.base_url
+            profile.base_url = preset.base_url_for(route)
     return settings
 
 

@@ -210,6 +210,7 @@
   "model.howTo.volcengine.payg": "Use a pay-as-you-go key: Agent Plan and Coding Plan keys only work in AI coding tools.",
   "model.howTo.volcengine.speech": "Audio comes from Doubao Speech, which has its own key: choose Set up on the audio row and pick Doubao Speech.",
   "model.doubao.key": "In the Doubao Speech console, turn on Doubao TTS 2.0, then create an API key.",
+  "model.volcplan.key": "Use the API key of your Volcengine Agent Plan subscription. It draws pictures and reads audio; card text needs another provider.",
   "model.plan": "What each part uses",
   "model.plan.unsupported": "{name} doesn't offer these; choose Set up to use another provider.",
   "model.recommend.both": "Recommended: cards with pictures and audio are easier to remember.",

@@ -219,6 +219,35 @@ async def check_speech(profile: ProviderProfile) -> RouteCheck:
     return RouteCheck(status="ok", model=profile.model, checked="generated")
 
 
+async def check_plan_image(profile: ProviderProfile) -> RouteCheck:
+    """Ask Agent Plan for a picture with no prompt.
+
+    The plan key can't list models, and a drawn picture would spend the plan.
+    Ark checks the key and the model before the prompt, so a missing-prompt
+    refusal means both are good (checked 2026-12-19).
+    """
+    model = profile.model
+    url = f"{profile.base_url.rstrip('/')}/images/generations"
+    try:
+        async with httpx.AsyncClient(timeout=CHECK_TIMEOUT_SECONDS) as client:
+            response = await client.post(
+                url,
+                headers={"Authorization": f"Bearer {profile.api_key}"},
+                json={"model": model, "prompt": ""},
+            )
+    except Exception as exc:
+        return classify(exc, model)
+    if response.is_success or "MissingParameter" in response.text:
+        return RouteCheck(status="ok", model=model, checked="listed")
+    if "UnsupportedModel" in response.text or "NotFound" in response.text:
+        return _failure(model, "model_not_found", _error_message(response))
+    try:
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        return classify(exc, model)
+    return _failure(model, "error", f"HTTP {response.status_code}")
+
+
 def _list_url_and_auth(
     preset_id: str, profile: ProviderProfile
 ) -> tuple[str, dict[str, str], dict[str, str]]:
@@ -319,7 +348,7 @@ async def check_listed(
 
 # Speech providers with no model list, or (Vercel) whose speech protocol is
 # undocumented: their check speaks one word.
-_SPOKEN_CHECK = ("bailian", "doubao_speech", "vercel")
+_SPOKEN_CHECK = ("bailian", "doubao_speech", "volcengine_plan", "vercel")
 _VERCEL_TYPES: dict[Route, str] = {
     "text": "language",
     "image": "image",
@@ -342,6 +371,8 @@ async def check_route(route: Route, target: RouteTarget | None) -> RouteCheck:
         return await check_text(target.profile)
     if route == "speech" and target.preset in _SPOKEN_CHECK:
         return await check_speech(target.profile)
+    if route == "image" and target.preset == "volcengine_plan":
+        return await check_plan_image(target.profile)
     return await check_listed(route, target.preset, target.profile)
 
 
@@ -403,9 +434,10 @@ async def list_route_models(
 ) -> list[str]:
     """Model ids this key can use for ``route``, recommended one first."""
     preset = PRESETS[preset_id]
-    if preset_id == "doubao_speech":
-        # Doubao lists no models; its one TTS model is the resource asked for.
-        return [preset.models["speech"]]
+    if preset_id in ("doubao_speech", "volcengine_plan"):
+        # Doubao lists no models; its one TTS model is the resource asked
+        # for. An Agent Plan key can't list Ark's models either.
+        return [preset.models[route]]
     ids = await fetch_model_ids(route, preset_id, profile)
     found = sorted(
         preset.model_prefix + model_id

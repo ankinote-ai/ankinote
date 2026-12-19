@@ -188,6 +188,7 @@
         </ol>
       {:else if keyUrl}
         {#if r.provider === "doubao_speech"}<p class="note">{t("model.doubao.key")}</p>{/if}
+        {#if r.provider === "volcengine_plan"}<p class="note">{t("model.volcplan.key")}</p>{/if}
         <a class="note key-link" href={keyUrl} target="_blank" rel="noreferrer">
           {t("model.getKey", { name: setup.label(r.provider) })} ↗
         </a>

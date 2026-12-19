@@ -642,10 +642,12 @@ the backend):
   ear). Doubao TTS 3.0 (`voice.cn-beijing.volces.com`, `language_code`,
   100+ languages) answered "resource not granted" even with the service
   turned on; left for later. Ark's Agent Plan
-  (`…/api/plan/v3`, one key for all three, speech at
-  `…/api/v3/plan/tts/unidirectional`) is not offered: its terms limit it
-  to AI coding tools. Checks run by a coding agent may use it (the same
-  API, with `/plan` in the path).
+  (`…/api/plan/v3`, speech at `…/api/v3/plan/tts/unidirectional`) limits
+  its text models to AI coding tools, but its picture and speech models
+  may be called through the API: since 2026-12-19 it is a provider of its
+  own (`volcengine_plan`) for pictures and speech only. Its key can't list
+  models, so the picture check sends an empty prompt (Ark refuses the
+  prompt only after accepting the key and model; nothing is drawn).
 - **Recommended**: with the UI in Simplified Chinese, Bailian is listed
   first and recommended (one key covers all three routes), then Volcengine.
   Every other UI language keeps Gemini. `Preset.recommended` is one flag

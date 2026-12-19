@@ -1010,8 +1010,8 @@ def test_providers_offer_ark_for_cards_and_doubao_for_speech_only(
     # One Ark key makes cards and pictures; speech is Doubao's, with its own key.
     assert set(body["volcengine"]["models"]) == {"text", "image"}
     assert set(body["doubao_speech"]["models"]) == {"speech"}
-    # Agent Plan keys may only be used from AI coding tools.
-    assert not any("/plan/" in p["base_url"] for p in body.values())
+    # Agent Plan keys serve pictures and speech through the API, never text.
+    assert set(body["volcengine_plan"]["models"]) == {"image", "speech"}
 
 
 ARK_LIST = {
@@ -1096,4 +1096,93 @@ def test_doubao_speech_offers_its_one_model(
     ).json()
 
     assert body["models"] == ["seed-tts-2.0"]
+    assert provider["requests"] == []
+
+
+PLAN_IMAGES = "ark.cn-beijing.volces.com/api/plan/v3/images/generations"
+PLAN_SPEECH = "openspeech.bytedance.com/api/v3/plan/tts/unidirectional"
+PLAN = {"provider": "volcengine_plan", "api_key": "plan-test-key-1234"}
+
+
+def _plan_routes() -> dict:
+    return _with_text(
+        image={**PLAN, "model": PRESETS["volcengine_plan"].models["image"]},
+        speech={**PLAN, "model": "seed-tts-2.0"},
+    )
+
+
+def test_agent_plan_sends_pictures_and_speech_to_its_own_hosts(
+    client: TestClient,
+) -> None:
+    response = client.put("/api/models", json=_plan_routes())
+
+    assert response.status_code == 200
+    saved = load_settings()
+    image = saved.image_providers[saved.active_image_provider]
+    speech = saved.speech_providers[saved.active_speech_provider]
+    assert image.base_url == "https://ark.cn-beijing.volces.com/api/plan/v3"
+    assert speech.base_url == "https://openspeech.bytedance.com/api/v3/plan"
+    assert image.api_key == speech.api_key == "plan-test-key-1234"
+    assert image.preset == speech.preset == "volcengine_plan"
+
+
+def test_agent_plan_check_asks_for_a_picture_with_no_prompt(
+    client: TestClient, provider: dict[str, Any]
+) -> None:
+    # The plan key can't list models, and drawing one would spend the plan:
+    # an empty prompt is refused only after the key and model are accepted.
+    missing = {"error": {"code": "MissingParameter", "param": "prompt"}}
+    done = {"code": 20000000, "message": "OK"}
+    audio = {"code": 0, "data": "SUQz"}
+    provider["routes"] |= {
+        PLAN_IMAGES: (400, missing),
+        PLAN_SPEECH: (200, f"{json.dumps(audio)}\n{json.dumps(done)}"),
+    }
+
+    body = client.post("/api/models/test", json=_plan_routes()).json()
+
+    assert body["image"]["status"] == "ok"
+    assert body["speech"]["status"] == "ok"
+    asked = next(r for r in provider["requests"] if r.url.path.endswith("generations"))
+    assert json.loads(asked.content)["prompt"] == ""
+    assert asked.headers["authorization"] == "Bearer plan-test-key-1234"
+
+
+@pytest.mark.parametrize(
+    ("status", "error", "code"),
+    [
+        (400, {"code": "UnsupportedModel"}, "model_not_found"),
+        (401, {"code": "AuthenticationError"}, "auth"),
+    ],
+)
+def test_agent_plan_check_reports_a_bad_model_or_key(
+    client: TestClient,
+    provider: dict[str, Any],
+    status: int,
+    error: dict,
+    code: str,
+) -> None:
+    provider["routes"][PLAN_IMAGES] = (status, {"error": error})
+
+    body = client.post(
+        "/api/models/test", json=_with_text(image=_plan_routes()["image"])
+    ).json()
+
+    assert body["image"]["status"] == "failed"
+    assert body["image"]["code"] == code
+
+
+@pytest.mark.parametrize("route", ["image", "speech"])
+def test_agent_plan_offers_its_one_model_per_route(
+    client: TestClient, provider: dict[str, Any], route: str
+) -> None:
+    body = client.post(
+        "/api/models/list",
+        json={
+            "route": route,
+            "target": {"provider": "volcengine_plan", "api_key": "k"},
+        },
+    ).json()
+
+    assert body["models"] == [PRESETS["volcengine_plan"].models[route]]
     assert provider["requests"] == []

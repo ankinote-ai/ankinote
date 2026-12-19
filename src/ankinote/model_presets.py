@@ -37,12 +37,16 @@ FAL_VENDOR = "Fal"
 BAILIAN_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 # Volcengine Ark (火山方舟), Beijing region, pay-as-you-go: text through
 # LiteLLM's volcengine provider, images through Ark's OpenAI-style
-# ``images/generations``. Agent Plan keys (``…/api/plan/v3``) aren't offered:
-# the plan may only be used from AI coding tools (checked 2026-12-13).
+# ``images/generations``.
 ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
 # Doubao Speech (豆包语音): Volcengine's speech product, with a key of its
 # own from the speech console; an Ark key doesn't work there.
 DOUBAO_SPEECH_BASE_URL = "https://openspeech.bytedance.com/api/v3"
+# Volcengine Agent Plan: a subscription whose one key serves Seedream and
+# Doubao TTS through the API, each on its own host. Its text models may only
+# be used from AI coding tools, so the preset has no text route (2026-12-19).
+VOLCENGINE_PLAN_IMAGE_BASE_URL = "https://ark.cn-beijing.volces.com/api/plan/v3"
+VOLCENGINE_PLAN_SPEECH_BASE_URL = "https://openspeech.bytedance.com/api/v3/plan"
 # Gateways to many vendors' models, each saved as an OpenAI-compatible
 # profile and called through the OpenAI route; model ids name the vendor
 # ("deepseek/deepseek-v4.1-flash"). Command Code serves text only.
@@ -57,7 +61,8 @@ class Preset:
     A route missing from ``models`` is one the provider cannot serve with the
     same key; the wizard says so up front. ``recommended`` marks the wizard's
     pick; ``recommended_locales`` lists interface languages where this preset
-    is the pick instead.
+    is the pick instead. ``route_base_urls`` gives a route served from
+    another host than ``base_url``.
     """
 
     id: str
@@ -70,6 +75,11 @@ class Preset:
     key_url: str = ""
     recommended: bool = False
     recommended_locales: frozenset[str] = frozenset()
+    route_base_urls: dict[Route, str] = field(default_factory=dict)
+
+    def base_url_for(self, route: Route) -> str:
+        """The base URL a profile for ``route`` is saved with."""
+        return self.route_base_urls.get(route, self.base_url)
 
 
 PRESETS: dict[str, Preset] = {
@@ -184,6 +194,21 @@ PRESETS: dict[str, Preset] = {
             key_url="https://console.volcengine.com/speech/new/setting/apikeys",
         ),
         Preset(
+            id="volcengine_plan",
+            label="Volcengine Agent Plan",
+            vendor=CUSTOM_VENDOR,
+            base_url=VOLCENGINE_PLAN_IMAGE_BASE_URL,
+            route_base_urls={"speech": VOLCENGINE_PLAN_SPEECH_BASE_URL},
+            litellm_provider="",
+            # The Ark and Doubao Speech presets' models, which the plan
+            # includes (2026-12-19).
+            models={
+                "image": "doubao-seedream-5-0-flash-260915",
+                "speech": "seed-tts-2.0",
+            },
+            key_url="https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
+        ),
+        Preset(
             id="commandcode",
             label="Command Code",
             vendor=CUSTOM_VENDOR,
@@ -264,8 +289,9 @@ def preset_for(vendor: str, base_url: str) -> Preset:
     for preset in PRESETS.values():
         if preset.id == CUSTOM_PRESET:
             continue
+        urls = {preset.base_url, *preset.route_base_urls.values()}
         if preset.vendor == vendor and (
-            vendor != CUSTOM_VENDOR or preset.base_url.rstrip("/") == base
+            vendor != CUSTOM_VENDOR or base in {url.rstrip("/") for url in urls}
         ):
             return preset
     return PRESETS[CUSTOM_PRESET]

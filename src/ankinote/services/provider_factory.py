@@ -54,12 +54,14 @@ def _completion_base(profile: ProviderProfile) -> str | None:
 
 # Presets saved as OpenAI-compatible profiles that are known vendors: text
 # goes through LiteLLM's own provider for each, images and speech through
-# their own services. Doubao Speech serves speech only.
+# their own services. Doubao Speech serves speech only; Volcengine Agent
+# Plan pictures and speech, through the Ark and Doubao services.
 _COMPATIBLE_PRESETS = (
     "deepseek",
     "bailian",
     "volcengine",
     "doubao_speech",
+    "volcengine_plan",
     "commandcode",
     "vercel",
 )
@@ -154,7 +156,7 @@ def build_image_service(
 ) -> ImageGenerationService:
     """Use the selected profile and optional page-specific model override."""
     selected_model = model or profile.model
-    if _compatible_preset(profile) == "volcengine":
+    if _compatible_preset(profile) in ("volcengine", "volcengine_plan"):
         return ArkImageService(
             model=selected_model,
             image_size=image_size,
@@ -195,7 +197,7 @@ def build_image_service(
 
 def build_speech_service(profile: ProviderProfile, language: Language) -> SpeechService:
     """Assemble a speech service from a speech-route profile."""
-    if _compatible_preset(profile) == "doubao_speech":
+    if _compatible_preset(profile) in ("doubao_speech", "volcengine_plan"):
         return DoubaoSpeechService(
             model=profile.model,
             api_key=profile.api_key,
