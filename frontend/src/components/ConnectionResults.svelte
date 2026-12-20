@@ -55,7 +55,9 @@
 {#if !settings}<p class="note">{t("model.changeLater")}</p>{/if}
 
 <style>
+  /* As wide as SaveBar (760px): wider, it shows past the sticky bar's edge. */
   .results {
+    max-width: 760px;
     list-style: none;
     margin: 0 0 8px;
     padding: 0;
