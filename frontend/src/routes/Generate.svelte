@@ -692,6 +692,7 @@
               ? "kind-note"
               : undefined}
             onclick={async () => {
+              session.putAwaySaved();
               session.fromText = kind === "text";
               if (kind !== "text") session.kind = kind;
               await tick();

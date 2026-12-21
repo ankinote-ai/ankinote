@@ -177,6 +177,31 @@ describe("Generate session", () => {
     expect(api.generate).not.toHaveBeenCalled();
   });
 
+  it("puts a saved card away when another input is chosen: it stays listed", async () => {
+    api.keptDrafts.mockResolvedValue({ rows: [kept([note("d1")])] });
+    api.saveDraft.mockResolvedValue({ note_id: 7, deck: "AINote::English", sync: null });
+    await session.restore();
+    const [moon] = session.rows;
+    await session.save(moon!);
+    expect(session.selectedId).toBe(moon!.id);
+
+    session.putAwaySaved();
+
+    expect(session.selectedId).toBeNull();
+    expect(session.lastSaved).toBeNull();
+    expect(session.rows).toEqual([moon]);
+  });
+
+  it("keeps a card that still waits shown when another input is chosen", async () => {
+    api.keptDrafts.mockResolvedValue({ rows: [kept([note("d1")])] });
+    await session.restore();
+    const [moon] = session.rows;
+
+    session.putAwaySaved();
+
+    expect(session.selectedId).toBe(moon!.id);
+  });
+
   it("leaves the selection on another row when a row is saved", async () => {
     api.keptDrafts.mockResolvedValue({
       rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],

@@ -527,6 +527,16 @@ class Session {
     if (row) this.selectedId = row.id;
   }
 
+  /**
+   * Another input was chosen: a saved card shown is put away (it stays
+   * listed, a click away), and so is the line saying where the last one went.
+   * A card still waiting for the user stays shown.
+   */
+  putAwaySaved() {
+    if (this.selected?.state === "saved") this.selectedId = null;
+    this.lastSaved = null;
+  }
+
   select(row: Row) {
     this.selectedId = row.id;
     this.lastSaved = null;
