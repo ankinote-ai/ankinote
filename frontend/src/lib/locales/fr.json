@@ -92,6 +92,8 @@
   "generate.backToPhoto": "Revenir à la photo",
   "generate.discard": "Supprimer",
   "generate.removeFromList": "Retirer de la liste",
+  "generate.savedGroup": "Enregistrées : {n}",
+  "generate.clearSaved": "Vider",
   "generate.where": "Va dans le paquet {deck}.",
   "generate.saved": "« {text} » enregistrée dans le paquet {deck}.",
   "generate.err.no_text_model": "Aucun modèle principal n’est configuré. Connectez-en un dans Réglages → Modèles.",

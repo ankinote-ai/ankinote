@@ -43,6 +43,7 @@ beforeEach(() => {
   session.rows.splice(0);
   session.selectedId = null;
   session.lastSaved = null;
+  session.savedOpen = false;
   api.generate.mockReset();
   // Nothing to choose unless a test lists senses: the card is made at once.
   api.listSenses.mockReset().mockResolvedValue({ lemma: "", senses: [] });
@@ -128,6 +129,7 @@ describe("Generate session", () => {
     expect(moon!.saved).toEqual({ note_id: 7, deck: "AINote::English", sync: null });
     expect(session.selectedId).toBe(sun!.id);
     expect(session.lastSaved).toEqual({ row: moon, saved: { note_id: 7, deck: "AINote::English", sync: null } });
+    expect(session.savedOpen).toBe(false);
     // Its card can still be looked at: the server keeps the drafts until the row goes.
     expect(api.discardDraft).not.toHaveBeenCalled();
   });
@@ -508,6 +510,86 @@ describe("Generate session", () => {
 
       expect(session.selected?.text).toBe("sun");
     });
+  });
+});
+
+describe("the saved cards, folded under the rest", () => {
+  const saved = { note_id: 7, deck: "AINote::English", sync: null };
+
+  /** Three rows brought back, moon and sun saved (sun last). */
+  async function twoSaved() {
+    api.keptDrafts.mockResolvedValue({
+      rows: [kept([note("d1")]), kept([note("d2")], { text: "sun" }), kept([note("d3")], { text: "star" })],
+    });
+    api.saveDraft.mockResolvedValue(saved);
+    await session.restore();
+    const [moon, sun, star] = session.rows;
+    session.select(star!);
+    await session.save(moon!);
+    await session.save(sun!);
+    return { moon: moon!, sun: sun!, star: star! };
+  }
+
+  it("list the rows still to deal with first, then the saved ones, newest first", async () => {
+    const { moon, sun, star } = await twoSaved();
+
+    expect(session.waitingRows).toEqual([star]);
+    expect(session.savedRows).toEqual([sun, moon]);
+  });
+
+  it("stay folded while there is another card to look at", async () => {
+    await twoSaved();
+
+    expect(session.savedOpen).toBe(false);
+  });
+
+  it("open when the card just saved is the one still shown", async () => {
+    api.keptDrafts.mockResolvedValue({ rows: [kept([note("d1")])] });
+    api.saveDraft.mockResolvedValue(saved);
+    await session.restore();
+    const [moon] = session.rows;
+
+    await session.save(moon!);
+
+    expect(session.selectedId).toBe(moon!.id);
+    expect(session.savedOpen).toBe(true);
+  });
+
+  it("stay folded when picked cards save themselves: the reader is in view, not the card", async () => {
+    api.generate.mockResolvedValue({ notes: [note("d1")] });
+    api.saveDraft.mockResolvedValue(saved);
+    session.autoSave = true;
+
+    session.addPicks([{ kind: "word", text: "auction", context: "Multiple auctions going on." }]);
+    await settle();
+    await settle();
+
+    expect(session.rows[0]!.state).toBe("saved");
+    expect(session.savedOpen).toBe(false);
+  });
+
+  it("are skipped by the arrow keys while folded", async () => {
+    const { sun, star } = await twoSaved();
+
+    session.step(1);
+    expect(session.selectedId).toBe(star.id);
+
+    session.savedOpen = true;
+    session.step(1);
+    expect(session.selectedId).toBe(sun.id);
+  });
+
+  it("are all taken off the list with Clear, their drafts with them", async () => {
+    const { moon, sun, star } = await twoSaved();
+    session.select(sun);
+    api.discardDraft.mockClear();
+
+    session.clearSaved();
+
+    expect(session.rows).toEqual([star]);
+    expect(session.selectedId).toBeNull();
+    expect(new Set(api.discardDraft.mock.calls.flat())).toEqual(new Set(["d1", "d2"]));
+    expect(moon.state).toBe("saved");
   });
 });
 

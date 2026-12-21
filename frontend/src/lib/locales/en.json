@@ -92,6 +92,8 @@
   "generate.backToPhoto": "Back to the photo",
   "generate.discard": "Discard",
   "generate.removeFromList": "Remove from list",
+  "generate.savedGroup": "Saved: {n}",
+  "generate.clearSaved": "Clear",
   "generate.where": "Goes to the {deck} deck.",
   "generate.saved": "Saved “{text}” to the {deck} deck.",
   "generate.err.no_text_model": "No main model is set up. Connect one in Settings → Models.",

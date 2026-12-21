@@ -995,7 +995,11 @@ Saved rows stay on the list, marked ✓ and dimmed (2026-12-21; from
 on its own (picked from a text with auto-save) still has somewhere to be seen,
 and the reader and preview needn't carry the news. Saving moves the selection
 to the next row waiting; the drafts stay (for the card's pictures and audio)
-until "Remove from list". A saved word, phrase or sentence can be edited and
+until "Remove from list". The saved rows fold into one line under the rest
+("✓ Saved: N", newest first when opened, deck under each word) with Clear
+beside it, so the list keeps to what still waits and nobody removes cards
+one by one; it opens by itself only when a card saved by hand is the one
+still shown, never for picks that save themselves. A saved word, phrase or sentence can be edited and
 saved again but not made again, which would add its notes twice; a STEM row
 keeps its follow-up (Rewrite, then Save again). Discard sits beside Save in the preview, where the card is
 judged; the list has no per-row remove. Since 2026-12-05 a row not made yet

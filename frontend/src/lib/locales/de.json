@@ -92,6 +92,8 @@
   "generate.backToPhoto": "Zurück zum Foto",
   "generate.discard": "Verwerfen",
   "generate.removeFromList": "Aus der Liste entfernen",
+  "generate.savedGroup": "Gespeichert: {n}",
+  "generate.clearSaved": "Leeren",
   "generate.where": "Kommt in den Stapel {deck}.",
   "generate.saved": "„{text}“ im Stapel {deck} gespeichert.",
   "generate.err.no_text_model": "Es ist kein Hauptmodell eingerichtet. Verbinde eines unter Einstellungen → Modelle.",

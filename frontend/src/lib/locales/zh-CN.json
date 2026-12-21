@@ -92,6 +92,8 @@
   "generate.backToPhoto": "回到照片",
   "generate.discard": "丢弃",
   "generate.removeFromList": "从列表移除",
+  "generate.savedGroup": "已存入 {n} 张",
+  "generate.clearSaved": "清空",
   "generate.where": "将保存到 {deck} 牌组。",
   "generate.saved": "“{text}”已保存到 {deck} 牌组。",
   "generate.err.no_text_model": "还没有设置主模型。请在 设置 → 模型 中连接一个。",

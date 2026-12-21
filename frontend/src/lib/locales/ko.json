@@ -92,6 +92,8 @@
   "generate.backToPhoto": "사진으로 돌아가기",
   "generate.discard": "버리기",
   "generate.removeFromList": "목록에서 빼기",
+  "generate.savedGroup": "저장됨 {n}장",
+  "generate.clearSaved": "비우기",
   "generate.where": "{deck} 덱에 추가됩니다.",
   "generate.saved": "‘{text}’을(를) {deck} 덱에 저장했습니다.",
   "generate.err.no_text_model": "메인 모델이 설정되어 있지 않습니다. 설정 → 모델에서 연결하세요.",

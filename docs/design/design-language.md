@@ -168,7 +168,7 @@ a label in a language you can't read was misread as the current state.
   made card unseen).
 - "Discard all" sits under the list beside "Save N ready" when two or more
   rows could go. It takes every row but a saved one (its note is in Anki;
-  "Remove from list" takes it) or one being saved, rewritten or undone; when cards made and unsaved would go it asks once more ("Yes,
+  the saved rows' folded line has its own Clear) or one being saved, rewritten or undone; when cards made and unsaved would go it asks once more ("Yes,
   discard N unsaved", in `--err`, for four seconds).
   On a phone Save keeps its words and Discard, Regenerate, Edit and Undo
   are icon buttons beside it (bin, circular arrow, pencil, back arrow; a

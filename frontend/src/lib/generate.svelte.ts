@@ -175,6 +175,8 @@ export class Row {
   asked = $state({ image: false, audio: false });
   failure = $state<Failure | null>(null);
   saved = $state<SavedNote | null>(null);
+  /** When it was saved last: the saved rows list newest first. */
+  savedAt = 0;
   /** Set while the selected note's fields are being edited. */
   editing = $state<Editing | null>(null);
   /** Set while the model rewrites the note; when it started. */
@@ -306,6 +308,9 @@ function keptRow(kept: KeptRow): Row {
 
 /** The server forgets drafts the page dropped; one it can't reach is evicted later. */
 /** Not under way: or under way but only being made, which a cancel lets go. */
+/** Rows saved so far this page load, to order the saved rows by. */
+let savedCount = 0;
+
 function droppable(row: Row): boolean {
   if (row.state === "saved") return false;
   return row.state === "queued" || row.state === "listing" || row.state === "generating" || !row.busy;
@@ -371,6 +376,8 @@ class Session {
   target = $state("");
   /** The row saved last: the preview of the next one says where it went. */
   lastSaved = $state<{ row: Row; saved: SavedNote } | null>(null);
+  /** The saved rows are unfolded under the rest. */
+  savedOpen = $state(false);
   /** Ticks every second while something generates, for elapsed times. */
   now = $state(Date.now());
 
@@ -380,6 +387,14 @@ class Session {
   #restored = false;
 
   readonly selected = $derived(this.rows.find((r) => r.id === this.selectedId) ?? null);
+  /** The rows still to deal with (made, being made, or failed), in the order asked for. */
+  readonly waitingRows = $derived(this.rows.filter((r) => r.state !== "saved"));
+  /** The rows in Anki, newest first: folded under the rest unless `savedOpen`. */
+  readonly savedRows = $derived(
+    this.rows.filter((r) => r.state === "saved").sort((a, b) => b.savedAt - a.savedAt),
+  );
+  /** The rows as the list shows them, top to bottom. */
+  readonly shownRows = $derived(this.savedOpen ? [...this.waitingRows, ...this.savedRows] : this.waitingRows);
   /** Ready rows "Save all" would save: not those flagged for a look first. */
   readonly readyCount = $derived(this.rows.filter((r) => r.state === "ready" && !r.flagged).length);
   /** Rows "Discard all" takes. */
@@ -540,15 +555,30 @@ class Session {
   select(row: Row) {
     this.selectedId = row.id;
     this.lastSaved = null;
+    if (row.state === "saved") this.savedOpen = true;
+  }
+
+  /** Take every saved row off the list (they're in Anki), and their drafts. */
+  clearSaved() {
+    for (const row of this.savedRows) {
+      if (row.busy) continue;
+      row.editing?.stop();
+      this.rows.splice(this.rows.indexOf(row), 1);
+      discard(row.notes);
+      if (this.selectedId === row.id) this.selectedId = null;
+    }
+    this.lastSaved = null;
+    this.savedOpen = false;
   }
 
   /** Move the selection up (-1) or down (+1) the queue. */
   step(delta: number) {
-    if (!this.rows.length) return;
+    const rows = this.shownRows;
+    if (!rows.length) return;
     this.lastSaved = null;
-    const index = this.rows.findIndex((r) => r.id === this.selectedId);
-    const next = index < 0 ? 0 : Math.min(Math.max(index + delta, 0), this.rows.length - 1);
-    this.selectedId = this.rows[next]!.id;
+    const index = rows.findIndex((r) => r.id === this.selectedId);
+    const next = index < 0 ? 0 : Math.min(Math.max(index + delta, 0), rows.length - 1);
+    this.selectedId = rows[next]!.id;
   }
 
   regenerate(row: Row) {
@@ -652,13 +682,14 @@ class Session {
 
   /** Take `row` off the list and its drafts off the server; the next row is selected. */
   #drop(row: Row) {
-    const index = this.rows.indexOf(row);
-    if (index < 0) return;
-    this.rows.splice(index, 1);
+    if (!this.rows.includes(row)) return;
+    // The next row as the list shows it, else the one above.
+    const shown = this.shownRows;
+    const at = shown.indexOf(row);
+    const next = at < 0 ? null : (shown[at + 1] ?? shown[at - 1] ?? null);
+    this.rows.splice(this.rows.indexOf(row), 1);
     discard(row.notes);
-    if (this.selectedId === row.id) {
-      this.selectedId = (this.rows[index] ?? this.rows[index - 1])?.id ?? null;
-    }
+    if (this.selectedId === row.id) this.selectedId = next?.id ?? null;
   }
 
   /** Start editing the note the preview shows. */
@@ -760,9 +791,9 @@ class Session {
   /**
    * Save every note of `row` (applying an open edit first); saves run one at
    * a time. A saved row stays listed as saved; one that failed stays
-   * ready, saying why.
+   * ready, saying why. `auto`: a pick saved by itself, not from the preview.
    */
-  async save(row: Row): Promise<void> {
+  async save(row: Row, auto = false): Promise<void> {
     if (row.rewriting || row.undoing) return;
     if (row.editing && !(await this.applyEdit(row))) return;
     if (!row.saveable) return;
@@ -776,6 +807,7 @@ class Session {
           note.note_id = last.note_id;
         }
         row.saved = last;
+        row.savedAt = ++savedCount;
         row.state = "saved";
         // Only once saved: a failed save leaves the problems to decide on.
         row.issuesKept = true;
@@ -790,6 +822,9 @@ class Session {
           const source = row.source;
           if (source && !this.rows.some((r) => r.source === source && r.state !== "saved")) source.saved();
         }
+        // Saved by hand and still shown (nothing else waits, or a STEM row): the
+        // saved rows open to show where it went. A pick saved by itself wasn't looked at.
+        if (!auto && this.selectedId === row.id) this.savedOpen = true;
       } catch (error) {
         row.failure = failureOf(error, "save");
         row.state = "ready";
@@ -873,7 +908,7 @@ class Session {
       row.issuesKept = false;
       row.pick = 0;
       row.state = "ready";
-      if (row.picked && this.autoSave && !row.noticed) void this.save(row);
+      if (row.picked && this.autoSave && !row.noticed) void this.save(row, true);
     } catch (error) {
       if (!this.rows.includes(row)) return;
       const failure = failureOf(error, "generate");

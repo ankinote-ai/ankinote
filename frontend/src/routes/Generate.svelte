@@ -96,7 +96,8 @@
 
   const TABS = ["form", "preview"] as const;
   /** The big pane shows the reader: the text input's text, words to mark. */
-  const reading = $derived(fromText && picker.reading && view === "text" && !editing);
+  // With no card to show (the list emptied), the reader comes back.
+  const reading = $derived(fromText && picker.reading && (view === "text" || !row) && !editing);
   /** Text input with no text in the reader, and no card asked for from the list. */
   const waitingText = $derived(fromText && !picker.reading && (view === "text" || !row));
   /** Tabs between the reader and the cards made from it. */
@@ -612,38 +613,67 @@
   </div>
 {/snippet}
 
+{#snippet queueRow(r: Row)}
+  <li>
+    <button
+      class="qi {r.state}"
+      class:on={r.id === session.selectedId}
+      class:unsaved={r.state === "ready" && r.failure?.during === "save"}
+      class:flagged={r.noticed}
+      data-id={r.id}
+      aria-current={r.id === session.selectedId ? "true" : undefined}
+      onclick={() => {
+        session.select(r);
+        view = "card";
+      }}
+    >
+      <span class="glyph" aria-hidden="true">
+        {#if r.state === "generating" || r.state === "listing" || r.state === "saving"}
+          <span class="spin"></span>
+        {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else if r.state === "choosing"}◇{:else}●{/if}
+      </span>
+      <span class="qw">{label(r)}</span>
+      {#if r.state === "saved" && r.saved}
+        <!-- A saved row: where it went, under the word, which says more than "Saved" again. -->
+        <span class="qc">{r.saved.deck}</span>
+      {:else}
+        <span class="qs" class:busy={!!r.rewriting}>{status(r)}</span>
+        {#if r.context}<span class="qc" title={r.context}>{r.context}</span>{/if}
+      {/if}
+      {#if r.state === "ready"}
+        {@const gaps = shortGaps(r)}
+        {#if gaps}<span class="qn">{gaps}</span>{/if}
+      {/if}
+    </button>
+  </li>
+{/snippet}
+
 {#snippet queueBody()}
   {#if session.rows.length}
     <ul class="queue" bind:this={queueList}>
-      {#each session.rows as r (r.id)}
-        <li>
+      {#each session.waitingRows as r (r.id)}{@render queueRow(r)}{/each}
+      {#if session.savedRows.length}
+        <!-- The saved rows, in Anki: one line, folded, so the list stays about what still waits. -->
+        <li class="fold" class:alone={!session.waitingRows.length}>
           <button
-            class="qi {r.state}"
-            class:on={r.id === session.selectedId}
-            class:unsaved={r.state === "ready" && r.failure?.during === "save"}
-            class:flagged={r.noticed}
-            data-id={r.id}
-            aria-current={r.id === session.selectedId ? "true" : undefined}
-            onclick={() => {
-              session.select(r);
-              view = "card";
-            }}
+            type="button"
+            class="fold-toggle"
+            aria-expanded={session.savedOpen}
+            onclick={() => (session.savedOpen = !session.savedOpen)}
           >
-            <span class="glyph" aria-hidden="true">
-              {#if r.state === "generating" || r.state === "listing" || r.state === "saving"}
-                <span class="spin"></span>
-              {:else if r.state === "saved"}✓{:else if r.state === "failed"}✗{:else if r.state === "queued"}○{:else if r.state === "choosing"}◇{:else}●{/if}
-            </span>
-            <span class="qw">{label(r)}</span>
-            <span class="qs" class:busy={!!r.rewriting}>{status(r)}</span>
-            {#if r.context}<span class="qc" title={r.context}>{r.context}</span>{/if}
-            {#if r.state === "ready" || r.state === "saved"}
-              {@const gaps = shortGaps(r)}
-              {#if gaps}<span class="qn">{gaps}</span>{/if}
-            {/if}
+            <span class="caret" aria-hidden="true">{session.savedOpen ? "▾" : "▸"}</span>
+            <span class="ok" aria-hidden="true">✓</span>
+            <span class="fold-label">{t("generate.savedGroup", { n: session.savedRows.length })}</span>
+            <span class="fold-chip" aria-hidden="true">{session.savedRows.length}</span>
+          </button>
+          <button type="button" class="link fold-clear" onclick={() => session.clearSaved()}>
+            {t("generate.clearSaved")}
           </button>
         </li>
-      {/each}
+        {#if session.savedOpen}
+          {#each session.savedRows as r (r.id)}{@render queueRow(r)}{/each}
+        {/if}
+      {/if}
     </ul>
     <div class="qfoot">
       <span class="keys">{t("generate.queueKeys")}</span>
@@ -1306,6 +1336,67 @@
     background: var(--outer);
   }
 
+  /* The saved rows' line: under what still waits, set off by a rule. */
+  .fold {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .fold.alone {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .fold-toggle {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 18px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 6px;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .fold-toggle:hover {
+    background: var(--outer);
+  }
+
+  .caret {
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .fold-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .fold-chip {
+    display: none;
+  }
+
+  .fold-clear {
+    flex: none;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
   .qi.on {
     background: var(--sel);
   }
@@ -1848,6 +1939,34 @@
 
     .qi.on {
       border-color: var(--accent);
+    }
+
+    /* One chip, "✓ 5", that opens to the saved rows' chips; Clear comes with them. */
+    .fold,
+    .fold.alone {
+      flex: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      gap: 6px;
+    }
+
+    .fold-toggle {
+      grid-template-columns: auto auto;
+      border: 1px solid var(--border);
+    }
+
+    .caret,
+    .fold-label {
+      display: none;
+    }
+
+    .fold-chip {
+      display: inline;
+    }
+
+    .fold-toggle[aria-expanded="false"] + .fold-clear {
+      display: none;
     }
 
     .qs,

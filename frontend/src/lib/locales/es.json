@@ -92,6 +92,8 @@
   "generate.backToPhoto": "Volver a la foto",
   "generate.discard": "Descartar",
   "generate.removeFromList": "Quitar de la lista",
+  "generate.savedGroup": "Guardadas: {n}",
+  "generate.clearSaved": "Vaciar",
   "generate.where": "Va al mazo {deck}.",
   "generate.saved": "«{text}» guardada en el mazo {deck}.",
   "generate.err.no_text_model": "No hay ningún modelo principal configurado. Conecta uno en Ajustes → Modelos.",

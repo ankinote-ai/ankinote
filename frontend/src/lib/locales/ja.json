@@ -92,6 +92,8 @@
   "generate.backToPhoto": "写真に戻る",
   "generate.discard": "破棄",
   "generate.removeFromList": "リストから外す",
+  "generate.savedGroup": "保存済み {n} 枚",
+  "generate.clearSaved": "片付ける",
   "generate.where": "{deck} デッキに追加されます。",
   "generate.saved": "「{text}」を {deck} デッキに保存しました。",
   "generate.err.no_text_model": "メインモデルが設定されていません。設定 → モデルで接続してください。",
