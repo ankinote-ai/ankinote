@@ -5,6 +5,7 @@
  * session, it lives at module level, so switching workspaces keeps it.
  */
 import { api, failureOf, type ApiFailure, type Kind } from "./api";
+import type { Source } from "./generate.svelte";
 import { layout, listItems, sortRequest, type Layout, type ListItem } from "./picks";
 
 /** The server sorts at most this many marks at once. */
@@ -19,6 +20,8 @@ class Picker {
   text = $state("");
   /** The text is in the reader, to mark words in. */
   reading = $state(false);
+  /** This text, as the cards made from it know it: a new one for every other text. */
+  source = $state<Source>(newSource());
   /** Marked words (tile indices), in text order. */
   marks = $state<number[]>([]);
   /** Words already made into cards, from this text. */
@@ -66,7 +69,10 @@ class Picker {
     this.items = null;
     this.sentenceCards = {};
     this.failure = null;
-    if (all) this.made = [];
+    if (all) {
+      this.made = [];
+      this.source = newSource();
+    }
   }
 
   toggle(tile: number) {
@@ -139,6 +145,10 @@ class Picker {
     this.made = [...new Set([...this.made, ...this.marks])];
     this.#reset(false);
   }
+}
+
+function newSource(): Source {
+  return { saved() {} };
 }
 
 export const picker = new Picker();

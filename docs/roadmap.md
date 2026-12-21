@@ -990,10 +990,14 @@ corrected or split) or discarded (Discard, Delete key) removes its drafts
 (`DELETE /api/cards/drafts/{id}`). A saved draft isn't listed until changed
 again; a failed save leaves it listed.
 
-Saved rows leave the list (2026-12-04): a card saved to Anki needn't be seen
-again, so the row and its drafts go and the next row is selected; the preview
-says where it went. A STEM row stays, saved, for the follow-up (Rewrite, then
-Save again). Discard sits beside Save in the preview, where the card is
+Saved rows stay on the list, marked ✓ and dimmed (2026-12-21; from
+2026-12-04 they left it): "This session" is everything made, so a card saved
+on its own (picked from a text with auto-save) still has somewhere to be seen,
+and the reader and preview needn't carry the news. Saving moves the selection
+to the next row waiting; the drafts stay (for the card's pictures and audio)
+until "Remove from list". A saved word, phrase or sentence can be edited and
+saved again but not made again, which would add its notes twice; a STEM row
+keeps its follow-up (Rewrite, then Save again). Discard sits beside Save in the preview, where the card is
 judged; the list has no per-row remove. Since 2026-12-05 a row not made yet
 can be cancelled from the preview, and "Discard all" under the list clears
 the rest of a batch (asking again before unsaved cards go), see the

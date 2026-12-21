@@ -3,9 +3,11 @@
  * row that generates in the background (a few at a time), and the preview
  * follows the selected row. Nothing reaches Anki until a row is saved.
  *
- * A saved row is in Anki: it leaves the list, and the selection moves to
- * the next row. A STEM row stays, saved, for a follow-up: rewritten, it is
- * saved again as another card.
+ * A saved row is in Anki: it stays on the list, marked saved, so the list
+ * is everything made this session; the selection moves on to the next row
+ * waiting (a STEM row stays shown, for a follow-up). Removed from the list,
+ * its drafts go. A saved word, phrase or sentence isn't made again: Anki
+ * would get its notes twice.
  *
  * A ready or saved note can have its fields edited first (`Editing`);
  * applying an edit replaces the note's preview, and a saved row goes back
@@ -69,7 +71,7 @@ const STORAGE_KEY = "ankinote.generate";
  */
 export type Source = { saved(): void };
 
-/** Only a STEM row is ever "saved": the others leave the list once saved. */
+/** A saved row stays listed, in Anki, until it's removed. */
 export type RowState = "queued" | "listing" | "choosing" | "generating" | "ready" | "saving" | "saved" | "failed";
 export type Failure = ApiFailure & { during: "generate" | "save" | "edit" | "rewrite" | "undo" };
 
@@ -263,6 +265,14 @@ export class Row {
     return typed && this.state === "ready" && !this.editing && !this.busy && !!(this.choices || this.senses.length);
   }
 
+  /**
+   * Can be made again. Not a word, phrase or sentence once in Anki: its new
+   * notes would be added beside the old ones (a STEM card replaces its note).
+   */
+  get remakeable(): boolean {
+    return this.kind === "stem" || !this.notes.some((n) => n.note_id != null);
+  }
+
   get busy(): boolean {
     return (
       this.state === "queued" ||
@@ -297,6 +307,7 @@ function keptRow(kept: KeptRow): Row {
 /** The server forgets drafts the page dropped; one it can't reach is evicted later. */
 /** Not under way: or under way but only being made, which a cancel lets go. */
 function droppable(row: Row): boolean {
+  if (row.state === "saved") return false;
   return row.state === "queued" || row.state === "listing" || row.state === "generating" || !row.busy;
 }
 
@@ -358,7 +369,7 @@ class Session {
   readingOffered = $state(true);
   /** The saved target language (`Language` value), once known. */
   target = $state("");
-  /** The row saved last, gone from the list: the preview says where it went. */
+  /** The row saved last: the preview of the next one says where it went. */
   lastSaved = $state<{ row: Row; saved: SavedNote } | null>(null);
   /** Ticks every second while something generates, for elapsed times. */
   now = $state(Date.now());
@@ -465,16 +476,26 @@ class Session {
   }
 
   /** Queue one row per word or phrase picked from a text; the same pick twice once. */
-  addPicks(items: { kind: Kind; text: string; context?: string }[]): number {
+  addPicks(items: { kind: Kind; text: string; context?: string }[], source?: Source): number {
     const seen = new Set<string>();
     const rows = items
       .filter((item) => {
         const key = JSON.stringify([item.kind, item.text, item.context]);
         return !seen.has(key) && (seen.add(key), true);
       })
-      .map((item) => new Row(item.kind, item.text, { context: item.context, picked: true }));
+      .map((item) => new Row(item.kind, item.text, { context: item.context, picked: true, source }));
     this.#queue(rows);
     return rows.length;
+  }
+
+  /** How many cards from `source` are still being made or saved. */
+  working(source: Source): number {
+    return this.rows.filter((r) => r.source === source && r.busy).length;
+  }
+
+  /** How many cards from `source` are in Anki. */
+  savedCount(source: Source): number {
+    return this.rows.filter((r) => r.source === source && r.state === "saved").length;
   }
 
   #queue(rows: Row[]) {
@@ -521,7 +542,7 @@ class Session {
   }
 
   regenerate(row: Row) {
-    if (row.busy || row.state === "choosing") return;
+    if (row.busy || row.state === "choosing" || !row.remakeable) return;
     row.editing?.stop();
     row.editing = null;
     row.state = "queued";
@@ -584,7 +605,7 @@ class Session {
     this.#pump();
   }
 
-  /** Discard a row that isn't working (a saved STEM row: take it off the list), and its drafts. */
+  /** Discard a row that isn't working (a saved row: take it off the list), and its drafts. */
   remove(row: Row) {
     if (row.busy) return;
     this.lastSaved = null;
@@ -609,7 +630,7 @@ class Session {
     this.#pump();
   }
 
-  /** Every row and its drafts, made or not, but one being saved, rewritten or undone. */
+  /** Every row and its drafts, made or not, but one saved, being saved, rewritten or undone. */
   discardAll() {
     for (const row of this.rows.filter(droppable)) {
       row.editing?.stop();
@@ -728,8 +749,8 @@ class Session {
 
   /**
    * Save every note of `row` (applying an open edit first); saves run one at
-   * a time. A saved row leaves the list (a STEM row stays, saved, for a
-   * follow-up); one that failed stays, saying why.
+   * a time. A saved row stays listed as saved; one that failed stays
+   * ready, saying why.
    */
   async save(row: Row): Promise<void> {
     if (row.rewriting || row.undoing) return;
@@ -744,15 +765,20 @@ class Session {
           last = await api.saveDraft(note.id);
           note.note_id = last.note_id;
         }
-        if (row.kind === "stem") {
-          row.saved = last;
-          row.state = "saved";
-          // Only once saved: a failed save leaves the problems to decide on.
-          row.issuesKept = true;
-        } else {
+        row.saved = last;
+        row.state = "saved";
+        // Only once saved: a failed save leaves the problems to decide on.
+        row.issuesKept = true;
+        if (row.kind !== "stem") {
+          // On to the next card waiting; a STEM row stays shown, for a follow-up.
           this.lastSaved = { row, saved: last! };
-          this.#drop(row);
-          if (row.source && !this.rows.some((r) => r.source === row.source)) row.source.saved();
+          if (this.selectedId === row.id) {
+            const index = this.rows.indexOf(row);
+            const next = [...this.rows.slice(index + 1), ...this.rows.slice(0, index)].find(pending);
+            if (next) this.selectedId = next.id;
+          }
+          const source = row.source;
+          if (source && !this.rows.some((r) => r.source === source && r.state !== "saved")) source.saved();
         }
       } catch (error) {
         row.failure = failureOf(error, "save");

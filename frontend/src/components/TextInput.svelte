@@ -19,9 +19,12 @@
 
   let {
     onread,
+    onclear,
     enterSends,
   }: {
     onread: () => void;
+    /** New text: the big pane goes back to waiting for it. */
+    onclear: () => void;
     /** Enter goes to the reader and Shift+Enter is a new line (not on a phone, where Enter is a new line). */
     enterSends: boolean;
   } = $props();
@@ -41,6 +44,7 @@
   async function clear() {
     picker.clear();
     textPhoto.clear();
+    onclear();
     await tick();
     field?.focus();
   }

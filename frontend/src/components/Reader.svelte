@@ -38,6 +38,9 @@
   const marked = $derived(new Set(picker.marks));
   const made = $derived(new Set(picker.made));
   const count = $derived(picker.queue(sentenceCards).length);
+  /** Cards from this text still being made or saved, and those in Anki (listed under This session). */
+  const working = $derived(session.working(picker.source));
+  const saved = $derived(session.savedCount(picker.source));
   const tooMany = $derived(picker.marks.length > MARK_LIMIT);
   /** Sort is the next step: nothing sorted yet, or the marks changed since. */
   const sortFirst = $derived(!picker.items || picker.stale);
@@ -227,8 +230,10 @@
       <p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>{t("reading.sorting")}</p>
     {:else if picker.stale}
       <p class="note" role="status">{t("reading.stale")}</p>
-    {:else if !picker.marks.length}
-      <p class="note">{t("reading.none")}</p>
+    {:else if working}
+      <p class="note busy" role="status"><span class="spin" aria-hidden="true"></span>{t("reading.working", { n: working })}</p>
+    {:else if saved}
+      <p class="note" role="status"><span class="ok" aria-hidden="true">✓</span> {t("reading.saved", { n: saved })}</p>
     {/if}
     <span class="auto" title={t("reading.autoSaveHint")}>
       <Switch checked={session.autoSave} onchange={(on) => (session.autoSave = on)}>{t("reading.autoSave")}</Switch>
@@ -550,6 +555,11 @@
     align-items: center;
     gap: 8px;
     color: var(--warn);
+  }
+
+  .ok {
+    color: var(--ok);
+    font-family: var(--mono);
   }
 
   .spin {

@@ -97,6 +97,8 @@
   const TABS = ["form", "preview"] as const;
   /** The big pane shows the reader: the text input's text, words to mark. */
   const reading = $derived(fromText && picker.reading && view === "text" && !editing);
+  /** Text input with no text in the reader, and no card asked for from the list. */
+  const waitingText = $derived(fromText && !picker.reading && (view === "text" || !row));
   /** Tabs between the reader and the cards made from it. */
   const readingTabs = $derived(fromText && picker.reading && !editing && session.rows.length > 0);
   /** The input chips: the card types, and words picked from a text before STEM. */
@@ -207,7 +209,7 @@
 
   /** Text input: queue the checked items (and sentence cards) as cards. */
   function generateFromText() {
-    const added = session.addPicks(picker.queue(!session.monolingual));
+    const added = session.addPicks(picker.queue(!session.monolingual), picker.source);
     if (!added) return;
     picker.sent();
     if (phone) {
@@ -551,6 +553,8 @@
               {t("generate.discard")} <kbd class="hint">Del</kbd>
             </button>
           {:else}
+            <!-- A saved word, phrase or sentence is done: changed (Edit), it's saved again. -->
+            {#if row.state !== "saved" || row.kind === "stem"}
             <button
               class={row.state === "saved" ? "secondary" : "primary"}
               onclick={() => session.save(row)}
@@ -563,6 +567,7 @@
                   : t("generate.save")}
               <kbd class="hint">Ctrl S</kbd>
             </button>
+            {/if}
             {@render action(
               row.state === "saved" ? t("generate.removeFromList") : t("generate.discard"),
               "Del",
@@ -570,7 +575,9 @@
               () => session.remove(row),
               row.busy,
             )}
-            {@render action(t("generate.regen"), "R", "regen", () => session.regenerate(row), row.busy)}
+            {#if row.remakeable}
+              {@render action(t("generate.regen"), "R", "regen", () => session.regenerate(row), row.busy)}
+            {/if}
             {@render action(t("edit.open"), "E", "edit", () => session.edit(row), !row.saveable || row.busy)}
           {/if}
           {#if note?.can_undo}
@@ -710,7 +717,7 @@
       {/if}
 
       {#if fromText}
-        <TextInput bind:this={textInput} onread={readText} enterSends={!phone} />
+        <TextInput bind:this={textInput} onread={readText} onclear={() => (view = "text")} enterSends={!phone} />
       {:else if fromPhoto}
         <PhotoView photo={sentencePhoto} canRead={canPicture} target={session.target} mode="sentence" />
         {#if sentencePhoto.read}
@@ -861,7 +868,7 @@
   {/if}
 
   <Pane
-    title={reading ? t("reading.title") : previewTitle()}
+    title={reading || waitingText ? t("reading.title") : previewTitle()}
     area="preview"
     fill
     head={phone && !live && session.rows.length ? queueBody : undefined}
@@ -891,7 +898,10 @@
       <Reader bind:this={reader} keys={!phone} sentenceCards={!session.monolingual} ongenerate={generateFromText} />
     {:else}
     <div class="stage" class:split={live}>
-      {#if !row}
+      {#if waitingText}
+        <!-- No text to read yet: where it goes, not the last text's cards (a click on the list shows one). -->
+        <p class="empty">{t("reading.empty")}</p>
+      {:else if !row}
         {#if session.lastSaved}{@render savedLine(session.lastSaved.row, session.lastSaved.saved)}{/if}
         <p class="empty">{t("generate.previewEmpty")}</p>
       {:else if row.state === "queued"}
@@ -1023,7 +1033,7 @@
           <CardPreview {note} onmath={(errors) => (math = { id: note.id, errors })} />
         </div>
       {/if}
-      {#if !live}{@render cardFoot()}{/if}
+      {#if !live && !waitingText}{@render cardFoot()}{/if}
     </div>
     {#if live}{@render cardFoot()}{/if}
     {/if}
@@ -1315,6 +1325,11 @@
 
   .qi.saved .glyph {
     color: var(--ok);
+  }
+
+  /* Done: in Anki, behind what still waits. */
+  .qi.saved .qw {
+    color: var(--muted);
   }
 
   .qi.failed .glyph,

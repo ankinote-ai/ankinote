@@ -41,4 +41,21 @@ describe("Text picker", () => {
 
     expect(picker.queue(true).at(-1)).toEqual({ kind: "sentence", text: "Nobody was buying it." });
   });
+
+  it("is a new text after New text, even the same words again", () => {
+    const first = picker.source;
+    picker.clear();
+    picker.text = TEXT;
+    picker.read();
+
+    expect(picker.source).not.toBe(first);
+  });
+
+  it("stays the same text when it is opened to edit and read unchanged", () => {
+    const first = picker.source;
+    picker.edit();
+    picker.read();
+
+    expect(picker.source).toBe(first);
+  });
 });
