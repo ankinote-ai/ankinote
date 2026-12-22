@@ -207,5 +207,4 @@ make format && make check # formatage/lint ruff + vérification des types ty
 ## 🌐 Communauté et licence
 
 - [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — questions, idées et cartes que vous avez créées
-- [LINUX DO](https://linux.do/)
 - Distribué sous [Licence MIT](LICENSE)

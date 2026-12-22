@@ -207,5 +207,4 @@ make format && make check # 代码格式化、Lint（ruff）与类型检查（ty
 ## 🌐 社区与协议
 
 - [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — 问题交流、想法建议与卡片分享
-- [LINUX DO](https://linux.do/)
 - 基于 [MIT License](LICENSE) 开源

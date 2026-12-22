@@ -207,5 +207,4 @@ make format && make check # ruff フォーマット／Lint + ty 型チェック
 ## 🌐 コミュニティとライセンス
 
 - [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — 質問・アイデア・作成したカードの共有
-- [LINUX DO](https://linux.do/)
 - [MIT License](LICENSE) の下で公開されています

@@ -207,5 +207,4 @@ make format && make check # formato/lint con ruff + comprobación de tipos con t
 ## 🌐 Comunidad y licencia
 
 - [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — preguntas, ideas y las tarjetas que has creado
-- [LINUX DO](https://linux.do/)
 - Publicado bajo la [Licencia MIT](LICENSE)

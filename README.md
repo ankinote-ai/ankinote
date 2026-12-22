@@ -207,5 +207,4 @@ make format && make check # ruff format/lint + ty type-check
 ## 🌐 Community & License
 
 - [GitHub Discussions](https://github.com/ankinote-ai/ankinote/discussions) — questions, ideas, and cards you've made
-- [LINUX DO](https://linux.do/)
 - Licensed under the [MIT License](LICENSE)
