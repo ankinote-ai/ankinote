@@ -39,8 +39,9 @@
 }
 
 .phrase-stage {
-  font-size: clamp(2rem, 7vw, 3.2rem);
-  line-height: 1.05;
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
+  line-height: 1.2;
+  text-wrap: balance;
   font-weight: 600;
   text-align: center;
   margin-bottom: 0.8rem;
