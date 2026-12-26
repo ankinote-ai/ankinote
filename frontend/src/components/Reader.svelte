@@ -100,6 +100,20 @@
     else if (count) ongenerate();
   }
 
+  function mark(tile: number) {
+    picker.toggle(tile);
+    // Marking moves the word into or out of a band, a new element: keep the
+    // focus on it, so the arrow keys go on from there.
+    void tick().then(() => focusTile(tile));
+  }
+
+  /** Space or Enter marks the word, as on a button (Ctrl+Enter is the next step). */
+  function onWordKey(event: KeyboardEvent, tile: number) {
+    if ((event.key !== "Enter" && event.key !== " ") || event.ctrlKey || event.metaKey || event.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat) mark(tile);
+  }
+
   function onWordsKey(event: KeyboardEvent) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing) {
       event.preventDefault();
@@ -125,8 +139,10 @@
     <div class="page" bind:this={words} role="group" aria-label={t("reading.words")} onkeydown={onWordsKey}>
       {#snippet word(tile: number, text: string)}
         {@const on = marked.has(tile)}
-        <button
-          type="button"
+        <!-- Not a <button>: that is laid out as a box, and a line may break
+             between a box and the punctuation after it. -->
+        <span
+          role="button"
           class="w"
           class:on
           class:lit={lit.includes(tile)}
@@ -135,10 +151,8 @@
           tabindex={tile === current ? 0 : -1}
           aria-pressed={on}
           title={!on && made.has(tile) ? t("reading.made") : undefined}
-          onclick={() => {
-            current = tile;
-            picker.toggle(tile);
-          }}>{text}</button
+          onclick={() => mark(tile)}
+          onkeydown={(event) => onWordKey(event, tile)}>{text}</span
         >
       {/snippet}
       {#each segments as seg, i (i)}
@@ -309,17 +323,12 @@
   }
 
   .w {
-    display: inline;
     padding: 3px 1px;
-    margin: 0;
-    border: 0;
     border-radius: 3px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    /* A button is laid out as an inline block: keep its box to the band's height, not the line's. */
-    line-height: 1.3;
     cursor: pointer;
+    /* A press marks the word; it doesn't select it. */
+    -webkit-user-select: none;
+    user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
