@@ -87,8 +87,16 @@
   );
   const canPicture = $derived(session.vision !== "no");
   const row = $derived(session.selected);
+  /**
+   * From text, the big pane shows what was chosen on the left: the text (its
+   * box in the input) or a card (its row in the list). With no card to show
+   * (the list emptied), the text comes back.
+   */
+  const textShown = $derived(fromText && (view === "text" || !row));
+  /** The row the big pane shows: none while it shows the text. */
+  const shown = $derived(textShown ? null : row);
   const note = $derived(row?.note ?? null);
-  const editing = $derived(row?.editing ?? null);
+  const editing = $derived(shown?.editing ?? null);
   /** A STEM edit: the form and the card side by side, the card following the form. */
   const live = $derived(!!editing?.isLive);
   /** Too narrow for side by side: the form and the card are tabs. */
@@ -96,12 +104,11 @@
 
   const TABS = ["form", "preview"] as const;
   /** The big pane shows the reader: the text input's text, words to mark. */
-  // With no card to show (the list emptied), the reader comes back.
-  const reading = $derived(fromText && picker.reading && (view === "text" || !row) && !editing);
+  const reading = $derived(textShown && picker.reading);
   /** Text input with no text in the reader, and no card asked for from the list. */
-  const waitingText = $derived(fromText && !picker.reading && (view === "text" || !row));
-  /** Tabs between the reader and the cards made from it. */
-  const readingTabs = $derived(fromText && picker.reading && !editing && session.rows.length > 0);
+  const waitingText = $derived(textShown && !picker.reading);
+  /** A card is shown while a text is open: a way back to it. */
+  const canGoBack = $derived(fromText && picker.reading && !!shown && !editing);
   /** The input chips: the card types, and words picked from a text before STEM. */
   const INPUTS = [...KINDS.filter((k) => k !== "stem"), "text", "stem"] as const;
 
@@ -198,7 +205,11 @@
 
   /** Text input: put the text in the reader, to mark words in. */
   function readText() {
-    if (!picker.read()) return;
+    if (picker.read()) showText();
+  }
+
+  /** Text input: the big pane shows the text again (its box, or "Back to the text"). */
+  function showText() {
     view = "text";
     if (phone) {
       // The reader is the pane above the input: scroll up to it.
@@ -206,6 +217,14 @@
       workEl?.querySelector("[data-area=preview]")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     }
     void tick().then(() => reader?.focus());
+  }
+
+  /** Save a card (or every ready one); with none left to see to, back to the text. */
+  async function saveThen(saving: Promise<unknown>) {
+    const saved = shown;
+    await saving;
+    // A STEM card stays shown, for a follow-up.
+    if (canGoBack && saved && shown === saved && saved.state === "saved" && saved.kind !== "stem") showText();
   }
 
   /** Text input: queue the checked items (and sentence cards) as cards. */
@@ -359,7 +378,7 @@
   }
 
   function onKey(event: KeyboardEvent) {
-    if (row?.editing) {
+    if (row && editing) {
       const inEditor = event.target instanceof HTMLElement && !!event.target.closest(".editor");
       if (event.key === "Escape" && !event.isComposing) {
         event.preventDefault();
@@ -374,12 +393,12 @@
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
-      if (row) void session.save(row);
+      if (shown) void saveThen(session.save(shown));
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey || inTextField(event.target)) return;
-    // The reader's words take their own keys; the card shortcuts wait for the preview.
-    if (reading) return;
+    // The reader's words take their own keys; the card shortcuts wait for a card to be shown.
+    if (textShown) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!session.rows.length) return;
       event.preventDefault();
@@ -558,7 +577,7 @@
             {#if row.state !== "saved" || row.kind === "stem"}
             <button
               class={row.state === "saved" ? "secondary" : "primary"}
-              onclick={() => session.save(row)}
+              onclick={() => saveThen(session.save(row))}
               disabled={!row.saveable || !!row.rewriting || row.undoing}
             >
               {row.state === "saving"
@@ -617,11 +636,11 @@
   <li>
     <button
       class="qi {r.state}"
-      class:on={r.id === session.selectedId}
+      class:on={r === shown}
       class:unsaved={r.state === "ready" && r.failure?.during === "save"}
       class:flagged={r.noticed}
       data-id={r.id}
-      aria-current={r.id === session.selectedId ? "true" : undefined}
+      aria-current={r === shown ? "true" : undefined}
       onclick={() => {
         session.select(r);
         view = "card";
@@ -680,7 +699,7 @@
       {#if session.readyCount > 1 || session.discardable > 1}
         <span class="bulk">
           {#if session.readyCount > 1}
-            <button class="secondary small" onclick={() => session.saveAllReady()}>
+            <button class="secondary small" onclick={() => saveThen(session.saveAllReady())}>
               {t("generate.saveAll", { n: session.readyCount })}
             </button>
           {/if}
@@ -748,7 +767,14 @@
       {/if}
 
       {#if fromText}
-        <TextInput bind:this={textInput} onread={readText} onclear={() => (view = "text")} enterSends={!phone} />
+        <TextInput
+          bind:this={textInput}
+          shown={reading}
+          onshow={showText}
+          onread={readText}
+          onclear={() => (view = "text")}
+          enterSends={!phone}
+        />
       {:else if fromPhoto}
         <PhotoView photo={sentencePhoto} canRead={canPicture} target={session.target} mode="sentence" />
         {#if sentencePhoto.read}
@@ -899,31 +925,15 @@
   {/if}
 
   <Pane
-    title={reading || waitingText ? t("reading.title") : previewTitle()}
+    title={textShown ? t("reading.title") : previewTitle()}
     area="preview"
     fill
     head={phone && !live && session.rows.length ? queueBody : undefined}
   >
-    {#if readingTabs}
-      <div class="view segments" role="tablist" aria-label={t("reading.views")}>
-        <button role="tab" aria-selected={reading} class:on={reading} onclick={() => (view = "text")}>
-          {t("reading.tab")}
-        </button>
-        <button
-          role="tab"
-          aria-selected={!reading}
-          class:on={!reading}
-          onclick={() => {
-            session.selectPending();
-            view = "card";
-          }}
-        >
-          {t("generate.preview")}
-          {#if session.pendingCount}
-            <span class="pending" title={t("generate.pending", { n: session.pendingCount })}>{session.pendingCount}</span>
-          {/if}
-        </button>
-      </div>
+    {#if canGoBack}
+      <button type="button" class="secondary small back" onclick={showText}>
+        <span aria-hidden="true">←</span> {t("reading.back")}
+      </button>
     {/if}
     {#if reading}
       <Reader bind:this={reader} keys={!phone} sentenceCards={!session.monolingual} ongenerate={generateFromText} />
@@ -1846,23 +1856,9 @@
     color: var(--warn);
   }
 
-  .view {
+  .back {
     align-self: flex-start;
     margin: -4px 0 12px;
-  }
-
-  /* Rows a text's picks left for a look: made with problems, or failed. */
-  .pending {
-    display: inline-block;
-    min-width: 18px;
-    margin-left: 6px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-size: 12px;
-    line-height: 18px;
-    text-align: center;
   }
 
   @media (prefers-reduced-motion: reduce) {

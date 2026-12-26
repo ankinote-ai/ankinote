@@ -463,7 +463,6 @@ describe("Generate session", () => {
 
       expect(api.saveDraft.mock.calls).toEqual([["d1"], ["d2"]]);
       expect(session.rows.map((r) => r.state)).toEqual(["saved", "saved"]);
-      expect(session.pendingCount).toBe(0);
     });
 
     it("stay in the list when the model saw a problem, or making them failed", async () => {
@@ -475,7 +474,6 @@ describe("Generate session", () => {
 
       expect(api.saveDraft).not.toHaveBeenCalled();
       expect(session.rows.map((r) => r.state)).toEqual(["ready", "failed"]);
-      expect(session.pendingCount).toBe(2);
     });
 
     it("wait to be saved by hand with the switch off", async () => {
@@ -497,18 +495,6 @@ describe("Generate session", () => {
       await settle();
 
       expect(api.saveDraft).not.toHaveBeenCalled();
-    });
-
-    it("selects the first row needing a look", async () => {
-      api.generate.mockResolvedValueOnce({ notes: [note("d1")] }).mockResolvedValueOnce({ notes: [note("d2")], issues: [typo] });
-
-      session.addPicks(picks);
-      await settle();
-      await settle();
-      session.selectedId = null;
-      session.selectPending();
-
-      expect(session.selected?.text).toBe("sun");
     });
   });
 });

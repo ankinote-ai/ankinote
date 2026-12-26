@@ -401,8 +401,6 @@ class Session {
   readonly discardable = $derived(this.rows.filter(droppable).length);
   /** Made and not saved: what "Discard all" asks about first. */
   readonly unsavedCount = $derived(this.rows.filter((r) => r.state === "ready").length);
-  /** Made or failed, waiting for the user: to save, decide on, or make again. */
-  readonly pendingCount = $derived(this.rows.filter(pending).length);
 
   constructor() {
     $effect.root(() => {
@@ -533,13 +531,6 @@ class Session {
     if (!this.selected || !this.selected.saveable) this.selectedId = row.id;
     this.#pump();
     return true;
-  }
-
-  /** Show the first row waiting for the user, unless one is shown already. */
-  selectPending() {
-    if (this.selected && pending(this.selected)) return;
-    const row = this.rows.find(pending);
-    if (row) this.selectedId = row.id;
   }
 
   /**
@@ -834,8 +825,8 @@ class Session {
     return run;
   }
 
-  saveAllReady() {
-    for (const row of this.rows) if (row.state === "ready" && !row.flagged) void this.save(row);
+  async saveAllReady(): Promise<void> {
+    await Promise.all(this.rows.filter((r) => r.state === "ready" && !r.flagged).map((r) => this.save(r)));
   }
 
   #pump() {

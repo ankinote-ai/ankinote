@@ -1,7 +1,9 @@
 <!--
   The text input's box on the Generate page. Before reading: a box to paste
   or type the text in; text pasted into the empty box goes to the reader at
-  once. While reading: the start of the text, with Edit text and New text,
+  once. While reading: the start of the text, with Edit text and New text
+  (a click on it shows the text in the big pane, as a row of the list does
+  its card),
   so the input pane stays short and the queue keeps its room. A photo of a
   page (from `PhotoPick` beside Mark words, or a picture pasted or dropped)
   is read into the text and goes to the reader; it stays in view in both.
@@ -18,10 +20,16 @@
   import { pictureIn } from "../lib/picture";
 
   let {
+    shown,
+    onshow,
     onread,
     onclear,
     enterSends,
   }: {
+    /** The big pane shows the text (not a card from the list). */
+    shown: boolean;
+    /** The text's box was clicked: show the text in the big pane. */
+    onshow: () => void;
     onread: () => void;
     /** New text: the big pane goes back to waiting for it. */
     onclear: () => void;
@@ -81,8 +89,10 @@
 {/snippet}
 
 {#if picker.reading}
-  <div class="summary">
-    <p>{picker.text.trim()}</p>
+  <div class="summary" class:on={shown}>
+    <button type="button" class="open" aria-current={shown ? "true" : undefined} onclick={onshow}>
+      <span>{picker.text.trim()}</span>
+    </button>
     <div class="actions">
       <button type="button" class="secondary small" onclick={edit}>{t("reading.edit")}</button>
       <button type="button" class="secondary small" onclick={clear}>{t("reading.clear")}</button>
@@ -160,6 +170,7 @@
   }
 
   .summary {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -169,18 +180,59 @@
     background: var(--outer);
   }
 
-  .summary p {
+  .summary:hover {
+    border-color: var(--muted);
+  }
+
+  /* Shown in the big pane: the accent edge of a chosen segment. */
+  .summary.on {
+    border-color: var(--accent);
+  }
+
+  .open {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* The whole box is the button; Edit text and New text sit above it. */
+  .open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 7px;
+  }
+
+  .open:focus-visible {
+    outline: none;
+  }
+
+  .open:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .open span {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    margin: 0;
     line-height: 1.5;
     color: var(--muted);
   }
 
+  .on .open span {
+    color: var(--fg);
+  }
+
   .actions {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;

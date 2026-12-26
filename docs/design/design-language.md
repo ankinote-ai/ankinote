@@ -224,9 +224,19 @@ item reads as text (17px, the field shows only on hover or focus), with a
 mono Word / Phrase tag, the gloss at 15px, and its source words in the
 same marker band; pointing at an item lights its words in the text.
 Sort and Generate sit in a bar at the bottom of the pane, like Save under
-a card; whichever is the next step is primary. Once cards exist, Text /
-Preview segments top the pane. The words are one tab stop: ← → move,
-Space marks, Ctrl+Enter takes the next step.
+a card; whichever is the next step is primary. The words are one tab
+stop: ← → move, Space marks, Ctrl+Enter takes the next step.
+
+The big pane shows what is chosen on the left (2026-12-26): the text's box
+in the input shows the text, a row of This session its card, and only the
+one shown is marked as chosen (the box by an accent edge). Text / Preview
+tabs over the pane were dropped: they read as two views of one thing, but
+the card often didn't come from the text. While a text is open, a card has
+"← Back to the text" above it (on a phone the text's box is below the
+preview), and saving the last card waiting goes back to the text by itself
+(a STEM card stays, for a follow-up). Cards made from the text join the
+list without taking the pane; card shortcuts do nothing while the text is
+shown, so an unseen card is never saved or discarded.
 
 Context sentences: a word or phrase picked in From text carries its
 sentence. The queue row shows the item on its first line and the sentence
